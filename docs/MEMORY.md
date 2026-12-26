@@ -1,12 +1,12 @@
 # MEMORY — status proyek (mulai di sini)
 
-**Diperbarui:** 2026-12-26 · Perbarui file ini setiap task selesai ([core/10-FEATURE-CHECKLIST.md](core/10-FEATURE-CHECKLIST.md)).
+**Diperbarui:** 2026-12-27 · Perbarui file ini setiap task selesai ([core/10-FEATURE-CHECKLIST.md](core/10-FEATURE-CHECKLIST.md)).
 
 ## Lanjut dari sini
 - **Branch kerja:** `development`. `main` khusus rilis stabil, sekarang di 0.12.0 (D-200, lihat `CLAUDE.md` §"Strategi branch").
 - **Rilis terakhir:** 0.12.0 (beta), 2026-12-25, skema DB v18 · [GitHub Releases](https://github.com/wahyurama-creator/Ridecomp/releases) · [Release notes](releases/RELEASE-NOTES-0.12.0.md).
-- **Task terakhir:** T10.19 persiapan rilis 0.12.0, diterima pemilik 2026-12-25 ([Report](phase/phase10-beta-release/T10.19-persiapan-rilis/REPORT.md)). Satu bug berstatus open: ride 0 km bila GPS melaporkan kecepatan 0 (menunggu pemilik, [T27.7 Bugs](phase/phase27-advanced-maps/T27.7-nama-tempat-peta/BUGS.md) no. 6).
-- **Task berjalan:** T27.7 nama daerah dan tempat di peta, rancangan disetujui, rencana disetujui, sedang dikerjakan ([Rencana](phase/phase27-advanced-maps/T27.7-nama-tempat-peta/PLAN.md)).
+- **Task terakhir:** T10.19 persiapan rilis 0.12.0, diterima pemilik 2026-12-25 ([Report](phase/phase10-beta-release/T10.19-persiapan-rilis/REPORT.md)). Dua bug menunggu pemilik: ride 0 km bila GPS melaporkan kecepatan 0, dan peta semua ride tanpa ride terbuka di laut dekat Afrika ([T27.7 Bugs](phase/phase27-advanced-maps/T27.7-nama-tempat-peta/BUGS.md) no. 6 dan 11).
+- **Task berjalan:** T27.7 nama daerah dan tempat di peta, selesai dikerjakan, menunggu diterima pemilik ([Report](phase/phase27-advanced-maps/T27.7-nama-tempat-peta/REPORT.md)).
 - **Task berikutnya:** menunggu pilihan pemilik (Fase 6, 25, atau 30; atau update dependency di bawah).
 - **Setelah rilis:** update Kotlin 2.5, Compose, MapLibre, OkHttp 5, ktlint 15 (D-270).
 - **Perlu HP fisik:** T28.2 uji baterai ride panjang, ride sungguhan di rute buatan sendiri, sensor BLE sungguhan.
@@ -53,7 +53,7 @@ Peta lengkap: [INDEX.md](INDEX.md).
 | 24 | Integrasi intervals.icu | Dibatalkan pemilik (D-219) | [PHASE-PLAN](phase/phase24-intervals-icu/PHASE-PLAN.md) · [STATUS](phase/phase24-intervals-icu/STATUS.md) |
 | 25 | BLE sosial | Dijadwalkan, belum mulai (kerangka awal) | [PHASE-PLAN](phase/phase25-ble-social/PHASE-PLAN.md) · [STATUS](phase/phase25-ble-social/STATUS.md) |
 | 26 | Cuaca | Selesai (4/4), di `development`; Phase Gate belum | [PHASE-PLAN](phase/phase26-weather/PHASE-PLAN.md) · [STATUS](phase/phase26-weather/STATUS.md) |
-| 27 | Peta lanjutan | Berjalan (7/8), T27.7 dirancang | [PHASE-PLAN](phase/phase27-advanced-maps/PHASE-PLAN.md) · [STATUS](phase/phase27-advanced-maps/STATUS.md) |
+| 27 | Peta lanjutan | Berjalan (7/8), T27.7 menunggu pemilik | [PHASE-PLAN](phase/phase27-advanced-maps/PHASE-PLAN.md) · [STATUS](phase/phase27-advanced-maps/STATUS.md) |
 | 28 | Baterai adaptif ride panjang | Berjalan (2/3) | [PHASE-PLAN](phase/phase28-adaptive-battery/PHASE-PLAN.md) · [STATUS](phase/phase28-adaptive-battery/STATUS.md) |
 | 29 | Analisis lanjutan | Selesai (5/5, Phase Gate belum) | [PHASE-PLAN](phase/phase29-advanced-analysis/PHASE-PLAN.md) · [STATUS](phase/phase29-advanced-analysis/STATUS.md) |
 | 30 | Backup otomatis Google Drive | Dijadwalkan, belum mulai (kerangka awal) | [PHASE-PLAN](phase/phase30-gdrive-backup/PHASE-PLAN.md) · [STATUS](phase/phase30-gdrive-backup/STATUS.md) |

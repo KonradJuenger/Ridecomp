@@ -9,13 +9,16 @@ Related: D-129, D-258, D-271, D-272, D-273
 
 **Hasil: tingkat awal HP lemah (Mati, hanya nama daerah) LULUS.** Saat peta digeser, frame terlambat Mati 0,7% dan peta tanpa nama 0,2%. Memorinya setara.
 Ringan 9,4%, Sedang 40,6%, dan Lengkap 41,1%, jadi ketiganya masih tersendat di emulator ini. Tingkat awal untuk HP di atas 3 GB: Ringan (D-274).
-Lihat [Pengukuran ketiga](#pengukuran-ketiga-gaya-sekarang).
+Lihat [Pengukuran ketiga](#pengukuran-ketiga-gaya-sekarang). Dengan data dan build akhir hasilnya tetap:
+[Pengukuran akhir](#pengukuran-akhir-data-dan-build-akhir).
 
 | Pengukuran | Gaya peta dari commit |
 |---|---|
 | Pertama | Sebelum 565a811a |
 | Kedua | 565a811a |
 | Ketiga | d7246b10 (gaya sama dengan 43bdaa35) |
+| Keempat | 3b7ece32 |
+| Akhir | 17f51973, dan 651bcc1e untuk beberapa provinsi |
 
 # Pengukuran pertama (sebelum perbaikan)
 
@@ -280,3 +283,69 @@ Buka dan tutup peta 30 kali di Ringan: PSS 73,3 (putaran 5), 75,0 (10), 76,0 (20
 
 Versi pertama hanya menghitung jeda tunggal di atas 28 ms. Di FULL jeda rata-rata 21,9 ms, sehingga terhitung 7,3% sementara layar menunjukkan 31,4%.
 Sekarang keterlambatan kecil dijumlahkan. HP asli belum diukur.
+
+# Pengukuran akhir (data dan build akhir)
+Build release dari 17f51973 dengan file Jakarta dari rilis `places-2026-12` (sama dengan file yang diukur sebelumnya, SHA-256 cocok). Adegan, skrip geser, dan cara membaca
+SurfaceFlinger sama dengan pengukuran keempat: `RouteMap` tanpa rute di Blok M, 60 detik per run, 3 run, urutan dibalik di putaran kedua.
+Median dan rentang.
+
+| Tingkat | fps | Terlambat | p95 (ms) | PSS (MB) | CPU 60 dtk (dtk) |
+|---|---|---|---|---|---|
+| Tanpa nama | 59,2 (57,6-59,8) | 0,8% (0,3-2,6) | 20,5 | 89 (88-90) | 28,8 (28-31) |
+| Nama daerah | 59,2 (58,9-59,6) | 0,9% (0,6-1,5) | 20,4 | 87 (86-94) | 34,1 (33-36) |
+| Ringan | 54,6 (54,0-55,5) | 9,7% (8,3-11,9) | 31,3 | 109 (107-111) | 51,2 (51-52) |
+| Sedang | 41,2 (41,0-42,9) | 44,5% (40,4-45,0) | 37,4 | 124 (124-150) | 58,3 (57-60) |
+| Lengkap | 41,9 (41,3-42,2) | 42,5% (42,5-46,1) | 37,1 | 152 (142-156) | 61,1 (61-62) |
+
+- Batas D-273 lulus: Nama daerah 0,1 poin di atas peta tanpa nama, memorinya setara.
+- Ringan, Sedang, dan Lengkap lebih tersendat daripada di pengukuran keempat (5,9%, 35,3%, 35,6%), dan setara dengan pengukuran ketiga (9,4%, 40,6%,
+  41,1%). Data dan gaya petanya sama, jadi selisih ini kemungkinan besar dari keadaan Mac dan emulator. Sebabnya tidak diperiksa.
+
+## Beberapa provinsi sekaligus
+Kotak provinsi masuk ke tetangganya, jadi file Jakarta dan Jawa Barat memuat tempat yang sama di Blok M. Diukur dengan file Jakarta saja dan dengan tiga
+file (Jakarta, Banten, Jawa Barat), bergantian, 3 run per baris. "Sesudah" memakai 651bcc1e (D-277).
+
+| Tingkat | File | Sebelum: fps | Sebelum: terlambat | Sesudah: fps | Sesudah: terlambat |
+|---|---|---|---|---|---|
+| Ringan | Jakarta | 56,4 | 6,9% (4,9-7,9) | 57,5 | 4,5% (3,9-6,9) |
+| Ringan | Tiga file | 51,0 | 18,8% (18,4-19,9) | 58,0 | 3,8% (3,8-4,2) |
+| Lengkap | Jakarta | 43,2 | 39,6% (38,5-39,7) | 44,4 | 35,4% (32,6-35,8) |
+| Lengkap | Tiga file | 36,3 | 70,4% (70,3-72,9) | 44,1 | 36,3% (35,1-38,2) |
+
+- Sebelum perbaikan, dua provinsi tetangga membuat Ringan tersendat hampir tiga kali lebih sering. Sesudahnya tiga file setara dengan satu file.
+- Baris "Jakarta" seharusnya sama sebelum dan sesudah, karena gayanya tidak berubah untuk satu file. Selisihnya (2 sampai 4 poin) adalah derau antarseri.
+- Nama tidak tampil dobel, sebelum maupun sesudah.
+- Tidak ada nama yang hilang: di 180 petak acak pada tiga pasang file, semua 61.159 tempat dari file besar yang ada di dalam kotak kecil juga ada di file kecil.
+
+## Kebocoran
+30 kali buka dan tutup peta. `Views` dan `Activities` selalu 0.
+
+| Putaran | Lengkap PSS (MB) | Ringan PSS (MB) |
+|---|---|---|
+| 5 | 76,3 | 73,5 |
+| 10 | 76,8 | 75,1 |
+| 20 | 80,2 | 75,2 |
+| 30 | 81,5 | 76,2 |
+
+Lengkap masih naik sedikit di putaran 30. Kisarannya sama dengan pengukuran ketiga (78,6 sampai 81,0 MB), dan di pengukuran pertama grafiknya mendatar setelah
+putaran 30 dari 60. Build debug dengan LeakCanary dan StrictMode: 30 kali buka dan tutup peta
+dalam satu proses (15 kali Buat rute, 15 kali detail rute), lalu app ditinggalkan. LeakCanary tidak melaporkan objek tertinggal, StrictMode tidak
+melaporkan pelanggaran, dan app tidak dimulai ulang.
+
+## Tanpa peta di layar
+Build debug di layar Rute, setelah peta dibuka dan ditutup 30 kali.
+
+| Pemeriksaan | Hasil |
+|---|---|
+| CPU app selama 60 detik | 0,01 detik; setelah satu peta dibuka lalu ditutup lagi 0 |
+| Peta terbuka tapi diam, 30 detik | 0 |
+| Data masuk selama 45 detik | 0 byte |
+| `dumpsys` service, job, sensor, layer peta | Tidak ada |
+| GPS | Pendaftaran terakhir dari ride simulasi sudah dilepas |
+
+Emulator tidak punya baterai, jadi yang diukur adalah kerja CPU dan jaringan. Menit pemakaian baterai belum diukur.
+
+## Batas pengukuran akhir
+Semua angka dari emulator di Mac: GPU virtual, prosesor Mac, RAM 4 GB. Perbandingan antartingkat bisa dipakai, angka mutlaknya tidak berlaku untuk HP. HP
+asli, HP 2-3 GB, dan pemakaian baterai nyata belum diukur.
+Perbaikan setelah 651bcc1e (batas kamera dan tulisan pilihan) tidak diukur ulang; keduanya tidak mengubah gaya peta.

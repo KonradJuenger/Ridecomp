@@ -162,10 +162,10 @@ class SetMapDetailUseCase { suspend operator fun invoke(choice: MapDetailChoice)
 - [ ] Perbarui `core/12-FEATURE-SPECS.md` §7.2, teks panduan peta (en dan id), `core/09` bila ada resource baru, threat model di `core/11` untuk file tempat. Commit `docs(T27.7): sumber data dan lisensi`.
 
 ## Task 7 — 38 provinsi, uji akhir, laporan
-- [ ] Buat 38 file. Laporkan ukuran total, yang terbesar, dan jumlah bengkel per provinsi ke pemilik. **Minta izin unggah.**
-- [ ] Setelah diizinkan: `upload --release places-YYYY-MM`, unduh ulang dan cocokkan SHA-256, lalu `index`.
-- [ ] Uji emulator: pasang dari versi 0.12.0 dengan peta Jakarta lalu unduh file tempat; online; mode pesawat; ride simulasi; ketiga tingkat; tema gelap dan terang; 320 dp dengan huruf 1,3×; file dirusak lewat `adb`; StrictMode dan LeakCanary bersih.
-- [ ] Ulangi pengukuran Tugas 3 dengan file akhir. Bandingkan ukuran APK sebelum dan sesudah.
+- [x] Buat 38 file. Laporkan ukuran total, yang terbesar, dan jumlah bengkel per provinsi ke pemilik. **Minta izin unggah.**
+- [x] Setelah diizinkan: `upload --release places-YYYY-MM`, unduh ulang dan cocokkan SHA-256, lalu `index`.
+- [x] Uji emulator (versi 0.12.0 ditiru, tidak dipasang): pasang dari versi 0.12.0 dengan peta Jakarta lalu unduh file tempat; online; mode pesawat; ride simulasi; ketiga tingkat; tema gelap dan terang; 320 dp dengan huruf 1,3×; file dirusak lewat `adb`; StrictMode dan LeakCanary bersih.
+- [x] Ulangi pengukuran Tugas 3 dengan file akhir. Bandingkan ukuran APK sebelum dan sesudah.
 - [ ] Hapus DuckDB, `pmtiles`, dan data mentah dari Mac. Tulis `REPORT.md`, `BUGS.md` bila ada temuan, perbarui STATUS dan MEMORY, minta diterima pemilik, baru merge ke `development`.
 
 ## Tidak dikerjakan
