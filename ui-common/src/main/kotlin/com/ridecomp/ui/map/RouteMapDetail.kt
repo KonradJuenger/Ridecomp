@@ -408,7 +408,9 @@ private fun MapLibreMap.fitTo(route: List<MapPoint>, tilt: Double, insets: FitIn
         tilt > 0.0 -> DETAIL_PADDING_PX * TILTED_PADDING_FACTOR
         else -> DETAIL_PADDING_PX
     }
-    val fit = CameraUpdateFactory.newLatLngBounds(bounds, pad, pad, pad + insets.rightPx, pad + insets.bottomPx)
+    // On a very low map the buttons need more than its height, and margins that leave no room show another area.
+    val bottomPx = insets.bottomPx.coerceAtMost((height / 2).toInt())
+    val fit = CameraUpdateFactory.newLatLngBounds(bounds, pad, pad, pad + insets.rightPx, pad + bottomPx)
     val tiltTo = CameraUpdateFactory.tiltTo(tilt)
     if (animate) {
         animateCamera(fit)
