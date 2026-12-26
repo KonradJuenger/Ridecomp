@@ -2,6 +2,7 @@ package com.ridecomp.core.engine.geo
 
 import com.ridecomp.core.config.GpsConfig
 import com.ridecomp.core.model.LocationFix
+import kotlin.math.abs
 import kotlin.math.max
 
 /**
@@ -36,7 +37,7 @@ internal class ZeroSpeedCheck {
         dropOld(fix.timeMs)
         val halfwayMs = fix.timeMs - GpsConfig.ZERO_SPEED_WINDOW_MS / 2
         val first = zeros.firstOrNull()?.takeIf { fix.timeMs - it.timeMs >= GpsConfig.ZERO_SPEED_WINDOW_MS }
-        val middle = zeros.firstOrNull { it.timeMs >= halfwayMs }
+        val middle = zeros.minByOrNull { abs(it.timeMs - halfwayMs) }
         val clearM = max(GpsConfig.ZERO_SPEED_MIN_MOVE_M, GpsConfig.ZERO_SPEED_ACCURACY_FACTOR * (fix.accuracyM ?: 0.0))
         return first != null &&
             middle != null &&

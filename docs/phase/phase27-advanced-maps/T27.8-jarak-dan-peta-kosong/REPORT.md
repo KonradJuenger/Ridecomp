@@ -30,19 +30,24 @@ Tidak ada.
 Tidak ada resource baru. Pengecekan menyimpan posisi 10 detik terakhir saja.
 
 ## 5. Hasil testing
-- Test gagal dulu: 3 dari 5 test `ZeroSpeedRideTest` (jarak, berhenti lalu jalan lagi, jeda otomatis). Sesudah perbaikan semuanya lulus.
+- Test gagal dulu, lalu lulus sesudah diperbaiki: jarak, berhenti lalu jalan lagi, jeda otomatis (`ZeroSpeedRideTest`).
+- Review menemukan tiga celah, semuanya diperbaiki dengan test yang gagal dulu: akurasi GPS 20 m, posisi yang telat atau hilang beberapa detik, dan beberapa meter pertama setelah jeda manual.
 - Test itu juga menjaga: posisi yang bergoyang, melompat, atau meleset saat berhenti tidak menambah jarak, dan gerakan saat jeda tidak ikut dihitung.
 - `./gradlew ktlintCheck detekt lint test koverVerify`: lulus, 1.333 test, 0 gagal.
-- Emulator, kecepatan GPS 0: 385 m tercatat 0,38 km. Berhenti 30 detik dengan posisi bergoyang 3 m: jeda otomatis menyala, jarak tetap. Ride percobaan dihapus.
+- Emulator (sebelum perbaikan dari review), kecepatan GPS 0: 385 m tercatat 0,38 km. Berhenti 30 detik dengan posisi bergoyang 3 m: jeda otomatis menyala, jarak tetap. Ride percobaan dihapus.
 - Emulator: peta kosong menampilkan seluruh Indonesia, tegak dan mendatar. Tidak ada test otomatis untuk ini.
 
 ## 6. Keamanan
 Tidak ada izin, jaringan, komponen, atau log baru. Tidak ada lokasi di log.
 
 ## 7. Risiko
-- Di HP dengan GPS seperti ini, sekitar 10-15 detik pertama setelah **jeda otomatis** tidak masuk jarak.
-- Bergerak di bawah sekitar 5 km/jam dengan kecepatan 0 tetap dianggap diam.
-- Belum dicoba di HP asli yang GPS-nya bermasalah.
+Hanya di HP yang GPS-nya melaporkan kecepatan 0 saat bergerak:
+- Sekitar 10-15 detik pertama setelah **jeda otomatis** tidak masuk jarak.
+- Gerakan pelan tetap dianggap diam. Batasnya tergantung akurasi GPS: sekitar 5 km/jam pada 10 m atau lebih baik, 11 km/jam pada 20 m, 16 km/jam pada 30 m.
+- Jalur selama sinyal GPS hilang lebih dari 10 detik tidak masuk jarak, juga saat mengikuti rute.
+- GPS yang bergantian melaporkan 0 dan kecepatan benar hanya terkoreksi sebagian.
+
+Belum dicoba di HP asli yang GPS-nya bermasalah.
 
 ## 8. Cara menguji (untuk pemilik proyek)
 1. Rekam ride seperti biasa; jarak dan jeda otomatis harus sama seperti sebelumnya.

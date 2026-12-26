@@ -74,7 +74,7 @@ public object GpsConfig {
 
     /** Clearly: at least this far, and this many times the accuracy of the fix. */
     public const val ZERO_SPEED_MIN_MOVE_M: Double = 15.0
-    public const val ZERO_SPEED_ACCURACY_FACTOR: Double = 2.0
+    public const val ZERO_SPEED_ACCURACY_FACTOR: Double = 1.5
 
     /**
      * Following a route, a fix that comes back after at least this long without one is joined along the
