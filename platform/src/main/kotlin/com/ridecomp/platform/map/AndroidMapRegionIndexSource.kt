@@ -1,6 +1,5 @@
 package com.ridecomp.platform.map
 
-import android.content.Context
 import com.ridecomp.core.engine.map.MapBounds
 import com.ridecomp.core.engine.map.MapPackFile
 import com.ridecomp.core.engine.map.MapRegion
@@ -9,6 +8,7 @@ import com.ridecomp.core.source.DispatcherProvider
 import com.ridecomp.core.source.Logger
 import com.ridecomp.core.source.MapRegionIndexSource
 import java.io.IOException
+import java.io.InputStream
 import kotlinx.coroutines.withContext
 import org.json.JSONException
 import org.json.JSONObject
@@ -19,17 +19,16 @@ import org.json.JSONObject
  * Read once per process; a broken file gives an empty index (nothing offered) instead of a crash.
  */
 class AndroidMapRegionIndexSource(
-    private val context: Context,
+    private val openAsset: () -> InputStream,
     private val dispatchers: DispatcherProvider,
     private val logger: Logger,
-    private val asset: String,
 ) : MapRegionIndexSource {
     @Volatile
     private var cached: MapRegionIndex? = null
 
     override suspend fun load(): MapRegionIndex = cached ?: withContext(dispatchers.io) {
         val index = try {
-            parse(context.assets.open(asset).bufferedReader().use { it.readText() })
+            parse(openAsset().bufferedReader().use { it.readText() })
         } catch (error: IOException) {
             logger.warn(TAG, error) { "Map region index missing" }
             MapRegionIndex.EMPTY

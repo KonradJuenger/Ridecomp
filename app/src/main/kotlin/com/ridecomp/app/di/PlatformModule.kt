@@ -109,6 +109,7 @@ import com.ridecomp.platform.weather.OpenMeteoSource
 import java.io.File
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.Koin
+import org.koin.core.scope.Scope
 import org.koin.dsl.module
 
 /** Binds :core source interfaces to their :platform implementations (ARCH-03). */
@@ -147,15 +148,9 @@ val platformModule = module {
     single { AndroidPlacePackStore(androidContext(), get(), get()) }
     single<PlacePackRepository> { get<AndroidPlacePackStore>() }
     single<RoadTileSource> { AndroidRoadTileSource(get(), get(), get()) }
-    single<MapRegionIndexSource> {
-        AndroidMapRegionIndexSource(androidContext(), get(), get(), AndroidMapRegionIndexSource.MAPS_ASSET)
-    }
-    single<MapRegionIndexSource>(ELEVATION_INDEX) {
-        AndroidMapRegionIndexSource(androidContext(), get(), get(), AndroidMapRegionIndexSource.ELEVATION_ASSET)
-    }
-    single<MapRegionIndexSource>(PLACES_INDEX) {
-        AndroidMapRegionIndexSource(androidContext(), get(), get(), AndroidMapRegionIndexSource.PLACES_ASSET)
-    }
+    single<MapRegionIndexSource> { regionIndex(AndroidMapRegionIndexSource.MAPS_ASSET) }
+    single<MapRegionIndexSource>(ELEVATION_INDEX) { regionIndex(AndroidMapRegionIndexSource.ELEVATION_ASSET) }
+    single<MapRegionIndexSource>(PLACES_INDEX) { regionIndex(AndroidMapRegionIndexSource.PLACES_ASSET) }
     single<NetworkStatusSource> { AndroidNetworkStatusSource(androidContext()) }
     single<MapCacheSource> { AndroidMapCacheSource(androidContext(), get()) }
     single<SensorConnector> { AndroidSensorConnector(androidContext(), get(), get(), get()) }
@@ -216,3 +211,6 @@ class KoinRecordingDependencies(private val koin: Koin) : RecordingDependencies 
 
     override fun newSession(): RecordingSession = koin.get()
 }
+
+private fun Scope.regionIndex(asset: String) =
+    AndroidMapRegionIndexSource({ androidContext().assets.open(asset) }, get(), get())
