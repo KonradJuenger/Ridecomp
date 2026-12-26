@@ -60,13 +60,17 @@ internal object MapLabelStyle {
 
         lessImportant.reversed().forEach { tier -> maps.forEach { add(mapPlaces(it, tier, files, colors)) } }
         if (lessImportant.isNotEmpty()) {
-            files.indices.forEach { add(otherFilePlaces("$PLACES_PREFIX$it", lessImportant, colors)) }
+            files.forEachIndexed { index, file ->
+                add(otherFilePlaces("$PLACES_PREFIX$index", lessImportant, namedInstead(file, files), colors))
+            }
         }
         maps.forEach { add(roadNames(it, "minor", it.schema.minorRoads, roadZoom, colors)) }
         listOf(Tier.IMPORTANT, Tier.WORKSHOP).forEach { tier ->
             maps.forEach { add(mapPlaces(it, tier, files, colors)) }
         }
-        files.indices.forEach { add(importantFilePlaces("$PLACES_PREFIX$it", colors)) }
+        files.forEachIndexed { index, file ->
+            add(importantFilePlaces("$PLACES_PREFIX$index", namedInstead(file, files), colors))
+        }
     }
 
     /** Large roads and areas, so the name of the road being ridden can be read. */
@@ -127,23 +131,43 @@ internal object MapLabelStyle {
         paint = textPaint(colors.label, colors.labelHalo, HALO),
     )
 
-    private fun importantFilePlaces(source: String, colors: MapColors): String =
-        filePlaces(source, Tier.IMPORTANT, "[\"<=\",$RANK,${Tier.IMPORTANT.lastRank}]", colors)
+    /**
+     * The smaller files over a part of [file]: the box of a province reaches into its neighbours, so both hold the same
+     * places. MapLibre would hide the second name, but only after preparing it, which costs frames.
+     */
+    private fun namedInstead(file: PlaceSource, files: List<PlaceSource>): List<PlaceSource> =
+        files.sortedBy { it.areaDeg2 }.takeWhile { it !== file }.filter { it.overlaps(file) }
+
+    private val PlaceSource.areaDeg2: Double get() = (maxLon - minLon) * (maxLat - minLat)
+
+    private fun PlaceSource.overlaps(other: PlaceSource): Boolean = minLon < other.maxLon &&
+        other.minLon < maxLon &&
+        minLat < other.maxLat &&
+        other.minLat < maxLat
+
+    private fun importantFilePlaces(source: String, except: List<PlaceSource>, colors: MapColors): String =
+        filePlaces(source, Tier.IMPORTANT, listOf("[\"<=\",$RANK,${Tier.IMPORTANT.lastRank}]"), except, colors)
 
     /** All [tiers] in one layer; its filter adds the less important ones as the map zooms in. */
-    private fun otherFilePlaces(source: String, tiers: List<Tier>, colors: MapColors): String {
+    private fun otherFilePlaces(
+        source: String,
+        tiers: List<Tier>,
+        except: List<PlaceSource>,
+        colors: MapColors,
+    ): String {
         val first = tiers.first()
         val next = tiers.drop(1).joinToString("") { ",${it.minZoom},${it.lastRank}" }
         val shownRank = if (next.isEmpty()) "${first.lastRank}" else "[\"step\",[\"zoom\"],${first.lastRank}$next]"
         val isLessImportant = "[\">\",$RANK,${Tier.IMPORTANT.lastRank}]"
-        val filter = "[\"all\",$isLessImportant,[\"<=\",$RANK,$shownRank]]"
-        return filePlaces(source, Tier.OTHER, filter, colors, first.minZoom)
+        val filters = listOf(isLessImportant, "[\"<=\",$RANK,$shownRank]")
+        return filePlaces(source, Tier.OTHER, filters, except, colors, first.minZoom)
     }
 
     private fun filePlaces(
         source: String,
         tier: Tier,
-        filter: String,
+        filters: List<String>,
+        except: List<PlaceSource>,
         colors: MapColors,
         minZoom: Int = tier.minZoom,
     ): String = places(
@@ -151,7 +175,7 @@ internal object MapLabelStyle {
         source = source,
         sourceLayer = FILE_LAYER,
         minZoom = minZoom,
-        filter = filter,
+        filter = (filters + listOfNotNull(outside(except))).joinToString(",", "[\"all\",", "]"),
         kind = "[\"get\",\"kind\"]",
         colors = colors,
     )
