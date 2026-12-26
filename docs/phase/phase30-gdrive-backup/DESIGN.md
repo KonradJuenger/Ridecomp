@@ -100,7 +100,17 @@ Menghapus kunci dan status di HP dan menghentikan backup. File di Drive tetap ad
 | Proyek Google milik RideComp dihapus atau diblokir | Backup otomatis berhenti untuk semua pengguna dan mereka diberi tahu. File tetap terlihat di Drive, bisa diunduh lalu dibuka lewat "Restore dari file" | Tidak ada |
 | Gagal terus-menerus | Satu percobaan otomatis tiap app dibuka, supaya baterai dan kuota tidak terkuras | Ride baru sampai sebabnya diperbaiki |
 
-Kasus gagal di tabel ini masing-masing mendapat tes otomatis atau langkah uji di T30.4.
+Kasus di tabel ini dan di tabel duplikasi masing-masing mendapat tes otomatis atau langkah uji di T30.4.
+
+## Tidak boleh ada duplikasi
+| Yang bisa dobel | Pencegahan |
+|---|---|
+| Ride setelah restore | Restore mengganti semua data, tidak menggabungkan. Restore file yang sama dua kali memberi hasil yang sama |
+| Dua backup berjalan bersamaan (ride selesai, app dibuka, tombol ditekan) | Hanya satu yang berjalan. Permintaan lain menunggu, lalu dilewati bila tidak ada perubahan |
+| Backup tanpa perubahan | Isi dibandingkan dengan backup terakhir dari HP ini. Sama berarti tidak diunggah, juga untuk "Backup sekarang" |
+| File yang sama terunggah dua kali karena balasan Google hilang | ID file diminta dulu dari Drive dan disimpan sebelum mengunggah. Percobaan ulang memakai ID yang sama, jadi Drive menolak salinan kedua dan app menganggapnya sudah terkirim |
+| Folder "RideComp Backup" dobel | Folder dicari dulu dari tandanya, baru dibuat dengan cara ID yang sama. Dua HP yang membuatnya bersamaan: folder tertua dipakai, isi folder lain tetap terbaca di daftar |
+| Ride terunggah lagi ke Strava setelah restore | Status unggahan ikut di backup. Ride yang diunggah setelah backup dibuat dikirim dengan UUID yang sama; bila Strava menjawab duplikat, ride dihubungkan ke aktivitas yang sudah ada (perilaku sekarang) |
 
 ## Keamanan
 - Izin Google hanya `drive.file`: file yang dibuat atau dibuka lewat RideComp. Google menggolongkannya tidak sensitif.
@@ -136,6 +146,7 @@ Kasus gagal di tabel ini masing-masing mendapat tes otomatis atau langkah uji di
 4. Email akun bisa dibaca dengan izin `drive.file` saja.
 5. Peringatan apa yang dilihat pengguna karena app tidak ada di Play Store.
 6. File yang diunduh manual dari Drive bisa dibuka lewat "Restore dari file".
+7. ID file yang diminta di awal berlaku untuk unggahan yang bisa dilanjutkan, dan unggahan kedua dengan ID sama ditolak.
 
 ## Tugas
 - T30.0 Pembuktian di atas dan evaluasi komponen → **izin pemilik**.
