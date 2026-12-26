@@ -1,6 +1,6 @@
 ---
 Phase: phase27-advanced-maps
-Status: in-progress
+Status: done
 Depends on: T27.4, T27.6
 Related: D-129, D-258, D-271, D-272, D-273
 ---
@@ -73,7 +73,7 @@ Aturan dobel (sumber berbeda atau sesama Overture; OSM menang, lalu keyakinan te
 - `kind` sama, ≤ 60 m, nama pendek satu kata dan menjadi kata pertama nama panjang.
 - Dua tempat OSM tidak pernah digabung kecuali nama sama dan ≤ 40 m.
 
-- [ ] Tulis test (`python3 -m unittest scripts/places/test_places.py`), pastikan gagal:
+- [x] Tulis test (`python3 -m unittest scripts/places/test_places.py`), pastikan gagal:
 ```python
 assertTrue(same("KFC", "KFC Blok M", kind="food", m=50))
 assertTrue(same("Gereja Katolik Santo Bartolomeus", "Gereja Katolik St. Bartolomeus", kind="worship_christian", m=80))
@@ -87,10 +87,10 @@ assertIsNone(classify("osm", {"barrier": "gate"}, "Gerbang A"))
 assertEqual([], merge(osm=[], overture=[cafe(confidence=0.79)]))
 assertEqual(1, len(merge(osm=[], overture=[bike(confidence=0.65)])))
 ```
-- [ ] Implementasikan sampai lulus. Titik bangunan = rata-rata semua sudutnya. Nama dipotong di 60 karakter.
-- [ ] Tambahkan perintah `build [--only ID..]`, `index --release TAG`, `upload --release TAG` dengan gaya `scripts/maps/build-regions` (konfirmasi "yes", SHA-256, `pmtiles verify`). ID dan nama file berawalan `places-`.
-- [ ] Buat Jakarta dan Papua. Lulus bila: file < 5 MB, ada `bike` dan `repair` di Jakarta, 50 pasangan dobel acak dibaca dan paling banyak 2 salah.
-- [ ] Commit `feat(T27.7): pembuat file tempat per provinsi`.
+- [x] Implementasikan sampai lulus. Titik bangunan = rata-rata semua sudutnya. Nama dipotong di 60 karakter.
+- [x] Tambahkan perintah `build [--only ID..]`, `index --release TAG`, `upload --release TAG` dengan gaya `scripts/maps/build-regions` (konfirmasi "yes", SHA-256, `pmtiles verify`). ID dan nama file berawalan `places-`.
+- [x] Buat Jakarta dan Papua. Lulus bila: file < 5 MB, ada `bike` dan `repair` di Jakarta, 50 pasangan dobel acak dibaca dan paling banyak 2 salah.
+- [x] Commit `feat(T27.7): pembuat file tempat per provinsi`.
 
 ## Task 2 — Nama dan ikon di gaya peta
 **Hasil:**
@@ -107,21 +107,21 @@ Sumber nama: online `place`, `transportation_name`, `poi`; paket peta `places`, 
 penting 14, umum 15, lainnya 16.
 Tempat dari peta online dan paket peta memakai filter `["!", ["within", …]]` atas kotak semua `PlacePack`, supaya tidak dobel.
 
-- [ ] Tulis `MapLabelStyleTest`, pastikan gagal. JSON dibaca sebagai objek, lalu diperiksa:
+- [x] Tulis `MapLabelStyleTest`, pastikan gagal. JSON dibaca sebagai objek, lalu diperiksa:
   `labels = null` tanpa lapisan `text-field`; `OFF` hanya nama daerah; `LIGHT` memakai satu lapisan tempat penting per file, jalan besar, dan jalan kecil
   mulai zoom 16; `MEDIUM` dan `FULL` menambah satu lapisan per file untuk tempat umum dan lainnya; hanya jalan besar dan daerah yang di atas garis rute;
   tidak ada `symbol-sort-key`; filter `within` ada hanya bila `packs` tidak kosong; path dengan tanda kutip tetap JSON sah.
-- [ ] Tambahkan font Noto Sans (OFL 1.1) di `asset://fonts/{fontstack}/{range}.pbf`: rentang 0–255, 256–511, 7680–7935, 8192–8447. Rentang lain berupa file kosong supaya huruf asing tidak menahan label lain.
-- [ ] Implementasikan `MapLabelStyle` dan ikon sesuai [mockup](mockup.png), ditambah ikon kunci pas untuk `bike` dan `repair`; warna masuk `MapColors`, kontras teks ≥ 4,5:1 diuji di `ThemeContrastTest`.
-- [ ] Pasang di `RouteMap`, `RouteMapDetail`, `RoutePlannerMap`: panggil `LocalMapLabels` sekali saat dibuka, gaya dibuat setelah hasilnya ada. `RouteSnapshot` tetap `null`.
-- [ ] Cek di emulator dengan penyedia sementara (tidak di-commit) dan file Jakarta: nama beraksara Jawa dan Arab tidak menghilangkan nama lain; di Bogor saat online tempat tetap tampil.
-- [ ] Commit `feat(T27.7): nama daerah, jalan, dan tempat di peta`.
+- [x] Tambahkan font Noto Sans (OFL 1.1) di `asset://fonts/{fontstack}/{range}.pbf`: rentang 0–255, 256–511, 7680–7935, 8192–8447. Rentang lain berupa file kosong supaya huruf asing tidak menahan label lain.
+- [x] Implementasikan `MapLabelStyle` dan ikon sesuai [mockup](mockup.png), ditambah ikon kunci pas untuk `bike` dan `repair`; warna masuk `MapColors`, kontras teks ≥ 4,5:1 diuji di `ThemeContrastTest`.
+- [x] Pasang di `RouteMap`, `RouteMapDetail`, `RoutePlannerMap`: panggil `LocalMapLabels` sekali saat dibuka, gaya dibuat setelah hasilnya ada. `RouteSnapshot` tetap `null`.
+- [x] Cek di emulator dengan penyedia sementara (tidak di-commit) dan file Jakarta: nama beraksara Jawa dan Arab tidak menghilangkan nama lain; di Bogor saat online tempat tetap tampil.
+- [x] Commit `feat(T27.7): nama daerah, jalan, dan tempat di peta`.
 
 ## Task 3 — Ukur kelancaran (gerbang)
-- [ ] Build release, emulator RAM 3 GB, file Jakarta, geser peta di Blok M 60 detik, 3 kali untuk tiap tingkat. Catat frame tersendat (`dumpsys gfxinfo`) dan memori (`dumpsys meminfo`).
-- [ ] Gerbang untuk tingkat awal HP lemah (D-273): Mati dibanding peta tanpa nama, frame tersendat naik ≤ 2 poin persen dan memori naik ≤ 40 MB.
+- [x] Build release, emulator RAM 3 GB, file Jakarta, geser peta di Blok M 60 detik, 3 kali untuk tiap tingkat. Catat frame tersendat (`dumpsys gfxinfo`) dan memori (`dumpsys meminfo`).
+- [x] Gerbang untuk tingkat awal HP lemah (D-273): Mati dibanding peta tanpa nama, frame tersendat naik ≤ 2 poin persen dan memori naik ≤ 40 MB.
   Ringan, Sedang, dan Lengkap tetap diukur dan dilaporkan apa adanya.
-- [ ] Bila gagal: cari penyebabnya dengan pengukuran, perbaiki gaya peta, ukur lagi. Membatasi jumlah tempat tidak menolong di tingkat Ringan. Hasil ditulis di
+- [x] Bila gagal: cari penyebabnya dengan pengukuran, perbaiki gaya peta, ukur lagi. Membatasi jumlah tempat tidak menolong di tingkat Ringan. Hasil ditulis di
   `EVALUATION.md` dan dilaporkan ke pemilik sebelum Tugas 4.
 
 ## Task 4 — Tingkat otomatis dan pilihan pengguna
@@ -141,10 +141,10 @@ class SetMapDetailUseCase { suspend operator fun invoke(choice: MapDetailChoice)
 ```
 `RideSettings.mapDetail` default `AUTO`, kunci `SettingsKeys.MAP_DETAIL`. Tanpa migrasi DB.
 
-- [ ] Test, pastikan gagal: 2,8 GiB → 3 → `OFF`; `AUTO` + 3 GB + hemat baterai → `OFF`; `LIGHT` + 3 GB → `LIGHT`; pembulatan 3,7 GiB → 4, 5,5 GiB → 6, 7,4 GiB → 8 (semuanya `LIGHT`; `AUTO` saat hemat baterai → `OFF`); `FULL` + 3 GB + hemat baterai → `FULL`; nilai setelan tak dikenal → `AUTO`.
-- [ ] Implementasikan. `AndroidDeviceCapabilitySource` di `platform/.../device/DeviceSources.kt` memakai `ActivityManager.MemoryInfo.totalMem` dan `PowerManager.isPowerSaveMode`, dibaca sesaat tanpa listener.
-- [ ] Bagian Setelan di `OfflineMapsScreen` sesuai mockup. (Diganti Task 4b: halaman "Detail peta", D-275.) Teks saran: "HP ini: RAM %1$d GB. Cocok dengan %2$s. Kamu tetap bisa mencoba yang lain." Tingkat di atas saran: "Peta bisa tersendat di HP ini". Keterangan Ringan menyebut bengkel paling depan. Test ViewModel: saran tampil, pilihan tersimpan, `FULL` bisa dipilih di HP 3 GB.
-- [ ] `MainActivity` menyediakan `LocalMapLabels` dari `GetMapLabelsUseCase`. Commit `feat(T27.7): tingkat detail tempat sesuai HP`.
+- [x] Test, pastikan gagal: 2,8 GiB → 3 → `OFF`; `AUTO` + 3 GB + hemat baterai → `OFF`; `LIGHT` + 3 GB → `LIGHT`; pembulatan 3,7 GiB → 4, 5,5 GiB → 6, 7,4 GiB → 8 (semuanya `LIGHT`; `AUTO` saat hemat baterai → `OFF`); `FULL` + 3 GB + hemat baterai → `FULL`; nilai setelan tak dikenal → `AUTO`.
+- [x] Implementasikan. `AndroidDeviceCapabilitySource` di `platform/.../device/DeviceSources.kt` memakai `ActivityManager.MemoryInfo.totalMem` dan `PowerManager.isPowerSaveMode`, dibaca sesaat tanpa listener.
+- [x] Bagian Setelan di `OfflineMapsScreen` sesuai mockup. (Diganti Task 4b: halaman "Detail peta", D-275.) Teks saran: "HP ini: RAM %1$d GB. Cocok dengan %2$s. Kamu tetap bisa mencoba yang lain." Tingkat di atas saran: "Peta bisa tersendat di HP ini". Keterangan Ringan menyebut bengkel paling depan. Test ViewModel: saran tampil, pilihan tersimpan, `FULL` bisa dipilih di HP 3 GB.
+- [x] `MainActivity` menyediakan `LocalMapLabels` dari `GetMapLabelsUseCase`. Commit `feat(T27.7): tingkat detail tempat sesuai HP`.
 
 - [x] Task 4c: aplikasi menawarkan tingkat lebih ringan saat peta tersendat, dan peta yang terbuka langsung mengikuti pilihan (D-276). Ukurannya di EVALUATION, pengukuran keempat.
 
@@ -153,20 +153,20 @@ class SetMapDetailUseCase { suspend operator fun invoke(choice: MapDetailChoice)
 `interface PlacePackRepository : PackRepository { override fun observeAll(): Flow<List<PlacePack>> }`, `ObservePlaceRegionsUseCase`,
 `Province.places: MapRegionState?` (daftar kota yang sekarang bernama `places` menjadi `cities`), `Province.pair(maps, climbs, places)`.
 
-- [ ] Test, pastikan gagal: `MAP` dan `MAP_AND_CLIMBS` ikut membawa file tempat, `CLIMBS` tidak; provinsi dengan peta terpasang menawarkan file tempat saja di `nextDownload`; `MapLimitCheck` ikut menghitung file tempat, dan saat penuh unduhan gagal `TOTAL_LIMIT` tanpa menghapus peta; hapus provinsi menghapus ketiganya; indeks tempat kosong berperilaku seperti sekarang.
-- [ ] Implementasikan `AndroidPlacePackStore` menurut `AndroidElevationPackStore`: folder `files/places`, `adopt` hanya menerima `PmTilesHeader` sah, tidak ikut cadangan cloud. File yang headernya rusak tidak masuk `observeAll`. Hubungkan ke `AndroidMapPackDownloader`, `PlatformModule`, `UseCaseModule`, `AppModulesTest`.
-- [ ] Layar Peta: provinsi lama menampilkan tombol unduh dengan ukuran file tempatnya. Commit `feat(T27.7): file tempat ikut unduhan provinsi`.
+- [x] Test, pastikan gagal: `MAP` dan `MAP_AND_CLIMBS` ikut membawa file tempat, `CLIMBS` tidak; provinsi dengan peta terpasang menawarkan file tempat saja di `nextDownload`; `MapLimitCheck` ikut menghitung file tempat, dan saat penuh unduhan gagal `TOTAL_LIMIT` tanpa menghapus peta; hapus provinsi menghapus ketiganya; indeks tempat kosong berperilaku seperti sekarang.
+- [x] Implementasikan `AndroidPlacePackStore` menurut `AndroidElevationPackStore`: folder `files/places`, `adopt` hanya menerima `PmTilesHeader` sah, tidak ikut cadangan cloud. File yang headernya rusak tidak masuk `observeAll`. Hubungkan ke `AndroidMapPackDownloader`, `PlatformModule`, `UseCaseModule`, `AppModulesTest`.
+- [x] Layar Peta: provinsi lama menampilkan tombol unduh dengan ukuran file tempatnya. Commit `feat(T27.7): file tempat ikut unduhan provinsi`.
 
 ## Task 6 — Sumber, lisensi, dokumen
-- [ ] Tambahkan "Overture Maps Foundation" ke atribusi peta bila `packs` tidak kosong. Halaman Lisensi: Overture (CDLA-Permissive-2.0, Apache-2.0, CC0) dan Noto Sans (OFL 1.1).
-- [ ] Perbarui `core/12-FEATURE-SPECS.md` §7.2, teks panduan peta (en dan id), `core/09` bila ada resource baru, threat model di `core/11` untuk file tempat. Commit `docs(T27.7): sumber data dan lisensi`.
+- [x] Tambahkan "Overture Maps Foundation" ke atribusi peta bila `packs` tidak kosong. Halaman Lisensi: Overture (CDLA-Permissive-2.0, Apache-2.0, CC0) dan Noto Sans (OFL 1.1).
+- [x] Perbarui `core/12-FEATURE-SPECS.md` §7.2, teks panduan peta (en dan id), `core/09` bila ada resource baru, threat model di `core/11` untuk file tempat. Commit `docs(T27.7): sumber data dan lisensi`.
 
 ## Task 7 — 38 provinsi, uji akhir, laporan
 - [x] Buat 38 file. Laporkan ukuran total, yang terbesar, dan jumlah bengkel per provinsi ke pemilik. **Minta izin unggah.**
 - [x] Setelah diizinkan: `upload --release places-YYYY-MM`, unduh ulang dan cocokkan SHA-256, lalu `index`.
 - [x] Uji emulator (versi 0.12.0 ditiru, tidak dipasang): pasang dari versi 0.12.0 dengan peta Jakarta lalu unduh file tempat; online; mode pesawat; ride simulasi; ketiga tingkat; tema gelap dan terang; 320 dp dengan huruf 1,3×; file dirusak lewat `adb`; StrictMode dan LeakCanary bersih.
 - [x] Ulangi pengukuran Tugas 3 dengan file akhir. Bandingkan ukuran APK sebelum dan sesudah.
-- [ ] Hapus DuckDB, `pmtiles`, dan data mentah dari Mac. Tulis `REPORT.md`, `BUGS.md` bila ada temuan, perbarui STATUS dan MEMORY, minta diterima pemilik, baru merge ke `development`.
+- [x] Hapus DuckDB, `pmtiles`, dan data mentah dari Mac. Tulis `REPORT.md`, `BUGS.md` bila ada temuan, perbarui STATUS dan MEMORY, minta diterima pemilik, baru merge ke `development`.
 
 ## Tidak dikerjakan
 Kartu ajakan di Beranda tidak menawarkan file tempat ke pengguna lama. Mereka diberi tahu lewat catatan rilis dan tombol di layar Peta.

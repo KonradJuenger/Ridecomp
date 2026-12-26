@@ -1,6 +1,6 @@
 ---
 Phase: phase27-advanced-maps
-Status: in-progress
+Status: done
 Depends on: T27.4 (peta offline 38 provinsi), T27.6 (peta lebih jelas)
 Related: D-129, D-258, D-271, D-272, D-273, D-274, D-275, D-276, D-277
 ---
@@ -9,7 +9,7 @@ Related: D-129, D-258, D-271, D-272, D-273, D-274, D-275, D-276, D-277
 
 **Tanggal:** 2026-12-27
 **Branch:** `feature/T27.7-nama-tempat-peta`
-**Status:** Menunggu diterima pemilik
+**Status:** Pemilik mengizinkan merge setelah code review (2026-12-26). Laporan ini belum dibaca pemilik saat digabungkan.
 
 ## 1. Ringkasan
 Semua peta yang bisa digeser kini menampilkan nama daerah, jalan, dan tempat; gambar kecil di Riwayat tetap tanpa tulisan. Bengkel sepeda, tambal ban,
@@ -152,6 +152,13 @@ sama seperti paket peta.
   Unduhan diperiksa SHA-256, jadi ini hanya terjadi bila file rusak setelah tersimpan. Hapus dan unduh lagi provinsinya untuk memperbaiki.
 - Menunggu keputusan pemilik: ride 0,00 km bila GPS melaporkan kecepatan 0 (no. 6), dan peta semua ride tanpa ride terbuka di laut dekat Afrika (no. 11).
   Semua temuan ada di [BUGS.md](BUGS.md).
+
+### Review
+- Tiap bagian direview sendiri, lalu satu review atas seluruh branch (2026-12-27): tidak ada temuan berat atau penting, siap digabungkan.
+  Review kedua (`/code-review`) dilewati atas pilihan pemilik supaya lebih cepat.
+- Dicatat untuk nanti: peta yang sudah terbuka baru menampilkan nama setelah dibuka ulang bila unduhan selesai saat peta terbuka; kartu tawaran
+  yang hilang karena tema atau koneksi berganti baru muncul lagi setelah aplikasi dibuka ulang; empat perbaikan tampilan tidak punya test otomatis;
+  periksa ulang provinsi yang bertumpuk setiap kali MapLibre diperbarui; coba pembaruan dari 0.12.0 sekali sebelum rilis.
 
 ### Belum diverifikasi
 HP asli, HP 2-3 GB, pemakaian baterai nyata, pemasangan versi ini di atas 0.12.0 (keadaannya ditiru dengan menghapus file tempatnya), TalkBack, dan ke-38
