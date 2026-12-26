@@ -25,6 +25,9 @@ public class DistanceTracker(
 ) {
     private var anchor: LocationFix? = null
 
+    /** The way up to here is counted, or was not to be counted. */
+    private var settledMs: Long = Long.MIN_VALUE
+
     /** Normal time between fixes; only a clearly longer one is a stretch without GPS (T28.0). */
     internal var fixIntervalMs: Long = GpsConfig.INTERVAL_MS
 
@@ -62,6 +65,11 @@ public class DistanceTracker(
         tentativeM = 0.0
     }
 
+    /** The rider moved since [start] though the GPS said otherwise: the next fix adds what was not counted yet. */
+    public fun moveAnchorBack(start: LocationFix) {
+        if (start.timeMs >= settledMs) anchor = start
+    }
+
     private fun measure(fix: LocationFix, isCounting: Boolean): Double {
         val previous = anchor
         val segmentM = previous?.let { segment(it, fix) } ?: 0.0
@@ -70,6 +78,7 @@ public class DistanceTracker(
         val counted = segmentM.takeIf { previous != null && isCounting && isMovement(it, fix, isStanding) }
         val isAnchorMoving = previous == null || !isCounting || reportedSpeed != null || counted != null
         if (isAnchorMoving) anchor = fix
+        if (previous == null || !isCounting || counted != null) settledMs = fix.timeMs
         return counted ?: 0.0
     }
 

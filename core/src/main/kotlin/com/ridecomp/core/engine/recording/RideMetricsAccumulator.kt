@@ -8,6 +8,7 @@ import com.ridecomp.core.engine.geo.DistanceTracker
 import com.ridecomp.core.engine.geo.GeoMath
 import com.ridecomp.core.engine.geo.GpsFilter
 import com.ridecomp.core.engine.geo.GpsRejection
+import com.ridecomp.core.engine.geo.ZeroSpeedCheck
 import com.ridecomp.core.engine.metrics.ExponentialSmoother
 import com.ridecomp.core.model.LocationFix
 import kotlin.math.pow
@@ -46,6 +47,7 @@ public data class RecoveredTotals(
 public class RideMetricsAccumulator(alongRoute: AlongRoute? = null) {
     private val filter = GpsFilter()
     private val distance = DistanceTracker(alongRoute = alongRoute)
+    private val zeroSpeed = ZeroSpeedCheck()
     private val speedSmoother = ExponentialSmoother(GpsConfig.SPEED_EMA_ALPHA)
 
     /** Speed of the last fix that may count as a maximum, see [peakSpeedMps]. */
@@ -93,10 +95,16 @@ public class RideMetricsAccumulator(alongRoute: AlongRoute? = null) {
         maxSpeedMps = totals.maxSpeedMps
     }
 
-    /** Handles a raw fix; returns the rejection reason when it was dropped (to log, ERR-04). */
-    public fun onFix(fix: LocationFix, mode: CountingMode): GpsRejection? {
-        val rejection = filter.check(fix)
+    /**
+     * Handles a raw fix, counted by the [modeFor] its reported speed (null = none, or a wrong 0); returns the rejection
+     * reason when it was dropped (to log, ERR-04).
+     */
+    public fun onFix(rawFix: LocationFix, modeFor: (Double?) -> CountingMode): GpsRejection? {
+        val rejection = filter.check(rawFix)
         if (rejection == null) {
+            val fix = zeroSpeed.check(rawFix)
+            val mode = modeFor(fix.speedMps)
+            zeroSpeed.movingSince?.let(distance::moveAnchorBack)
             // With a wheel sensor GPS only moves its anchor; distance comes from the wheel.
             when (if (wheelSpeedMps != null) CountingMode.NONE else mode) {
                 CountingMode.COUNT -> distance.add(fix, isCounting = true)
