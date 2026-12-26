@@ -47,12 +47,13 @@ HP tanpa layanan Google: tombol diganti keterangan singkat, cara manual tetap bi
 ### Isi dan penyimpanan
 - Isi sama dengan backup manual: tanpa token Strava, kontak darurat, dan peta.
 - Folder "RideComp Backup" di Drive, terlihat oleh pengguna. Nama file memuat tanggal dan jam.
-- Lima backup terakhir **per HP**. HP kedua tidak menghapus backup HP pertama.
+- Lima backup terakhir **per HP**, ditambah satu dengan ride terbanyak bila belum termasuk. HP kedua tidak menghapus backup HP pertama.
 - Yang lama dihapus hanya setelah ukuran dan checksum file baru di Drive cocok.
 
 ### Kata sandi
 - Wajib untuk Google Drive. Minimal 10 karakter; yang gampang ditebak ditolak (karakter sama, urutan, daftar pendek kata sandi umum).
 - Layar mengingatkan agar tidak memakai kata sandi akun Google.
+- Setelah 30 hari, satu kali: "Masih ingat kata sandi backup?" Pengguna mengetiknya untuk memastikan, atau menggantinya. Bisa dilewati.
 - "Ganti kata sandi" berlaku untuk backup berikutnya dan langsung membuat backup baru. Layar memberi tahu bahwa backup lama tetap memakai kata sandi lama.
 
 ### Restore
@@ -74,6 +75,32 @@ Menghapus kunci dan status di HP dan menghentikan backup. File di Drive tetap ad
 | Folder atau file dihapus pengguna | Dibuat lagi tanpa pesan |
 | Kunci di HP tidak terbaca | Minta kata sandi lagi |
 | Ada ride yang belum aman lebih dari 7 hari | Kartu di Beranda, menggantikan kartu pengingat backup yang sekarang |
+
+## Kasus terbaik dan terburuk
+**Terbaik:** ride selesai, Wi-Fi ada, backup terkirim sebelum app ditutup. HP hilang, dan di HP baru semua ride kembali.
+
+| Kasus buruk | Yang terjadi | Data yang hilang |
+|---|---|---|
+| HP hilang sebelum ride terakhir terkirim | Tidak bisa dicegah. Jumlah ride yang belum aman selalu terlihat | Ride yang belum terkirim |
+| Kata sandi lupa, HP lama masih ada | Ganti kata sandi di HP lama, backup baru langsung dibuat | Tidak ada |
+| Kata sandi lupa, HP lama sudah tidak ada | Backup tidak bisa dibuka. Dicegah dengan catatan di awal dan satu kali cek ingatan setelah 30 hari | Semua |
+| Internet putus atau app dimatikan saat mengunggah | Unggahan dilanjutkan atau diulang. File setengah jadi tidak pernah dianggap backup | Tidak ada |
+| Data di HP rusak lalu ikut dicadangkan | Database diperiksa sebelum dikirim. Kalau rusak, tidak ada yang dikirim atau dihapus, dan pengguna diberi tahu | Tidak ada di Drive |
+| Banyak ride terhapus, lalu backup baru mendorong backup lama keluar | Backup dengan ride terbanyak tidak pernah dihapus otomatis, di luar lima yang terakhir | Tidak ada |
+| App dipasang ulang, isinya kosong | HP tanpa ride tidak mencadangkan. Backup lama ditawarkan dulu | Tidak ada |
+| Restore di HP yang sudah punya ride | Jumlah ride di HP dan di backup ditampilkan berdampingan. Peringatan lebih keras bila ride di HP lebih banyak. Salinan pengaman dibuat dulu | Tidak ada, selama salinan pengaman ada |
+| Restore terputus di tengah | Data lama tetap dipakai sampai yang baru lolos pemeriksaan | Tidak ada |
+| Backup dari app yang lebih baru | Ditolak dengan pesan untuk memperbarui RideComp | Tidak ada |
+| Drive penuh | Backup lama tidak dihapus untuk memberi tempat. Pengguna diberi tahu | Ride baru sampai Drive dikosongkan |
+| Penyimpanan HP penuh | Ruang diperiksa sebelum file sementara dibuat, file sementara selalu dihapus | Ride baru sampai ada ruang |
+| Akun Google hilang atau diblokir | Hubungkan akun lain, backup penuh dibuat lagi dari HP | Tidak ada selama HP masih ada |
+| Dua HP memakai satu akun | Setiap HP punya jatahnya sendiri. HP hasil restore dianggap HP baru | Tidak ada |
+| Jam HP salah | Urutan memakai waktu dari server Google | Tidak ada |
+| File diganti nama atau dipindah pengguna | Dikenali dari tanda di file, tidak dari nama | Tidak ada |
+| Proyek Google milik RideComp dihapus atau diblokir | Backup otomatis berhenti untuk semua pengguna dan mereka diberi tahu. File tetap terlihat di Drive, bisa diunduh lalu dibuka lewat "Restore dari file" | Tidak ada |
+| Gagal terus-menerus | Satu percobaan otomatis tiap app dibuka, supaya baterai dan kuota tidak terkuras | Ride baru sampai sebabnya diperbaiki |
+
+Kasus gagal di tabel ini masing-masing mendapat tes otomatis atau langkah uji di T30.4.
 
 ## Keamanan
 - Izin Google hanya `drive.file`: file yang dibuat atau dibuka lewat RideComp. Google menggolongkannya tidak sensitif.
@@ -108,6 +135,7 @@ Menghapus kunci dan status di HP dan menghentikan backup. File di Drive tetap ad
 3. Unggahan besar bisa dilanjutkan setelah terputus.
 4. Email akun bisa dibaca dengan izin `drive.file` saja.
 5. Peringatan apa yang dilihat pengguna karena app tidak ada di Play Store.
+6. File yang diunduh manual dari Drive bisa dibuka lewat "Restore dari file".
 
 ## Tugas
 - T30.0 Pembuktian di atas dan evaluasi komponen → **izin pemilik**.
