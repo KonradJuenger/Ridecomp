@@ -1,0 +1,120 @@
+---
+Phase: phase30-gdrive-backup
+Status: in-progress
+Depends on: -
+Related: D-15, D-79
+---
+
+# Rancangan — Fase 30: Backup otomatis ke Google Drive
+
+Gambar layar: [mockup.png](mockup.png), disetujui pemilik 2026-12-26 · Rencana fase: [PHASE-PLAN.md](PHASE-PLAN.md)
+
+## Tujuan
+Riwayat ride tidak hilang saat HP hilang, rusak, atau diganti, tanpa pengguna harus ingat membuat backup.
+
+**Berhasil bila:** setelah dihubungkan sekali, setiap ride baru sampai ke Drive tanpa tindakan pengguna, dan di HP baru semuanya
+kembali dengan akun Google dan kata sandi backup.
+
+**Tidak dikerjakan:** sinkronisasi dua HP, menggabungkan data saat restore, penyimpanan awan lain, backup peta offline, login RideComp.
+
+**Tidak boleh terjadi:** backup lama terhapus sebelum yang baru terbukti utuh; gagal tanpa diberi tahu; bekerja saat ride; data terkirim
+sebelum dikunci.
+
+## Cara yang dipertimbangkan
+| Cara | Untung | Rugi |
+|---|---|---|
+| **A. Hubungkan akun Google** (dipilih pemilik) | Sekali ketuk, beberapa versi, restore dari daftar | Komponen Google baru, app didaftarkan di Google, tidak jalan di HP tanpa layanan Google |
+| B. Pilih satu file di Drive | Tanpa komponen baru | Satu versi, bisa gagal diam-diam, restore harus mencari file |
+| C. Backup bawaan Android | Tanpa kode | Kuota kecil, tanpa status, sengaja dimatikan (D-15) |
+
+Backup manual ke file tetap ada.
+
+## Perilaku
+### Menghubungkan
+1. Setelan → Backup & restore → "Hubungkan Google Drive". Layar pilih akun milik Google muncul.
+2. Bila akun itu sudah berisi backup RideComp, tawarkan "Ambil backup" atau "Mulai backup baru".
+3. Buat kata sandi, ketik ulang, nyalakan "Sudah saya catat". Backup pertama langsung berjalan.
+
+HP tanpa layanan Google: tombol diganti keterangan singkat, cara manual tetap bisa.
+
+### Kapan backup berjalan
+- Setelah ride disimpan dan saat app dibuka, hanya bila ada perubahan sejak backup terakhir (ride baru, diubah, atau dihapus) dan ada minimal satu ride.
+- Hanya saat app hidup, tanpa jadwal di belakang layar (BAT-05). Terputus berarti dicoba lagi saat app dibuka.
+- Tidak pernah saat ride. Ride yang dimulai saat mengunggah menghentikan unggahan.
+- Bawaan lewat Wi-Fi. "Pakai data seluler" mati sejak awal.
+- "Backup sekarang" memakai aturan jaringan yang sama, dan bertanya dulu bila hanya ada data seluler.
+
+### Isi dan penyimpanan
+- Isi sama dengan backup manual: tanpa token Strava, kontak darurat, dan peta.
+- Folder "RideComp Backup" di Drive, terlihat oleh pengguna. Nama file memuat tanggal dan jam.
+- Lima backup terakhir **per HP**. HP kedua tidak menghapus backup HP pertama.
+- Yang lama dihapus hanya setelah ukuran dan checksum file baru di Drive cocok.
+
+### Kata sandi
+- Wajib untuk Google Drive. Minimal 10 karakter; yang gampang ditebak ditolak (karakter sama, urutan, daftar pendek kata sandi umum).
+- Layar mengingatkan agar tidak memakai kata sandi akun Google.
+- "Ganti kata sandi" berlaku untuk backup berikutnya dan langsung membuat backup baru. Layar memberi tahu bahwa backup lama tetap memakai kata sandi lama.
+
+### Restore
+- Dari Setelan, atau "Sudah punya backup?" saat app pertama kali dibuka.
+- Hubungkan akun → daftar (tanggal, jumlah ride, ukuran, nama HP) → kata sandi → ringkasan → konfirmasi dua langkah yang sudah ada.
+- File diunduh utuh dan diperiksa dulu. Gagal di langkah mana pun berarti data di HP tidak berubah.
+
+### Memutuskan
+Menghapus kunci dan status di HP dan menghentikan backup. File di Drive tetap ada; layar memberi tahu cara menghapusnya.
+
+## Status dan kegagalan
+| Keadaan | Yang dilihat pengguna |
+|---|---|
+| Berhasil | "Semua ride sudah aman", waktu, jumlah ride, ukuran, akun |
+| Menunggu | "Menunggu Wi-Fi" |
+| Internet terganggu | "Dicoba lagi saat app dibuka" |
+| Drive penuh | Alasan, jumlah ride yang belum aman, "Coba lagi" |
+| Izin dicabut | "Hubungkan lagi" |
+| Folder atau file dihapus pengguna | Dibuat lagi tanpa pesan |
+| Kunci di HP tidak terbaca | Minta kata sandi lagi |
+| Ada ride yang belum aman lebih dari 7 hari | Kartu di Beranda, menggantikan kartu pengingat backup yang sekarang |
+
+## Keamanan
+- Izin Google hanya `drive.file`: file yang dibuat atau dibuka lewat RideComp. Google menggolongkannya tidak sensitif.
+- File dikunci di HP dengan enkripsi backup yang sudah ada (AES-256-GCM, PBKDF2 600.000 putaran) sebelum diunggah. Format file tidak berubah.
+- **Pengecualian SEC-BK-02, disetujui pemilik 2026-12-26:** kunci backup disimpan di HP. Yang disimpan adalah kunci turunan dan salt-nya, bukan kata sandinya,
+  dienkripsi dengan Android Keystore di `noBackupFilesDir`. Salt dipakai ulang selama kata sandi sama; awalan nonce tetap acak untuk setiap file.
+- Token akses Google hanya di memori, tidak di-log. Tidak ada refresh token atau client secret di app.
+- Domain baru: `www.googleapis.com`. HTTPS, batas waktu, balasan dibatasi dan divalidasi, unduhan dibatasi ukuran.
+- Nama file, email, dan kode kesalahan dari Google tidak masuk log rilis.
+- Google melihat bahwa RideComp dipakai, waktu, ukuran, dan keterangan file (jumlah ride, nama HP). Isi ride tidak terbaca.
+- `PRIVACY.md`, daftar domain, dan threat model diperbarui.
+
+## Komponen baru (SUP-07, belum disetujui)
+| Hal | Isi |
+|---|---|
+| Nama | `com.google.android.gms:play-services-auth` 22.0.0 (Agustus 2026), dari repo Google |
+| Untuk | Layar pilih akun dan token. Perintah Drive memakai `HttpsURLConnection` seperti Strava, tanpa pustaka Drive |
+| Tanpa komponen ini | Tidak bisa: Google tidak lagi mendukung login lewat browser dengan skema URI sendiri di Android |
+| Lisensi | Android SDK License, bukan open source |
+| Tambahan di manifest | `SignInHubActivity` (tertutup) dan `RevocationBoundService` (terbuka, dijaga izin milik Google). Keduanya untuk cara login lama; dicoba dibuang |
+| Belum diperiksa | CVE, tambahan ukuran APK, manifest gabungan, perilaku di HP tanpa layanan Google |
+
+## Yang disiapkan pemilik
+1. Membuat proyek di Google Cloud dengan akun pemilik, dipandu langkah demi langkah.
+2. Mendaftarkan sidik jari app rilis dan app uji.
+3. Status persetujuan "In production". Status "Testing" membuat izin hangus setelah 7 hari.
+4. Akun Google untuk uji di emulator.
+
+## Dibuktikan dulu sebelum fitur ditulis (T30.0)
+1. Token didapat lagi tanpa layar setelah app dibuka ulang.
+2. Backup lama tetap terlihat setelah app dipasang ulang, di HP lain, dan setelah izin dicabut lalu diberikan lagi. Kalau tidak, restore di HP baru gagal dan rancangan ini harus diubah.
+3. Unggahan besar bisa dilanjutkan setelah terputus.
+4. Email akun bisa dibaca dengan izin `drive.file` saja.
+5. Peringatan apa yang dilihat pengguna karena app tidak ada di Play Store.
+
+## Tugas
+- T30.0 Pembuktian di atas dan evaluasi komponen → **izin pemilik**.
+- T30.1 Hubungkan akun, kata sandi, dan penyimpanan kunci.
+- T30.2 Backup otomatis, status, kegagalan, dan kartu Beranda.
+- T30.3 Restore dari Setelan dan saat app pertama kali dibuka.
+- T30.4 Dokumen privasi, panduan, dan uji menyeluruh.
+
+## Diserahkan ke pembuat
+Pembagian kelas, format status di `settings`, ukuran potongan unggahan, dan isi daftar kata sandi umum.

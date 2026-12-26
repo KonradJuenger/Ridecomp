@@ -9,11 +9,14 @@ Status & checklist: [STATUS.md](STATUS.md) · Indeks: [../../MEMORY.md](../../ME
 
 **Catatan fase:** Dependency baru (Google Drive API / Credential Manager untuk sign-in) wajib evaluasi SUP-07 + persetujuan pemilik (DEP-02). File tetap dienkripsi sebelum diunggah (pola sama backup lokal Fase 2) — Google Drive hanya jadi lokasi penyimpanan, bukan penerima data mentah.
 
+**Rancangan:** [DESIGN.md](DESIGN.md)
+
 ## Daftar task (draf awal, disempurnakan saat fase dimulai)
 - [ ] T30.0 Evaluasi dependency Google Drive API/Sign-In (tabel SUP-07) → persetujuan pemilik.
 - [ ] T30.1 Hubungkan akun Google Drive pengguna (OAuth/Credential Manager).
 - [ ] T30.2 Jadwalkan backup terenkripsi otomatis ke folder app-specific Drive pengguna (pola enkripsi sama Fase 2).
 - [ ] T30.3 Restore dari backup Google Drive.
+- [ ] T30.4 Dokumen privasi, panduan, dan uji menyeluruh.
 
 ## DoD
 Backup terenkripsi berjalan otomatis terjadwal ke Google Drive pengguna sendiri; restore dari backup tersebut berhasil memulihkan data ride.
