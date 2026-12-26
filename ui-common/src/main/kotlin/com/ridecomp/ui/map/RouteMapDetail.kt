@@ -380,6 +380,8 @@ private const val DETAIL_PADDING_PX = 64
 private const val TILTED_PADDING_FACTOR = 2
 private const val SHORT_PADDING_PX = 24
 private const val MID_LEVEL = 0.5f
+private const val COUNTRY_MIN_ZOOM = 1.0
+private val INDONESIA_CORNERS = listOf(MapPoint(-11.0, 95.0), MapPoint(6.0, 141.0))
 
 private fun tiltDeg(isTilted: Boolean): Double = if (isTilted) TILT_3D_DEG else 0.0
 
@@ -392,15 +394,17 @@ private fun MapLibreMap.configureForDetail() {
         isLogoEnabled = false
         isAttributionEnabled = false
     }
-    setMinZoomPreference(OfflineMapZoom.MIN)
     setMaxZoomPreference(OfflineMapZoom.MAX)
 }
 
 private class FitInsets(val rightPx: Int, val bottomPx: Int, val isShort: Boolean)
 
 private fun MapLibreMap.fitTo(route: List<MapPoint>, tilt: Double, insets: FitInsets, animate: Boolean) {
-    if (route.size < 2) return
-    val bounds = LatLngBounds.Builder().includes(route.map { it.toLatLng() }).build()
+    // Nothing to show yet: the whole country, which needs a smaller scale than a ride.
+    val isEmpty = route.size < 2
+    setMinZoomPreference(if (isEmpty) COUNTRY_MIN_ZOOM else OfflineMapZoom.MIN)
+    val shown = if (isEmpty) INDONESIA_CORNERS else route
+    val bounds = LatLngBounds.Builder().includes(shown.map { it.toLatLng() }).build()
     // Tilted, the far end shrinks and the near end grows: leave more room so the line is not cut at the edges.
     // A short (landscape) map has no room for big margins.
     val pad = when {
