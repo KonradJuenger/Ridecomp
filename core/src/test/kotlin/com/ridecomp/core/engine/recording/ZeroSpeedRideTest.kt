@@ -95,6 +95,17 @@ class ZeroSpeedRideTest {
     }
 
     @Test
+    fun `a GPS that reported a real speed keeps its zeros`() {
+        val sim = startedRide()
+        sim.ride(60, kmh = 20.0)
+        val before = sim.live().distanceM
+
+        val after = sim.rideZeroSpeed(600, kmh = 0.0, accuracyM = 15.0) { 24 * sin(it * 2 * PI / 60) }.distanceM
+
+        assertEquals(before, after, 0.01)
+    }
+
+    @Test
     fun `after a pause the way counts from the resume, walked or not`() {
         listOf(20.0, 0.0).forEach { pausedKmh ->
             val sim = startedRide()

@@ -10,13 +10,15 @@ import kotlin.math.max
  * come from the positions, as on a phone that reports no speed.
  *
  * Moving means: over [GpsConfig.ZERO_SPEED_WINDOW_MS] the position went clearly away, and did so in both halves of
- * that time. A position that wanders, jumps or spikes around a standing rider does not.
+ * that time. A position that wanders, jumps or spikes around a standing rider does not. Once a receiver reported a
+ * real speed, its zeros are trusted for the rest of the ride.
  *
  * Stateful, holds only the fixes of that window. Confine to one coroutine (CONC-01).
  */
 internal class ZeroSpeedCheck {
     private val zeros = ArrayDeque<LocationFix>()
     private var isWrong = false
+    private var hasRealSpeed = false
 
     /** Where the movement began, only with the fix that revealed it. */
     var movingSince: LocationFix? = null
@@ -25,7 +27,8 @@ internal class ZeroSpeedCheck {
     /** [fix], without its speed when that is a wrong 0. */
     fun check(fix: LocationFix): LocationFix {
         val wasWrong = isWrong
-        isWrong = fix.speedMps == 0.0 && isMoving(fix)
+        if (fix.speedMps != null && fix.speedMps > 0) hasRealSpeed = true
+        isWrong = fix.speedMps == 0.0 && !hasRealSpeed && isMoving(fix)
         movingSince = if (isWrong && !wasWrong) zeros.first() else null
         // After a real speed or a stop only later movement counts.
         if (fix.speedMps != 0.0 || (wasWrong && !isWrong)) zeros.clear()
