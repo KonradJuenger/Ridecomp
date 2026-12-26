@@ -51,7 +51,7 @@ enum class TopBarIcon(@param:DrawableRes val iconRes: Int) {
     CLOSE(R.drawable.ic_close),
 }
 
-/** TopBarBack (13-UI-SCREENS §2): square back button on `surface` + title (and optional subtitle). */
+/** TopBarBack (13-UI-SCREENS §2): square back button on `surface` + title (optional subtitle), [note] at the end. */
 @Composable
 fun TopBarBack(
     title: String,
@@ -60,6 +60,7 @@ fun TopBarBack(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     icon: TopBarIcon = TopBarIcon.BACK,
+    note: String? = null,
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -72,7 +73,7 @@ fun TopBarBack(
             onClick = onBack,
             tint = RideCompTheme.colors.textPrimary,
         )
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(TITLE_TO_NOTE)) {
             Text(
                 text = title,
                 style = RideCompTheme.typography.title,
@@ -87,8 +88,19 @@ fun TopBarBack(
                 )
             }
         }
+        if (note != null) {
+            Text(
+                text = note,
+                style = RideCompTheme.typography.caption,
+                color = RideCompTheme.colors.textSecondary,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+        }
     }
 }
+
+/** Room for the title of a [TopBarBack] for each part its note gets. */
+private const val TITLE_TO_NOTE = 1.5f
 
 /** One destination of [RideCompBottomNav]. */
 @Immutable

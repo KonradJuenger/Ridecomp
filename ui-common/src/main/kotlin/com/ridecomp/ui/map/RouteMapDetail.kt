@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -84,29 +85,52 @@ fun RouteMapDetailScreen(
     modifier: Modifier = Modifier,
     speedsMps: ImmutableList<Double> = persistentListOf(),
 ) {
+    MapPage(title, persistentListOf(), mapSource.hasTiles || regionPaths.isNotEmpty(), onBack, modifier) {
+        DetailMap(DetailLines(route, speedsMps), mapSource, regionPaths, title, Modifier.matchParentSize())
+    }
+}
+
+/** An interactive [map] with [notes] on it; a landscape map is too short for them: there they go beside the title. */
+@Composable
+internal fun MapPage(
+    title: String,
+    notes: ImmutableList<String>,
+    hasMap: Boolean,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    map: @Composable BoxScope.() -> Unit,
+) {
+    val shown = if (hasMap) notes else notes + stringResource(R.string.map_detail_no_tiles)
+    val isLandscape = isLandscape()
     ScreenScaffold(
         modifier = modifier,
         title = title,
         onBack = onBack,
         backLabel = stringResource(R.string.map_detail_back),
+        note = shown.takeIf { isLandscape && it.isNotEmpty() }?.joinToString("\n"),
     ) {
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            DetailMap(DetailLines(route, speedsMps), mapSource, regionPaths, title, Modifier.matchParentSize())
-            if (!mapSource.hasTiles && regionPaths.isEmpty()) {
-                MapNote(stringResource(R.string.map_detail_no_tiles), Modifier.align(Alignment.TopCenter))
+            map()
+            if (!isLandscape) {
+                Column(Modifier.align(Alignment.TopCenter), horizontalAlignment = Alignment.CenterHorizontally) {
+                    shown.forEach { MapNote(it) }
+                }
             }
         }
     }
 }
 
+@Composable
+private fun isLandscape(): Boolean = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+
 /** A line of text on top of the map. */
 @Composable
-internal fun MapNote(text: String, modifier: Modifier = Modifier) {
+private fun MapNote(text: String) {
     Text(
         text = text,
         style = RideCompTheme.typography.bodyStrong,
         color = RideCompTheme.colors.textSecondary,
-        modifier = modifier
+        modifier = Modifier
             .padding(RideCompDimens.spacingM)
             .clip(RoundedCornerShape(RideCompDimens.cornerRadiusSmall))
             .background(RideCompTheme.colors.surface)
@@ -166,7 +190,7 @@ private fun PreparedDetailMap(
     val lastFit = remember { LastFit() }
     var isTilted by rememberSaveable { mutableStateOf(false) }
     // Landscape is short: the buttons sit in a row along the bottom instead of a column at the right.
-    val isCompact = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val isCompact = isLandscape()
     val controlsPx =
         with(density) { (RideCompDimens.touchTargetMin + RideCompDimens.spacingM * 2).roundToPx() }
     // The camera keeps clear of the buttons, so the line is never hidden under them.
