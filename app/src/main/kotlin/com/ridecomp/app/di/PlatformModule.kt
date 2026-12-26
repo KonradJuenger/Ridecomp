@@ -16,6 +16,7 @@ import com.ridecomp.core.model.StravaSetup
 import com.ridecomp.core.repository.ActivityRepository
 import com.ridecomp.core.repository.ElevationPackRepository
 import com.ridecomp.core.repository.OfflineMapRepository
+import com.ridecomp.core.repository.PlacePackRepository
 import com.ridecomp.core.repository.ProfileRepository
 import com.ridecomp.core.repository.RouteRepository
 import com.ridecomp.core.repository.SettingsRepository
@@ -24,6 +25,7 @@ import com.ridecomp.core.source.AppLanguageStore
 import com.ridecomp.core.source.AppRestarter
 import com.ridecomp.core.source.BatteryLevelSource
 import com.ridecomp.core.source.Clock
+import com.ridecomp.core.source.DeviceCapabilitySource
 import com.ridecomp.core.source.DispatcherProvider
 import com.ridecomp.core.source.GpxDocumentSource
 import com.ridecomp.core.source.IdGenerator
@@ -72,6 +74,7 @@ import com.ridecomp.platform.crash.CrashLogConfig
 import com.ridecomp.platform.crash.CrashLogStore
 import com.ridecomp.platform.device.AlertPlayer
 import com.ridecomp.platform.device.AndroidBatteryLevelSource
+import com.ridecomp.platform.device.AndroidDeviceCapabilitySource
 import com.ridecomp.platform.device.AndroidRideNameProvider
 import com.ridecomp.platform.device.UuidIdGenerator
 import com.ridecomp.platform.locale.AndroidAppLanguageStore
@@ -82,6 +85,7 @@ import com.ridecomp.platform.map.AndroidMapPackDownloader
 import com.ridecomp.platform.map.AndroidMapRegionIndexSource
 import com.ridecomp.platform.map.AndroidNetworkStatusSource
 import com.ridecomp.platform.map.AndroidOfflineMapStore
+import com.ridecomp.platform.map.AndroidPlacePackStore
 import com.ridecomp.platform.map.AndroidRoadTileSource
 import com.ridecomp.platform.reminder.AlarmManagerTrainingReminderScheduler
 import com.ridecomp.platform.reminder.ComponentServiceCheck
@@ -105,6 +109,7 @@ import com.ridecomp.platform.weather.OpenMeteoSource
 import java.io.File
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.Koin
+import org.koin.core.scope.Scope
 import org.koin.dsl.module
 
 /** Binds :core source interfaces to their :platform implementations (ARCH-03). */
@@ -119,6 +124,7 @@ val platformModule = module {
     single<LocationSource> { AndroidLocationSource(androidContext(), get()) }
     single<PressureSource> { AndroidPressureSource(androidContext(), get()) }
     single<BatteryLevelSource> { AndroidBatteryLevelSource(androidContext()) }
+    single<DeviceCapabilitySource> { AndroidDeviceCapabilitySource(androidContext()) }
     single<IdGenerator> { UuidIdGenerator() }
     single<StravaAccountStore> { AndroidStravaAccountStore(androidContext(), get(), get()) }
     single<AppLanguageStore> { AndroidAppLanguageStore(androidContext()) }
@@ -135,17 +141,16 @@ val platformModule = module {
     single { TrainerControl() }
     single { AndroidOfflineMapStore(androidContext(), get(), get()) }
     single<OfflineMapRepository> { get<AndroidOfflineMapStore>() }
-    single<MapPackDownloader> { AndroidMapPackDownloader(get(), get(), get(), get(), get()) }
+    single<MapPackDownloader> { AndroidMapPackDownloader(get(), get(), get(), get(), get(), get()) }
     single { AndroidElevationPackStore(androidContext(), get(), get()) }
     single<ElevationPackRepository> { get<AndroidElevationPackStore>() }
     single<TerrainSource> { get<AndroidElevationPackStore>() }
+    single { AndroidPlacePackStore(androidContext(), get(), get()) }
+    single<PlacePackRepository> { get<AndroidPlacePackStore>() }
     single<RoadTileSource> { AndroidRoadTileSource(get(), get(), get()) }
-    single<MapRegionIndexSource> {
-        AndroidMapRegionIndexSource(androidContext(), get(), get(), AndroidMapRegionIndexSource.MAPS_ASSET)
-    }
-    single<MapRegionIndexSource>(ELEVATION_INDEX) {
-        AndroidMapRegionIndexSource(androidContext(), get(), get(), AndroidMapRegionIndexSource.ELEVATION_ASSET)
-    }
+    single<MapRegionIndexSource> { regionIndex(AndroidMapRegionIndexSource.MAPS_ASSET) }
+    single<MapRegionIndexSource>(ELEVATION_INDEX) { regionIndex(AndroidMapRegionIndexSource.ELEVATION_ASSET) }
+    single<MapRegionIndexSource>(PLACES_INDEX) { regionIndex(AndroidMapRegionIndexSource.PLACES_ASSET) }
     single<NetworkStatusSource> { AndroidNetworkStatusSource(androidContext()) }
     single<MapCacheSource> { AndroidMapCacheSource(androidContext(), get()) }
     single<SensorConnector> { AndroidSensorConnector(androidContext(), get(), get(), get()) }
@@ -206,3 +211,6 @@ class KoinRecordingDependencies(private val koin: Koin) : RecordingDependencies 
 
     override fun newSession(): RecordingSession = koin.get()
 }
+
+private fun Scope.regionIndex(asset: String) =
+    AndroidMapRegionIndexSource({ androidContext().assets.open(asset) }, get(), get())

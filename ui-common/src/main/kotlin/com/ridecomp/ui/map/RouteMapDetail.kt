@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,7 +24,6 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -46,7 +46,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.ridecomp.ui.R
-import com.ridecomp.ui.component.MapAttribution
 import com.ridecomp.ui.component.ScreenScaffold
 import com.ridecomp.ui.preview.RideCompPreview
 import com.ridecomp.ui.preview.ThemePreviews
@@ -60,7 +59,6 @@ import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
-import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
@@ -87,29 +85,52 @@ fun RouteMapDetailScreen(
     modifier: Modifier = Modifier,
     speedsMps: ImmutableList<Double> = persistentListOf(),
 ) {
+    MapPage(title, persistentListOf(), mapSource.hasTiles || regionPaths.isNotEmpty(), onBack, modifier) {
+        DetailMap(DetailLines(route, speedsMps), mapSource, regionPaths, title, Modifier.matchParentSize())
+    }
+}
+
+/** An interactive [map] with [notes] on it; a landscape map is too short for them: there they go beside the title. */
+@Composable
+internal fun MapPage(
+    title: String,
+    notes: ImmutableList<String>,
+    hasMap: Boolean,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    map: @Composable BoxScope.() -> Unit,
+) {
+    val shown = if (hasMap) notes else notes + stringResource(R.string.map_detail_no_tiles)
+    val isLandscape = isLandscape()
     ScreenScaffold(
         modifier = modifier,
         title = title,
         onBack = onBack,
         backLabel = stringResource(R.string.map_detail_back),
+        note = shown.takeIf { isLandscape && it.isNotEmpty() }?.joinToString("\n"),
     ) {
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            DetailMap(DetailLines(route, speedsMps), mapSource, regionPaths, title, Modifier.matchParentSize())
-            if (!mapSource.hasTiles && regionPaths.isEmpty()) {
-                MapNote(stringResource(R.string.map_detail_no_tiles), Modifier.align(Alignment.TopCenter))
+            map()
+            if (!isLandscape) {
+                Column(Modifier.align(Alignment.TopCenter), horizontalAlignment = Alignment.CenterHorizontally) {
+                    shown.forEach { MapNote(it) }
+                }
             }
         }
     }
 }
 
+@Composable
+private fun isLandscape(): Boolean = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+
 /** A line of text on top of the map. */
 @Composable
-internal fun MapNote(text: String, modifier: Modifier = Modifier) {
+private fun MapNote(text: String) {
     Text(
         text = text,
         style = RideCompTheme.typography.bodyStrong,
         color = RideCompTheme.colors.textSecondary,
-        modifier = modifier
+        modifier = Modifier
             .padding(RideCompDimens.spacingM)
             .clip(RoundedCornerShape(RideCompDimens.cornerRadiusSmall))
             .background(RideCompTheme.colors.surface)
@@ -135,12 +156,7 @@ internal fun DetailMap(
     modifier: Modifier,
 ) {
     // Same preparation as RouteMap: MapLibre loads off the main thread, then the whole map replaces the box.
-    val context = LocalContext.current
-    val io = LocalMapIoContext.current
-    val options by produceState<MapLibreMapOptions?>(null, context, io) {
-        value = MapEngine.prepareView(context, io)
-    }
-    val ready = options
+    val ready = rememberPreparedMap()
     if (ready == null) {
         Box(modifier = modifier.semantics { contentDescription = description })
         return
@@ -151,7 +167,7 @@ internal fun DetailMap(
 @Composable
 @Suppress("LongMethod", "LongParameterList") // One MapView with its lifecycle, effects and overlay controls.
 private fun PreparedDetailMap(
-    options: MapLibreMapOptions,
+    prepared: PreparedMap,
     lines: DetailLines,
     mapSource: MapSource,
     regionPaths: ImmutableList<String>,
@@ -161,26 +177,29 @@ private fun PreparedDetailMap(
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val colors = RideCompTheme.colors
-    val styleJson = remember(mapSource, regionPaths, colors) {
-        OfflineMapStyle.json(mapSource.isOnline, mapSource.isCached, regionPaths, colors, isDetail = true)
+    val density = LocalDensity.current
+    val labels = prepared.labels
+    val styleJson = remember(mapSource, regionPaths, colors, labels) {
+        OfflineMapStyle.json(mapSource.isOnline, mapSource.isCached, regionPaths, colors, isDetail = true, labels)
     }
     val route = lines.route
     val stops = remember(route, lines.speedsMps) { SpeedGradient.stops(route, lines.speedsMps) }
     val io = LocalMapIoContext.current
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
     var style by remember { mutableStateOf<Style?>(null) }
+    val lastFit = remember { LastFit() }
     var isTilted by rememberSaveable { mutableStateOf(false) }
     // Landscape is short: the buttons sit in a row along the bottom instead of a column at the right.
-    val isCompact = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val isCompact = isLandscape()
     val controlsPx =
-        with(LocalDensity.current) { (RideCompDimens.touchTargetMin + RideCompDimens.spacingM * 2).roundToPx() }
+        with(density) { (RideCompDimens.touchTargetMin + RideCompDimens.spacingM * 2).roundToPx() }
     // The camera keeps clear of the buttons, so the line is never hidden under them.
     val insets = FitInsets(
         rightPx = if (isCompact) 0 else controlsPx,
         bottomPx = if (isCompact) controlsPx else 0,
         isShort = isCompact,
     )
-    val mapView = remember { MapView(context, options).apply { onCreate(null) } }
+    val mapView = remember { MapView(context, prepared.options).apply { onCreate(null) } }
     // The MapView follows the screen lifecycle and is destroyed with the composable (09 §1).
     DisposableEffect(lifecycle, mapView) {
         val observer = mapView.lifecycleObserver()
@@ -200,8 +219,9 @@ private fun PreparedDetailMap(
         val loaded = map ?: return@LaunchedEffect
         MapLibre.setConnected(mapSource.isOnline)
         style = null
-        loaded.setStyle(Style.Builder().fromJson(styleJson)) { style = it }
+        loaded.setStyle(mapStyle(styleJson, labels, colors.map, density, io)) { style = it }
     }
+    WatchMapMotion(mapView, map, style, labels?.level)
     LaunchedEffect(style, lines.heat) {
         val ready = style ?: return@LaunchedEffect
         val features = withContext(io) { lines.heat.toFeatures() }
@@ -212,17 +232,26 @@ private fun PreparedDetailMap(
         val ready = style ?: return@LaunchedEffect
         ready.showRoute(route, stops, colors)
         ready.geoJson(MapSourceIds.ENDPOINTS)?.setGeoJson(route.endpoints())
-        map?.let { loaded ->
-            mapView.afterLayout { loaded.fitTo(lines.focus, tiltDeg(isTilted), insets, animate = false) }
+        if (lastFit.isNew(lines.focus to isCompact)) {
+            map?.let { loaded ->
+                mapView.afterLayout { loaded.fitTo(lines.focus, tiltDeg(isTilted), insets, animate = false) }
+            }
         }
     }
-    LaunchedEffect(style, isTilted) {
-        val ready = style ?: return@LaunchedEffect
-        ready.showBuildings3d(isTilted)
-        map?.animateCamera(CameraUpdateFactory.tiltTo(tiltDeg(isTilted)))
-    }
+    LaunchedEffect(style, isTilted) { style?.showBuildings3d(isTilted) }
+    // Not with every style: a tilt made with two fingers stays when only the names change.
+    LaunchedEffect(map, isTilted) { map?.animateCamera(CameraUpdateFactory.tiltTo(tiltDeg(isTilted))) }
     Box(modifier = modifier.semantics { contentDescription = description }) {
         AndroidView(factory = { mapView }, modifier = Modifier.matchParentSize())
+        MapCredits(
+            mapSource,
+            regionPaths.isNotEmpty(),
+            labels,
+            // Beside the buttons (a row in landscape, else a column), also when a large font needs more lines.
+            Modifier.align(Alignment.BottomStart).padding(
+                end = (RideCompDimens.touchTargetMin + RideCompDimens.spacingSm) * if (isCompact) CONTROLS else 1,
+            ),
+        )
         if (stops != null) SpeedLegend(colors, Modifier.align(Alignment.TopStart).padding(RideCompDimens.spacingSm))
         MapControls(
             isTilted = isTilted,
@@ -232,12 +261,6 @@ private fun PreparedDetailMap(
             onZoomOut = { map?.animateCamera(CameraUpdateFactory.zoomOut()) },
             isCompact = isCompact,
             modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = RideCompDimens.spacingL),
-        )
-        MapAttribution(
-            text = stringResource(
-                attributionRes(mapSource, regionPaths.isNotEmpty()),
-            ),
-            modifier = Modifier.align(Alignment.BottomStart),
         )
     }
 }
@@ -346,6 +369,9 @@ private fun LegendDot(color: Color, label: String) {
     }
 }
 
+/** Buttons in [MapControls]. */
+private const val CONTROLS = 4
+
 private val LEGEND_BAR_WIDTH = 120.dp
 private val LEGEND_BAR_HEIGHT = 8.dp
 private val LEGEND_DOT_SIZE = 10.dp
@@ -354,13 +380,6 @@ private const val DETAIL_PADDING_PX = 64
 private const val TILTED_PADDING_FACTOR = 2
 private const val SHORT_PADDING_PX = 24
 private const val MID_LEVEL = 0.5f
-
-internal fun attributionRes(source: MapSource, hasRegions: Boolean): Int = when {
-    source.isOnline -> R.string.map_attribution_online
-    source.isCached && hasRegions -> R.string.map_attribution_both
-    source.isCached -> R.string.map_attribution_online
-    else -> R.string.map_attribution
-}
 
 private fun tiltDeg(isTilted: Boolean): Double = if (isTilted) TILT_3D_DEG else 0.0
 
@@ -389,7 +408,9 @@ private fun MapLibreMap.fitTo(route: List<MapPoint>, tilt: Double, insets: FitIn
         tilt > 0.0 -> DETAIL_PADDING_PX * TILTED_PADDING_FACTOR
         else -> DETAIL_PADDING_PX
     }
-    val fit = CameraUpdateFactory.newLatLngBounds(bounds, pad, pad, pad + insets.rightPx, pad + insets.bottomPx)
+    // On a very low map the buttons need more than its height, and margins that leave no room show another area.
+    val bottomPx = insets.bottomPx.coerceAtMost((height / 2).toInt())
+    val fit = CameraUpdateFactory.newLatLngBounds(bounds, pad, pad, pad + insets.rightPx, pad + bottomPx)
     val tiltTo = CameraUpdateFactory.tiltTo(tilt)
     if (animate) {
         animateCamera(fit)

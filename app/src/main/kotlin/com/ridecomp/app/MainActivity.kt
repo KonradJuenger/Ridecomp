@@ -9,19 +9,26 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ridecomp.app.map.toSources
 import com.ridecomp.app.navigation.IncomingDebugScreen
 import com.ridecomp.app.navigation.IncomingGpx
 import com.ridecomp.app.navigation.IncomingStravaAuth
 import com.ridecomp.app.navigation.IncomingWidget
 import com.ridecomp.app.widget.RideCompWidget
 import com.ridecomp.core.source.DispatcherProvider
+import com.ridecomp.core.source.Logger
+import com.ridecomp.core.usecase.GetMapLabelsUseCase
 import com.ridecomp.core.usecase.MapPackDownloads
 import com.ridecomp.core.usecase.ObserveAppThemeUseCase
 import com.ridecomp.core.usecase.ObserveRideSettingsUseCase
+import com.ridecomp.feature.settings.ui.LocalMapPreviewError
 import com.ridecomp.platform.locale.AppLocale
 import com.ridecomp.platform.theme.ThemeCache
 import com.ridecomp.ui.map.LocalMapCacheLimitBytes
 import com.ridecomp.ui.map.LocalMapIoContext
+import com.ridecomp.ui.map.LocalMapLabels
+import com.ridecomp.ui.map.MapLabelSources
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import org.koin.android.ext.android.inject
@@ -32,6 +39,9 @@ class MainActivity : ComponentActivity() {
     private val observeTheme: ObserveAppThemeUseCase by inject()
     private val observeSettings: ObserveRideSettingsUseCase by inject()
     private val mapPacks: MapPackDownloads by inject()
+    private val getMapLabels: GetMapLabelsUseCase by inject()
+    private val logger: Logger by inject()
+    private val logPreviewError: (Throwable) -> Unit = { logger.warn(TAG, it) { "Example map not read" } }
 
     /** The chosen app language on Android 8–12 (D-88). */
     override fun attachBaseContext(newBase: Context) {
@@ -54,9 +64,18 @@ class MainActivity : ComponentActivity() {
             // The tile cache limit from Settings, given to MapLibre when a map is prepared (T11.11).
             val cacheLimit = remember { observeSettings().map { it.mapCacheLimit.bytes }.distinctUntilChanged() }
             val cacheLimitBytes by cacheLimit.collectAsStateWithLifecycle(initialValue = null)
+            // Read by each map as it opens. Another choice gives another reader, so an open map follows it (T27.7).
+            // Until the choice is known a map waits, else the first one would read its names twice.
+            val details = remember { observeSettings().map { it.mapDetail }.distinctUntilChanged() }
+            val mapDetail by details.collectAsStateWithLifecycle(initialValue = null)
+            val readMapLabels = remember<suspend () -> MapLabelSources>(mapDetail) {
+                { if (mapDetail == null) awaitCancellation() else getMapLabels().toSources() }
+            }
             CompositionLocalProvider(
                 LocalMapIoContext provides dispatchers.io,
                 LocalMapCacheLimitBytes provides cacheLimitBytes,
+                LocalMapLabels provides readMapLabels,
+                LocalMapPreviewError provides logPreviewError,
             ) {
                 AppThemeRoot(initial = theme, observeTheme = observeTheme) {
                     RideCompApp()
@@ -81,5 +100,9 @@ class MainActivity : ComponentActivity() {
         super.onStop()
         RideCompWidget.refresh(this)
         if (!isChangingConfigurations) mapPacks.pause()
+    }
+
+    private companion object {
+        const val TAG = "MainActivity"
     }
 }

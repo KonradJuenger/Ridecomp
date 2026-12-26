@@ -13,6 +13,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 
@@ -124,6 +125,98 @@ class MapPackDownloadsTest : MapPackTestBase() {
     }
 
     @Test
+    fun `place names count towards the limit and a full phone keeps its map`() = runTest {
+        val limit = settings.getRideSettings().offlineMapLimit.bytes
+        maps.add(DIY.id, SIZE)
+        places.add("places-papua", limit - SIZE)
+        val downloads = downloads()
+        downloads.start(DIY_PLACES, PLACES_VERSION)
+        advanceUntilIdle()
+
+        assertEquals(MapDownload.Failed(MapPackError.TOTAL_LIMIT), downloads.downloads.value[DIY_PLACES.id])
+        assertEquals(listOf(DIY.id), maps.observeAll().first().map { it.name })
+
+        // Only the place file has to fit: the map itself is not fetched again.
+        places.add("places-papua", limit - SIZE - DIY_PLACES.sizeBytes)
+        downloads.start(DIY_PLACES, PLACES_VERSION)
+        advanceUntilIdle()
+        assertEquals(PLACES_VERSION, state.installed.value[DIY_PLACES.id])
+    }
+
+    @Test
+    fun `a map that fits is not refused for its place names, which fail alone`() = runTest {
+        val limit = settings.getRideSettings().offlineMapLimit.bytes
+        elevation.add("elevation-papua", limit - SIZE)
+        val downloads = downloads()
+        val gate = CompletableDeferred<Unit>().also { downloader.gate = it }
+        downloads.start(listOf(MapPack(DIY, VERSION), MapPack(DIY_PLACES, PLACES_VERSION)))
+        advanceUntilIdle()
+        val failed = MapDownload.Failed(MapPackError.TOTAL_LIMIT)
+        // The total is what is really fetched.
+        assertEquals(
+            mapOf(DIY.id to MapDownload.Running(HALF, SIZE), DIY_PLACES.id to failed),
+            downloads.downloads.value,
+        )
+
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(mapOf(DIY.id to VERSION), state.installed.value)
+        assertEquals(mapOf<String, MapDownload>(DIY_PLACES.id to failed), downloads.downloads.value)
+    }
+
+    @Test
+    fun `a map update that fits is not refused for its place names`() = runTest {
+        val limit = settings.getRideSettings().offlineMapLimit.bytes
+        maps.add(DIY.id, SIZE)
+        state.setInstalled(DIY.id, "maps-old")
+        elevation.add("elevation-papua", limit - SIZE)
+        val downloads = downloads()
+        downloads.start(listOf(MapPack(DIY, VERSION), MapPack(DIY_PLACES, PLACES_VERSION)))
+        advanceUntilIdle()
+
+        assertEquals(mapOf(DIY.id to VERSION), state.installed.value)
+        assertEquals(
+            mapOf<String, MapDownload>(DIY_PLACES.id to MapDownload.Failed(MapPackError.TOTAL_LIMIT)),
+            downloads.downloads.value,
+        )
+    }
+
+    @Test
+    fun `when even the map does not fit, all of it fails`() = runTest {
+        val limit = settings.getRideSettings().offlineMapLimit.bytes
+        elevation.add("elevation-papua", limit - SIZE + 1)
+        val downloads = downloads()
+        downloads.start(listOf(MapPack(DIY, VERSION), MapPack(DIY_PLACES, PLACES_VERSION)))
+        advanceUntilIdle()
+
+        val failed = MapDownload.Failed(MapPackError.TOTAL_LIMIT)
+        assertEquals(mapOf<String, MapDownload>(DIY.id to failed, DIY_PLACES.id to failed), downloads.downloads.value)
+        assertTrue(state.installed.value.isEmpty())
+    }
+
+    @Test
+    fun `a refused place file leaves the map installed and is offered again`() = runTest {
+        val downloads = downloads()
+        val mapGate = CompletableDeferred<Unit>().also { downloader.gate = it }
+        downloads.start(listOf(MapPack(DIY, VERSION), MapPack(DIY_PLACES, PLACES_VERSION)))
+        advanceUntilIdle()
+        val placesGate = CompletableDeferred<Unit>().also { downloader.gate = it }
+        mapGate.complete(Unit)
+        advanceUntilIdle()
+        downloader.failure = MapFileTransfer.Failed(MapPackError.CHECKSUM)
+        placesGate.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(mapOf(DIY.id to VERSION), state.installed.value)
+        assertEquals(listOf(DIY.id), maps.observeAll().first().map { it.name })
+        assertTrue(places.observeAll().first().isEmpty())
+        assertEquals(
+            mapOf<String, MapDownload>(DIY_PLACES.id to MapDownload.Failed(MapPackError.CHECKSUM)),
+            downloads.downloads.value,
+        )
+    }
+
+    @Test
     fun `a second download waits for the stopping one, which reports nothing any more`() = runTest {
         downloader.gate = CompletableDeferred()
         val stopped = CompletableDeferred<Unit>().also { downloader.stopGate = it }
@@ -172,7 +265,7 @@ class MapPackDownloadsTest : MapPackTestBase() {
                 state.setInstalled(regionId, version)
             }
         }
-        val limits = MapLimitCheck(maps, elevation, settings)
+        val limits = MapLimitCheck(maps, elevation, places, settings)
         val downloads = MapPackDownloads(downloader, broken, network, rides, limits, this)
         downloads.start(DIY, VERSION)
         advanceUntilIdle()
@@ -220,5 +313,9 @@ class MapPackDownloadsTest : MapPackTestBase() {
         advanceUntilIdle()
         assertEquals(VERSION, state.installed.value[JATENG.id])
         assertTrue(downloader.partial.isEmpty())
+    }
+
+    private companion object {
+        const val PLACES_VERSION = "places-2026-12"
     }
 }

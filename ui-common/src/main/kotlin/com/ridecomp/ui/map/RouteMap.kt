@@ -5,7 +5,6 @@ import android.content.Context
 import android.graphics.drawable.Drawable
 import android.view.MotionEvent
 import android.view.View
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -13,7 +12,6 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -22,7 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.viewinterop.AndroidView
@@ -30,7 +28,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.ridecomp.ui.R
-import com.ridecomp.ui.component.MapAttribution
 import com.ridecomp.ui.theme.RideCompTheme
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -39,7 +36,6 @@ import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
-import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.sources.GeoJsonSource
@@ -98,12 +94,8 @@ fun RouteMap(
     // The whole map then replaces the box in one composition: a MapView added later into an existing box
     // never started rendering on a cold start (RMX3830).
     val context = LocalContext.current
-    val io = LocalMapIoContext.current
     val cacheLimitBytes = LocalMapCacheLimitBytes.current
-    val options by produceState<MapLibreMapOptions?>(null, context, io) {
-        value = MapEngine.prepareView(context, io)
-    }
-    val ready = options
+    val ready = rememberPreparedMap()
     // MapLibre is ready once the options are: the tile cache limit from Settings (T11.11).
     LaunchedEffect(ready != null, cacheLimitBytes) {
         if (ready != null && cacheLimitBytes != null) MapTileCache.applyLimit(context, cacheLimitBytes)
@@ -113,7 +105,7 @@ fun RouteMap(
         return
     }
     PreparedRouteMap(
-        options = ready,
+        prepared = ready,
         isOnline = isOnline,
         isCached = isCached,
         regionPaths = regionPaths,
@@ -135,7 +127,7 @@ fun RouteMap(
 @Composable
 @Suppress("LongParameterList") // The inputs of RouteMap plus the prepared options.
 private fun PreparedRouteMap(
-    options: MapLibreMapOptions,
+    prepared: PreparedMap,
     isOnline: Boolean,
     isCached: Boolean,
     regionPaths: ImmutableList<String>,
@@ -158,14 +150,18 @@ private fun PreparedRouteMap(
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val colors = RideCompTheme.colors
-    val styleJson = remember(isOnline, isCached, regionPaths, colors) {
-        OfflineMapStyle.json(isOnline, isCached, regionPaths, colors)
+    val density = LocalDensity.current
+    val io = LocalMapIoContext.current
+    val labels = prepared.labels
+    val styleJson = remember(isOnline, isCached, regionPaths, colors, labels) {
+        OfflineMapStyle.json(isOnline, isCached, regionPaths, colors, labels = labels)
     }
     val currentOnUserMoved by rememberUpdatedState(onUserMoved)
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
     var style by remember { mutableStateOf<Style?>(null) }
+    val lastFit = remember { LastFit() }
     val mapView = remember {
-        MapView(context, options).apply {
+        MapView(context, prepared.options).apply {
             onCreate(null)
             if (isDragExclusive) keepDragsFromParent()
         }
@@ -189,17 +185,19 @@ private fun PreparedRouteMap(
         // Offline: cached tiles and regions are local, so no tile or telemetry request leaves the phone.
         MapLibre.setConnected(isOnline)
         style = null
-        val builder = Style.Builder().fromJson(styleJson)
+        val builder = mapStyle(styleJson, labels, colors.map, density, io)
         ghostIcon(context, colors.bg)?.let { builder.withImage(MapImageIds.GHOST, it) }
         loaded.setStyle(builder) { style = it }
     }
+    WatchMapMotion(mapView, map, style, labels?.level)
     LaunchedEffect(style, route, gaps) {
         val ready = style ?: return@LaunchedEffect
         val parts = route.splitAtGaps(gaps)
         ready.geoJson(MapSourceIds.ROUTE)?.setGeoJson(parts.withFix.toLines())
         ready.geoJson(MapSourceIds.ROUTE_GAPS)?.setGeoJson(parts.guessed.toLines())
         // Bounds need the view's size: in a lazy list the style can load before the first layout (T11.2).
-        if (!isFollowing) map?.let { loaded -> mapView.afterLayout { loaded.fitTo(route) } }
+        val isNew = lastFit.isNew(route to gaps)
+        if (isNew && !isFollowing) map?.let { loaded -> mapView.afterLayout { loaded.fitTo(route) } }
     }
     LaunchedEffect(style, ridden) { style?.geoJson(MapSourceIds.RIDDEN)?.setGeoJson(ridden.toLine()) }
     LaunchedEffect(style, marker) { style?.geoJson(MapSourceIds.MARKER)?.setGeoJson(marker.toPointCollection()) }
@@ -215,24 +213,17 @@ private fun PreparedRouteMap(
     }
     Box(modifier = modifier.semantics { contentDescription = description }) {
         AndroidView(factory = { mapView }, modifier = Modifier.matchParentSize())
-        MapAttribution(
-            text = stringResource(attributionRes(isOnline, isCached, regionPaths.isNotEmpty())),
-            modifier = Modifier.align(Alignment.BottomStart),
+        MapCredits(
+            MapSource(isOnline, isCached),
+            hasRegions = regionPaths.isNotEmpty(),
+            labels,
+            Modifier.align(Alignment.BottomStart),
         )
     }
 }
 
 private fun ghostIcon(context: Context, color: Color): Drawable? =
     context.getDrawable(R.drawable.ic_ghost)?.mutate()?.apply { setTint(color.toArgb()) }
-
-/** Credits of what is drawn (T11.14): online/cached OpenFreeMap tiles, offline Protomaps regions, or both. */
-@StringRes
-private fun attributionRes(isOnline: Boolean, isCached: Boolean, hasRegions: Boolean): Int = when {
-    isOnline -> R.string.map_attribution_online
-    isCached && hasRegions -> R.string.map_attribution_both
-    isCached -> R.string.map_attribution_online
-    else -> R.string.map_attribution
-}
 
 /** Forwards the screen lifecycle to the MapView (09 §1). */
 internal fun MapView.lifecycleObserver() = LifecycleEventObserver { _, event ->

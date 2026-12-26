@@ -4,6 +4,7 @@ import com.ridecomp.core.engine.planner.LegFinder
 import com.ridecomp.core.engine.planner.RoutePlanner
 import com.ridecomp.core.repository.ElevationPackRepository
 import com.ridecomp.core.repository.OfflineMapRepository
+import com.ridecomp.core.repository.PlacePackRepository
 import com.ridecomp.core.source.DispatcherProvider
 import com.ridecomp.core.usecase.AddEmergencyContactUseCase
 import com.ridecomp.core.usecase.AddPickedContactUseCase
@@ -65,6 +66,8 @@ import com.ridecomp.core.usecase.GetLapsUseCase
 import com.ridecomp.core.usecase.GetLiveSegmentsUseCase
 import com.ridecomp.core.usecase.GetLoadInputsUseCase
 import com.ridecomp.core.usecase.GetMapCacheInfoUseCase
+import com.ridecomp.core.usecase.GetMapDetailAdviceUseCase
+import com.ridecomp.core.usecase.GetMapLabelsUseCase
 import com.ridecomp.core.usecase.GetPlannerStartUseCase
 import com.ridecomp.core.usecase.GetRecoverableRideUseCase
 import com.ridecomp.core.usecase.GetRideForecastUseCase
@@ -88,6 +91,7 @@ import com.ridecomp.core.usecase.HasBarometerUseCase
 import com.ridecomp.core.usecase.HasProfileUseCase
 import com.ridecomp.core.usecase.ImportGpxUseCase
 import com.ridecomp.core.usecase.ImportOfflineMapUseCase
+import com.ridecomp.core.usecase.KeepMapDetailUseCase
 import com.ridecomp.core.usecase.ListZoneTargetsUseCase
 import com.ridecomp.core.usecase.LoadActivityAnalysisUseCase
 import com.ridecomp.core.usecase.LoadGhostUseCase
@@ -129,11 +133,14 @@ import com.ridecomp.core.usecase.ObserveLiveRideUseCase
 import com.ridecomp.core.usecase.ObserveMapMobileDataUseCase
 import com.ridecomp.core.usecase.ObserveMapRegionOfferUseCase
 import com.ridecomp.core.usecase.ObserveMapRegionsUseCase
+import com.ridecomp.core.usecase.ObserveMapStutterOfferUseCase
+import com.ridecomp.core.usecase.ObserveMapStutterUseCase
 import com.ridecomp.core.usecase.ObserveMapTilesUseCase
 import com.ridecomp.core.usecase.ObserveMonthTotalsUseCase
 import com.ridecomp.core.usecase.ObserveOfflineMapsUseCase
 import com.ridecomp.core.usecase.ObserveOnboardingDoneUseCase
 import com.ridecomp.core.usecase.ObservePersonalRecordsUseCase
+import com.ridecomp.core.usecase.ObservePlaceRegionsUseCase
 import com.ridecomp.core.usecase.ObservePlansUseCase
 import com.ridecomp.core.usecase.ObserveProfileChoiceUseCase
 import com.ridecomp.core.usecase.ObserveProfileUseCase
@@ -158,6 +165,7 @@ import com.ridecomp.core.usecase.ObserveTrainingUseCase
 import com.ridecomp.core.usecase.ObserveUpdateSettingsUseCase
 import com.ridecomp.core.usecase.ObserveWayBackUseCase
 import com.ridecomp.core.usecase.ObserveWorkoutsUseCase
+import com.ridecomp.core.usecase.OfferedOnce
 import com.ridecomp.core.usecase.PairSensorUseCase
 import com.ridecomp.core.usecase.PerformIncidentActionUseCase
 import com.ridecomp.core.usecase.PerformRideActionUseCase
@@ -177,6 +185,7 @@ import com.ridecomp.core.usecase.RemoveEmergencyContactUseCase
 import com.ridecomp.core.usecase.RenameActivityUseCase
 import com.ridecomp.core.usecase.RenameRouteUseCase
 import com.ridecomp.core.usecase.ReplaceComponentUseCase
+import com.ridecomp.core.usecase.ReportMapStutterUseCase
 import com.ridecomp.core.usecase.RequestReanalysisUseCase
 import com.ridecomp.core.usecase.ResetDataPagesUseCase
 import com.ridecomp.core.usecase.ResetTipsUseCase
@@ -207,6 +216,7 @@ import com.ridecomp.core.usecase.SetAppLanguageUseCase
 import com.ridecomp.core.usecase.SetAppThemeUseCase
 import com.ridecomp.core.usecase.SetAutoUpdateCheckUseCase
 import com.ridecomp.core.usecase.SetMapCacheLimitUseCase
+import com.ridecomp.core.usecase.SetMapDetailUseCase
 import com.ridecomp.core.usecase.SetMapMobileDataUseCase
 import com.ridecomp.core.usecase.SetOnboardingGoalUseCase
 import com.ridecomp.core.usecase.SetRiderLevelUseCase
@@ -244,6 +254,9 @@ import org.koin.dsl.module
 
 /** The index of climb data next to the one of province maps (T27.3b). */
 internal val ELEVATION_INDEX = named("elevation")
+
+/** The index of place names (T27.7). */
+internal val PLACES_INDEX = named("places")
 
 /** Use cases are stateless (ARCH-04): a new instance per injection is fine. */
 val useCaseModule = module {
@@ -318,8 +331,16 @@ val useCaseModule = module {
     factory { GetMapCacheInfoUseCase(get(), get()) }
     factory { SetMapCacheLimitUseCase(get()) }
     factory { ClearMapCacheUseCase(get(), get()) }
+    factory { GetMapLabelsUseCase(get(), get(), get(), get(), get()) }
+    factory { GetMapDetailAdviceUseCase(get(), get(), get()) }
+    factory { SetMapDetailUseCase(get()) }
+    factory { ObserveMapStutterUseCase(get()) }
+    factory { ReportMapStutterUseCase(get()) }
+    factory { KeepMapDetailUseCase(get()) }
+    factory { ObserveMapStutterOfferUseCase(get(), get(), get()) }
+    single { OfferedOnce() }
     // One owner of pack downloads for the whole app, with its own scope (paused when the app leaves, T11.12).
-    factory { MapLimitCheck(get(), get(), get()) }
+    factory { MapLimitCheck(get(), get(), get(), get()) }
     single {
         MapPackDownloads(
             get(),
@@ -345,14 +366,25 @@ val useCaseModule = module {
             ),
         )
     }
-    factory { ObserveProvincesUseCase(get(), get()) }
+    factory {
+        ObservePlaceRegionsUseCase(
+            ObserveMapRegionsUseCase(
+                LoadMapRegionIndexUseCase(get(PLACES_INDEX)),
+                get<PlacePackRepository>(),
+                get(),
+                get(),
+                get(),
+            ),
+        )
+    }
+    factory { ObserveProvincesUseCase(get(), get(), get()) }
     factory { ObserveMapRegionOfferUseCase(get(), get(), get()) }
     factory { DismissMapRegionOfferUseCase(get()) }
-    factory { DeleteMapRegionUseCase(get(), get(), get()) }
+    factory { DeleteMapRegionUseCase(get(), get(), get(), get()) }
     factory { ObserveMapMobileDataUseCase(get()) }
     factory { SetMapMobileDataUseCase(get()) }
     factory { LoadRideTrailUseCase(get()) }
-    factory { ImportOfflineMapUseCase(get(), get(), get()) }
+    factory { ImportOfflineMapUseCase(get(), get(), get(), get()) }
     factory { DeleteOfflineMapUseCase(get()) }
     factory { GetFreeStorageUseCase(get()) }
     factory { RenameRouteUseCase(get()) }

@@ -7,6 +7,11 @@ android {
     namespace = "com.ridecomp.platform"
 }
 
+// ShippedRegionIndexTest reads the region indexes the app ships.
+tasks.withType<Test>().configureEach {
+    inputs.dir(rootProject.file("app/src/main/assets")).withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 dependencies {
     implementation(project(":core"))
     implementation(libs.androidx.core.ktx)

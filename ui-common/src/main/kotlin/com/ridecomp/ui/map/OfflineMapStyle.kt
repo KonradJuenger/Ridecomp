@@ -9,12 +9,11 @@ import com.ridecomp.ui.theme.RideCompColors
 /**
  * MapLibre style in RideComp's dark map colors for either the online OpenFreeMap tiles (OpenMapTiles
  * schema: water, landcover, park, building, transportation; D-90) or offline PMTiles regions (Protomaps
- * schema: earth, water, landuse, roads, buildings; D-64). No text layers: labels would need glyph files,
- * and the ride screen shows no street names anyway (12-FEATURE-SPECS §7.2). Route, ridden track and
- * position come from GeoJSON sources updated at runtime ([MapSourceIds]).
+ * schema: earth, water, landuse, roads, buildings; D-64). Names and places come from [MapLabelStyle] (T27.7).
+ * Route, ridden track and position come from GeoJSON sources updated at runtime ([MapSourceIds]).
  */
 internal object OfflineMapStyle {
-    private const val PMTILES_SCHEME = "pmtiles://file://"
+    const val PMTILES_SCHEME = "pmtiles://file://"
     private const val SOURCE_PREFIX = "region_"
     private const val ONLINE_SOURCE = "online"
     private const val BUILDINGS_MIN_ZOOM = 14
@@ -29,10 +28,35 @@ internal object OfflineMapStyle {
     private val GREEN_LANDUSE =
         listOf("park", "wood", "forest", "nature_reserve", "grass", "garden", "golf_course", "cemetery")
 
+    private val ONLINE_LABELS = LabelSchema(
+        areaLayer = "place",
+        areaKey = CLASS,
+        roadLayer = "transportation_name",
+        roadKey = CLASS,
+        majorRoads = ONLINE_MAJOR_ROADS,
+        minorRoads = ONLINE_MINOR_ROADS,
+        placeLayer = "poi",
+        placeKey = "subclass",
+        worshipKey = CLASS,
+        religionKey = "subclass",
+    )
+    private val REGION_LABELS = LabelSchema(
+        areaLayer = "places",
+        areaKey = "kind_detail",
+        roadLayer = "roads",
+        roadKey = KIND,
+        majorRoads = MAJOR_ROADS,
+        minorRoads = MINOR_ROADS,
+        placeLayer = "pois",
+        placeKey = KIND,
+        worshipKey = KIND,
+        religionKey = "kind_detail",
+    )
+
     /**
      * Online tiles when [isOnline]; offline, the online tiles from the cache when [isCached] (T11.11) under one
      * vector source per imported region file (absolute paths in internal storage). With none of them only the
-     * ride layers on the background.
+     * ride layers on the background. No text while [labels] is null.
      */
     fun json(
         isOnline: Boolean,
@@ -40,6 +64,7 @@ internal object OfflineMapStyle {
         regionPaths: List<String>,
         colors: RideCompColors,
         isDetail: Boolean = false,
+        labels: MapLabelSources? = null,
     ): String {
         val map = colors.map
         val regions = if (isOnline) emptyList() else regionPaths
@@ -53,6 +78,7 @@ internal object OfflineMapStyle {
             regions.forEachIndexed { index, path ->
                 add("\"$SOURCE_PREFIX$index\":{\"type\":\"vector\",\"url\":${quote(PMTILES_SCHEME + path)}}")
             }
+            if (labels != null) addAll(MapLabelStyle.sources(labels))
             addAll(geoJsonSources(isDetail))
         }
         // Online tiles draw water on land; offline regions draw land (earth) on water.
@@ -63,10 +89,26 @@ internal object OfflineMapStyle {
             if (usesOnlineTiles) addAll(onlineLayers(colors))
             regions.indices.forEach { index -> addAll(regionLayers("$SOURCE_PREFIX$index", colors)) }
             if (isDetail) addAll(extrusionLayers(usesOnlineTiles, regions.indices.toList(), colors))
-            addAll(rideLayers(colors))
-            if (isDetail) addAll(detailLayers(colors))
+            val named = labelledMaps(usesOnlineTiles, regions.size)
+            if (labels != null) addAll(MapLabelStyle.underRoute(labels, named, map))
+            addAll(lines(colors, isDetail))
+            if (labels != null) addAll(MapLabelStyle.aboveRoute(labels, named, map))
+            addAll(points(colors, isDetail))
         }
-        return "{\"version\":8,\"sources\":{${sources.joinToString(",")}},\"layers\":[${layers.joinToString(",")}]}"
+        val glyphs = if (labels != null) ",\"glyphs\":\"${MapLabelStyle.GLYPHS_URL}\"" else ""
+        return "{\"version\":8$glyphs,\"sources\":{${sources.joinToString(",")}}," +
+            "\"layers\":[${layers.joinToString(",")}]}"
+    }
+
+    private fun lines(colors: RideCompColors, isDetail: Boolean): List<String> =
+        rideLines(colors) + if (isDetail) detailLines(colors) else emptyList()
+
+    private fun points(colors: RideCompColors, isDetail: Boolean): List<String> =
+        ridePoints(colors) + if (isDetail) endpoints(colors) else emptyList()
+
+    private fun labelledMaps(usesOnlineTiles: Boolean, regionCount: Int): List<LabelledMap> = buildList {
+        if (usesOnlineTiles) add(LabelledMap(ONLINE_SOURCE, ONLINE_LABELS))
+        repeat(regionCount) { add(LabelledMap("$SOURCE_PREFIX$it", REGION_LABELS)) }
     }
 
     private fun regionLayers(source: String, colors: RideCompColors): List<String> {
@@ -119,7 +161,12 @@ internal object OfflineMapStyle {
         return ids.map { id ->
             // line-gradient (the speed line) needs the line's progress, which MapLibre only computes on request.
             val metrics = if (id == MapSourceIds.ROUTE_SPEED) ",\"lineMetrics\":true" else ""
-            "\"$id\":{\"type\":\"geojson\"$metrics,\"data\":{\"type\":\"FeatureCollection\",\"features\":[]}}"
+            val tiles = if (id == MapSourceIds.HEAT) {
+                ""
+            } else {
+                ",\"maxzoom\":$RIDE_TILES_MAX_ZOOM,\"tolerance\":$RIDE_TOLERANCE"
+            }
+            "\"$id\":{\"type\":\"geojson\"$metrics$tiles,\"data\":{\"type\":\"FeatureCollection\",\"features\":[]}}"
         }
     }
 
@@ -161,8 +208,8 @@ internal object OfflineMapStyle {
             "\"fill-extrusion-base\":[\"coalesce\",[\"get\",\"render_min_height\"],0]," +
             "\"fill-extrusion-opacity\":$EXTRUSION_OPACITY}}"
 
-    /** Speed line, its placeholder gradient (replaced at runtime) and the start/finish markers. */
-    private fun detailLayers(colors: RideCompColors): List<String> = listOf(
+    /** All rides, the speed line and its placeholder gradient (replaced at runtime). */
+    private fun detailLines(colors: RideCompColors): List<String> = listOf(
         // Half transparent: where rides overlap the color adds up, so the roads ridden most stand out.
         "{\"id\":\"heat\",\"type\":\"line\",\"source\":\"${MapSourceIds.HEAT}\"," +
             "\"layout\":{\"line-cap\":\"round\",\"line-join\":\"round\"}," +
@@ -175,6 +222,10 @@ internal object OfflineMapStyle {
             "\"paint\":{\"line-width\":$ROUTE_WIDTH," +
             "\"line-gradient\":[\"interpolate\",[\"linear\"],[\"line-progress\"]," +
             "0,${hex(colors.accent)},1,${hex(colors.accent)}]}}",
+    )
+
+    /** The start and finish markers. */
+    private fun endpoints(colors: RideCompColors): List<String> = listOf(
         "{\"id\":\"endpoint_halo\",\"type\":\"circle\",\"source\":\"${MapSourceIds.ENDPOINTS}\"," +
             "\"paint\":{\"circle-radius\":$ENDPOINT_HALO_RADIUS,\"circle-color\":${hex(colors.textPrimary)}}}",
         "{\"id\":\"endpoint\",\"type\":\"circle\",\"source\":\"${MapSourceIds.ENDPOINTS}\"," +
@@ -182,7 +233,7 @@ internal object OfflineMapStyle {
             "\"${MapSourceIds.KIND_START}\",${hex(colors.ok)},${hex(colors.danger)}]}}",
     )
 
-    private fun rideLayers(colors: RideCompColors): List<String> = listOf(
+    private fun rideLines(colors: RideCompColors): List<String> = listOf(
         routeEdge(MapSourceIds.ROUTE, colors.bg),
         routeEdge(MapSourceIds.RIDDEN, colors.bg),
         "{\"id\":\"route\",\"type\":\"line\",\"source\":\"${MapSourceIds.ROUTE}\"," +
@@ -199,6 +250,9 @@ internal object OfflineMapStyle {
             "\"layout\":{\"line-cap\":\"round\",\"line-join\":\"round\"}," +
             "\"paint\":{\"line-color\":${hex(colors.textPrimary)},\"line-width\":$WAY_BACK_WIDTH," +
             "\"line-dasharray\":[$WAY_BACK_DASH,$WAY_BACK_SPACE]}}",
+    )
+
+    private fun ridePoints(colors: RideCompColors): List<String> = listOf(
         // Only the end: a circle layer would draw every corner of the line too.
         "{\"id\":\"way_back_end\",\"type\":\"circle\",\"source\":\"${MapSourceIds.WAY_BACK}\"," +
             "\"filter\":[\"==\",[\"geometry-type\"],\"Point\"]," +
@@ -224,9 +278,11 @@ internal object OfflineMapStyle {
             "\"layout\":{\"line-cap\":\"round\",\"line-join\":\"round\"}," +
             "\"paint\":{\"line-color\":${hex(color)},\"line-width\":$ROUTE_EDGE_WIDTH}}"
 
+    /** Without `fill-antialias`: a second draw call per tile that only smooths the edge, in the same color. */
     private fun fill(id: String, source: String, layer: String, color: Color, filter: String? = null) =
         "{\"id\":\"$id\",\"type\":\"fill\",\"source\":\"$source\",\"source-layer\":\"$layer\"" +
-            (filter?.let { ",\"filter\":$it" } ?: "") + ",\"paint\":{\"fill-color\":${hex(color)}}}"
+            (filter?.let { ",\"filter\":$it" } ?: "") +
+            ",\"paint\":{\"fill-color\":${hex(color)},\"fill-antialias\":false}}"
 
     private fun buildings(source: String, layer: String, minZoom: Int, map: MapColors) =
         "{\"id\":\"$source${MapLayerIds.BUILDINGS_FLAT_SUFFIX}\",\"type\":\"fill\",\"source\":\"$source\"," +
@@ -238,7 +294,7 @@ internal object OfflineMapStyle {
             "\"layout\":{\"line-cap\":\"round\",\"line-join\":\"round\"}," +
             "\"paint\":{\"line-color\":${hex(color)},\"line-width\":$width}}"
 
-    private fun inFilter(attribute: String, values: List<String>): String =
+    fun inFilter(attribute: String, values: List<String>): String =
         "[\"in\",[\"get\",\"$attribute\"],[\"literal\",[${values.joinToString(",") { quote(it) }}]]]"
 
     /** `#RRGGBB` of an opaque token. */
@@ -248,6 +304,19 @@ internal object OfflineMapStyle {
     fun quote(text: String): String = "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
     private const val RGB_MASK = 0xFFFFFF
+
+    /**
+     * Each tile of a line is a few draw calls per frame, and at the ride zoom one of these covers the screen instead
+     * of four. The many points of [MapSourceIds.HEAT] stay in smaller tiles.
+     */
+    private const val RIDE_TILES_MAX_ZOOM = 13
+
+    /**
+     * MapLibre leaves out points that are closer than this to the line, in 1/512 of a tile of [RIDE_TILES_MAX_ZOOM]:
+     * 0.24 m here. With rounding a line is at most about 0.5 m off, less than one dp at the closest zoom. The default
+     * of 0.375 cuts corners by 3.6 m.
+     */
+    private const val RIDE_TOLERANCE = 0.025
     private const val ROUTE_WIDTH = 6f
     private const val HEAT_WIDTH = 5f
     private const val HEAT_OPACITY = 0.6f
