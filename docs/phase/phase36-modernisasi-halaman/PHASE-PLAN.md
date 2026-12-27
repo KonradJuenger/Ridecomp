@@ -5,7 +5,7 @@ Status & checklist: [STATUS.md](STATUS.md) · Indeks: [../../MEMORY.md](../../ME
 **Judul di roadmap:** Fase 36 — Modernisasi halaman
 
 **Hasil/tujuan:** Halaman yang dinilai kurang modern di [audit](../phase35-redesign-segmen/AUDIT-TAMPILAN.md) didesain ulang.
-**Status saat dokumen ini dibuat:** ⬜ Belum mulai (0/8). Fase diminta pemilik 2026-12-28. Mockup 1–13 disetujui pemilik 2026-12-28. Dikerjakan setelah Fase 35.
+**Status saat dokumen ini dibuat:** ⬜ Belum mulai (0/9). Fase diminta pemilik 2026-12-28. Mockup 1–13 disetujui pemilik 2026-12-28. Dikerjakan setelah Fase 35.
 
 ## Mockup sebelum dan sesudah
 Semua halaman sekaligus: buka [index.html](mockup/index.html) di browser. "Sebelum" adalah potret layar asli. Angka contoh bukan data pemilik.
@@ -25,6 +25,7 @@ Semua halaman sekaligus: buka [index.html](mockup/index.html) di browser. "Sebel
 | 11 | Keselamatan | [11-keselamatan.png](mockup/11-keselamatan.png) | T36.7 |
 | 12 | Sensor | [12-sensor.png](mockup/12-sensor.png) | T36.7 |
 | 13 | Rencana latihan | [13-rencana-latihan.png](mockup/13-rencana-latihan.png) | T36.2 |
+| 14 | Dialog seluruh aplikasi | [14-dialog.png](mockup/14-dialog.png) · [dialog.html](mockup/dialog.html), **menunggu pilihan A atau B** | T36.9 |
 
 ## Task
 | Task | Isi |
@@ -37,6 +38,7 @@ Semua halaman sekaligus: buka [index.html](mockup/index.html) di browser. "Sebel
 | T36.6 | Ringkasan ride dan Rekor |
 | T36.7 | Keselamatan dan Sensor |
 | T36.8 | Periksa halaman yang belum dinilai audit, seragamkan tulisan tombol, uji menyeluruh |
+| T36.9 | Satu gaya dialog untuk seluruh aplikasi: konfirmasi, pilih jam, pilih tanggal, pilihan, menu. Diminta pemilik 2026-12-28, dikerjakan sebelum T36.3 |
 
 ## Perubahan perilaku yang ikut
 - Beranda: pemberitahuan tampil satu per waktu. Berikutnya muncul setelah yang pertama ditutup atau selesai. Pemulihan ride tetap paling utama.

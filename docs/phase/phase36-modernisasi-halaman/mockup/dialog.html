@@ -1,0 +1,96 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Mockup dialog: sebelum dan sesudah</title><style>
+*{box-sizing:border-box;margin:0}
+body{background:#34363b;color:#fff;font:15px/22px Roboto,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;--bg:#000;--s:#121212;--r:#1e1e1e;--dv:#2a2a2a;--t:#fff;--t2:#a0a0a0;--t3:#c8c8c8;--a:#fc6a1e;--oa:#000;--ok:#3ddc84;--at:#1f1208;--w:#ffc400;--dg:#ff4d4d;--cut:#1f1208}
+section{padding:32px;width:max-content}section+section{border-top:1px solid #565962}
+section>h2{font-size:24px;line-height:32px}section>p{color:#d4d6da;max-width:760px;margin:4px 0 18px}
+.cmp{display:flex;gap:36px;align-items:flex-start}.cmp h3{font-size:16px;margin-bottom:10px;color:#d4d6da}
+.old{width:360px;border-radius:28px;display:block}
+.ph{width:360px;min-height:803px;border-radius:28px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;position:relative}
+.sb{display:flex;justify-content:space-between;padding:16px 20px 0;font-size:13px;font-weight:600}
+h1{font-size:26px;line-height:32px;font-weight:800;padding:20px 20px 14px}
+.bar{display:flex;gap:12px;align-items:center;padding:18px 20px 14px;font-size:21px;font-weight:800;line-height:26px}.bar b{flex:1}
+.sq{width:48px;height:48px;border-radius:12px;background:var(--s);display:grid;place-items:center;flex:none}
+.body{padding:0 20px 34px;display:flex;flex-direction:column;gap:12px;flex:1}
+.card{background:var(--s);border-radius:16px;overflow:hidden;flex:none}.pad{padding:14px 16px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 16px;min-height:56px}.row+.row{border-top:1px solid var(--dv)}
+.g{flex:1;min-width:0}.st{font-weight:600}.ct{font-weight:700;font-size:16px}
+.c{font-size:12px;line-height:16px;color:var(--t2)}.lb{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.5px;color:var(--t2);text-transform:uppercase;margin-top:6px}
+.val{color:var(--t2);font-size:13px;text-align:right}.ac{color:var(--a)}.ok{color:var(--ok)}.dg{color:var(--dg)}
+.v{font-size:22px;line-height:28px;font-weight:800}.v small{font-size:12px;font-weight:400;color:var(--t2)}
+.big{font-size:46px;line-height:50px;font-weight:900}.big small{font-size:16px;font-weight:500;color:var(--t2)}
+.ico{width:36px;height:36px;border-radius:10px;background:var(--r);display:grid;place-items:center;flex:none;color:var(--t3)}.ico svg{width:20px;height:20px}
+.btn{background:var(--a);color:var(--oa);border-radius:16px;min-height:56px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;font-size:17px;text-align:center;flex:none}
+.btn.two{background:var(--s);color:var(--t)}.btn.hero{min-height:76px;font-size:22px;letter-spacing:.5px}.btn.off{background:var(--r);color:var(--t2)}.btn.sm{min-height:44px;border-radius:12px;font-size:14px;padding:0 16px}
+.link{text-align:center;font-weight:700;padding:10px;min-height:44px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--dv);border-radius:16px;overflow:hidden;flex:none}.grid>div{background:var(--s);padding:10px 12px}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sw{width:46px;height:28px;border-radius:14px;background:#2c2c2c;position:relative;flex:none}.sw:after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#9a9a9a;left:3px;top:3px}.sw.on{background:var(--ok)}.sw.on:after{left:21px;background:#000}
+.inp{background:var(--s);border:1px solid var(--dv);border-radius:12px;min-height:52px;padding:0 14px;display:flex;align-items:center;font-weight:600}
+.num{width:28px;height:28px;border-radius:50%;background:var(--at);color:var(--a);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.tabs{display:flex;gap:4px;margin:0 20px 12px;background:var(--s);border-radius:12px;padding:4px}.tabs div{flex:1;text-align:center;font-weight:700;border-radius:10px;padding:9px 0;color:var(--t3)}.tabs .on{background:var(--t);color:#000}
+.dock{position:sticky;bottom:0;padding:8px 20px 34px;background:var(--bg)}
+.n{position:relative;background:var(--s);border:1px solid var(--dv);border-radius:22px;height:68px;margin:0 16px 14px;padding:0 6px;display:flex;align-items:center;font-size:11px;font-weight:600;color:var(--t2);flex:none}
+.n .i{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:14px;height:56px;border-radius:16px}.n .on{color:var(--a);font-weight:700}.n .on:not(.ride){background:var(--at)}
+.n .ride{position:relative;justify-content:flex-end;padding-bottom:7px;height:68px}.fab{position:absolute;left:50%;top:-24px;transform:translateX(-50%);width:64px;height:64px;border-radius:50%;background:var(--a);color:var(--oa);display:grid;place-items:center;box-shadow:0 0 0 5px var(--bg)}.fab svg{width:36px;height:36px}
+svg{display:block;flex:none}.map{height:217px;border-radius:16px;background:url(sebelum/route_detail.png) -20px -149px/360px;position:relative;flex:none}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.62)}.sheet{position:absolute;left:0;right:0;bottom:0;background:#121212;border-radius:24px 24px 0 0;padding:10px 20px 24px}
+.sheet:before{content:"";display:block;width:36px;height:4px;border-radius:2px;background:#4a4a4a;margin:0 auto 14px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;padding:24px 32px 0;max-width:1240px}.toc a{color:#fff;background:#4a4d55;border-radius:10px;padding:8px 12px;text-decoration:none;font-weight:600}
+body.one .toc,body.one section{display:none}body.one section.show{display:block;border:0}
+.dlg{width:360px;height:803px;border-radius:28px;overflow:hidden;position:relative;background-size:360px}
+.dlg .scrim{background:rgba(0,0,0,.6)}.sheet{border-radius:28px 28px 0 0;padding:10px 20px 28px;background:#161616}.sheet:before{margin-bottom:20px}
+.mid{position:absolute;left:20px;right:20px;top:50%;transform:translateY(-50%);background:#161616;border-radius:28px;padding:24px 20px 20px}
+.bi{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;margin-bottom:16px}.bi svg{width:28px;height:28px}
+.tt{font-size:22px;line-height:28px;font-weight:800}.ms{color:var(--t3);margin-top:6px}
+.bb{display:flex;gap:10px;margin-top:22px}.bb .btn{flex:1;font-size:16px;min-height:56px}
+.wh{display:grid;grid-template-columns:1fr 20px 1fr;align-items:center;text-align:center;margin-top:16px;position:relative;font-weight:800}.wh div{font-size:20px;line-height:46px;color:#5a5a5a}.wh div b{display:block;font-size:38px;line-height:60px;color:#fff}
+.wh:before{content:"";position:absolute;left:0;right:0;top:92px;height:60px;border-radius:16px;background:var(--at);border:2px solid var(--a)}.wh>*{position:relative}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;margin-top:10px;font-weight:600}.cal span{height:42px;display:grid;place-items:center}.cal .off{color:#5a5a5a}.cal .d{color:var(--t2);font-size:12px}.cal .s{background:var(--a);color:#000;border-radius:14px;font-weight:800}.cal .t{border:2px solid var(--a);border-radius:14px}
+.op{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:#1f1f1f;margin-top:8px}.op.on{background:var(--at);box-shadow:inset 0 0 0 2px var(--a)}</style><body><script>
+const W=(p,z=24,w=2)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const I={
+chev:W('<path d="M9 6l6 6-6 6"/>',20),back:W('<path d="M15 5l-7 7 7 7"/>'),more:W('<path d="M12 5v.01M12 12v.01M12 19v.01"/>',24,3.4),x:W('<path d="M6 6l12 12M18 6L6 18"/>',20),
+pin:W('<path d="M12 21.500c-4-4.200-7-7.600-7-11.300a7 7 0 0 1 14 0c0 3.700-3 7.100-7 11.300z"/><circle cx="12" cy="10" r="2.500"/>'),
+heart:W('<path d="M12 20.500C6 16.500 3 13 3 9a4.800 4.800 0 0 1 9-2.300A4.800 4.800 0 0 1 21 9c0 4-3 7.500-9 11.500z"/>'),
+cad:W('<circle cx="12" cy="12" r="8.500"/><path d="M12 12l3.500-3.500"/><circle cx="12" cy="12" r="1.200" fill="currentColor"/>'),bolt:W('<path d="M13 3L5 13.500h6L10 21l8-10.500h-6z"/>'),
+play:W('<path d="M8 5.500v13l10.500-6.500z" fill="currentColor"/>'),target:W('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><circle cx="12" cy="12" r="1" fill="currentColor"/>'),
+cloud:W('<path d="M7 18.500a4.500 4.500 0 0 1-.5-9A6 6 0 0 1 18 11a3.800 3.800 0 0 1-.5 7.500z"/>'),bell:W('<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4"/>'),
+mount:W('<path d="M2.500 19L9 7l4 7 2-3 6.500 8z"/>'),up:W('<path d="M4 17l5-5 4 4 7-8M15 8h5v5"/>'),down:W('<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/>'),flag:W('<path d="M6 21V4h12l-3 4 3 4H6"/>'),
+list:W('<path d="M8 6h12M8 12h12M8 18h12M4 6v.01M4 12v.01M4 18v.01"/>'),bars:W('<path d="M5 20v-6M12 20V5M19 20V10"/>'),bike:W('<circle cx="5.500" cy="16" r="4"/><circle cx="18.500" cy="16" r="4"/><path d="M5.500 16L9 9h6.500M18.500 16L15 6h2.500M12 16L9 9M12 16l3.500-7M5.500 16H12M7.500 7h3"/>',24,1.7),
+home:W('<path d="M4 11l8-7 8 7v9H4z"/>'),phone:W('<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18.500h2"/>'),out:W('<path d="M13 5h6v6M19 5l-9 9M17 14v5H5V7h5"/>',20),full:W('<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>',20),
+plus:W('<path d="M12 5v14M5 12h14"/>'),help:W('<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .800-1 1.700M12 16.500v.01"/>'),check:W('<path d="M5 12.500l4.500 4.500L19 7.500"/>',22,2.4),bt:W('<path d="M7 7.500l10 9-5 4.500V3l5 4.500-10 9"/>'),up2:W('<path d="M12 20V8M7 12.500L12 7.500l5 5M5 4h14"/>')};
+const cal=(f,l)=>W(`<rect x="3.500" y="5" width="17" height="15.500" rx="3.500" fill="${f}"/><path d="M8 2.800v4M16 2.800v4"/><path d="M3.500 10.500h17M8 15.500h3" stroke="${l}"/>`);
+const bar3=f=>W(`<g fill="${f}"><rect x="3.500" y="12.500" width="4" height="8" rx="1.500"/><rect x="10" y="3.500" width="4" height="17" rx="1.500"/><rect x="16.500" y="8.500" width="4" height="12" rx="1.500"/></g>`);
+const pin=(f)=>W(`<path d="M12 21.500c-4-4.200-7-7.600-7-11.300a7 7 0 0 1 14 0c0 3.700-3 7.100-7 11.300z" fill="${f}"/><circle cx="12" cy="10" r="2.500" ${f=='none'?'':'fill="var(--cut)" stroke="var(--cut)"'}/>`);
+const knob=f=>W(`<path d="M3 7.500h3.500M12.500 7.500H21M3 16.500h8.500M17.500 16.500H21"/><g fill="${f}"><circle cx="9.500" cy="7.500" r="3"/><circle cx="14.500" cy="16.500" r="3"/></g>`);
+const gauge=W('<path d="M6 18.500a9 9 0 1 1 12 0"/><path d="M12 12.500l4-4"/><circle cx="12" cy="12.500" r="1.200" fill="currentColor"/>',24,2.4);
+const nav=s=>'<div class="n">'+[["Riwayat",cal('none','currentColor'),cal('currentColor','var(--cut)')],["Latihan",bar3('none'),bar3('currentColor')],["Ride",gauge,gauge],["Rute",pin('none'),pin('currentColor')],["Setelan",knob('none'),knob('currentColor')]].map((n,x)=>{const o=x==s,i=n[o?2:1];return x==2?`<div class="i ride ${o?'on':''}"><div class="fab">${i}</div><span>${n[0]}</span></div>`:`<div class="i ${o?'on':''}">${i}<span>${n[0]}</span></div>`}).join('')+'</div>';
+const sb='<div class="sb"><span>12:00</span><span>100%</span></div>';
+const ph=(top,body,n,dock='',extra='')=>`<div class="ph">${sb}${top}<div class="body">${body}</div>${dock?`<div class="dock">${dock}</div>`:''}${n==null?'':nav(n)}${extra}</div>`;
+const h1=t=>`<h1>${t}</h1>`,bar=(t,m)=>`<div class="bar"><span class="sq">${I.back}</span><b>${t}</b>${m?`<span class="sq">${I.more}</span>`:''}</div>`;
+const ico=(i,c='')=>`<span class="ico ${c}">${I[i]}</span>`;
+const row=(t,s,r='',i='')=>`<div class="row">${i?ico(i):''}<div class="g"><div class="st">${t}</div>${s?`<div class="c">${s}</div>`:''}</div>${r}</div>`;
+const val=(v,c='')=>`<span class="val ${c}">${v}</span><span style="color:var(--t2);margin-left:-6px">${I.chev}</span>`;
+const go=`<span style="color:var(--t2)">${I.chev}</span>`,sw=o=>`<span class="sw ${o?'on':''}"></span>`;
+const card=(...r)=>`<div class="card">${r.join('')}</div>`,lb=t=>`<div class="lb">${t}</div>`;
+const LOOP="M120 197 L110 181 L105 148 L85 115 L72 54 L90 24 L112 14 L150 24 L176 12 L205 9 L232 30 L258 78 L222 122 L216 160 L190 180 L170 197";
+const loop=(h,w=4)=>`<svg viewBox="55 0 220 206" height="${h}" fill="none" stroke="var(--a)" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"><path d="${LOOP}"/></svg>`;
+const steps=a=>card(...a.map((s,i)=>`<div class="row"><span class="num">${i+1}</span><div class="g"><div class="st">${s[0]}</div>${s[1]?`<div class="c">${s[1]}</div>`:''}</div></div>`));
+const wk=(m,mx=420)=>`<div style="display:flex;gap:4px;align-items:flex-end;height:40px;margin-top:12px">${m.map(v=>`<i style="flex:1;height:${Math.max(8,v/mx*100)}%;background:var(--a);border-radius:3px"></i>`).join('')}</div>`;
+
+
+const T=W('<path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l1 13h9l1-13M10.500 11v5M13.500 11v5"/>');const CK=W('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>');
+const D=(bg,x)=>`<div class="dlg" style="background-image:url(sebelum/${bg}.png)"><div class="scrim"></div>${x}</div>`;
+const del=`<div class="bi" style="background:#2b1212;color:var(--dg)">${T}</div><div class="tt">Hapus "Tanjakan Dago"?</div><div class="ms">Effort-nya ikut terhapus. Ride-mu tetap ada.</div><div class="bb"><div class="btn" style="background:#262626;color:#fff">Batal</div><div class="btn" style="background:var(--dg);color:#000">Hapus</div></div>`;
+const two=(a,b)=>`<div class="bb"><div class="btn" style="background:#262626;color:#fff">${a}</div><div class="btn">${b}</div></div>`;
+let k=0;const days='MSSRKJS'.split('');const cells=Array.from({length:35},(_,i)=>i-1).map(n=>n<1||n>31?'<span></span>':`<span class="${n<28?'off':n==28?'t':n==31?'s':''}">${n}</span>`).join('');
+const sh=x=>`<div class="sheet">${x}</div>`;
+const Q=[
+["Konfirmasi hapus","Dipakai di 19 tempat: hapus ride, rute, segmen, sepeda, sensor, buang ride, dan lainnya.",[["Sebelum",`<img class="old" src="sebelum/dialog-hapus.png">`],["Sesudah, pilihan A: lembar bawah (saranku)",D('dialog-latar',sh(del))],["Sesudah, pilihan B: kartu di tengah",D('dialog-latar',`<div class="mid">${del}</div>`)]]],
+["Pilih jam","Warna ungu bawaan Android hilang. Jam digulir, angkanya besar.",[["Sebelum",`<img class="old" src="sebelum/dialog-jam.png">`],["Sesudah",D('training',sh(`<div class="tt">Pengingat harian</div><div class="ms">Jam berapa kamu mau diingatkan?</div><div class="wh"><div>05<br>06<b>07</b>08<br>09</div><div><b>:</b></div><div>50<br>55<b>00</b>05<br>10</div></div>${two('Batal','Simpan')}`))]]],
+["Pilih tanggal","Ruang kosong di atas hilang, tanggal terpilih jelas.",[["Sebelum",`<img class="old" src="sebelum/dialog-tanggal.png">`],["Sesudah",D('training',sh(`<div class="tt">Tanggal target</div><div style="display:flex;align-items:center;margin-top:14px;font-weight:700"><span style="flex:1">Desember 2026</span><span style="transform:scaleX(-1);color:var(--t2)">${I.chev}</span><span style="width:28px"></span>${I.chev}</div><div class="cal">${days.map(d=>`<span class="d">${d}</span>`).join('')}${cells}</div>${two('Batal','Simpan')}`))]]],
+["Pilihan","Judul besar menggantikan huruf kecil kapital. Pilihan aktif diberi centang.",[["Sebelum",`<img class="old" src="sebelum/dialog-pilihan.png">`],["Sesudah",D('training',sh(`<div class="tt" style="margin-bottom:12px">Pilih tujuan latihanmu</div>${[["heart","Bangun ketahanan","Base zona 2, fondasi semua tujuan",1],["bolt","Naikin performa","Latihan ambang dan VO2max"],["down","Turun berat badan","Volume lebih banyak, intensitas sedang"],["flag","Persiapan event","Base dulu, lalu taper jelang hari H"]].map(o=>`<div class="op ${o[3]?'on':''}"><span class="ico" style="${o[3]?'color:var(--a);background:#33190a':'background:#2a2a2a'}">${I[o[0]]}</span><div class="g"><div class="st">${o[1]}</div><div class="c">${o[2]}</div></div>${o[3]?`<span class="ac">${I.check}</span>`:''}</div>`).join('')}`))]]],
+["Menu titik tiga","Tetap muncul di dekat tombolnya, diberi ikon dan sudut yang sama.",[["Sebelum",`<img class="old" src="sebelum/dialog-menu.png">`],["Sesudah",`<div class="dlg" style="background-image:url(sebelum/dialog-latar.png)"><div style="position:absolute;right:20px;top:138px;width:210px;background:#222;border-radius:18px;padding:6px"><div style="display:flex;gap:12px;align-items:center;min-height:52px;padding:0 14px;font-weight:600;color:var(--dg)">${T}Hapus segmen</div></div></div>`]]]
+];
+document.write(Q.map((q,i)=>`<section id="p${i+1}"><h2>${i+1}. ${q[0]}</h2><p>${q[1]}</p><div class="cmp">${q[2].map(x=>`<div><h3>${x[0]}</h3>${x[1]}</div>`).join('')}</div></section>`).join(''));
+</script></body></html>
