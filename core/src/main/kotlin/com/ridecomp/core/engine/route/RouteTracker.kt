@@ -82,9 +82,9 @@ public class RouteTracker(private val points: List<RoutePoint>) {
     ): RouteProgress {
         val match = project(latDeg, lonDeg, windowed = !isOff) ?: project(latDeg, lonDeg, windowed = false)
         val distanceFromRoute = match?.distanceM ?: Double.MAX_VALUE
-        if (match != null && (!isOff || distanceFromRoute < RouteTrackerConfig.BACK_ON_ROUTE_DISTANCE_M)) {
-            progressM = match.alongM
-        }
+        // Only a rider on the route makes progress: from far away the nearest point can be on another leg.
+        val limit = if (isOff) RouteTrackerConfig.BACK_ON_ROUTE_DISTANCE_M else RouteTrackerConfig.OFF_ROUTE_DISTANCE_M
+        if (match != null && distanceFromRoute <= limit) progressM = match.alongM
         val event = updateOffRoute(distanceFromRoute, accuracyM, timeMs)
         val remaining = (total - progressM).coerceAtLeast(0.0)
         return RouteProgress(

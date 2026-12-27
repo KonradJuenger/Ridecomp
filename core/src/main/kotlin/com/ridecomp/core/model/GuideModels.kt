@@ -35,6 +35,7 @@ public enum class GuideTopic {
     RECORDS_SEGMENTS,
     TRAINING,
     SHARE_CARD,
+    WIDGET,
     SAFETY,
     BATTERY,
 
