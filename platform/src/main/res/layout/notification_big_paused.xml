@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Recording notification, opened (T33.5): paused by hand: black on yellow, no speed. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/notification_distance"
+                style="@style/Notification.Value.Paused" />
+
+            <TextView
+                android:id="@+id/notification_distance_unit"
+                style="@style/Notification.Unit.Paused" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.5"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/notification_time"
+                style="@style/Notification.Value.Paused" />
+
+            <TextView
+                android:id="@+id/notification_time_label"
+                style="@style/Notification.Unit.Paused" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/notification_progress"
+        style="@android:style/Widget.ProgressBar.Horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="6dp"
+        android:layout_marginTop="8dp"
+        android:progressDrawable="@drawable/notification_bar_paused" />
+
+    <TextView
+        android:id="@+id/notification_note"
+        style="@style/Notification.Note.Paused" />
+</LinearLayout>

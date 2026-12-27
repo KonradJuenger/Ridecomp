@@ -38,7 +38,7 @@ Dipecah per fase (164 keputusan, D-01–D-164) agar tiap file tetap ringkas. **T
 | 30 — Backup Google Drive | [decisions/phase30-gdrive-backup.md](decisions/phase30-gdrive-backup.md) | D-279–D-287 |
 | 31 — Buat rute sendiri | [decisions/phase31-route-builder.md](decisions/phase31-route-builder.md) | D-266–D-268 |
 | 32 — Arah jalan satu arah | [decisions/phase32-road-direction.md](decisions/phase32-road-direction.md) | D-288 |
-| 33 — Tampilan pembaruan, widget, notifikasi | [decisions/phase33-tampilan.md](decisions/phase33-tampilan.md) | D-289–D-292 |
+| 33 — Tampilan pembaruan, widget, notifikasi | [decisions/phase33-tampilan.md](decisions/phase33-tampilan.md) | D-289–D-293 |
 | Lintas-fase & lainnya | [decisions/cross-cutting.md](decisions/cross-cutting.md) | U0–U3a, TB/TL/TM/TU.*, bugfix lintas-fase, dll. |
 
 Rentang D- di atas **tumpang tindih antar fase** (fix/keputusan belakangan kadang menyebut task fase sebelumnya) — cari nomor spesifik dengan `grep -rn "D-NNN" docs/reports/decisions/` bila tidak yakin filenya.

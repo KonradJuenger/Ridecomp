@@ -2,7 +2,6 @@ package com.ridecomp.core.usecase
 
 import com.ridecomp.core.config.Units
 import com.ridecomp.core.engine.recording.LiveRide
-import com.ridecomp.core.engine.route.RouteProgress
 import com.ridecomp.core.engine.share.LinePoint
 import com.ridecomp.core.engine.share.ShareCardLine
 import com.ridecomp.core.engine.share.SharePoint
@@ -81,10 +80,10 @@ public fun widgetState(live: LiveRide, summary: WidgetSummary?): WidgetState {
     return when (live.status) {
         RideStatus.IDLE -> summary?.let(::restingState) ?: WidgetState.Unknown
         RideStatus.RECORDING -> live.route?.let {
-            WidgetState.RouteRide(ride, it.distanceRemainingM, it.fractionDone(), line)
+            WidgetState.RouteRide(ride, it.distanceRemainingM, it.fractionDone, line)
         } ?: WidgetState.FreeRide(ride, live.avgSpeedMps)
         RideStatus.PAUSED -> WidgetState.Paused(ride, live.pausedSinceMs)
-        RideStatus.AUTO_PAUSED -> WidgetState.AutoPaused(ride, live.pausedSinceMs, live.route?.fractionDone())
+        RideStatus.AUTO_PAUSED -> WidgetState.AutoPaused(ride, live.pausedSinceMs, live.route?.fractionDone)
         RideStatus.FINISHED -> WidgetState.Unsaved(ride, line)
     }
 }
@@ -103,11 +102,6 @@ private fun restingState(summary: WidgetSummary): WidgetState {
             WidgetState.Partial(session, session.durationMin - ridden, ridden.toFloat() / session.durationMin)
         else -> WidgetState.Reached(session, ridden, summary.week)
     }
-}
-
-private fun RouteProgress.fractionDone(): Float {
-    val total = distanceAlongM + distanceRemainingM
-    return if (total > 0) (distanceAlongM / total).toFloat() else 0f
 }
 
 /** Shapes for the widget, 0..1 without coordinates; empty when there is nothing to draw. */

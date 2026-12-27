@@ -8,6 +8,6 @@ Format: `- [x]` done · `- [ ]` pending · `- [⏸]` blocked/ditunda.
 - [x] T33.2 Isi rilis: pembaca, penyimpanan, pemeriksa format. · Status: selesai 2026-12-27, diterima pemilik ([Report](T33.2-isi-rilis/REPORT.md))
 - [x] T33.3 Kartu pembaruan di Beranda dan halaman Setelan. · Status: selesai 2026-12-27, diterima pemilik ([Report](T33.3-kartu-pembaruan/REPORT.md))
 - [x] T33.4 Data widget: penentu 12 keadaan. · Status: selesai 2026-12-27, diterima pemilik ([Report](T33.4-data-widget/REPORT.md))
-- [ ] T33.5 Notifikasi gabungan untuk semua versi Android. · Status: belum mulai
+- [x] T33.5 Notifikasi gabungan untuk semua versi Android. · Status: selesai 2026-12-27, menunggu review pemilik ([Report](T33.5-notifikasi/REPORT.md), [Bug](T33.5-notifikasi/BUGS.md))
 - [ ] T33.6 Tampilan widget tiga ukuran. · Status: belum mulai
 - [ ] T33.7 Uji menyeluruh. · Status: belum mulai

@@ -76,7 +76,7 @@ Satu fungsi murni di `:core` menentukan keadaan. Lapisan Android hanya menggamba
 - [x] T33.2 Isi rilis: pembaca catatan rilis, penyimpanan, dan pemeriksa format.
 - [x] T33.3 Kartu pembaruan di Beranda dan halaman Setelan.
 - [x] T33.4 Data widget: penentu 12 keadaan, menit latihan hari ini, hari yang sudah gowes, garis rute.
-- [ ] T33.5 Notifikasi gabungan untuk semua versi Android.
+- [x] T33.5 Notifikasi gabungan untuk semua versi Android.
 - [ ] T33.6 Tampilan widget tiga ukuran, gambar pratinjau, dan pilihan garis rute di Setelan.
 - [ ] T33.7 Uji menyeluruh dengan build release, laporan, dan panduan pengguna.
 
