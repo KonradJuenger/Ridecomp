@@ -108,37 +108,40 @@ private fun SegmentRecord(time: String) {
     }
 }
 
-/** "Terakhir · Kemarin    8:55  +0:13"; nothing for a segment never ridden. */
+/** The last pass under a divider; nothing for a segment never ridden. */
 @Composable
 private fun LastPass(summary: SegmentSummary, formatter: UnitFormatter, nowMs: Long) {
     val lastElapsedS = summary.lastElapsedS ?: return
     val riddenAtMs = summary.lastRiddenAtMs ?: return
+    HorizontalDivider(thickness = RideCompDimens.dividerThickness, color = RideCompTheme.colors.divider)
+    LastPassRow(
+        day = relativeDay(riddenAtMs, nowMs),
+        time = formatter.duration(lastElapsedS.toMs()),
+        gap = summary.lastGapMs?.let { formatter.signedDuration(it) },
+        isNewRecord = summary.isNewRecord,
+    )
+}
+
+/** "Terakhir · Kemarin    8:55  +0:13", or "Rekor baru" in place of the gap; no gap for a first pass. */
+@Composable
+internal fun LastPassRow(day: String, time: String, gap: String?, isNewRecord: Boolean) {
     val colors = RideCompTheme.colors
-    HorizontalDivider(thickness = RideCompDimens.dividerThickness, color = colors.divider)
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingS),
     ) {
         Text(
-            text = stringResource(R.string.segment_last, relativeDay(riddenAtMs, nowMs)),
+            text = stringResource(R.string.segment_last, day),
             style = RideCompTheme.typography.caption,
             color = colors.textSecondary,
             modifier = Modifier.weight(1f),
         )
-        Text(
-            text = formatter.duration(lastElapsedS.toMs()),
-            style = RideCompTheme.typography.caption,
-            color = colors.textPrimary,
-        )
-        summary.lastGapMs?.let { gapMs ->
+        Text(text = time, style = RideCompTheme.typography.caption, color = colors.textPrimary)
+        if (gap != null) {
             Text(
-                text = if (summary.isNewRecord) {
-                    stringResource(R.string.segment_new_record)
-                } else {
-                    formatter.signedDuration(gapMs)
-                },
+                text = if (isNewRecord) stringResource(R.string.segment_new_record) else gap,
                 style = RideCompTheme.typography.caption,
-                color = if (summary.isNewRecord) colors.ok else colors.textSecondary,
+                color = if (isNewRecord) colors.ok else colors.textSecondary,
             )
         }
     }

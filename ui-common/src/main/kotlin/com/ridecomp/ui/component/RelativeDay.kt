@@ -1,5 +1,6 @@
 package com.ridecomp.ui.component
 
+import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
@@ -26,5 +27,18 @@ fun relativeDay(timeMs: Long, nowMs: Long): String {
     }
 }
 
+/** "12 Des", with the year only when it is not this year's (T35.2). */
+@Composable
+fun shortDate(timeMs: Long, nowMs: Long): String {
+    val zone = ZoneId.systemDefault()
+    val locale = LocalConfiguration.current.locales[0]
+    val day = Instant.ofEpochMilli(timeMs).atZone(zone).toLocalDate()
+    val isThisYear = day.year == Instant.ofEpochMilli(nowMs).atZone(zone).year
+    val pattern = DateFormat.getBestDateTimePattern(locale, if (isThisYear) DAY_MONTH else DAY_MONTH_YEAR)
+    return DateTimeFormatter.ofPattern(pattern, locale).format(day)
+}
+
+private const val DAY_MONTH = "dMMM"
+private const val DAY_MONTH_YEAR = "dMMMyyyy"
 private const val DAYS_PER_WEEK = 7L
 private val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)

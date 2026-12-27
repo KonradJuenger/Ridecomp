@@ -37,4 +37,7 @@
     <!-- Relative day of a ride (Riwayat, Segmen) -->
     <string name="day_today">Today</string>
     <string name="day_yesterday">Yesterday</string>
+
+    <!-- Three-dot menu button -->
+    <string name="menu_more">More options</string>
 </resources>
