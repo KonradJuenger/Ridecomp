@@ -8,6 +8,7 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.nio.ByteBuffer
 import java.security.GeneralSecurityException
+import java.security.MessageDigest
 import java.security.SecureRandom
 import javax.crypto.Cipher
 import javax.crypto.SecretKeyFactory
@@ -42,6 +43,22 @@ public object BackupCryptoConfig {
     public const val SEGMENT_BYTES: Int = 64 * 1024
 }
 
+/**
+ * A password turned into a key once, so automatic backups do not need the password again (D-280). The salt
+ * goes into every file made with it; the nonce prefix is still random per file.
+ */
+public class BackupKey(public val key: ByteArray, public val salt: ByteArray, public val iterations: Int) {
+    override fun equals(other: Any?): Boolean = other is BackupKey &&
+        key.contentEquals(other.key) &&
+        salt.contentEquals(other.salt) &&
+        iterations == other.iterations
+
+    override fun hashCode(): Int = salt.contentHashCode()
+
+    /** Never the key itself. */
+    override fun toString(): String = "BackupKey"
+}
+
 /** Wrong password, damaged or truncated file: all look the same to the user. */
 public class BackupDecryptionException(message: String, cause: Throwable? = null) : IOException(message, cause)
 
@@ -62,14 +79,27 @@ public object BackupCrypto {
         firstBytes.copyOf(BackupCryptoConfig.MAGIC.size).contentEquals(BackupCryptoConfig.MAGIC)
 
     /** Wraps [output]: everything written is encrypted; closing writes the last segment. */
-    public fun encrypt(output: OutputStream, password: CharArray): OutputStream {
-        val salt = ByteArray(BackupCryptoConfig.SALT_BYTES).also(random::nextBytes)
+    public fun encrypt(output: OutputStream, password: CharArray): OutputStream = encrypt(output, newKey(password))
+
+    /** As above with a key made earlier; the file still opens with the password. */
+    public fun encrypt(output: OutputStream, key: BackupKey): OutputStream {
         val prefix = ByteArray(BackupCryptoConfig.NONCE_PREFIX_BYTES).also(random::nextBytes)
-        val header = header(BackupCryptoConfig.KDF_ITERATIONS, salt, prefix)
+        val header = header(key.iterations, key.salt, prefix)
         output.write(header)
-        val key = deriveKey(password, salt, BackupCryptoConfig.KDF_ITERATIONS)
-        return EncryptingStream(output, SegmentSealer(key, prefix, header))
+        val secret = SecretKeySpec(key.key, BackupCryptoConfig.KEY_ALGORITHM)
+        return EncryptingStream(output, SegmentSealer(secret, prefix, header))
     }
+
+    /** Slow on purpose (PBKDF2): call it off the main thread. */
+    public fun newKey(password: CharArray): BackupKey {
+        val salt = ByteArray(BackupCryptoConfig.SALT_BYTES).also(random::nextBytes)
+        val iterations = BackupCryptoConfig.KDF_ITERATIONS
+        return BackupKey(deriveKey(password, salt, iterations).encoded, salt, iterations)
+    }
+
+    /** True when [password] is the one [key] was made from. Slow on purpose. */
+    public fun matches(password: CharArray, key: BackupKey): Boolean =
+        MessageDigest.isEqual(deriveKey(password, key.salt, key.iterations).encoded, key.key)
 
     /** Wraps [input] (positioned at the start of the file); throws [BackupDecryptionException] on any problem. */
     public fun decrypt(input: InputStream, password: CharArray): InputStream {

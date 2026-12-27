@@ -72,32 +72,44 @@ public data class BackupEntrySource(val name: String, val file: File)
  * manifest can be the first entry (a summary is readable without the rest of the file).
  */
 public class BackupArchiveWriter(private val codec: BackupManifestCodec) {
-    public fun write(output: OutputStream, manifest: BackupManifest, entries: List<BackupEntrySource>) {
-        val checksums = entries.associate { it.name to sha256(it.file) }
+    /** [checkpoint] is called for every piece and may throw, so a ride that starts is not held up. */
+    public fun write(
+        output: OutputStream,
+        manifest: BackupManifest,
+        entries: List<BackupEntrySource>,
+        checkpoint: () -> Unit = {},
+    ) {
+        val checksums = entries.associate { it.name to it.file.sha256(checkpoint) }
         ZipOutputStream(output).use { zip ->
             zip.putNextEntry(ZipEntry(BackupArchiveConfig.MANIFEST))
             zip.write(codec.encode(manifest.copy(checksums = checksums)))
             zip.closeEntry()
             entries.forEach { entry ->
                 zip.putNextEntry(ZipEntry(entry.name))
-                entry.file.inputStream().use { it.copyTo(zip, BackupArchiveConfig.COPY_BUFFER_BYTES) }
+                entry.file.forEachPiece(checkpoint) { buffer, size -> zip.write(buffer, 0, size) }
                 zip.closeEntry()
             }
         }
     }
+}
 
-    private fun sha256(file: File): String {
-        val digest = MessageDigest.getInstance(BackupArchiveConfig.DIGEST)
-        file.inputStream().use { input ->
-            val buffer = ByteArray(BackupArchiveConfig.COPY_BUFFER_BYTES)
-            while (true) {
-                val read = input.read(buffer)
-                if (read < 0) break
-                digest.update(buffer, 0, read)
-            }
+/** Reads the file in pieces, with [checkpoint] before each: it may throw to stop. */
+public inline fun File.forEachPiece(checkpoint: () -> Unit, use: (ByteArray, Int) -> Unit) {
+    inputStream().use { input ->
+        val buffer = ByteArray(BackupArchiveConfig.COPY_BUFFER_BYTES)
+        while (true) {
+            checkpoint()
+            val read = input.read(buffer)
+            if (read < 0) break
+            use(buffer, read)
         }
-        return digest.digest().toHex()
     }
+}
+
+internal fun File.sha256(checkpoint: () -> Unit): String {
+    val digest = MessageDigest.getInstance(BackupArchiveConfig.DIGEST)
+    forEachPiece(checkpoint) { buffer, size -> digest.update(buffer, 0, size) }
+    return digest.digest().toHex()
 }
 
 /**

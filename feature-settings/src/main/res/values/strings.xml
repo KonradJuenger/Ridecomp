@@ -130,6 +130,8 @@
     </plurals>
     <string name="backup_restore_header">RESTORE</string>
     <string name="backup_restore_hint">Restoring replaces all data on this phone. Emergency contacts must be added again afterwards.</string>
+    <string name="backup_undo_restore">Undo the last restore</string>
+    <string name="backup_undo_restore_text">Back to the data from before it, kept %1$s</string>
     <string name="backup_restore_choose">Choose backup file</string>
     <string name="backup_encrypted_hint">This backup is protected. Enter its password.</string>
     <string name="backup_unlock">Open backup</string>
@@ -138,7 +140,7 @@
         <item quantity="other">Backup of %1$s · %2$d rides · RideComp %3$s</item>
     </plurals>
     <string name="backup_restore_warning">All rides and settings on this phone will be replaced. A safety copy of the current data is kept on the phone.</string>
-    <string name="backup_restore_final">Are you sure? This cannot be undone from the app.</string>
+    <string name="backup_restore_final">Are you sure? The current data is replaced. To go back later: Backup to a file → Undo the last restore.</string>
     <string name="backup_restore_confirm">Replace all data</string>
     <string name="backup_restore_confirm_final">Yes, restore now</string>
     <string name="backup_restored">Restore ready. RideComp restarts to finish. Add your emergency contacts again in Safety.</string>
@@ -191,7 +193,7 @@
     <string name="settings_reminders_value">%1$s / %2$s</string>
     <string name="settings_units_metric">Metric</string>
     <string name="settings_units_imperial">Imperial</string>
-    <string name="settings_backup_value">All on this phone</string>
+    <string name="settings_backup_value">Google Drive or a file</string>
     <string name="settings_screen_off">Off</string>
     <plurals name="settings_activity_profiles_value">
         <item quantity="one">%1$d profile · data pages</item>
@@ -245,6 +247,12 @@
     <string name="licenses_maplibre_gestures" translatable="false">MapLibre Android Gestures</string>
     <string name="licenses_apache_libraries">AndroidX, Jetpack Compose, Room, Kotlin, kotlinx, Koin, MapLibre Java, OkHttp, Okio, Gson, Timber, Stately, JSpecify</string>
     <string name="licenses_openstreetmap">OpenStreetMap map data</string>
+    <string name="licenses_overture">Overture Maps place names</string>
+    <string name="licenses_overture_all" translatable="false">CDLA-Permissive-2.0, Apache-2.0, CC0-1.0</string>
+    <string name="licenses_play_services">Google Play services (Google Drive sign-in)</string>
+    <string name="licenses_android_sdk" translatable="false">Android SDK License</string>
+    <string name="licenses_noto_sans">Noto Sans, the font on the map</string>
+    <string name="licenses_ofl" translatable="false">SIL Open Font License 1.1</string>
     <string name="licenses_copernicus">Copernicus climb data</string>
     <string name="licenses_open_meteo">Open-Meteo weather data</string>
     <string name="licenses_copernicus_dem" translatable="false">Copernicus WorldDEM-30</string>
@@ -265,7 +273,7 @@
     <string name="guide_navigation_body" formatted="false">While following a route, the Map page shows the route (orange), the part already ridden (blue) and your position.\n• More than ~50 m off the route for 10 seconds: a long buzz, a beep and a red banner. Back on the route: two short buzzes.\n• Sharp turns: alerts about 150 m and 30 m before.\n• Climbs: an alert 500 m before, then the climb page shows distance and climbing left and the grade.\nDrag the map to look around; tap the position button to follow again.</string>
     <string name="guide_offline_maps_title">Maps</string>
     <string name="guide_offline_maps_summary">A street map with internet; a line without it.</string>
-    <string name="guide_offline_maps_body" formatted="false">With internet (Wi‑Fi or mobile data) RideComp shows a street map on the Map page while riding, on the route detail and in ride history. Map: OpenFreeMap (OpenStreetMap data), a few MB per hour of riding.\nMaps you have seen are kept in a cache (Settings → Map, 50–300 MB) and show again without internet.\nFor riding without signal: home offers your region\'s province map (from your last ride), or pick one in Settings → Map → Province maps. Downloads use Wi‑Fi and can pause and continue.\nWith no map at all, routes and tracks still show as a line.\nSettings → Map → Online map: Wi‑Fi &amp; data, Wi‑Fi only, or Off.</string>
+    <string name="guide_offline_maps_body" formatted="false">With internet (Wi‑Fi or mobile data) RideComp shows a street map on the Map page while riding, on the route detail and in ride history. Map: OpenFreeMap (OpenStreetMap data), a few MB per hour of riding.\nMaps you have seen are kept in a cache (Settings → Map, 50–300 MB) and show again without internet.\nFor riding without signal: home offers your region\'s province map (from your last ride), or pick one in Settings → Map → Province maps. Downloads use Wi‑Fi and can pause and continue. The download includes place names, so from Light up workshops and other places also show without internet.\nWith no map at all, routes and tracks still show as a line.\nSettings → Map → Online map: Wi‑Fi &amp; data, Wi‑Fi only, or Off.\nSettings → Map → Map detail sets how many names the map shows. \"Choose automatically\" picks what suits this phone.\n• Area names: cities, districts and villages.\n• Light: also main roads, bicycle, motorcycle and car workshops, tire repair, minimarkets, fuel stations, places of worship and hospitals.\n• Medium: also all road names, food stalls, schools, hotels and banks.\n• Full: also other shops and offices.\nChanging this does not delete maps you downloaded.\nIf the map stutters when you move it, RideComp offers a lighter choice. It never switches by itself.</string>
     <string name="guide_sensors_title">Connecting sensors</string>
     <string name="guide_sensors_summary">Heart rate, cadence, speed and power.</string>
     <string name="guide_sensors_body" formatted="false">Bluetooth sensors add data the phone cannot measure: heart rate (chest strap/armband), cadence (pedal turns), wheel speed and power meters.\n1. Wake the sensor (wear the HR strap, turn the pedals or wheel).\n2. Open the Sensors tab; the search starts by itself (tap Scan again if needed).\n3. Tap the sensor that appears to pair it. Only once.\n4. On your next ride the sensor connects by itself. The HR/CAD/PWR marks at the top of the ride screen turn green when connected.\nA sensor drops out mid-ride? Recording continues and RideComp keeps trying to reconnect.</string>
@@ -277,7 +285,7 @@
     <string name="guide_export_strava_body" formatted="false">Fastest: link Strava once in Settings → Strava (tap Connect with Strava, then Authorize). Then:\n1. Open the ride in History.\n2. Tap Upload to Strava. When it says View on Strava, the ride is there.\nTurn on Upload rides automatically and every saved ride goes by itself.\nOther apps (Garmin Connect, TrainingPeaks, Komoot): tap Send FIT file or Send GPX file. Not sure which? Tap What are FIT and GPX? on the ride page.\nEstimated power is never written to the FIT file, so your power data stays honest.</string>
     <string name="guide_backup_title">Backup &amp; changing phones</string>
     <string name="guide_backup_summary">Keep your ride history safe.</string>
-    <string name="guide_backup_body" formatted="false">All RideComp data lives on this phone only. Back up regularly so nothing is lost if the phone breaks or you change phones.\n1. Settings → Backup &amp; export data → Create backup.\n2. Choose where to save it, for example Google Drive. Turn on a password so others cannot read the file.\n3. On the new phone: install RideComp → Settings → Backup &amp; export data → Choose backup file → password.\nEmergency contacts are not in the backup for privacy; add them again after restoring.</string>
+    <string name="guide_backup_body" formatted="false">Your rides exist only on this phone until they are backed up.\nAutomatic, to Google Drive\n1. Settings → Backup &amp; export data → Connect Google Drive, then choose an account.\n2. Set a backup password and write it down. Without it nobody can open the backup.\n3. Every new ride is sent by itself over Wi-Fi, while the app is open and no ride is running. RideComp only sees the files it made on your Drive.\nChanging phones\n1. Install RideComp on the new phone → Already have a backup? → Connect Google Drive with the same account.\n2. Choose a backup, enter its password and confirm. All data on that phone is replaced by the backup.\nWithout a Google account\nMake a backup file under Backup to a file, keep it anywhere, and open it with Choose backup file.\nEmergency contacts and offline maps are not in the backup; add them again after restoring.</string>
     <string name="guide_records_segments_title">Records &amp; segments</string>
     <string name="guide_records_segments_summary">Automatic PRs and your own segments.</string>
     <string name="guide_records_segments_body" formatted="false">Records (PRs) are found every time you save a ride: fastest distances (1–100 km), best power (with a power meter), longest ride, most climbing. See History → Records.\nA segment is a favourite stretch of road you want to time, like a Strava segment but offline.\n1. Open a ride in History → Create a segment from this ride → drag the two handles to the start and end → Save. Or on a route: Make segment on a climb.\n2. Later rides over it in the same direction are matched automatically.\n3. While riding, a banner shows as you approach; on the segment the screen shows how far ahead or behind your record you are.</string>
@@ -314,8 +322,8 @@
     <string name="guide_tip_routes">A GPX file is a route line made in Strava, Komoot or similar. Import it here and RideComp guides you along it.</string>
     <string name="guide_tip_sensors">Heart-rate, cadence, speed and power sensors connect over Bluetooth. Wake the sensor, then tap it in the list to pair once.</string>
     <string name="guide_tip_export">Tap Upload to Strava below; link your account once in Settings → Strava. For other apps, send the FIT file.</string>
-    <string name="guide_tip_backup">Your rides live only on this phone. Make a backup to Google Drive now and then so you never lose them.</string>
-    <string name="guide_tip_offline_maps">Maps seen online show again without internet. For areas you have not viewed, download a province map below.</string>
+    <string name="guide_tip_backup">Connect Google Drive once and every new ride is backed up by itself. Or make a backup file yourself now and then.</string>
+    <string name="guide_tip_offline_maps">Maps seen online show again without internet. For areas you have not viewed, download the province map.</string>
     <string name="settings_strava">Strava</string>
     <string name="strava_connect_title">Strava</string>
     <string name="strava_connect_subtitle">Upload rides automatically</string>
@@ -387,17 +395,78 @@
     <string name="maps_regions_download">Download %1$s</string>
     <string name="maps_regions_cancel">Cancel download %1$s</string>
     <string name="maps_regions_mobile_data">Also download on mobile data</string>
-    <string name="maps_regions_mobile_data_hint">When off, province maps and climb data download over Wi‑Fi only.</string>
+    <string name="maps_regions_mobile_data_hint">When off, province maps, place names and climb data download over Wi‑Fi only.</string>
     <string name="offline_maps_error_limit">The offline map limit is full. Delete a map or raise the limit.</string>
     <string name="offline_maps_low_space">Less than 500 MB free on the phone: rides need space too.</string>
     <string name="offline_maps_limit_label">Offline maps limit</string>
-    <string name="offline_maps_limit_hint">Imported maps, province maps and climb data together. What does not fit is not saved.</string>
+    <string name="offline_maps_limit_hint">Imported maps, province maps, place names and climb data together. What does not fit is not saved.</string>
     <string name="maps_regions_needs_wifi">%1$s · needs Wi‑Fi, or turn on \"Also download on mobile data\"</string>
     <string name="maps_regions_riding">%1$s · not during a ride, download after you finish</string>
     <string name="maps_regions_no_network">%1$s · no internet</string>
     <string name="maps_regions_no_space">%1$s · not enough space on the phone</string>
     <string name="maps_regions_limit">%1$s · does not fit the offline map limit</string>
     <string name="maps_offline_header">Offline maps (optional)</string>
+    <string name="map_detail_title">Map detail</string>
+    <string name="map_detail_row_auto">Automatic: %1$s</string>
+    <string name="map_detail_auto">Choose automatically</string>
+    <string name="map_detail_auto_ram">Suits this phone (%1$d GB RAM): %2$s.</string>
+    <string name="map_detail_auto_unknown">Follows what this phone can handle.</string>
+    <string name="map_detail_auto_saver">With battery saver on, area names only.</string>
+    <string name="map_detail_auto_saving">Battery saver is on, so area names only for now.</string>
+    <string name="map_detail_off">Area names</string>
+    <string name="map_detail_off_hint">Cities, districts and villages</string>
+    <string name="map_detail_off_weight">Smoothest</string>
+    <string name="map_detail_off_effect">Smoothest and easiest on the battery. Workshops, places and road names are not shown.</string>
+    <string name="map_detail_off_fits">Any phone, especially with %1$d GB RAM or less</string>
+    <string name="map_detail_light">Light</string>
+    <string name="map_detail_light_hint">Workshops, minimarkets, main roads</string>
+    <string name="map_detail_light_weight">Smooth</string>
+    <string name="map_detail_light_effect">Still smooth, uses a little more battery while the map moves.</string>
+    <string name="map_detail_light_fits">%1$d GB RAM and up, newer entry-level phones</string>
+    <string name="map_detail_medium">Medium</string>
+    <string name="map_detail_medium_hint">Also food stalls, schools and all road names</string>
+    <string name="map_detail_medium_effect">The map may stutter when you move it. Uses more battery and memory.</string>
+    <string name="map_detail_full">Full</string>
+    <string name="map_detail_full_hint">All places, also other shops and offices</string>
+    <string name="map_detail_full_effect">The most names and a busier screen. About as heavy as %1$s.</string>
+    <string name="map_detail_heavy_weight">Heavier</string>
+    <string name="map_detail_heavy_fits">%1$d GB RAM and up, mid-range phones</string>
+    <string name="map_detail_effect_label">Effect</string>
+    <string name="map_detail_fits_label">Good for</string>
+    <string name="map_detail_kinds_label">What you see</string>
+    <string name="map_detail_kinds_off">Names of cities, districts and villages only</string>
+    <string name="map_detail_badge_suited">✓ Suits this phone</string>
+    <string name="map_detail_badge_heavy">! May stutter on this phone</string>
+    <string name="map_detail_preview_dark">Example map, %1$s, dark theme</string>
+    <string name="map_detail_preview_light">Example map, %1$s, light theme</string>
+    <string name="map_detail_preview_credit" translatable="false">© OpenStreetMap contributors © OpenMapTiles © OpenFreeMap © Overture Maps Foundation</string>
+    <string name="map_detail_theme_note">Maps follow the app theme. Change it in %1$s → %2$s.</string>
+    <string name="map_detail_estimate">This advice is an estimate. If the map stutters, pick a lighter one.</string>
+    <string name="map_detail_keeps_maps">Changing this does not delete maps you downloaded.</string>
+    <string name="map_detail_ask_title">%1$s may be heavy for this phone</string>
+    <string name="map_detail_ask_text">This phone has %1$d GB RAM, while %2$s suits %3$d GB and up. The map may stutter and use more battery. Maps you downloaded do not change.</string>
+    <string name="map_detail_ask_confirm">Use %1$s anyway</string>
+    <string name="map_detail_ask_stuttered">The map stuttered on this phone with %1$s.</string>
+    <string name="map_detail_badge_stuttered">! The map stuttered on this phone</string>
+    <string name="map_detail_proven_weight">Proven heavy</string>
+    <string name="map_stutter_title">The map stutters on this phone</string>
+    <string name="map_stutter_text">Switch to %1$s for a smoother map? You can change it again in %2$s → %3$s.</string>
+    <string name="map_stutter_switch">Switch to %1$s</string>
+    <string name="map_stutter_keep">Keep %1$s</string>
+    <string name="place_kind_bike">Bicycle workshops</string>
+    <string name="place_kind_repair">Motorcycle workshops, tire repair</string>
+    <string name="place_kind_shop">Minimarkets</string>
+    <string name="place_kind_worship">Places of worship</string>
+    <string name="place_kind_fuel">Fuel stations</string>
+    <string name="place_kind_health">Hospitals, clinics</string>
+    <string name="place_kind_car_repair">Car workshops</string>
+    <string name="place_kind_food">Cafes, food stalls</string>
+    <string name="place_kind_school">Schools</string>
+    <string name="place_kind_lodging">Hotels</string>
+    <string name="place_kind_money">Banks, ATMs</string>
+    <string name="place_kind_park">Parks</string>
+    <string name="place_kind_public">Stations, police</string>
+    <string name="place_kind_other">Other shops, offices</string>
     <string name="settings_maps_online_value">Online: %1$s</string>
 
     <!-- Voice announcements (T7.1) -->
@@ -420,6 +489,7 @@
     <string name="welcome_sample_speed_unit">km/h</string>
     <string name="welcome_feature_free">Free, no account, open source.</string>
     <string name="welcome_start">Get started</string>
+    <string name="onboarding_restore">Already have a backup?</string>
     <string name="onboarding_skip">Skip</string>
     <string name="guide_tip_heart_rate_zones">Pair a heart rate sensor to see the time in each heart rate zone on the ride page.</string>
     <!-- Display (T11.9) -->
@@ -447,13 +517,15 @@
     <string name="province_map_stored">Map on this phone</string>
     <string name="province_climbs_stored">Climb data on this phone</string>
     <string name="province_update">%1$s · newer data available</string>
+    <string name="province_places_missing">Place names not downloaded yet (%1$s)</string>
+    <string name="province_places_stopped">Place names: %1$s</string>
     <string name="province_delete_label">Delete %1$s</string>
     <string name="province_delete_title">Delete data of %1$s?</string>
-    <string name="province_delete_message">The map and climb data of this province are removed from this phone. Rides, routes and history stay.</string>
+    <string name="province_delete_message">The map, place names and climb data of this province are removed from this phone. Rides, routes and history stay.</string>
     <string name="province_add_map">+ Map (%1$s)</string>
     <string name="province_add_climbs">+ Climb data (%1$s)</string>
     <string name="province_choice_title">Download %1$s</string>
-    <string name="province_choice_text">Pick what to download.</string>
+    <string name="province_choice_text">Pick what to download. The map includes place names.</string>
     <string name="province_choice_both">Map and climb data</string>
     <string name="province_choice_both_hint">The climbing of a ride is more accurate than from GPS.</string>
     <string name="province_choice_map">Map only</string>
@@ -529,4 +601,101 @@
     <string name="tour_results_art">Sample distance per month</string>
     <string name="tour_km">km</string>
     <string name="tour_year_rides">86 rides in a year</string>
+
+    <!-- Google Drive backup (Phase 30) -->
+    <string name="drive_only_here_title">Your rides exist only on this phone</string>
+    <string name="drive_only_here_text">If the phone is lost or breaks, your history is lost too.</string>
+    <string name="drive_connect_title">Automatic backup to Google Drive</string>
+    <string name="drive_connect_text">After every new ride, RideComp saves a copy to your Google Drive.</string>
+    <string name="drive_connect_points">• Locked with a password you choose\n• Cannot see other files on your Drive\n• Never runs during a ride</string>
+    <string name="drive_connect">Connect Google Drive</string>
+    <string name="drive_unavailable">This phone has no Google services, so Drive backup is not possible. Backup to a file still works.</string>
+    <string name="drive_file_header">Backup to a file</string>
+    <string name="drive_file_title">Create or open a backup file</string>
+    <string name="drive_file_hint">By hand, without a Google account</string>
+    <string name="drive_password_title">Backup password</string>
+    <string name="drive_password_text">The backup holds ride locations and heart rate, so it is locked before it goes to Drive. Do not use your Google account password.</string>
+    <string name="drive_password_old_backups">Backups already on Drive keep the old password. A new backup with the new password is made right away.</string>
+    <string name="drive_password_note_title">Write this password down</string>
+    <string name="drive_password_note_text">You need it when you change phones. If you forget it, nobody can open the backup, not even RideComp.</string>
+    <string name="drive_password_noted">I wrote it down</string>
+    <string name="drive_password_save">Save and back up now</string>
+    <string name="drive_password_easy">Too easy to guess. Try a few unrelated words.</string>
+    <string name="drive_password_differs">Not the same as the password above.</string>
+    <string name="drive_password_change">Change password</string>
+    <string name="drive_password_missing">Backup is not on yet</string>
+    <string name="drive_password_new">One step left: choose a backup password.</string>
+    <string name="drive_password_lost">The backup key on this phone can no longer be read. Set a password again to continue.</string>
+    <string name="drive_password_make">Set password</string>
+    <string name="drive_check_title">Do you still know your backup password?</string>
+    <string name="drive_check_text">Type it once to be sure. If you forgot it, change it now while your rides are still on this phone.</string>
+    <string name="drive_check_wrong">That is not the password. Try again or change it.</string>
+    <string name="drive_check">Check</string>
+    <string name="drive_running">Backing up…</string>
+    <string name="drive_running_text">If you close the app, it continues the next time you open it.</string>
+    <string name="drive_safe">All rides are safe</string>
+    <string name="drive_now">Back up now</string>
+    <string name="drive_retry">Try again</string>
+    <string name="drive_reconnect">Connect again</string>
+    <string name="drive_failed">Backup did not work</string>
+    <string name="drive_waiting">Not everything is backed up</string>
+    <string name="drive_wait_wifi">Waiting for Wi-Fi.</string>
+    <string name="drive_wait_network">Waiting for internet. Tried again when you open the app.</string>
+    <string name="drive_wait_ride">Continues after the ride.</string>
+    <string name="drive_wait_off">Automatic backup is off.</string>
+    <string name="drive_wait_open">Tried again when you open the app.</string>
+    <string name="drive_no_rides">Google Drive is connected</string>
+    <string name="drive_no_rides_text">No rides on this phone yet. The first backup is made after your first ride.</string>
+    <string name="drive_options">Settings</string>
+    <string name="drive_automatic">Automatic backup</string>
+    <string name="drive_automatic_hint">After a ride or when the app opens</string>
+    <string name="drive_mobile">Use mobile data</string>
+    <string name="drive_mobile_hint">When off, waits for Wi-Fi</string>
+    <string name="drive_mobile_ask">Use mobile data?</string>
+    <string name="drive_mobile_ask_text">There is no Wi-Fi. This backup can use mobile data, just this once.</string>
+    <string name="drive_mobile_yes">Use mobile data</string>
+    <string name="drive_mobile_no">Wait for Wi-Fi</string>
+    <string name="drive_disconnect">Disconnect Google Drive</string>
+    <string name="drive_disconnect_ask">Disconnect Google Drive?</string>
+    <string name="drive_disconnect_text">Automatic backup stops. Existing files stay on Drive and still need their password. To delete them, open Google Drive and delete the RideComp Backup folder.</string>
+    <string name="drive_disconnect_yes">Disconnect</string>
+    <string name="drive_restore">Restore from Google Drive</string>
+    <string name="drive_pick_title">Choose a backup</string>
+    <string name="drive_pick_text">RideComp backups on %1$s</string>
+    <string name="drive_pick_empty">No RideComp backups on this account yet.</string>
+    <string name="drive_pick_hint">Choose one, then enter its password. Nothing on this phone changes until you confirm.</string>
+    <string name="drive_downloading">Downloading the backup…</string>
+    <string name="drive_start_fresh">Start a new backup</string>
+    <string name="drive_this_phone">this phone</string>
+    <string name="drive_error_offline">The connection was interrupted. Tried again when you open the app.</string>
+    <string name="drive_error_no_network">No internet. Check the connection, then try again.</string>
+    <string name="drive_error_access">RideComp is not allowed to use Google Drive. Connect again and allow access.</string>
+    <string name="drive_error_drive_full">Your Google Drive is full. Free some space, then try again.</string>
+    <string name="drive_error_phone_full">The phone is almost out of storage. Free some space, then try again.</string>
+    <string name="drive_error_damaged">The data on this phone is damaged, so it was not sent. Older backups on Drive are still safe.</string>
+    <string name="drive_error_checksum">The file was damaged on the way. Tried again when you open the app.</string>
+    <string name="drive_error_gone">That file is no longer on Drive.</string>
+    <string name="drive_error_server">Google Drive has a problem. Try again later.</string>
+    <string name="drive_error_write">A temporary file could not be written on this phone.</string>
+    <string name="backup_compare">On this phone: %1$s\nIn the backup: %2$s</string>
+    <plurals name="drive_rides">
+        <item quantity="one">%1$d ride</item>
+        <item quantity="other">%1$d rides</item>
+    </plurals>
+    <plurals name="drive_unsafe">
+        <item quantity="one">%1$d ride exists only on this phone.</item>
+        <item quantity="other">%1$d rides exist only on this phone.</item>
+    </plurals>
+    <plurals name="drive_restore_hint">
+        <item quantity="one">The last backup is kept</item>
+        <item quantity="other">The last %1$d backups are kept</item>
+    </plurals>
+    <plurals name="drive_password_rule">
+        <item quantity="one">At least %1$d character.</item>
+        <item quantity="other">At least %1$d characters.</item>
+    </plurals>
+    <plurals name="backup_compare_loss">
+        <item quantity="one">This phone has %1$d more ride than the backup. It can be lost.</item>
+        <item quantity="other">This phone has %1$d more rides than the backup. They can be lost.</item>
+    </plurals>
 </resources>

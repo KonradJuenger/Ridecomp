@@ -19,7 +19,8 @@ import com.ridecomp.ui.theme.RideCompTheme
 
 /**
  * Standard layout for non-ride screens: themed background, then either a large screen title (top-level
- * screens) or a [TopBarBack] (secondary screens, when [onBack] is set), optional banner, then content.
+ * screens) or a [TopBarBack] (secondary screens, when [onBack] is set; [note] beside its title), optional banner,
+ * then content.
  */
 @Composable
 fun ScreenScaffold(
@@ -30,6 +31,7 @@ fun ScreenScaffold(
     onBack: (() -> Unit)? = null,
     backLabel: String? = null,
     backIcon: TopBarIcon = TopBarIcon.BACK,
+    note: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(modifier = modifier.fillMaxSize().background(RideCompTheme.colors.bg)) {
@@ -48,6 +50,7 @@ fun ScreenScaffold(
                 backLabel = backLabel ?: title,
                 subtitle = subtitle,
                 icon = backIcon,
+                note = note,
                 modifier = headerModifier,
             )
         } else if (title != null) {

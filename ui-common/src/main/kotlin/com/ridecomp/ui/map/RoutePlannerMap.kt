@@ -12,7 +12,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -30,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.ridecomp.ui.R
-import com.ridecomp.ui.component.MapAttribution
 import com.ridecomp.ui.theme.RideCompDimens
 import com.ridecomp.ui.theme.RideCompTheme
 import kotlinx.collections.immutable.ImmutableList
@@ -39,7 +37,6 @@ import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
-import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 
@@ -101,12 +98,7 @@ fun RoutePlannerMap(
     /** The place touched in the climb chart. */
     touched: MapPoint? = null,
 ) {
-    val context = LocalContext.current
-    val io = LocalMapIoContext.current
-    val options by produceState<MapLibreMapOptions?>(null, context, io) {
-        value = MapEngine.prepareView(context, io)
-    }
-    val ready = options
+    val ready = rememberPreparedMap()
     if (ready == null) {
         // Replaced as a whole: a MapView added to a box that is already there may stay empty (see RouteMap).
         Box(modifier = modifier.semantics { contentDescription = description })
@@ -123,9 +115,13 @@ fun RoutePlannerMap(
             touched,
             Modifier.matchParentSize(),
         )
-        MapAttribution(
-            text = stringResource(attributionRes(mapSource, regionPaths.isNotEmpty())),
-            modifier = Modifier.align(Alignment.BottomStart),
+        MapCredits(
+            mapSource,
+            regionPaths.isNotEmpty(),
+            ready.labels,
+            // Clear of the position button, which would cover a second line.
+            Modifier.align(Alignment.BottomStart)
+                .padding(end = RideCompDimens.touchTargetMin + RideCompDimens.spacingS * 2),
         )
         Box(modifier = Modifier.align(Alignment.BottomEnd).padding(RideCompDimens.spacingS)) {
             MapControlButton(stringResource(R.string.planner_map_locate), actions.onLocate) {
@@ -145,7 +141,7 @@ fun RoutePlannerMap(
 @Composable
 @Suppress("LongParameterList") // The inputs of RoutePlannerMap plus the prepared options.
 private fun PreparedPlannerMap(
-    options: MapLibreMapOptions,
+    prepared: PreparedMap,
     drawing: PlannerDrawing,
     camera: PlannerCamera,
     mapSource: MapSource,
@@ -158,8 +154,10 @@ private fun PreparedPlannerMap(
     val density = LocalDensity.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val colors = RideCompTheme.colors
-    val styleJson = remember(mapSource, regionPaths, colors) {
-        OfflineMapStyle.json(mapSource.isOnline, mapSource.isCached, regionPaths, colors)
+    val io = LocalMapIoContext.current
+    val labels = prepared.labels
+    val styleJson = remember(mapSource, regionPaths, colors, labels) {
+        OfflineMapStyle.json(mapSource.isOnline, mapSource.isCached, regionPaths, colors, labels = labels)
     }
     val pins = remember(colors, density) { PlannerPins(colors, density) }
     val currentActions by rememberUpdatedState(actions)
@@ -173,7 +171,7 @@ private fun PreparedPlannerMap(
     // Read before the new MapView reports its own first position. A newer request wins, e.g. a map just downloaded.
     val leftAt = remember { savedView.takeIf { camera.request <= savedRequest } }
     var isRestored by remember { mutableStateOf(leftAt == null) }
-    val mapView = remember { MapView(context, options).apply { onCreate(null) } }
+    val mapView = remember { MapView(context, prepared.options).apply { onCreate(null) } }
     DisposableEffect(lifecycle, mapView) {
         val observer = mapView.lifecycleObserver()
         lifecycle.addObserver(observer)
@@ -200,8 +198,9 @@ private fun PreparedPlannerMap(
         val loaded = map ?: return@LaunchedEffect
         MapLibre.setConnected(mapSource.isOnline)
         style = null
-        loaded.setStyle(pins.addTo(Style.Builder().fromJson(styleJson))) { style = it }
+        loaded.setStyle(pins.addTo(mapStyle(styleJson, labels, colors.map, density, io))) { style = it }
     }
+    WatchMapMotion(mapView, map, style, labels?.level)
     LaunchedEffect(map, camera) {
         val loaded = map ?: return@LaunchedEffect
         savedRequest = camera.request

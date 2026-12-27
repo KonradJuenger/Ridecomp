@@ -4,6 +4,7 @@ import com.ridecomp.core.engine.planner.LegFinder
 import com.ridecomp.core.engine.planner.RoutePlanner
 import com.ridecomp.core.repository.ElevationPackRepository
 import com.ridecomp.core.repository.OfflineMapRepository
+import com.ridecomp.core.repository.PlacePackRepository
 import com.ridecomp.core.source.DispatcherProvider
 import com.ridecomp.core.usecase.AddEmergencyContactUseCase
 import com.ridecomp.core.usecase.AddPickedContactUseCase
@@ -12,6 +13,7 @@ import com.ridecomp.core.usecase.AnalyzeActivitiesUseCase
 import com.ridecomp.core.usecase.AuthorizedStravaApi
 import com.ridecomp.core.usecase.BackupWriter
 import com.ridecomp.core.usecase.BestEffortsStep
+import com.ridecomp.core.usecase.CheckDrivePasswordUseCase
 import com.ridecomp.core.usecase.CheckForUpdateUseCase
 import com.ridecomp.core.usecase.CheckGpsAvailabilityUseCase
 import com.ridecomp.core.usecase.CheckStravaConnectionUseCase
@@ -20,6 +22,7 @@ import com.ridecomp.core.usecase.ClearShareCardsUseCase
 import com.ridecomp.core.usecase.CompareRidesUseCase
 import com.ridecomp.core.usecase.CompleteOnboardingUseCase
 import com.ridecomp.core.usecase.CompleteStravaAuthUseCase
+import com.ridecomp.core.usecase.ConnectDriveUseCase
 import com.ridecomp.core.usecase.CorrectRideClimbUseCase
 import com.ridecomp.core.usecase.CreateBackupUseCase
 import com.ridecomp.core.usecase.CreateSegmentFromActivityUseCase
@@ -34,10 +37,17 @@ import com.ridecomp.core.usecase.DeleteOfflineMapUseCase
 import com.ridecomp.core.usecase.DeleteRouteUseCase
 import com.ridecomp.core.usecase.DeleteSegmentUseCase
 import com.ridecomp.core.usecase.DeleteWorkoutUseCase
+import com.ridecomp.core.usecase.DisconnectDriveUseCase
 import com.ridecomp.core.usecase.DisconnectStravaUseCase
 import com.ridecomp.core.usecase.DismissMapRegionOfferUseCase
 import com.ridecomp.core.usecase.DismissTipUseCase
 import com.ridecomp.core.usecase.DismissUpdateUseCase
+import com.ridecomp.core.usecase.DownloadDriveBackupUseCase
+import com.ridecomp.core.usecase.DriveArchiver
+import com.ridecomp.core.usecase.DriveBackupRequests
+import com.ridecomp.core.usecase.DriveCalls
+import com.ridecomp.core.usecase.DriveConditions
+import com.ridecomp.core.usecase.DriveUploader
 import com.ridecomp.core.usecase.DuplicateActivityProfileUseCase
 import com.ridecomp.core.usecase.EstimateFtpUseCase
 import com.ridecomp.core.usecase.EstimateHrMaxUseCase
@@ -50,6 +60,7 @@ import com.ridecomp.core.usecase.ExportedFileHandler
 import com.ridecomp.core.usecase.ExtendTrainingToTodayUseCase
 import com.ridecomp.core.usecase.FindDueComponentsUseCase
 import com.ridecomp.core.usecase.FindPositionUseCase
+import com.ridecomp.core.usecase.FindSafetyCopyUseCase
 import com.ridecomp.core.usecase.ForgetSensorUseCase
 import com.ridecomp.core.usecase.GenerateDailyPlanUseCase
 import com.ridecomp.core.usecase.GetActivityKindUseCase
@@ -65,6 +76,8 @@ import com.ridecomp.core.usecase.GetLapsUseCase
 import com.ridecomp.core.usecase.GetLiveSegmentsUseCase
 import com.ridecomp.core.usecase.GetLoadInputsUseCase
 import com.ridecomp.core.usecase.GetMapCacheInfoUseCase
+import com.ridecomp.core.usecase.GetMapDetailAdviceUseCase
+import com.ridecomp.core.usecase.GetMapLabelsUseCase
 import com.ridecomp.core.usecase.GetPlannerStartUseCase
 import com.ridecomp.core.usecase.GetRecoverableRideUseCase
 import com.ridecomp.core.usecase.GetRideForecastUseCase
@@ -88,6 +101,8 @@ import com.ridecomp.core.usecase.HasBarometerUseCase
 import com.ridecomp.core.usecase.HasProfileUseCase
 import com.ridecomp.core.usecase.ImportGpxUseCase
 import com.ridecomp.core.usecase.ImportOfflineMapUseCase
+import com.ridecomp.core.usecase.KeepMapDetailUseCase
+import com.ridecomp.core.usecase.ListDriveBackupsUseCase
 import com.ridecomp.core.usecase.ListZoneTargetsUseCase
 import com.ridecomp.core.usecase.LoadActivityAnalysisUseCase
 import com.ridecomp.core.usecase.LoadGhostUseCase
@@ -118,6 +133,7 @@ import com.ridecomp.core.usecase.ObserveBikeDistanceUseCase
 import com.ridecomp.core.usecase.ObserveClimbDataUseCase
 import com.ridecomp.core.usecase.ObserveComponentWearUseCase
 import com.ridecomp.core.usecase.ObserveDataPagesUseCase
+import com.ridecomp.core.usecase.ObserveDriveBackupUseCase
 import com.ridecomp.core.usecase.ObserveElevationRegionsUseCase
 import com.ridecomp.core.usecase.ObserveGpsStatusUseCase
 import com.ridecomp.core.usecase.ObserveGuideUseCase
@@ -129,11 +145,14 @@ import com.ridecomp.core.usecase.ObserveLiveRideUseCase
 import com.ridecomp.core.usecase.ObserveMapMobileDataUseCase
 import com.ridecomp.core.usecase.ObserveMapRegionOfferUseCase
 import com.ridecomp.core.usecase.ObserveMapRegionsUseCase
+import com.ridecomp.core.usecase.ObserveMapStutterOfferUseCase
+import com.ridecomp.core.usecase.ObserveMapStutterUseCase
 import com.ridecomp.core.usecase.ObserveMapTilesUseCase
 import com.ridecomp.core.usecase.ObserveMonthTotalsUseCase
 import com.ridecomp.core.usecase.ObserveOfflineMapsUseCase
 import com.ridecomp.core.usecase.ObserveOnboardingDoneUseCase
 import com.ridecomp.core.usecase.ObservePersonalRecordsUseCase
+import com.ridecomp.core.usecase.ObservePlaceRegionsUseCase
 import com.ridecomp.core.usecase.ObservePlansUseCase
 import com.ridecomp.core.usecase.ObserveProfileChoiceUseCase
 import com.ridecomp.core.usecase.ObserveProfileUseCase
@@ -158,6 +177,7 @@ import com.ridecomp.core.usecase.ObserveTrainingUseCase
 import com.ridecomp.core.usecase.ObserveUpdateSettingsUseCase
 import com.ridecomp.core.usecase.ObserveWayBackUseCase
 import com.ridecomp.core.usecase.ObserveWorkoutsUseCase
+import com.ridecomp.core.usecase.OfferedOnce
 import com.ridecomp.core.usecase.PairSensorUseCase
 import com.ridecomp.core.usecase.PerformIncidentActionUseCase
 import com.ridecomp.core.usecase.PerformRideActionUseCase
@@ -177,6 +197,7 @@ import com.ridecomp.core.usecase.RemoveEmergencyContactUseCase
 import com.ridecomp.core.usecase.RenameActivityUseCase
 import com.ridecomp.core.usecase.RenameRouteUseCase
 import com.ridecomp.core.usecase.ReplaceComponentUseCase
+import com.ridecomp.core.usecase.ReportMapStutterUseCase
 import com.ridecomp.core.usecase.RequestReanalysisUseCase
 import com.ridecomp.core.usecase.ResetDataPagesUseCase
 import com.ridecomp.core.usecase.ResetTipsUseCase
@@ -186,6 +207,7 @@ import com.ridecomp.core.usecase.RestoreBackupUseCase
 import com.ridecomp.core.usecase.ReverseRouteUseCase
 import com.ridecomp.core.usecase.ReviewTrainingDayUseCase
 import com.ridecomp.core.usecase.RideSessionUseCase
+import com.ridecomp.core.usecase.RunDriveBackupUseCase
 import com.ridecomp.core.usecase.SaveActivityFileUseCase
 import com.ridecomp.core.usecase.SaveActivityProfileUseCase
 import com.ridecomp.core.usecase.SaveBikeUseCase
@@ -206,7 +228,10 @@ import com.ridecomp.core.usecase.SendTestSmsUseCase
 import com.ridecomp.core.usecase.SetAppLanguageUseCase
 import com.ridecomp.core.usecase.SetAppThemeUseCase
 import com.ridecomp.core.usecase.SetAutoUpdateCheckUseCase
+import com.ridecomp.core.usecase.SetDriveOptionsUseCase
+import com.ridecomp.core.usecase.SetDrivePasswordUseCase
 import com.ridecomp.core.usecase.SetMapCacheLimitUseCase
+import com.ridecomp.core.usecase.SetMapDetailUseCase
 import com.ridecomp.core.usecase.SetMapMobileDataUseCase
 import com.ridecomp.core.usecase.SetOnboardingGoalUseCase
 import com.ridecomp.core.usecase.SetRiderLevelUseCase
@@ -244,6 +269,9 @@ import org.koin.dsl.module
 
 /** The index of climb data next to the one of province maps (T27.3b). */
 internal val ELEVATION_INDEX = named("elevation")
+
+/** The index of place names (T27.7). */
+internal val PLACES_INDEX = named("places")
 
 /** Use cases are stateless (ARCH-04): a new instance per injection is fine. */
 val useCaseModule = module {
@@ -292,8 +320,24 @@ val useCaseModule = module {
     factory { BackupWriter(get(), get(), get(), get(), get()) }
     factory { CreateBackupUseCase(get(), get(), get(), get(), get(), get()) }
     factory { ReadBackupSummaryUseCase(get(), get(), get()) }
+    factory { FindSafetyCopyUseCase(get(), get()) }
     factory { RestoreBackupUseCase(get(), get(), get(), get(), get(), get()) }
-    factory { ObserveBackupReminderUseCase(get(), get(), get()) }
+    factory { ObserveBackupReminderUseCase(get(), get(), get(), get()) }
+    single { DriveBackupRequests() }
+    factory { DriveCalls(get(), get()) }
+    factory { DriveArchiver(get(), get(), get()) }
+    // Single: one backup at a time.
+    single { RunDriveBackupUseCase(get(), get(), get(), get(), get(), get()) }
+    factory { DriveUploader(get(), get(), get(), get(), get()) }
+    factory { DriveConditions(get(), get()) }
+    factory { ObserveDriveBackupUseCase(get(), get(), get(), get(), get()) }
+    factory { ConnectDriveUseCase(get(), get(), get(), get()) }
+    factory { DisconnectDriveUseCase(get(), get()) }
+    factory { SetDrivePasswordUseCase(get(), get(), get()) }
+    factory { CheckDrivePasswordUseCase(get(), get()) }
+    factory { SetDriveOptionsUseCase(get()) }
+    factory { ListDriveBackupsUseCase(get()) }
+    factory { DownloadDriveBackupUseCase(get(), get(), get()) }
     factory { SnoozeBackupReminderUseCase(get(), get()) }
     factory { RestartAfterRestoreUseCase(get()) }
     factory { SuggestBackupFileNameUseCase(get(), get()) }
@@ -318,8 +362,16 @@ val useCaseModule = module {
     factory { GetMapCacheInfoUseCase(get(), get()) }
     factory { SetMapCacheLimitUseCase(get()) }
     factory { ClearMapCacheUseCase(get(), get()) }
+    factory { GetMapLabelsUseCase(get(), get(), get(), get(), get()) }
+    factory { GetMapDetailAdviceUseCase(get(), get(), get()) }
+    factory { SetMapDetailUseCase(get()) }
+    factory { ObserveMapStutterUseCase(get()) }
+    factory { ReportMapStutterUseCase(get()) }
+    factory { KeepMapDetailUseCase(get()) }
+    factory { ObserveMapStutterOfferUseCase(get(), get(), get()) }
+    single { OfferedOnce() }
     // One owner of pack downloads for the whole app, with its own scope (paused when the app leaves, T11.12).
-    factory { MapLimitCheck(get(), get(), get()) }
+    factory { MapLimitCheck(get(), get(), get(), get()) }
     single {
         MapPackDownloads(
             get(),
@@ -345,14 +397,25 @@ val useCaseModule = module {
             ),
         )
     }
-    factory { ObserveProvincesUseCase(get(), get()) }
+    factory {
+        ObservePlaceRegionsUseCase(
+            ObserveMapRegionsUseCase(
+                LoadMapRegionIndexUseCase(get(PLACES_INDEX)),
+                get<PlacePackRepository>(),
+                get(),
+                get(),
+                get(),
+            ),
+        )
+    }
+    factory { ObserveProvincesUseCase(get(), get(), get()) }
     factory { ObserveMapRegionOfferUseCase(get(), get(), get()) }
     factory { DismissMapRegionOfferUseCase(get()) }
-    factory { DeleteMapRegionUseCase(get(), get(), get()) }
+    factory { DeleteMapRegionUseCase(get(), get(), get(), get()) }
     factory { ObserveMapMobileDataUseCase(get()) }
     factory { SetMapMobileDataUseCase(get()) }
     factory { LoadRideTrailUseCase(get()) }
-    factory { ImportOfflineMapUseCase(get(), get(), get()) }
+    factory { ImportOfflineMapUseCase(get(), get(), get(), get()) }
     factory { DeleteOfflineMapUseCase(get()) }
     factory { GetFreeStorageUseCase(get()) }
     factory { RenameRouteUseCase(get()) }

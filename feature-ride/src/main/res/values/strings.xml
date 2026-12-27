@@ -169,6 +169,13 @@
         <item quantity="other">Last backup %1$d days ago</item>
     </plurals>
     <string name="home_backup_now">Back up now</string>
+    <string name="home_backup_see">View</string>
+    <string name="home_backup_check">Check</string>
+    <string name="home_backup_password">Do you still know your backup password?</string>
+    <plurals name="home_backup_behind">
+        <item quantity="one">%1$d ride is not backed up to Google Drive</item>
+        <item quantity="other">%1$d rides are not backed up to Google Drive</item>
+    </plurals>
     <string name="home_backup_later">Later</string>
     <string name="home_update_title">Version %1$s is available</string>
     <string name="home_update_body">Install over it, data stays.</string>

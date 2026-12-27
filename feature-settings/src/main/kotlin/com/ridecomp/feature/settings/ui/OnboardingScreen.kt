@@ -47,8 +47,8 @@ import com.ridecomp.ui.theme.RideCompTheme
 import com.ridecomp.ui.udf.ObserveEffects
 import org.koin.androidx.compose.koinViewModel
 
-/** Screens opened from the last step, supplied by the app. */
-data class OnboardingLinks(val onOpenMaps: () -> Unit, val onOpenSensors: () -> Unit)
+/** Screens opened from the first and the last step, supplied by the app. */
+data class OnboardingLinks(val onOpenMaps: () -> Unit, val onOpenSensors: () -> Unit, val onRestore: () -> Unit)
 
 /**
  * First launch (02-DESIGN §3.1, 13-UI-SCREENS #1, #2, #22, D-265): a three-page tour, then five illustrated steps.
@@ -95,7 +95,7 @@ fun OnboardingRoute(
         ) { shown ->
             fun next() = viewModel.onEvent(OnboardingUiEvent.Next(shown))
             when (shown) {
-                OnboardingStep.TOUR -> TourStep(onDone = ::next)
+                OnboardingStep.TOUR -> TourStep(onDone = ::next, onRestore = links.onRestore)
                 OnboardingStep.PERMISSIONS -> PermissionsStep(onNext = ::next)
                 OnboardingStep.ABOUT -> AboutStep(
                     profile = profile,

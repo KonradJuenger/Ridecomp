@@ -6,6 +6,7 @@ import com.ridecomp.core.source.DispatcherProvider
 import com.ridecomp.core.source.Logger
 import com.ridecomp.core.source.StravaAccountStore
 import com.ridecomp.core.util.runCatchingCancellable
+import com.ridecomp.platform.security.KeystoreCipher
 import java.io.File
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow

@@ -269,7 +269,7 @@ public class RideRecorder(
 
     /** New GPS fix; returns why it was dropped, if it was (ERR-04). */
     public fun onLocation(fix: LocationFix): GpsRejection? =
-        metrics.onFix(fix, countingMode(fix.speedMps ?: metrics.currentSpeedMps(fix.timeMs)))
+        metrics.onFix(fix) { countingMode(it ?: metrics.currentSpeedMps(fix.timeMs)) }
 
     /** New sensor data from the BLE layer; connection changes are logged as events (T2.9). */
     public fun onSensor(reading: SensorReading) {

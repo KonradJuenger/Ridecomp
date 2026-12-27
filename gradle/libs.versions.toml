@@ -38,6 +38,8 @@ licenseReport = "3.1.6"
 maplibre = "13.7.1"
 # The OkHttp MapLibre already ships; declared to give it a client with tagged sockets (D-132). Keep equal.
 okhttp = "4.12.0"
+# Google account chooser and access token for the Drive backup (T30.0, DEP-02 approved 2026-12-27).
+playServicesAuth = "22.0.0"
 # Build tools only (SUP-10): first clean versions of libraries the plugins above still bring in with
 # High/Critical advisories. Remove an entry once the plugins ship a fixed version themselves.
 bouncycastle = "1.87"
@@ -52,6 +54,7 @@ jsoup = "1.24.1"
 [libraries]
 maplibre-android = { group = "org.maplibre.gl", name = "android-sdk-opengl", version.ref = "maplibre" }
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+play-services-auth = { group = "com.google.android.gms", name = "play-services-auth", version.ref = "playServicesAuth" }
 # AndroidX
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }

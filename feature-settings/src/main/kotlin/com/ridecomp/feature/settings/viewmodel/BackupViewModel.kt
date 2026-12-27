@@ -6,14 +6,18 @@ import com.ridecomp.core.engine.backup.BackupError
 import com.ridecomp.core.usecase.BackupFileNames
 import com.ridecomp.core.usecase.BackupSummary
 import com.ridecomp.core.usecase.CreateBackupUseCase
+import com.ridecomp.core.usecase.FindSafetyCopyUseCase
+import com.ridecomp.core.usecase.ObserveHistoryCountUseCase
 import com.ridecomp.core.usecase.ObserveLastBackupUseCase
 import com.ridecomp.core.usecase.ReadBackupSummaryUseCase
 import com.ridecomp.core.usecase.RestartAfterRestoreUseCase
 import com.ridecomp.core.usecase.RestoreBackupUseCase
+import com.ridecomp.core.usecase.SafetyCopy
 import com.ridecomp.core.usecase.SuggestBackupFileNameUseCase
 import com.ridecomp.core.util.Outcome
 import com.ridecomp.ui.udf.NoEffect
 import com.ridecomp.ui.udf.UdfViewModel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** Use cases of the backup screen, grouped to keep the constructor short. */
@@ -24,6 +28,8 @@ data class BackupUseCases(
     val readSummary: ReadBackupSummaryUseCase,
     val restore: RestoreBackupUseCase,
     val restart: RestartAfterRestoreUseCase,
+    val observeRideCount: ObserveHistoryCountUseCase,
+    val findSafetyCopy: FindSafetyCopyUseCase,
 )
 
 sealed interface BackupMessage {
@@ -36,7 +42,13 @@ sealed interface BackupMessage {
 sealed interface RestoreStep {
     data class NeedsPassword(val uri: String) : RestoreStep
 
-    data class Summary(val uri: String, val summary: BackupSummary, val isFinalConfirm: Boolean = false) : RestoreStep
+    /** [ridesOnPhone] is shown beside the rides in the backup, which replaces them. */
+    data class Summary(
+        val uri: String,
+        val summary: BackupSummary,
+        val ridesOnPhone: Int,
+        val isFinalConfirm: Boolean = false,
+    ) : RestoreStep
 
     data object Done : RestoreStep
 }
@@ -44,6 +56,8 @@ sealed interface RestoreStep {
 @Immutable
 data class BackupUiState(
     val lastBackupAtMs: Long? = null,
+    /** The data from before the last restore, to go back to. */
+    val safetyCopy: SafetyCopy? = null,
     val isPasswordEnabled: Boolean = true,
     val password: String = "",
     val passwordConfirm: String = "",
@@ -98,6 +112,7 @@ class BackupViewModel(private val useCases: BackupUseCases) :
 
     init {
         viewModelScope.launch { useCases.observeLastBackup().collect { updateState { copy(lastBackupAtMs = it) } } }
+        viewModelScope.launch { useCases.findSafetyCopy()?.let { updateState { copy(safetyCopy = it) } } }
     }
 
     override fun onEvent(event: BackupUiEvent) {
@@ -142,7 +157,10 @@ class BackupViewModel(private val useCases: BackupUseCases) :
     private suspend fun readSummary(uri: String) {
         val password = currentState.restorePassword.takeIf { it.isNotEmpty() }?.toCharArray()
         when (val result = useCases.readSummary(uri, password)) {
-            is Outcome.Success -> updateState { copy(restore = RestoreStep.Summary(uri, result.value)) }
+            is Outcome.Success -> {
+                val ridesOnPhone = useCases.observeRideCount().first()
+                updateState { copy(restore = RestoreStep.Summary(uri, result.value, ridesOnPhone)) }
+            }
             is Outcome.Failure -> updateState { copy(message = BackupMessage.Failed(result.error)) }
         }
         password?.fill(CLEARED)
@@ -167,7 +185,7 @@ class BackupViewModel(private val useCases: BackupUseCases) :
 
     private fun work(block: suspend () -> Unit) {
         if (currentState.isWorking) return
-        updateState { copy(isWorking = true) }
+        updateState { copy(isWorking = true, message = null) }
         viewModelScope.launch {
             try {
                 block()

@@ -248,6 +248,7 @@ Format: **Tujuan** · **Isi (urutan atas → bawah)** · **Aksi** · **Catatan &
 - **Implementasi (T11.11, D-128):** di atas daftar: pilihan **Peta online** (Wi‑Fi & data · Hanya Wi‑Fi · Mati) lalu **Cache peta** (chip 50/150/300 MB, "Terpakai X", tombol **Hapus cache peta** dengan konfirmasi). Peta yang pernah tampil online dipakai lagi tanpa internet.
 
 #### #27 Backup & restore (`Backup.dc.html`)
+- **Sejak Fase 30:** layar pertama adalah Google Drive (`DriveBackupScreen`, lihat [rancangan](../phase/phase30-gdrive-backup/DESIGN.md)); isi di bawah ini menjadi "Backup ke file", dengan baris "Batalkan restore terakhir".
 - **Isi:** TopBarBack → **WarningCard** "Backup terakhir 34 hari lalu" + tanggal · jumlah aktivitas · ride baru → kartu **Termasuk** / **Tidak termasuk** → ListCard: toggle **Lindungi dengan kata sandi** ("Disarankan: berisi lokasi & data HR") + input **KATA SANDI** (tersamar) + peringatan kuning "Lupa kata sandi = backup tidak bisa dibuka" → **Buat backup** (64, ikon unggah) + "Simpan ke Google Drive, WhatsApp, atau folder HP" → **Restore dari file** (56) + "Restore mengganti semua data · backup darurat dibuat otomatis dulu".
 - **State:** backup baru-baru ini → kartu status hijau/netral; proses backup/restore → progres + tidak bisa saat ride berjalan; kata sandi perlu konfirmasi (field kedua, belum digambar). **Acuan:** 12 §12.
 

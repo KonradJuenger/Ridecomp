@@ -2,6 +2,7 @@ package com.ridecomp.app.di
 
 import androidx.lifecycle.SavedStateHandle
 import com.ridecomp.app.AppViewModel
+import com.ridecomp.app.map.MapStutterViewModel
 import com.ridecomp.core.engine.backup.BackupManifestCodec
 import com.ridecomp.core.engine.safety.IncidentManager
 import com.ridecomp.core.engine.sensors.BleScanner
@@ -23,6 +24,7 @@ import com.ridecomp.core.repository.GuideRepository
 import com.ridecomp.core.repository.IncidentRepository
 import com.ridecomp.core.repository.MapPackStateRepository
 import com.ridecomp.core.repository.OfflineMapRepository
+import com.ridecomp.core.repository.PlacePackRepository
 import com.ridecomp.core.repository.ProfileRepository
 import com.ridecomp.core.repository.RidePositionRepository
 import com.ridecomp.core.repository.RouteRepository
@@ -41,7 +43,11 @@ import com.ridecomp.core.source.AppLanguageStore
 import com.ridecomp.core.source.AppRestarter
 import com.ridecomp.core.source.BatteryLevelSource
 import com.ridecomp.core.source.Clock
+import com.ridecomp.core.source.DeviceCapabilitySource
 import com.ridecomp.core.source.DispatcherProvider
+import com.ridecomp.core.source.DriveApi
+import com.ridecomp.core.source.DriveAuthorizer
+import com.ridecomp.core.source.DriveBackupStore
 import com.ridecomp.core.source.GpxDocumentSource
 import com.ridecomp.core.source.LocationSource
 import com.ridecomp.core.source.Logger
@@ -76,6 +82,10 @@ import com.ridecomp.core.testing.FakeBikeRepository
 import com.ridecomp.core.testing.FakeBleScanner
 import com.ridecomp.core.testing.FakeClock
 import com.ridecomp.core.testing.FakeDailyPlanRepository
+import com.ridecomp.core.testing.FakeDeviceCapabilitySource
+import com.ridecomp.core.testing.FakeDriveApi
+import com.ridecomp.core.testing.FakeDriveAuthorizer
+import com.ridecomp.core.testing.FakeDriveBackupStore
 import com.ridecomp.core.testing.FakeElevationPackRepository
 import com.ridecomp.core.testing.FakeExportFileStore
 import com.ridecomp.core.testing.FakeExportedFileHandler
@@ -90,6 +100,7 @@ import com.ridecomp.core.testing.FakeMapRegionIndexSource
 import com.ridecomp.core.testing.FakeNetworkStatusSource
 import com.ridecomp.core.testing.FakeOfflineMapRepository
 import com.ridecomp.core.testing.FakePickedContactReader
+import com.ridecomp.core.testing.FakePlacePackRepository
 import com.ridecomp.core.testing.FakePressureSource
 import com.ridecomp.core.testing.FakeProfileRepository
 import com.ridecomp.core.testing.FakeReleaseSource
@@ -124,6 +135,7 @@ import com.ridecomp.core.usecase.BackupFiles
 import com.ridecomp.core.usecase.BackupStateRepository
 import com.ridecomp.core.usecase.ExportFileStore
 import com.ridecomp.core.usecase.ExportedFileHandler
+import com.ridecomp.core.usecase.GetMapLabelsUseCase
 import com.ridecomp.core.usecase.ReleaseSource
 import com.ridecomp.core.usecase.ShareCardFiles
 import com.ridecomp.core.usecase.UpdateRepository
@@ -151,9 +163,11 @@ import com.ridecomp.feature.routes.viewmodel.RoutesViewModel
 import com.ridecomp.feature.sensors.viewmodel.SensorsViewModel
 import com.ridecomp.feature.settings.viewmodel.AppUpdateViewModel
 import com.ridecomp.feature.settings.viewmodel.BackupViewModel
+import com.ridecomp.feature.settings.viewmodel.DriveBackupViewModel
 import com.ridecomp.feature.settings.viewmodel.GuideViewModel
 import com.ridecomp.feature.settings.viewmodel.LanguageViewModel
 import com.ridecomp.feature.settings.viewmodel.LicenseTextReader
+import com.ridecomp.feature.settings.viewmodel.MapDetailViewModel
 import com.ridecomp.feature.settings.viewmodel.OfflineMapsViewModel
 import com.ridecomp.feature.settings.viewmodel.OnboardingViewModel
 import com.ridecomp.feature.settings.viewmodel.OssLicensesViewModel
@@ -215,6 +229,7 @@ class AppModulesTest {
         single<NetworkStatusSource> { FakeNetworkStatusSource() }
         single<MapCacheSource> { FakeMapCacheSource() }
         single<BatteryLevelSource> { FakeBatteryLevelSource() }
+        single<DeviceCapabilitySource> { FakeDeviceCapabilitySource() }
         single<RideController> { FakeRideController() }
         single<ExportFileStore> { FakeExportFileStore() }
         single<ExportedFileHandler> { FakeExportedFileHandler() }
@@ -235,6 +250,9 @@ class AppModulesTest {
         single<PressureSource> { FakePressureSource() }
         single<BackupDatabase> { FakeBackupDatabase(tempDir) }
         single<BackupFiles> { FakeBackupFiles(tempDir) }
+        single<DriveAuthorizer> { FakeDriveAuthorizer() }
+        single<DriveApi> { FakeDriveApi() }
+        single<DriveBackupStore> { FakeDriveBackupStore() }
         single<BackupStateRepository> { FakeBackupStateRepository() }
         single<BackupManifestCodec> { FakeBackupManifestCodec() }
         single<AppRestarter> { FakeAppRestarter() }
@@ -246,6 +264,8 @@ class AppModulesTest {
         single<MapRegionIndexSource> { FakeMapRegionIndexSource() }
         single<MapRegionIndexSource>(ELEVATION_INDEX) { FakeMapRegionIndexSource() }
         single<ElevationPackRepository> { FakeElevationPackRepository() }
+        single<MapRegionIndexSource>(PLACES_INDEX) { FakeMapRegionIndexSource() }
+        single<PlacePackRepository> { FakePlacePackRepository() }
         single<TerrainSource> { FakeTerrainSource() }
         single<MapPackStateRepository> { FakeMapPackStateRepository() }
         single<RidePositionRepository> { FakeRidePositionRepository() }
@@ -316,6 +336,12 @@ class AppModulesTest {
     }
 
     @Test
+    fun `the map detail page resolves from the app graph`() {
+        assertNotNull(getKoin().get<MapDetailViewModel>())
+        assertNotNull(getKoin().get<MapStutterViewModel>())
+    }
+
+    @Test
     fun `every screen view model resolves from the app graph`() {
         val koin = getKoin()
 
@@ -360,6 +386,16 @@ class AppModulesTest {
     @Test
     fun `the workout result view model resolves from the app graph`() {
         assertNotNull(getKoin().get<WorkoutResultViewModel> { parametersOf(1L) })
+    }
+
+    @Test
+    fun `what a map names resolves from the app graph`() {
+        assertNotNull(getKoin().get<GetMapLabelsUseCase>())
+    }
+
+    @Test
+    fun `the Drive backup resolves from the app graph`() {
+        assertNotNull(getKoin().get<DriveBackupViewModel>())
     }
 
     @Test

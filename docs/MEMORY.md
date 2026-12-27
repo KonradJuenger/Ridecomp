@@ -1,16 +1,17 @@
 # MEMORY — status proyek (mulai di sini)
 
-**Diperbarui:** 2026-12-25 · Perbarui file ini setiap task selesai ([core/10-FEATURE-CHECKLIST.md](core/10-FEATURE-CHECKLIST.md)).
+**Diperbarui:** 2026-12-27 · Perbarui file ini setiap task selesai ([core/10-FEATURE-CHECKLIST.md](core/10-FEATURE-CHECKLIST.md)).
 
 ## Lanjut dari sini
-- **Branch kerja:** `development`. `main` khusus rilis stabil, sekarang di 0.12.0 (D-200, lihat `CLAUDE.md` §"Strategi branch").
-- **Rilis terakhir:** 0.12.0 (beta), 2026-12-25, skema DB v18 · [GitHub Releases](https://github.com/wahyurama-creator/Ridecomp/releases) · [Release notes](releases/RELEASE-NOTES-0.12.0.md).
-- **Task terakhir:** T10.19 persiapan rilis 0.12.0, diterima pemilik 2026-12-25 ([Report](phase/phase10-beta-release/T10.19-persiapan-rilis/REPORT.md)). Tidak ada bug berstatus open di `BUGS.md` mana pun.
-- **Task berikutnya:** menunggu pilihan pemilik (Fase 6, 25, atau 30; atau update dependency di bawah).
-- **Setelah rilis:** update Kotlin 2.5, Compose, MapLibre, OkHttp 5, ktlint 15 (D-270).
+- **Branch kerja:** `development`. `main` khusus rilis stabil, sekarang di 0.13.0 (D-200, lihat `CLAUDE.md` §"Strategi branch").
+- **Rilis terakhir:** 0.13.0 (beta), 2026-12-27, skema DB v18 · [GitHub Releases](https://github.com/wahyurama-creator/Ridecomp/releases) · [Release notes](releases/RELEASE-NOTES-0.13.0.md).
+- **Task sebelumnya:** T27.7 nama tempat di peta dan T27.8 jarak saat GPS melaporkan kecepatan 0 dan peta kosong di Indonesia, selesai dan diterima pemilik 2026-12-27 ([Report](phase/phase27-advanced-maps/T27.8-jarak-dan-peta-kosong/REPORT.md)).
+- **Task terakhir:** Fase 30 backup Google Drive, T30.0 sampai T30.4 selesai 2026-12-27 ([Status](phase/phase30-gdrive-backup/STATUS.md)).
+- **Task berikutnya:** belum dipilih, tanya pemilik. Verifikasi merek di Google masih ditinjau (dikirim 2026-12-27); file dan tag Search Console di `gh-pages` jangan dihapus.
+- **Pekerjaan alat build:** update Kotlin 2.5, Compose, MapLibre, OkHttp 5, ktlint 15 (D-270).
 - **Perlu HP fisik:** T28.2 uji baterai ride panjang, ride sungguhan di rute buatan sendiri, sensor BLE sungguhan.
 - **Belum dicek pemilik:** T26.1, T26.2, T27.1, T28.0, T28.1, T29.3 (di-merge atas delegasi).
-- **Ditunda:** T1.16 Baseline Profile, T12.4 Wear OS, T12.5c. Fase 6, 25, dan 30 belum mulai. Fase 24 dibatalkan (D-219).
+- **Ditunda:** T1.16 Baseline Profile, T12.4 Wear OS, T12.5c. Fase 6 dan 25 belum mulai. Fase 24 dibatalkan (D-219).
 - **Kesepakatan kerja:** ① Rencana → ①b mockup UI bila menyentuh tampilan → ② kode + test → ③ review → ④ uji emulator/HP → ⑤ Feature Report → diterima pemilik → merge. Keputusan praktis didelegasikan ke agent dan dicatat di [DECISIONS](reports/DECISIONS.md). Push, akun baru, layanan berbayar, dependency baru, dan unggah paket data ke GitHub harus ditanyakan dulu.
 - **Analytics:** Firebase/SDK analytics pihak ketiga tetap dilarang (DEP-03/SUP-09).
 - Catatan status lama: [reports/HISTORY.md](reports/HISTORY.md) (tidak perlu dibaca untuk mulai bekerja).
@@ -52,7 +53,7 @@ Peta lengkap: [INDEX.md](INDEX.md).
 | 24 | Integrasi intervals.icu | Dibatalkan pemilik (D-219) | [PHASE-PLAN](phase/phase24-intervals-icu/PHASE-PLAN.md) · [STATUS](phase/phase24-intervals-icu/STATUS.md) |
 | 25 | BLE sosial | Dijadwalkan, belum mulai (kerangka awal) | [PHASE-PLAN](phase/phase25-ble-social/PHASE-PLAN.md) · [STATUS](phase/phase25-ble-social/STATUS.md) |
 | 26 | Cuaca | Selesai (4/4), di `development`; Phase Gate belum | [PHASE-PLAN](phase/phase26-weather/PHASE-PLAN.md) · [STATUS](phase/phase26-weather/STATUS.md) |
-| 27 | Peta lanjutan | Selesai (7/7), di `development` | [PHASE-PLAN](phase/phase27-advanced-maps/PHASE-PLAN.md) · [STATUS](phase/phase27-advanced-maps/STATUS.md) |
+| 27 | Peta lanjutan | Selesai (9/9) | [PHASE-PLAN](phase/phase27-advanced-maps/PHASE-PLAN.md) · [STATUS](phase/phase27-advanced-maps/STATUS.md) |
 | 28 | Baterai adaptif ride panjang | Berjalan (2/3) | [PHASE-PLAN](phase/phase28-adaptive-battery/PHASE-PLAN.md) · [STATUS](phase/phase28-adaptive-battery/STATUS.md) |
 | 29 | Analisis lanjutan | Selesai (5/5, Phase Gate belum) | [PHASE-PLAN](phase/phase29-advanced-analysis/PHASE-PLAN.md) · [STATUS](phase/phase29-advanced-analysis/STATUS.md) |
 | 30 | Backup otomatis Google Drive | Dijadwalkan, belum mulai (kerangka awal) | [PHASE-PLAN](phase/phase30-gdrive-backup/PHASE-PLAN.md) · [STATUS](phase/phase30-gdrive-backup/STATUS.md) |

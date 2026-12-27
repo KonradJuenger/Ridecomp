@@ -1,7 +1,11 @@
 package com.ridecomp.core.usecase
 
+import com.ridecomp.core.config.DriveConfig
 import com.ridecomp.core.engine.backup.BackupError
+import com.ridecomp.core.engine.backup.BackupKey
 import com.ridecomp.core.engine.recording.LiveRide
+import com.ridecomp.core.model.DriveBackupInfo
+import com.ridecomp.core.model.DriveBackupState
 import com.ridecomp.core.model.RideStatus
 import com.ridecomp.core.model.RideTotals
 import com.ridecomp.core.repository.NewActivity
@@ -11,6 +15,7 @@ import com.ridecomp.core.testing.FakeBackupFiles
 import com.ridecomp.core.testing.FakeBackupManifestCodec
 import com.ridecomp.core.testing.FakeBackupStateRepository
 import com.ridecomp.core.testing.FakeClock
+import com.ridecomp.core.testing.FakeDriveBackupStore
 import com.ridecomp.core.testing.FakeRideController
 import com.ridecomp.core.testing.RecordingLogger
 import com.ridecomp.core.testing.TestDispatcherProvider
@@ -20,6 +25,7 @@ import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -79,6 +85,36 @@ class BackupUseCasesTest {
     }
 
     @Test
+    fun `the last restore can be undone from its safety copy`() = runTest {
+        val dispatchers = TestDispatcherProvider(StandardTestDispatcher(testScheduler))
+        val create = CreateBackupUseCase(writer, files, state, controller, dispatchers, RecordingLogger())
+        val restore = RestoreBackupUseCase(writer, database, files, codec, controller, dispatchers)
+        val find = FindSafetyCopyUseCase(files, dispatchers)
+        assertNull(find())
+        database.content = "old"
+        create(DOC, null)
+        database.content = "new rides"
+        assertTrue(restore(DOC, null) is Outcome.Success)
+        database.content = "old"
+
+        val copy = assertNotNull(find())
+        assertTrue(restore(copy.uri, null) is Outcome.Success)
+        assertEquals("new rides", database.staged)
+        // And that undo can be undone.
+        assertTrue(restore(copy.uri, null) is Outcome.Success)
+        assertEquals("old", database.staged)
+    }
+
+    @Test
+    fun `a file that is gone is a message, not a crash`() = runTest {
+        val dispatchers = TestDispatcherProvider(StandardTestDispatcher(testScheduler))
+        val read = ReadBackupSummaryUseCase(files, codec, dispatchers)
+
+        assertFalse(read.isEncrypted("gone"))
+        assertEquals(Outcome.Failure(BackupError.WRITE_FAILED), read("gone", null))
+    }
+
+    @Test
     fun `no backup or restore during a ride, newer schemas and bad databases are refused`() = runTest {
         val dispatchers = TestDispatcherProvider(StandardTestDispatcher(testScheduler))
         val create = CreateBackupUseCase(writer, files, state, controller, dispatchers, RecordingLogger())
@@ -108,23 +144,50 @@ class BackupUseCasesTest {
 
     @Test
     fun `reminder after 30 days and 5 new rides, snoozed for 7 days`() = runTest {
-        val observe = ObserveBackupReminderUseCase(state, activities, clock)
+        val observe = ObserveBackupReminderUseCase(state, activities, clock, FakeDriveBackupStore())
         finishedRides(4)
         assertNull(observe().first())
 
         finishedRides(1)
-        assertEquals(BackupReminder(daysSinceBackup = null, newActivities = 5), observe().first())
+        assertEquals(BackupReminder.File(daysSinceBackup = null, newActivities = 5), observe().first())
 
         state.recordBackup(clock.nowMs(), 5)
         finishedRides(5)
         assertNull(observe().first())
         clock.advanceBy((BackupReminderConfig.MIN_DAYS_SINCE_BACKUP + 1) * BackupReminderConfig.MS_PER_DAY)
-        assertEquals(31, observe().first()?.daysSinceBackup)
+        assertEquals(31, (observe().first() as? BackupReminder.File)?.daysSinceBackup)
 
         SnoozeBackupReminderUseCase(state, clock)()
         assertNull(observe().first())
         clock.advanceBy(BackupReminderConfig.SNOOZE_DAYS * BackupReminderConfig.MS_PER_DAY)
         assertNotNull(observe().first())
+    }
+
+    @Test
+    fun `with Drive the card is about rides that are not there for a week, and the password once`() = runTest {
+        val store =
+            FakeDriveBackupStore(
+                DriveBackupState(
+                    "a@example.com",
+                    BackupKey(ByteArray(1), ByteArray(1), 1),
+                    "me",
+                    passwordSetAtMs = clock.nowMs(),
+                ),
+            )
+        val observe = ObserveBackupReminderUseCase(state, activities, clock, store)
+        finishedRides(6)
+        assertNull(observe().first())
+
+        store.update { it.copy(unsafeSinceMs = clock.nowMs(), last = DriveBackupInfo(1, 4, 1)) }
+        assertNull(observe().first())
+        clock.advanceBy(DriveConfig.OVERDUE_DAYS * BackupReminderConfig.MS_PER_DAY)
+        assertEquals(BackupReminder.DriveBehind(2), observe().first())
+
+        store.update { it.copy(unsafeSinceMs = null) }
+        clock.advanceBy(DriveConfig.PASSWORD_CHECK_DAYS * BackupReminderConfig.MS_PER_DAY)
+        assertEquals(BackupReminder.DrivePassword, observe().first())
+        store.update { it.copy(isPasswordChecked = true) }
+        assertNull(observe().first())
     }
 
     private companion object {

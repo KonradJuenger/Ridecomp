@@ -34,8 +34,11 @@ enum class OssComponent(
     MAPLIBRE_GESTURES(R.string.licenses_maplibre_gestures, R.string.licenses_bsd_2, R.raw.license_maplibre_gestures),
     APACHE_LIBRARIES(R.string.licenses_apache_libraries, R.string.licenses_apache_2, R.raw.license_apache_2_0),
     OPENSTREETMAP(R.string.licenses_openstreetmap, R.string.licenses_odbl, R.raw.license_openstreetmap),
+    OVERTURE(R.string.licenses_overture, R.string.licenses_overture_all, R.raw.license_overture),
     COPERNICUS(R.string.licenses_copernicus, R.string.licenses_copernicus_dem, R.raw.license_copernicus_dem),
     OPEN_METEO(R.string.licenses_open_meteo, R.string.licenses_cc_by_4, R.raw.license_open_meteo),
+    PLAY_SERVICES(R.string.licenses_play_services, R.string.licenses_android_sdk, R.raw.license_play_services),
+    NOTO_SANS(R.string.licenses_noto_sans, R.string.licenses_ofl, R.raw.license_noto_sans),
 }
 
 /** Reads a bundled text resource; blocking, call on the IO dispatcher. */
