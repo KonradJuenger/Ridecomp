@@ -37,7 +37,10 @@ internal fun layoutCard(input: CardInput, measurer: TextMeasurer): CardScene = C
         ShareDesign.PHOTO_FRAME -> photoFrame()
         ShareDesign.PHOTO_CHART -> photoChart()
         ShareDesign.MAP_LIGHT, ShareDesign.MAP_DARK -> map()
-        ShareDesign.GLASS_PHOTO, ShareDesign.GLASS_ROUTE, ShareDesign.GLASS_TILES, ShareDesign.GLASS_CHART -> Unit
+        ShareDesign.GLASS_PHOTO -> glassPhoto()
+        ShareDesign.GLASS_ROUTE -> glassRoute()
+        ShareDesign.GLASS_TILES -> glassTiles()
+        ShareDesign.GLASS_CHART -> glassChart()
     }
     scene()
 }

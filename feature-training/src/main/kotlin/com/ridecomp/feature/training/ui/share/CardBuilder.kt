@@ -69,7 +69,11 @@ internal class CardBuilder(val input: CardInput, measurer: TextMeasurer) {
         val photo = input.style.photo
         val chosenLine = input.style.colors?.let { Color(it.line) }
         return when {
-            input.design.category == ShareCategory.GLASS -> CardColors.onPhoto(own, chosenLine ?: Color.White)
+            input.design.category == ShareCategory.GLASS -> CardColors.onPhoto(
+                own,
+                chosenLine ?: if (input.design == ShareDesign.GLASS_CHART) Color(own.line) else Color.White,
+                fill = GLASS_FILL,
+            )
             input.design.isBareSticker -> CardColors.onPhoto(
                 own,
                 chosenLine ?: if (input.design == ShareDesign.ROUTE_STICKER) Color.White else Color(own.line),
@@ -221,6 +225,7 @@ internal class CardBuilder(val input: CardInput, measurer: TextMeasurer) {
 
         /** Below this blend the photo, not the card's colour, is what text lies on. */
         const val MIN_TINTED = 40
+        private val GLASS_FILL = Color(0x38FFFFFF)
         private const val SMALLEST_SPAN = 0.02f
         val NOTHING = Piece(0f, 0f) {}
     }
