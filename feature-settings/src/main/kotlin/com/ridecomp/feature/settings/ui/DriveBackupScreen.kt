@@ -372,7 +372,10 @@ private fun Dialogs(dialog: DriveBackupDialog?, onEvent: (DriveBackupUiEvent) ->
 @Composable
 private fun ErrorBanner(error: DriveError, onEvent: (DriveBackupUiEvent) -> Unit) {
     AlertBanner(
-        message = stringResource(error.textRes()),
+        message = stringResource(
+            // The rider asked for this, nothing tries it again later.
+            if (error == DriveError.OFFLINE) R.string.drive_error_no_network else error.textRes(),
+        ),
         severity = AlertSeverity.WARN,
         actions = listOf(BannerAction(stringResource(R.string.safety_ok)) { onEvent(DriveBackupUiEvent.ErrorShown) }),
     )

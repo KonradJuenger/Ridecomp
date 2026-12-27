@@ -264,7 +264,7 @@
     <string name="guide_export_strava_body" formatted="false">Paling cepat: tautkan Strava sekali di Setelan → Strava (ketuk Hubungkan dengan Strava, lalu Authorize). Setelah itu:\n1. Buka ride di Riwayat.\n2. Ketuk Upload ke Strava. Saat muncul Lihat di Strava, ride sudah ada di sana.\nAktifkan Upload ride otomatis agar setiap ride yang disimpan terkirim sendiri.\nAplikasi lain (Garmin Connect, TrainingPeaks, Komoot): ketuk Kirim file FIT atau Kirim file GPX. Bingung pilih yang mana? Ketuk Apa itu FIT dan GPX? di halaman ride.\nPower hasil estimasi tidak dimasukkan ke file FIT agar data power-mu tetap jujur.</string>
     <string name="guide_backup_title">Backup &amp; pindah HP</string>
     <string name="guide_backup_summary">Jaga riwayat ride agar tidak hilang.</string>
-    <string name="guide_backup_body" formatted="false">Semua data RideComp ada di HP ini saja. Backup berkala agar tidak hilang saat HP rusak atau ganti HP.\n1. Setelan → Backup &amp; export data → Buat backup.\n2. Pilih tempat simpan, misalnya Google Drive. Aktifkan kata sandi agar file aman bila dibaca orang lain.\n3. Di HP baru: pasang RideComp → Setelan → Backup &amp; export data → Restore dari file → masukkan kata sandi.\nKontak darurat tidak ikut backup demi privasi; isi lagi setelah restore.</string>
+    <string name="guide_backup_body" formatted="false">Ride kamu hanya ada di HP ini sampai di-backup.\nOtomatis ke Google Drive\n1. Setelan → Backup &amp; export data → Hubungkan Google Drive, lalu pilih akun.\n2. Buat kata sandi backup dan catat. Tanpa kata sandi ini backup tidak bisa dibuka oleh siapa pun.\n3. Setiap ride baru dikirim sendiri lewat Wi-Fi, saat app terbuka dan tidak sedang ride. RideComp hanya bisa melihat file buatannya sendiri di Drive.\nPindah HP\n1. Pasang RideComp di HP baru → Sudah punya backup? → Hubungkan Google Drive dengan akun yang sama.\n2. Pilih backup, masukkan kata sandinya, lalu konfirmasi. Semua data di HP itu diganti isi backup.\nTanpa akun Google\nBuat file backup di bagian Backup ke file, simpan di mana saja, lalu buka dengan Restore dari file.\nKontak darurat dan peta offline tidak ikut backup; isi lagi setelah restore.</string>
     <string name="guide_records_segments_title">Rekor &amp; segmen</string>
     <string name="guide_records_segments_summary">PR otomatis dan \"segmen\" milikmu sendiri.</string>
     <string name="guide_records_segments_body" formatted="false">Rekor (PR) dihitung otomatis setiap ride disimpan: jarak tercepat (1–100 km), power terbaik (bila punya power meter), ride terjauh, tanjakan terbanyak. Lihat di Riwayat → Rekor.\nSegmen adalah potongan jalan favorit yang ingin kamu ukur waktunya, seperti segmen Strava tapi tanpa internet.\n1. Buka ride di Riwayat → Buat segmen dari ride ini → geser dua pegangan ke awal dan akhir → Simpan. Atau dari rute: Jadikan segmen pada tanjakan.\n2. Ride berikutnya yang melewati segmen itu searah dicocokkan otomatis.\n3. Saat ride, mendekati segmen muncul banner; selama segmen layar menunjukkan selisih waktu dengan rekormu.</string>
@@ -633,11 +633,12 @@
     <string name="drive_pick_title">Pilih backup</string>
     <string name="drive_pick_text">Backup RideComp di %1$s</string>
     <string name="drive_pick_empty">Belum ada backup RideComp di akun ini.</string>
-    <string name="drive_pick_hint">Setelah dipilih, masukkan kata sandinya. Data di HP ini belum berubah sampai kamu konfirmasi.</string>
+    <string name="drive_pick_hint">Pilih satu, lalu masukkan kata sandinya. Data di HP ini belum berubah sampai kamu konfirmasi.</string>
     <string name="drive_downloading">Mengunduh backup…</string>
     <string name="drive_start_fresh">Mulai backup baru</string>
     <string name="drive_this_phone">HP ini</string>
     <string name="drive_error_offline">Internet terganggu. Dicoba lagi saat app dibuka.</string>
+    <string name="drive_error_no_network">Tidak ada internet. Periksa koneksi, lalu coba lagi.</string>
     <string name="drive_error_access">RideComp belum diizinkan memakai Google Drive. Hubungkan lagi dan izinkan aksesnya.</string>
     <string name="drive_error_drive_full">Google Drive kamu penuh. Kosongkan sebagian, lalu coba lagi.</string>
     <string name="drive_error_phone_full">Penyimpanan HP hampir penuh. Kosongkan sebagian, lalu coba lagi.</string>

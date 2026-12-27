@@ -5,6 +5,7 @@
     <!--
       INTERNET: the optional Strava upload (Phase 5, D-79) and the online map (D-90), HTTPS only
       (SEC-NET-01): www.strava.com, api-v3.strava.com, the token server, tiles.openfreemap.org,
+      www.googleapis.com (Google Drive backup when connected, D-279),
       api.github.com (update check, D-103) and api.open-meteo.com (forecast, off by default, D-244).
       ACCESS_NETWORK_STATE comes from :platform (online map, D-90).
       ACCESS_WIFI_STATE from MapLibre stays removed: not needed.

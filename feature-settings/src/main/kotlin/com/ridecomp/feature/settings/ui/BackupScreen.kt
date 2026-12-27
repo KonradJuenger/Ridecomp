@@ -88,6 +88,7 @@ fun BackupRoute(
         onOpen = { openLauncher.launch(arrayOf(BACKUP_MIME, ZIP_MIME)) },
         onBack = onBack,
         modifier = modifier,
+        isFromDrive = driveUri != null,
     )
 }
 
@@ -101,10 +102,11 @@ fun BackupScreen(
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
     onBack: () -> Unit = {},
+    isFromDrive: Boolean = false,
 ) {
     ScreenScaffold(
         modifier = modifier,
-        title = stringResource(R.string.drive_file_header),
+        title = stringResource(if (isFromDrive) R.string.drive_restore else R.string.drive_file_header),
         onBack = onBack,
         backLabel = stringResource(R.string.onboarding_back_label),
         banner = { state.message?.let { BackupBanner(it, onEvent) } },
@@ -120,7 +122,9 @@ fun BackupScreen(
             verticalArrangement = Arrangement.spacedBy(RideCompDimens.blockGap),
         ) {
             when (val restore = state.restore) {
-                null -> {
+                null -> if (isFromDrive) {
+                    if (!state.isWorking) CancelButton(onEvent)
+                } else {
                     LastBackupCard(state.lastBackupAtMs)
                     ContentsCard()
                     CreateSection(state, onEvent, onCreate)

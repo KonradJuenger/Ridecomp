@@ -179,7 +179,7 @@ class BackupViewModel(private val useCases: BackupUseCases) :
 
     private fun work(block: suspend () -> Unit) {
         if (currentState.isWorking) return
-        updateState { copy(isWorking = true) }
+        updateState { copy(isWorking = true, message = null) }
         viewModelScope.launch {
             try {
                 block()

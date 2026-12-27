@@ -281,7 +281,7 @@
     <string name="guide_export_strava_body" formatted="false">Fastest: link Strava once in Settings → Strava (tap Connect with Strava, then Authorize). Then:\n1. Open the ride in History.\n2. Tap Upload to Strava. When it says View on Strava, the ride is there.\nTurn on Upload rides automatically and every saved ride goes by itself.\nOther apps (Garmin Connect, TrainingPeaks, Komoot): tap Send FIT file or Send GPX file. Not sure which? Tap What are FIT and GPX? on the ride page.\nEstimated power is never written to the FIT file, so your power data stays honest.</string>
     <string name="guide_backup_title">Backup &amp; changing phones</string>
     <string name="guide_backup_summary">Keep your ride history safe.</string>
-    <string name="guide_backup_body" formatted="false">All RideComp data lives on this phone only. Back up regularly so nothing is lost if the phone breaks or you change phones.\n1. Settings → Backup &amp; export data → Create backup.\n2. Choose where to save it, for example Google Drive. Turn on a password so others cannot read the file.\n3. On the new phone: install RideComp → Settings → Backup &amp; export data → Choose backup file → password.\nEmergency contacts are not in the backup for privacy; add them again after restoring.</string>
+    <string name="guide_backup_body" formatted="false">Your rides exist only on this phone until they are backed up.\nAutomatic, to Google Drive\n1. Settings → Backup &amp; export data → Connect Google Drive, then choose an account.\n2. Set a backup password and write it down. Without it nobody can open the backup.\n3. Every new ride is sent by itself over Wi-Fi, while the app is open and no ride is running. RideComp only sees the files it made on your Drive.\nChanging phones\n1. Install RideComp on the new phone → Already have a backup? → Connect Google Drive with the same account.\n2. Choose a backup, enter its password and confirm. All data on that phone is replaced by the backup.\nWithout a Google account\nMake a backup file under Backup to a file, keep it anywhere, and open it with Choose backup file.\nEmergency contacts and offline maps are not in the backup; add them again after restoring.</string>
     <string name="guide_records_segments_title">Records &amp; segments</string>
     <string name="guide_records_segments_summary">Automatic PRs and your own segments.</string>
     <string name="guide_records_segments_body" formatted="false">Records (PRs) are found every time you save a ride: fastest distances (1–100 km), best power (with a power meter), longest ride, most climbing. See History → Records.\nA segment is a favourite stretch of road you want to time, like a Strava segment but offline.\n1. Open a ride in History → Create a segment from this ride → drag the two handles to the start and end → Save. Or on a route: Make segment on a climb.\n2. Later rides over it in the same direction are matched automatically.\n3. While riding, a banner shows as you approach; on the segment the screen shows how far ahead or behind your record you are.</string>
@@ -659,11 +659,12 @@
     <string name="drive_pick_title">Choose a backup</string>
     <string name="drive_pick_text">RideComp backups on %1$s</string>
     <string name="drive_pick_empty">No RideComp backups on this account yet.</string>
-    <string name="drive_pick_hint">Then enter its password. Nothing on this phone changes until you confirm.</string>
+    <string name="drive_pick_hint">Choose one, then enter its password. Nothing on this phone changes until you confirm.</string>
     <string name="drive_downloading">Downloading the backup…</string>
     <string name="drive_start_fresh">Start a new backup</string>
     <string name="drive_this_phone">this phone</string>
     <string name="drive_error_offline">The connection was interrupted. Tried again when you open the app.</string>
+    <string name="drive_error_no_network">No internet. Check the connection, then try again.</string>
     <string name="drive_error_access">RideComp is not allowed to use Google Drive. Connect again and allow access.</string>
     <string name="drive_error_drive_full">Your Google Drive is full. Free some space, then try again.</string>
     <string name="drive_error_phone_full">The phone is almost out of storage. Free some space, then try again.</string>
