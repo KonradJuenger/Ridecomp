@@ -53,6 +53,7 @@ Mulai dari [MEMORY.md](MEMORY.md) (status & cara baca). Nomor file (`08-CODING-R
 | phase/phase30-gdrive-backup | [PHASE-PLAN](phase/phase30-gdrive-backup/PHASE-PLAN.md) | [STATUS](phase/phase30-gdrive-backup/STATUS.md) |
 | phase/phase31-route-builder | [PHASE-PLAN](phase/phase31-route-builder/PHASE-PLAN.md) | [STATUS](phase/phase31-route-builder/STATUS.md) |
 | phase/phase32-road-direction | [PHASE-PLAN](phase/phase32-road-direction/PHASE-PLAN.md) | [STATUS](phase/phase32-road-direction/STATUS.md) |
+| phase/phase33-tampilan-pembaruan-widget-notifikasi | [PHASE-PLAN](phase/phase33-tampilan-pembaruan-widget-notifikasi/PHASE-PLAN.md) | [STATUS](phase/phase33-tampilan-pembaruan-widget-notifikasi/STATUS.md) |
 
 ## Lainnya
 - [releases/](releases) — catatan rilis & [PRIVACY](releases/PRIVACY.md)
