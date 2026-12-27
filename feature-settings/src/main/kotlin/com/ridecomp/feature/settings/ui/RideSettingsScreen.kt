@@ -103,6 +103,12 @@ fun RideSettingsScreen(settings: RideSettings, onEvent: (RideSettingsUiEvent) ->
                     selected = settings.unitSystem,
                     onSelect = { onEvent(RideSettingsUiEvent.Units(it)) },
                 )
+                SwitchRow(
+                    label = stringResource(R.string.ride_settings_widget_line),
+                    description = stringResource(R.string.ride_settings_widget_line_description),
+                    isChecked = settings.isWidgetLineEnabled,
+                    onCheckedChange = { onEvent(RideSettingsUiEvent.WidgetLine(it)) },
+                )
             }
         }
     }

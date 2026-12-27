@@ -7,17 +7,32 @@
     <string name="nav_settings">Setelan</string>
 
     <!-- Widget layar utama (T9.2) -->
-    <string name="widget_description">Latihan hari ini, minggu ini, dan tombol mulai</string>
+    <string name="widget_description">Latihan hari ini, atau ride saat sedang direkam</string>
     <string name="widget_no_plan">Siap gowes?</string>
-    <string name="widget_today">Hari ini: %1$s · %2$d mnt</string>
-    <string name="widget_rest_day">Hari ini istirahat</string>
-    <string name="widget_plan_done">%1$s selesai. Mantap!</string>
-    <string name="widget_riding">● Ride berjalan · %1$s %2$s · %3$s</string>
-    <plurals name="widget_week">
-        <item quantity="other">Minggu ini: %1$d ride · %2$s %3$s</item>
-    </plurals>
-    <string name="widget_start_ride">MULAI RIDE</string>
-    <string name="widget_open_ride">BUKA RIDE</string>
+    <string name="widget_last_ride">Terakhir %1$s</string>
+    <string name="widget_first_ride">Rekam ride pertamamu</string>
+    <string name="widget_zone">Zona %1$d</string>
+    <string name="widget_zone_today">Zona %1$d hari ini</string>
+    <string name="widget_zone_minutes">Zona %1$d · %2$d mnt</string>
+    <string name="widget_minutes_done">%1$d dari %2$d menit</string>
+    <string name="widget_minutes">%1$d menit</string>
+    <string name="widget_minutes_unit">mnt lagi</string>
+    <string name="widget_reached">Tercapai</string>
+    <string name="widget_rest_day">Istirahat</string>
+    <string name="widget_rest_note">Pulihkan badan dulu</string>
+    <string name="widget_plan_done">Rencana tuntas</string>
+    <string name="widget_new_plan">Pilih rencana baru</string>
+    <string name="widget_paused_since">Dijeda sejak %1$s</string>
+    <string name="widget_route_left">Sisa %1$s</string>
+    <string name="widget_since">Sejak %1$s</string>
+    <string name="widget_time">Waktu</string>
+    <string name="widget_average">Rata-rata</string>
+    <string name="widget_start">Mulai</string>
+    <string name="widget_save">Simpan</string>
+    <string name="widget_start_ride">Mulai ride</string>
+    <string name="widget_open_ride">Buka ride</string>
+    <string name="widget_week">Sudah ride minggu ini: %1$s</string>
+    <string name="widget_week_none">Belum ada ride minggu ini</string>
 
     <!-- Tile Quick Settings (T21.4) -->
     <string name="tile_start_ride_label">Mulai ride</string>

@@ -70,11 +70,11 @@ fun RideCompApp(modifier: Modifier = Modifier, viewModel: AppViewModel = koinVie
     LaunchedEffect(widgetTarget, done) {
         val target = widgetTarget ?: return@LaunchedEffect
         if (!done) return@LaunchedEffect
-        val destination = when (target) {
-            IncomingWidget.Target.PRE_RIDE -> AppRoutes.preRide()
-            IncomingWidget.Target.RIDE -> AppRoutes.RIDE
+        when (target) {
+            IncomingWidget.Target.PRE_RIDE -> navController.navigate(AppRoutes.preRide()) { launchSingleTop = true }
+            IncomingWidget.Target.RIDE -> navController.navigate(AppRoutes.RIDE) { launchSingleTop = true }
+            IncomingWidget.Target.TRAINING -> navController.navigateToTopLevel(TopLevelDestination.TRAINING)
         }
-        navController.navigate(destination) { launchSingleTop = true }
         IncomingWidget.consumed()
     }
     DebugScreenEffect(navController, isOnboardingDone = done)
