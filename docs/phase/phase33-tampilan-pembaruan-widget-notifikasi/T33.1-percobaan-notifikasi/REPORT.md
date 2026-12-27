@@ -2,14 +2,14 @@
 Phase: phase33-tampilan-pembaruan-widget-notifikasi
 Status: done
 Depends on: -
-Related: D-291, T17.1, T33.5
+Related: D-291, D-292, T17.1, T33.5
 ---
 
 # Laporan — T33.1: Percobaan notifikasi
 
 **Tanggal:** 2026-12-27
 **Branch:** `feature/T33.1-percobaan-notifikasi`
-**Status:** Menunggu review pemilik
+**Status:** Diterima pemilik 2026-12-27
 
 ## Ringkasan
 Rancangan notifikasi gabungan (D-291) bisa dibuat. Dicoba dengan aplikasi kecil terpisah di emulator, memakai foreground service dan `androidx.core` versi yang sama dengan RideComp. Kode RideComp belum berubah.
@@ -26,7 +26,7 @@ Rancangan notifikasi gabungan (D-291) bisa dibuat. Dicoba dengan aplikasi kecil 
 1. **Android 8 bisa menahan tampilan lama.** Notifikasi insiden tanpa tata letak khusus tetap menampilkan angka ride di latar merah; pertanyaan "Kamu baik-baik saja?" tidak muncul. Penyebab yang paling mungkin: sistem memakai ulang tampilan sebelumnya. Setelah insiden punya tata letak sendiri dan tiap keadaan mengisi semua bagiannya, delapan pergantian benar. Aplikasi yang sekarang beredar tidak memakai tata letak khusus.
 2. **Keadaan dijeda butuh berkas tata letak sendiri** dengan teks hitam. Warna teks yang diganti lewat kode bisa terbawa ke keadaan berikutnya.
 3. **Live Update tidak memakai latar penuh.** Di Android 16 ke atas, dijeda ditandai bar kuning dan teks "Dijeda". Warna chip mengikuti sistem.
-4. **Insiden di Android 16 ke atas perlu dipilih:** merah penuh tanpa chip, atau Live Update berlatar biasa. Usulan: merah penuh, karena keadaan darurat harus paling mudah terlihat. Perpindahan dari Live Update ke merah belum dicoba.
+4. **Insiden di Android 16 ke atas memakai merah penuh** tanpa chip (D-292). Perpindahan dari Live Update ke merah belum dicoba.
 
 ## Yang belum diuji
 - Android 12 sampai 16. Image-nya tidak diunduh. Android 17 dipakai sebagai gambaran.
