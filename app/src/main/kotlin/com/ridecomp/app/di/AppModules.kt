@@ -1,7 +1,9 @@
 package com.ridecomp.app.di
 
 import com.ridecomp.app.AppViewModel
+import com.ridecomp.app.DriveBackupQueue
 import com.ridecomp.app.StravaQueue
+import com.ridecomp.app.UploadQueues
 import com.ridecomp.app.map.MapStutterViewModel
 import com.ridecomp.feature.history.di.historyFeatureModule
 import com.ridecomp.feature.ride.di.rideFeatureModule
@@ -17,6 +19,8 @@ import org.koin.dsl.module
 val appModule = module {
     factory { StravaQueue(get(), get(), get(), get()) }
     viewModel { MapStutterViewModel(get(), get(), get(), get(), get(), get()) }
+    factory { DriveBackupQueue(get(), get(), get()) }
+    factory { UploadQueues(get(), get()) }
     viewModel { AppViewModel(get(), get(), get(), get(), get(), get()) }
 }
 

@@ -52,6 +52,24 @@ class BackupCryptoTest {
     }
 
     @Test
+    fun `a stored key makes files that open with the password`() {
+        val key = BackupCrypto.newKey(password)
+        val plain = Random(SEED).nextBytes(1_000)
+        fun seal() = ByteArrayOutputStream().also { out -> BackupCrypto.encrypt(out, key).use { it.write(plain) } }
+            .toByteArray()
+
+        val first = seal()
+        val second = seal()
+
+        assertContentEquals(plain, decrypt(first))
+        val saltEnd = HEADER_BYTES - BackupCryptoConfig.NONCE_PREFIX_BYTES
+        assertContentEquals(first.copyOf(saltEnd), second.copyOf(saltEnd))
+        assertFalse(first.copyOfRange(saltEnd, HEADER_BYTES).contentEquals(second.copyOfRange(saltEnd, HEADER_BYTES)))
+        assertTrue(BackupCrypto.matches(password, key))
+        assertFalse(BackupCrypto.matches("lain".toCharArray(), key))
+    }
+
+    @Test
     fun `plain zip files are not taken for encrypted ones`() {
         assertFalse(BackupCrypto.isEncrypted(byteArrayOf(0x50, 0x4B, 0x03, 0x04)))
         assertFailsWith<BackupDecryptionException> { decrypt(byteArrayOf(0x50, 0x4B, 0x03, 0x04, 0, 0)) }

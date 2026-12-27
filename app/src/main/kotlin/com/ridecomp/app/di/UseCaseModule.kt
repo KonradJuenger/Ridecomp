@@ -13,6 +13,7 @@ import com.ridecomp.core.usecase.AnalyzeActivitiesUseCase
 import com.ridecomp.core.usecase.AuthorizedStravaApi
 import com.ridecomp.core.usecase.BackupWriter
 import com.ridecomp.core.usecase.BestEffortsStep
+import com.ridecomp.core.usecase.CheckDrivePasswordUseCase
 import com.ridecomp.core.usecase.CheckForUpdateUseCase
 import com.ridecomp.core.usecase.CheckGpsAvailabilityUseCase
 import com.ridecomp.core.usecase.CheckStravaConnectionUseCase
@@ -21,6 +22,7 @@ import com.ridecomp.core.usecase.ClearShareCardsUseCase
 import com.ridecomp.core.usecase.CompareRidesUseCase
 import com.ridecomp.core.usecase.CompleteOnboardingUseCase
 import com.ridecomp.core.usecase.CompleteStravaAuthUseCase
+import com.ridecomp.core.usecase.ConnectDriveUseCase
 import com.ridecomp.core.usecase.CorrectRideClimbUseCase
 import com.ridecomp.core.usecase.CreateBackupUseCase
 import com.ridecomp.core.usecase.CreateSegmentFromActivityUseCase
@@ -35,10 +37,17 @@ import com.ridecomp.core.usecase.DeleteOfflineMapUseCase
 import com.ridecomp.core.usecase.DeleteRouteUseCase
 import com.ridecomp.core.usecase.DeleteSegmentUseCase
 import com.ridecomp.core.usecase.DeleteWorkoutUseCase
+import com.ridecomp.core.usecase.DisconnectDriveUseCase
 import com.ridecomp.core.usecase.DisconnectStravaUseCase
 import com.ridecomp.core.usecase.DismissMapRegionOfferUseCase
 import com.ridecomp.core.usecase.DismissTipUseCase
 import com.ridecomp.core.usecase.DismissUpdateUseCase
+import com.ridecomp.core.usecase.DownloadDriveBackupUseCase
+import com.ridecomp.core.usecase.DriveArchiver
+import com.ridecomp.core.usecase.DriveBackupRequests
+import com.ridecomp.core.usecase.DriveCalls
+import com.ridecomp.core.usecase.DriveConditions
+import com.ridecomp.core.usecase.DriveUploader
 import com.ridecomp.core.usecase.DuplicateActivityProfileUseCase
 import com.ridecomp.core.usecase.EstimateFtpUseCase
 import com.ridecomp.core.usecase.EstimateHrMaxUseCase
@@ -51,6 +60,7 @@ import com.ridecomp.core.usecase.ExportedFileHandler
 import com.ridecomp.core.usecase.ExtendTrainingToTodayUseCase
 import com.ridecomp.core.usecase.FindDueComponentsUseCase
 import com.ridecomp.core.usecase.FindPositionUseCase
+import com.ridecomp.core.usecase.FindSafetyCopyUseCase
 import com.ridecomp.core.usecase.ForgetSensorUseCase
 import com.ridecomp.core.usecase.GenerateDailyPlanUseCase
 import com.ridecomp.core.usecase.GetActivityKindUseCase
@@ -92,6 +102,7 @@ import com.ridecomp.core.usecase.HasProfileUseCase
 import com.ridecomp.core.usecase.ImportGpxUseCase
 import com.ridecomp.core.usecase.ImportOfflineMapUseCase
 import com.ridecomp.core.usecase.KeepMapDetailUseCase
+import com.ridecomp.core.usecase.ListDriveBackupsUseCase
 import com.ridecomp.core.usecase.ListZoneTargetsUseCase
 import com.ridecomp.core.usecase.LoadActivityAnalysisUseCase
 import com.ridecomp.core.usecase.LoadGhostUseCase
@@ -122,6 +133,7 @@ import com.ridecomp.core.usecase.ObserveBikeDistanceUseCase
 import com.ridecomp.core.usecase.ObserveClimbDataUseCase
 import com.ridecomp.core.usecase.ObserveComponentWearUseCase
 import com.ridecomp.core.usecase.ObserveDataPagesUseCase
+import com.ridecomp.core.usecase.ObserveDriveBackupUseCase
 import com.ridecomp.core.usecase.ObserveElevationRegionsUseCase
 import com.ridecomp.core.usecase.ObserveGpsStatusUseCase
 import com.ridecomp.core.usecase.ObserveGuideUseCase
@@ -195,6 +207,7 @@ import com.ridecomp.core.usecase.RestoreBackupUseCase
 import com.ridecomp.core.usecase.ReverseRouteUseCase
 import com.ridecomp.core.usecase.ReviewTrainingDayUseCase
 import com.ridecomp.core.usecase.RideSessionUseCase
+import com.ridecomp.core.usecase.RunDriveBackupUseCase
 import com.ridecomp.core.usecase.SaveActivityFileUseCase
 import com.ridecomp.core.usecase.SaveActivityProfileUseCase
 import com.ridecomp.core.usecase.SaveBikeUseCase
@@ -215,6 +228,8 @@ import com.ridecomp.core.usecase.SendTestSmsUseCase
 import com.ridecomp.core.usecase.SetAppLanguageUseCase
 import com.ridecomp.core.usecase.SetAppThemeUseCase
 import com.ridecomp.core.usecase.SetAutoUpdateCheckUseCase
+import com.ridecomp.core.usecase.SetDriveOptionsUseCase
+import com.ridecomp.core.usecase.SetDrivePasswordUseCase
 import com.ridecomp.core.usecase.SetMapCacheLimitUseCase
 import com.ridecomp.core.usecase.SetMapDetailUseCase
 import com.ridecomp.core.usecase.SetMapMobileDataUseCase
@@ -305,8 +320,24 @@ val useCaseModule = module {
     factory { BackupWriter(get(), get(), get(), get(), get()) }
     factory { CreateBackupUseCase(get(), get(), get(), get(), get(), get()) }
     factory { ReadBackupSummaryUseCase(get(), get(), get()) }
+    factory { FindSafetyCopyUseCase(get(), get()) }
     factory { RestoreBackupUseCase(get(), get(), get(), get(), get(), get()) }
-    factory { ObserveBackupReminderUseCase(get(), get(), get()) }
+    factory { ObserveBackupReminderUseCase(get(), get(), get(), get()) }
+    single { DriveBackupRequests() }
+    factory { DriveCalls(get(), get()) }
+    factory { DriveArchiver(get(), get(), get()) }
+    // Single: one backup at a time.
+    single { RunDriveBackupUseCase(get(), get(), get(), get(), get(), get()) }
+    factory { DriveUploader(get(), get(), get(), get(), get()) }
+    factory { DriveConditions(get(), get()) }
+    factory { ObserveDriveBackupUseCase(get(), get(), get(), get(), get()) }
+    factory { ConnectDriveUseCase(get(), get(), get(), get()) }
+    factory { DisconnectDriveUseCase(get(), get()) }
+    factory { SetDrivePasswordUseCase(get(), get(), get()) }
+    factory { CheckDrivePasswordUseCase(get(), get()) }
+    factory { SetDriveOptionsUseCase(get()) }
+    factory { ListDriveBackupsUseCase(get()) }
+    factory { DownloadDriveBackupUseCase(get(), get(), get()) }
     factory { SnoozeBackupReminderUseCase(get(), get()) }
     factory { RestartAfterRestoreUseCase(get()) }
     factory { SuggestBackupFileNameUseCase(get(), get()) }

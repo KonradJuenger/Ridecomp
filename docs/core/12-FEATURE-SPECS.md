@@ -357,6 +357,9 @@ Saat app dibuka (bukan lewat AlarmManager/WorkManager, BAT-05): jika backup tera
 5. Setelah restore: profil, sensor tersimpan, rute, segmen, rekor, tren pulih; app memberi tahu bahwa **kontak darurat** perlu diisi ulang.
 - Tidak bisa restore saat ride sedang direkam.
 
+### 12.7 Backup otomatis ke Google Drive (Fase 30)
+Rancangan lengkap: [../phase/phase30-gdrive-backup/DESIGN.md](../phase/phase30-gdrive-backup/DESIGN.md). Isi dan enkripsi sama dengan §12.1 dan §12.2, kata sandi wajib. Berjalan saat app terbuka dan tidak sedang ride, bawaan hanya lewat Wi-Fi. Saat terhubung, pengingat §12.4 diganti kartu "belum di-backup" setelah 7 hari dan satu kali cek kata sandi setelah 30 hari.
+
 ### 12.6 Keamanan arsip (wajib)
 - Cegah **zip-slip**: setiap nama entri divalidasi; hanya path yang diharapkan (`manifest.json`, `db/…`, `fit/…`, `routes/…`) dan tanpa `..`/path absolut.
 - Batas ukuran total & per entri (cegah zip bomb); jumlah entri maksimum.

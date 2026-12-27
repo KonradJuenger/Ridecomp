@@ -17,6 +17,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.service)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.play.services.auth)
 
     testImplementation(testFixtures(project(":core")))
     testImplementation(libs.kotlin.test.junit)

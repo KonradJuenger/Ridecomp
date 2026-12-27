@@ -5,6 +5,7 @@
     <!--
       INTERNET: the optional Strava upload (Phase 5, D-79) and the online map (D-90), HTTPS only
       (SEC-NET-01): www.strava.com, api-v3.strava.com, the token server, tiles.openfreemap.org,
+      www.googleapis.com (Google Drive backup when connected, D-279),
       api.github.com (update check, D-103) and api.open-meteo.com (forecast, off by default, D-244).
       ACCESS_NETWORK_STATE comes from :platform (online map, D-90).
       ACCESS_WIFI_STATE from MapLibre stays removed: not needed.
@@ -117,6 +118,16 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+
+        <!-- play-services-auth (T30.0): parts of the old Google Sign-In, not used by the Drive backup. -->
+        <activity
+            android:name="com.google.android.gms.auth.api.signin.internal.SignInHubActivity"
+            tools:ignore="MissingClass"
+            tools:node="remove" />
+        <service
+            android:name="com.google.android.gms.auth.api.signin.RevocationBoundService"
+            tools:ignore="MissingClass"
+            tools:node="remove" />
 
         <!-- Daily training reminder alarm (Fase 16 §7, T16.8); not exported (SEC-PLT-01/02). -->
         <receiver

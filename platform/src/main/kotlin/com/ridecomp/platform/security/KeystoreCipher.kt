@@ -1,4 +1,4 @@
-package com.ridecomp.platform.strava
+package com.ridecomp.platform.security
 
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties

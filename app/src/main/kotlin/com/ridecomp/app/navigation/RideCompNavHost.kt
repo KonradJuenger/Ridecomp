@@ -1,5 +1,6 @@
 package com.ridecomp.app.navigation
 
+import android.net.Uri
 import android.os.Bundle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,6 +52,7 @@ import com.ridecomp.feature.settings.ui.AppUpdateRoute
 import com.ridecomp.feature.settings.ui.BackupRoute
 import com.ridecomp.feature.settings.ui.BatteryHelpRoute
 import com.ridecomp.feature.settings.ui.DisplayRoute
+import com.ridecomp.feature.settings.ui.DriveBackupRoute
 import com.ridecomp.feature.settings.ui.GuideTip
 import com.ridecomp.feature.settings.ui.HelpRoute
 import com.ridecomp.feature.settings.ui.HelpTopicScreen
@@ -107,6 +109,12 @@ object AppRoutes {
     const val ACTIVITY_PROFILES = "activity_profiles"
     const val SAFETY = "safety"
     const val BACKUP = "backup"
+    const val ARG_BACKUP_URI = "uri"
+    const val BACKUP_FILE = "backup_file?$ARG_BACKUP_URI={$ARG_BACKUP_URI}"
+
+    /** Backup to a file; with [driveUri] the restore of a backup brought from Google Drive. */
+    fun backupFile(driveUri: String? = null): String =
+        if (driveUri == null) "backup_file" else "backup_file?$ARG_BACKUP_URI=${Uri.encode(driveUri)}"
     const val OFFLINE_MAPS = "offline_maps"
     const val MAP_DETAIL = "map_detail"
     const val LICENSES = "licenses"
@@ -203,6 +211,7 @@ fun RideCompNavHost(navController: NavHostController, startDestination: String, 
                 links = OnboardingLinks(
                     onOpenMaps = { navController.navigate(AppRoutes.OFFLINE_MAPS) },
                     onOpenSensors = { navController.navigate(AppRoutes.SENSORS) },
+                    onRestore = { navController.navigate(AppRoutes.BACKUP) },
                 ),
                 bikeStep = { onSaved -> OnboardingBikeStep(onSaved = onSaved) },
             )
@@ -328,11 +337,28 @@ fun RideCompNavHost(navController: NavHostController, startDestination: String, 
             )
         }
         composable(AppRoutes.BACKUP) {
-            BackupRoute(
+            DriveBackupRoute(
+                rememberConsent = { rememberDriveConsentLauncher(it) },
+                onOpenFile = { navController.navigate(AppRoutes.backupFile()) },
+                onRestore = { navController.navigate(AppRoutes.backupFile(it)) },
                 onBack = { navController.popBackStack() },
                 tipContent = {
                     GuideTip(GuideTip.BACKUP, onLearnMore = { navController.navigate(AppRoutes.helpTopic(it)) })
                 },
+            )
+        }
+        composable(
+            AppRoutes.BACKUP_FILE,
+            arguments = listOf(
+                navArgument(AppRoutes.ARG_BACKUP_URI) {
+                    type = NavType.StringType
+                    nullable = true
+                },
+            ),
+        ) { entry ->
+            BackupRoute(
+                onBack = { navController.popBackStack() },
+                driveUri = entry.arguments?.getString(AppRoutes.ARG_BACKUP_URI),
             )
         }
         composable(AppRoutes.HELP) {

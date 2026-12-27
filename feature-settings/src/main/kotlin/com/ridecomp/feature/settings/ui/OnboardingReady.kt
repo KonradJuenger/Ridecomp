@@ -153,5 +153,5 @@ private fun gpsText(gps: GpsStatus?): String = when (gps) {
 @ThemePreviews
 @Composable
 private fun ReadyStepPreview() {
-    RideCompPreview { ReadyStep(GpsStatus.Ready(4.0), OnboardingLinks({}, {}), onFinish = {}) }
+    RideCompPreview { ReadyStep(GpsStatus.Ready(4.0), OnboardingLinks({}, {}, {}), onFinish = {}) }
 }

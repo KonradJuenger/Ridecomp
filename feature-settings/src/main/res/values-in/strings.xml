@@ -126,6 +126,8 @@
     </plurals>
     <string name="backup_restore_header">RESTORE</string>
     <string name="backup_restore_hint">Restore mengganti semua data di HP ini. Kontak darurat perlu diisi ulang sesudahnya.</string>
+    <string name="backup_undo_restore">Batalkan restore terakhir</string>
+    <string name="backup_undo_restore_text">Kembali ke data sebelum restore, disimpan %1$s</string>
     <string name="backup_restore_choose">Restore dari file</string>
     <string name="backup_encrypted_hint">Backup ini dilindungi. Masukkan kata sandinya.</string>
     <string name="backup_unlock">Buka backup</string>
@@ -133,7 +135,7 @@
         <item quantity="other">Backup tanggal %1$s · %2$d ride · RideComp %3$s</item>
     </plurals>
     <string name="backup_restore_warning">Semua ride dan pengaturan di HP ini akan diganti. Salinan pengaman data saat ini disimpan di HP.</string>
-    <string name="backup_restore_final">Yakin? Ini tidak bisa dibatalkan dari app.</string>
+    <string name="backup_restore_final">Yakin? Data sekarang diganti. Kalau berubah pikiran, buka Backup ke file → Batalkan restore terakhir.</string>
     <string name="backup_restore_confirm">Ganti semua data</string>
     <string name="backup_restore_confirm_final">Ya, restore sekarang</string>
     <string name="backup_restored">Restore siap. RideComp dimulai ulang untuk menyelesaikannya. Isi lagi kontak darurat di Keselamatan.</string>
@@ -186,7 +188,7 @@
     <string name="settings_reminders_value">%1$s / %2$s</string>
     <string name="settings_units_metric">Metrik</string>
     <string name="settings_units_imperial">Imperial</string>
-    <string name="settings_backup_value">Semua di HP ini</string>
+    <string name="settings_backup_value">Google Drive atau file</string>
     <string name="settings_screen_off">Mati</string>
     <plurals name="settings_activity_profiles_value">
         <item quantity="other">%1$d profil · halaman data</item>
@@ -236,6 +238,7 @@
     <string name="licenses_apache_libraries">AndroidX, Jetpack Compose, Room, Kotlin, kotlinx, Koin, MapLibre Java, OkHttp, Okio, Gson, Timber, Stately, JSpecify</string>
     <string name="licenses_openstreetmap">Data peta OpenStreetMap</string>
     <string name="licenses_overture">Nama tempat Overture Maps</string>
+    <string name="licenses_play_services">Layanan Google Play (login Google Drive)</string>
     <string name="licenses_noto_sans">Noto Sans, huruf di peta</string>
     <string name="licenses_copernicus">Data tanjakan Copernicus</string>
     <string name="licenses_open_meteo">Data cuaca Open-Meteo</string>
@@ -264,7 +267,7 @@
     <string name="guide_export_strava_body" formatted="false">Paling cepat: tautkan Strava sekali di Setelan → Strava (ketuk Hubungkan dengan Strava, lalu Authorize). Setelah itu:\n1. Buka ride di Riwayat.\n2. Ketuk Upload ke Strava. Saat muncul Lihat di Strava, ride sudah ada di sana.\nAktifkan Upload ride otomatis agar setiap ride yang disimpan terkirim sendiri.\nAplikasi lain (Garmin Connect, TrainingPeaks, Komoot): ketuk Kirim file FIT atau Kirim file GPX. Bingung pilih yang mana? Ketuk Apa itu FIT dan GPX? di halaman ride.\nPower hasil estimasi tidak dimasukkan ke file FIT agar data power-mu tetap jujur.</string>
     <string name="guide_backup_title">Backup &amp; pindah HP</string>
     <string name="guide_backup_summary">Jaga riwayat ride agar tidak hilang.</string>
-    <string name="guide_backup_body" formatted="false">Semua data RideComp ada di HP ini saja. Backup berkala agar tidak hilang saat HP rusak atau ganti HP.\n1. Setelan → Backup &amp; export data → Buat backup.\n2. Pilih tempat simpan, misalnya Google Drive. Aktifkan kata sandi agar file aman bila dibaca orang lain.\n3. Di HP baru: pasang RideComp → Setelan → Backup &amp; export data → Restore dari file → masukkan kata sandi.\nKontak darurat tidak ikut backup demi privasi; isi lagi setelah restore.</string>
+    <string name="guide_backup_body" formatted="false">Ride kamu hanya ada di HP ini sampai di-backup.\nOtomatis ke Google Drive\n1. Setelan → Backup &amp; export data → Hubungkan Google Drive, lalu pilih akun.\n2. Buat kata sandi backup dan catat. Tanpa kata sandi ini backup tidak bisa dibuka oleh siapa pun.\n3. Setiap ride baru dikirim sendiri lewat Wi-Fi, saat app terbuka dan tidak sedang ride. RideComp hanya bisa melihat file buatannya sendiri di Drive.\nPindah HP\n1. Pasang RideComp di HP baru → Sudah punya backup? → Hubungkan Google Drive dengan akun yang sama.\n2. Pilih backup, masukkan kata sandinya, lalu konfirmasi. Semua data di HP itu diganti isi backup.\nTanpa akun Google\nBuat file backup di bagian Backup ke file, simpan di mana saja, lalu buka dengan Restore dari file.\nKontak darurat dan peta offline tidak ikut backup; isi lagi setelah restore.</string>
     <string name="guide_records_segments_title">Rekor &amp; segmen</string>
     <string name="guide_records_segments_summary">PR otomatis dan \"segmen\" milikmu sendiri.</string>
     <string name="guide_records_segments_body" formatted="false">Rekor (PR) dihitung otomatis setiap ride disimpan: jarak tercepat (1–100 km), power terbaik (bila punya power meter), ride terjauh, tanjakan terbanyak. Lihat di Riwayat → Rekor.\nSegmen adalah potongan jalan favorit yang ingin kamu ukur waktunya, seperti segmen Strava tapi tanpa internet.\n1. Buka ride di Riwayat → Buat segmen dari ride ini → geser dua pegangan ke awal dan akhir → Simpan. Atau dari rute: Jadikan segmen pada tanjakan.\n2. Ride berikutnya yang melewati segmen itu searah dicocokkan otomatis.\n3. Saat ride, mendekati segmen muncul banner; selama segmen layar menunjukkan selisih waktu dengan rekormu.</string>
@@ -301,7 +304,7 @@
     <string name="guide_tip_routes">File GPX adalah garis rute yang dibuat di Strava, Komoot, atau sejenisnya. Import di sini dan RideComp akan memandumu.</string>
     <string name="guide_tip_sensors">Sensor detak jantung, cadence, kecepatan, dan power tersambung lewat Bluetooth. Nyalakan sensor, lalu ketuk di daftar untuk dipasangkan sekali.</string>
     <string name="guide_tip_export">Ketuk Upload ke Strava di bawah; tautkan akun sekali di Setelan → Strava. Untuk aplikasi lain, kirim file FIT.</string>
-    <string name="guide_tip_backup">Ride-mu hanya tersimpan di HP ini. Sesekali buat backup ke Google Drive agar tidak pernah hilang.</string>
+    <string name="guide_tip_backup">Hubungkan Google Drive sekali, lalu setiap ride baru di-backup sendiri. Atau buat file backup sendiri sesekali.</string>
     <string name="guide_tip_offline_maps">Peta yang pernah tampil online dipakai lagi tanpa internet. Untuk wilayah yang belum pernah dilihat, unduh peta provinsinya.</string>
     <string name="settings_strava">Strava</string>
     <string name="strava_connect_title">Strava</string>
@@ -462,6 +465,7 @@
     <string name="welcome_sample_speed_unit">km/j</string>
     <string name="welcome_feature_free">Gratis, tanpa akun, open source.</string>
     <string name="welcome_start">Mulai</string>
+    <string name="onboarding_restore">Sudah punya backup?</string>
     <string name="onboarding_skip">Lewati</string>
     <string name="guide_tip_heart_rate_zones">Pasang sensor detak jantung untuk melihat waktu di tiap zona di halaman ride.</string>
     <!-- Tampilan (T11.9) -->
@@ -570,4 +574,96 @@
     <string name="tour_results_art">Contoh rekap jarak per bulan</string>
     <string name="tour_km">km</string>
     <string name="tour_year_rides">86 ride dalam setahun</string>
+
+    <!-- Google Drive backup (Phase 30) -->
+    <string name="drive_only_here_title">Ride kamu hanya ada di HP ini</string>
+    <string name="drive_only_here_text">Kalau HP hilang atau rusak, riwayatnya ikut hilang.</string>
+    <string name="drive_connect_title">Backup otomatis ke Google Drive</string>
+    <string name="drive_connect_text">Setiap ada ride baru, RideComp menyimpan salinannya ke Google Drive kamu.</string>
+    <string name="drive_connect_points">• Dikunci dengan kata sandi buatanmu\n• Tidak bisa melihat file lain di Drive\n• Tidak berjalan saat ride</string>
+    <string name="drive_connect">Hubungkan Google Drive</string>
+    <string name="drive_unavailable">HP ini tidak punya layanan Google, jadi backup ke Drive tidak bisa dipakai. Backup ke file tetap bisa.</string>
+    <string name="drive_file_header">Backup ke file</string>
+    <string name="drive_file_title">Buat atau buka file backup</string>
+    <string name="drive_file_hint">Cara manual, tanpa akun Google</string>
+    <string name="drive_password_title">Kata sandi backup</string>
+    <string name="drive_password_text">Backup berisi lokasi ride dan detak jantung, jadi dikunci dulu sebelum disimpan ke Drive. Jangan pakai kata sandi akun Google kamu.</string>
+    <string name="drive_password_old_backups">Backup yang sudah ada di Drive tetap memakai kata sandi lama. Backup baru langsung dibuat dengan kata sandi baru.</string>
+    <string name="drive_password_note_title">Catat kata sandi ini</string>
+    <string name="drive_password_note_text">Kamu butuh kata sandi ini saat ganti HP. Kalau lupa, backup tidak bisa dibuka oleh siapa pun, termasuk RideComp.</string>
+    <string name="drive_password_noted">Sudah saya catat</string>
+    <string name="drive_password_save">Simpan dan backup sekarang</string>
+    <string name="drive_password_easy">Terlalu mudah ditebak. Coba beberapa kata yang tidak berhubungan.</string>
+    <string name="drive_password_differs">Belum sama dengan kata sandi di atas.</string>
+    <string name="drive_password_change">Ganti kata sandi</string>
+    <string name="drive_password_missing">Backup belum menyala</string>
+    <string name="drive_password_new">Tinggal satu langkah: buat kata sandi backup.</string>
+    <string name="drive_password_lost">Kunci backup di HP ini tidak terbaca lagi. Buat kata sandi lagi supaya backup berlanjut.</string>
+    <string name="drive_password_make">Buat kata sandi</string>
+    <string name="drive_check_title">Masih ingat kata sandi backup?</string>
+    <string name="drive_check_text">Ketik sekali untuk memastikan. Kalau lupa, ganti sekarang selagi ride masih ada di HP ini.</string>
+    <string name="drive_check_wrong">Bukan ini kata sandinya. Coba lagi atau ganti.</string>
+    <string name="drive_check">Periksa</string>
+    <string name="drive_running">Sedang mem-backup…</string>
+    <string name="drive_running_text">Kalau app ditutup, dilanjutkan saat dibuka lagi.</string>
+    <string name="drive_safe">Semua ride sudah aman</string>
+    <string name="drive_now">Backup sekarang</string>
+    <string name="drive_retry">Coba lagi</string>
+    <string name="drive_reconnect">Hubungkan lagi</string>
+    <string name="drive_failed">Backup belum berhasil</string>
+    <string name="drive_waiting">Ada yang belum di-backup</string>
+    <string name="drive_wait_wifi">Menunggu Wi-Fi.</string>
+    <string name="drive_wait_network">Menunggu internet. Dicoba lagi saat app dibuka.</string>
+    <string name="drive_wait_ride">Dilanjutkan setelah ride selesai.</string>
+    <string name="drive_wait_off">Backup otomatis sedang mati.</string>
+    <string name="drive_wait_open">Dicoba lagi saat app dibuka.</string>
+    <string name="drive_no_rides">Google Drive terhubung</string>
+    <string name="drive_no_rides_text">Belum ada ride di HP ini. Backup pertama dibuat setelah ride pertama.</string>
+    <string name="drive_options">Pengaturan</string>
+    <string name="drive_automatic">Backup otomatis</string>
+    <string name="drive_automatic_hint">Setelah ride atau saat app dibuka</string>
+    <string name="drive_mobile">Pakai data seluler</string>
+    <string name="drive_mobile_hint">Kalau mati, menunggu Wi-Fi</string>
+    <string name="drive_mobile_ask">Pakai data seluler?</string>
+    <string name="drive_mobile_ask_text">Tidak ada Wi-Fi. Backup ini bisa dikirim lewat data seluler, sekali ini saja.</string>
+    <string name="drive_mobile_yes">Pakai data seluler</string>
+    <string name="drive_mobile_no">Tunggu Wi-Fi</string>
+    <string name="drive_disconnect">Putuskan Google Drive</string>
+    <string name="drive_disconnect_ask">Putuskan Google Drive?</string>
+    <string name="drive_disconnect_text">Backup otomatis berhenti. File yang sudah ada tetap di Drive dan tetap butuh kata sandinya. Untuk menghapusnya, buka Google Drive lalu hapus folder RideComp Backup.</string>
+    <string name="drive_disconnect_yes">Putuskan</string>
+    <string name="drive_restore">Restore dari Google Drive</string>
+    <string name="drive_pick_title">Pilih backup</string>
+    <string name="drive_pick_text">Backup RideComp di %1$s</string>
+    <string name="drive_pick_empty">Belum ada backup RideComp di akun ini.</string>
+    <string name="drive_pick_hint">Pilih satu, lalu masukkan kata sandinya. Data di HP ini belum berubah sampai kamu konfirmasi.</string>
+    <string name="drive_downloading">Mengunduh backup…</string>
+    <string name="drive_start_fresh">Mulai backup baru</string>
+    <string name="drive_this_phone">HP ini</string>
+    <string name="drive_error_offline">Internet terganggu. Dicoba lagi saat app dibuka.</string>
+    <string name="drive_error_no_network">Tidak ada internet. Periksa koneksi, lalu coba lagi.</string>
+    <string name="drive_error_access">RideComp belum diizinkan memakai Google Drive. Hubungkan lagi dan izinkan aksesnya.</string>
+    <string name="drive_error_drive_full">Google Drive kamu penuh. Kosongkan sebagian, lalu coba lagi.</string>
+    <string name="drive_error_phone_full">Penyimpanan HP hampir penuh. Kosongkan sebagian, lalu coba lagi.</string>
+    <string name="drive_error_damaged">Data di HP ini rusak, jadi tidak dikirim. Backup lama di Drive tetap aman.</string>
+    <string name="drive_error_checksum">File rusak saat dikirim. Dicoba lagi saat app dibuka.</string>
+    <string name="drive_error_gone">File itu sudah tidak ada di Drive.</string>
+    <string name="drive_error_server">Google Drive sedang bermasalah. Coba lagi nanti.</string>
+    <string name="drive_error_write">File sementara tidak bisa dibuat di HP ini.</string>
+    <string name="backup_compare">Di HP ini: %1$s\nDi backup: %2$s</string>
+    <plurals name="drive_rides">
+        <item quantity="other">%1$d ride</item>
+    </plurals>
+    <plurals name="drive_unsafe">
+        <item quantity="other">%1$d ride hanya ada di HP ini.</item>
+    </plurals>
+    <plurals name="drive_restore_hint">
+        <item quantity="other">%1$d backup terakhir tersimpan</item>
+    </plurals>
+    <plurals name="drive_password_rule">
+        <item quantity="other">Minimal %1$d karakter.</item>
+    </plurals>
+    <plurals name="backup_compare_loss">
+        <item quantity="other">HP ini punya %1$d ride lebih banyak daripada backup. Ride itu bisa hilang.</item>
+    </plurals>
 </resources>

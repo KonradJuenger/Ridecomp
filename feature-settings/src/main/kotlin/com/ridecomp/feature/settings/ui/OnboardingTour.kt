@@ -55,6 +55,7 @@ import com.ridecomp.ui.R as UiR
 import com.ridecomp.ui.component.BigButton
 import com.ridecomp.ui.component.BigButtonSize
 import com.ridecomp.ui.component.BigButtonStyle
+import com.ridecomp.ui.component.LinkText
 import com.ridecomp.ui.component.RideCompBottomSheet
 import com.ridecomp.ui.preview.RideCompPreview
 import com.ridecomp.ui.preview.ThemePreviews
@@ -73,7 +74,7 @@ private const val ART_SHARE = 0.62f
 
 /** What RideComp does in three pages: navigate, train, look back (D-265). */
 @Composable
-internal fun TourStep(onDone: () -> Unit, modifier: Modifier = Modifier) {
+internal fun TourStep(onDone: () -> Unit, onRestore: () -> Unit, modifier: Modifier = Modifier) {
     val pager = rememberPagerState { PAGES }
     val scope = rememberCoroutineScope()
     val isLast = pager.currentPage == PAGES - 1
@@ -112,6 +113,13 @@ internal fun TourStep(onDone: () -> Unit, modifier: Modifier = Modifier) {
                     )
                 }
             }
+            // On every page: a new phone needs its old rides before anything is set up (Phase 30).
+            LinkText(
+                text = stringResource(R.string.onboarding_restore),
+                onClick = onRestore,
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center,
+            )
         }
     }
 }

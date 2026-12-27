@@ -45,6 +45,9 @@ import com.ridecomp.core.source.BatteryLevelSource
 import com.ridecomp.core.source.Clock
 import com.ridecomp.core.source.DeviceCapabilitySource
 import com.ridecomp.core.source.DispatcherProvider
+import com.ridecomp.core.source.DriveApi
+import com.ridecomp.core.source.DriveAuthorizer
+import com.ridecomp.core.source.DriveBackupStore
 import com.ridecomp.core.source.GpxDocumentSource
 import com.ridecomp.core.source.LocationSource
 import com.ridecomp.core.source.Logger
@@ -80,6 +83,9 @@ import com.ridecomp.core.testing.FakeBleScanner
 import com.ridecomp.core.testing.FakeClock
 import com.ridecomp.core.testing.FakeDailyPlanRepository
 import com.ridecomp.core.testing.FakeDeviceCapabilitySource
+import com.ridecomp.core.testing.FakeDriveApi
+import com.ridecomp.core.testing.FakeDriveAuthorizer
+import com.ridecomp.core.testing.FakeDriveBackupStore
 import com.ridecomp.core.testing.FakeElevationPackRepository
 import com.ridecomp.core.testing.FakeExportFileStore
 import com.ridecomp.core.testing.FakeExportedFileHandler
@@ -157,6 +163,7 @@ import com.ridecomp.feature.routes.viewmodel.RoutesViewModel
 import com.ridecomp.feature.sensors.viewmodel.SensorsViewModel
 import com.ridecomp.feature.settings.viewmodel.AppUpdateViewModel
 import com.ridecomp.feature.settings.viewmodel.BackupViewModel
+import com.ridecomp.feature.settings.viewmodel.DriveBackupViewModel
 import com.ridecomp.feature.settings.viewmodel.GuideViewModel
 import com.ridecomp.feature.settings.viewmodel.LanguageViewModel
 import com.ridecomp.feature.settings.viewmodel.LicenseTextReader
@@ -243,6 +250,9 @@ class AppModulesTest {
         single<PressureSource> { FakePressureSource() }
         single<BackupDatabase> { FakeBackupDatabase(tempDir) }
         single<BackupFiles> { FakeBackupFiles(tempDir) }
+        single<DriveAuthorizer> { FakeDriveAuthorizer() }
+        single<DriveApi> { FakeDriveApi() }
+        single<DriveBackupStore> { FakeDriveBackupStore() }
         single<BackupStateRepository> { FakeBackupStateRepository() }
         single<BackupManifestCodec> { FakeBackupManifestCodec() }
         single<AppRestarter> { FakeAppRestarter() }
@@ -381,6 +391,11 @@ class AppModulesTest {
     @Test
     fun `what a map names resolves from the app graph`() {
         assertNotNull(getKoin().get<GetMapLabelsUseCase>())
+    }
+
+    @Test
+    fun `the Drive backup resolves from the app graph`() {
+        assertNotNull(getKoin().get<DriveBackupViewModel>())
     }
 
     @Test

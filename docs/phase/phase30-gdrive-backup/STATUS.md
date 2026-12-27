@@ -4,7 +4,8 @@ Rencana: [PHASE-PLAN.md](PHASE-PLAN.md) · Indeks: [../../MEMORY.md](../../MEMOR
 
 Format: `- [x]` done · `- [ ]` pending · `- [⏸]` blocked/ditunda.
 
-- [ ] T30.0 Evaluasi dependency Google Drive API. · Status: pending
-- [ ] T30.1 Hubungkan akun Google Drive. · Status: pending
-- [ ] T30.2 Jadwalkan backup terenkripsi otomatis. · Status: pending
-- [ ] T30.3 Restore dari backup Google Drive. · Status: pending
+- [x] T30.0 Pembuktian Google Drive dan evaluasi komponen. · Status: selesai 2026-12-27 ([Report](T30.0-pembuktian-drive/REPORT.md))
+- [x] T30.1 Hubungkan akun, kata sandi, dan penyimpanan kunci. · Status: selesai 2026-12-27 ([Report](T30.1-4-backup-drive/REPORT.md))
+- [x] T30.2 Backup otomatis, status, kegagalan, dan kartu Beranda. · Status: selesai 2026-12-27 ([Report](T30.1-4-backup-drive/REPORT.md))
+- [x] T30.3 Restore dari backup Google Drive. · Status: selesai 2026-12-27 ([Report](T30.1-4-backup-drive/REPORT.md))
+- [x] T30.4 Dokumen privasi, panduan, dan uji menyeluruh. · Status: selesai 2026-12-27 ([Report](T30.1-4-backup-drive/REPORT.md))

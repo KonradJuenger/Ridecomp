@@ -130,6 +130,8 @@
     </plurals>
     <string name="backup_restore_header">RESTORE</string>
     <string name="backup_restore_hint">Restoring replaces all data on this phone. Emergency contacts must be added again afterwards.</string>
+    <string name="backup_undo_restore">Undo the last restore</string>
+    <string name="backup_undo_restore_text">Back to the data from before it, kept %1$s</string>
     <string name="backup_restore_choose">Choose backup file</string>
     <string name="backup_encrypted_hint">This backup is protected. Enter its password.</string>
     <string name="backup_unlock">Open backup</string>
@@ -138,7 +140,7 @@
         <item quantity="other">Backup of %1$s · %2$d rides · RideComp %3$s</item>
     </plurals>
     <string name="backup_restore_warning">All rides and settings on this phone will be replaced. A safety copy of the current data is kept on the phone.</string>
-    <string name="backup_restore_final">Are you sure? This cannot be undone from the app.</string>
+    <string name="backup_restore_final">Are you sure? The current data is replaced. To go back later: Backup to a file → Undo the last restore.</string>
     <string name="backup_restore_confirm">Replace all data</string>
     <string name="backup_restore_confirm_final">Yes, restore now</string>
     <string name="backup_restored">Restore ready. RideComp restarts to finish. Add your emergency contacts again in Safety.</string>
@@ -191,7 +193,7 @@
     <string name="settings_reminders_value">%1$s / %2$s</string>
     <string name="settings_units_metric">Metric</string>
     <string name="settings_units_imperial">Imperial</string>
-    <string name="settings_backup_value">All on this phone</string>
+    <string name="settings_backup_value">Google Drive or a file</string>
     <string name="settings_screen_off">Off</string>
     <plurals name="settings_activity_profiles_value">
         <item quantity="one">%1$d profile · data pages</item>
@@ -247,6 +249,8 @@
     <string name="licenses_openstreetmap">OpenStreetMap map data</string>
     <string name="licenses_overture">Overture Maps place names</string>
     <string name="licenses_overture_all" translatable="false">CDLA-Permissive-2.0, Apache-2.0, CC0-1.0</string>
+    <string name="licenses_play_services">Google Play services (Google Drive sign-in)</string>
+    <string name="licenses_android_sdk" translatable="false">Android SDK License</string>
     <string name="licenses_noto_sans">Noto Sans, the font on the map</string>
     <string name="licenses_ofl" translatable="false">SIL Open Font License 1.1</string>
     <string name="licenses_copernicus">Copernicus climb data</string>
@@ -281,7 +285,7 @@
     <string name="guide_export_strava_body" formatted="false">Fastest: link Strava once in Settings → Strava (tap Connect with Strava, then Authorize). Then:\n1. Open the ride in History.\n2. Tap Upload to Strava. When it says View on Strava, the ride is there.\nTurn on Upload rides automatically and every saved ride goes by itself.\nOther apps (Garmin Connect, TrainingPeaks, Komoot): tap Send FIT file or Send GPX file. Not sure which? Tap What are FIT and GPX? on the ride page.\nEstimated power is never written to the FIT file, so your power data stays honest.</string>
     <string name="guide_backup_title">Backup &amp; changing phones</string>
     <string name="guide_backup_summary">Keep your ride history safe.</string>
-    <string name="guide_backup_body" formatted="false">All RideComp data lives on this phone only. Back up regularly so nothing is lost if the phone breaks or you change phones.\n1. Settings → Backup &amp; export data → Create backup.\n2. Choose where to save it, for example Google Drive. Turn on a password so others cannot read the file.\n3. On the new phone: install RideComp → Settings → Backup &amp; export data → Choose backup file → password.\nEmergency contacts are not in the backup for privacy; add them again after restoring.</string>
+    <string name="guide_backup_body" formatted="false">Your rides exist only on this phone until they are backed up.\nAutomatic, to Google Drive\n1. Settings → Backup &amp; export data → Connect Google Drive, then choose an account.\n2. Set a backup password and write it down. Without it nobody can open the backup.\n3. Every new ride is sent by itself over Wi-Fi, while the app is open and no ride is running. RideComp only sees the files it made on your Drive.\nChanging phones\n1. Install RideComp on the new phone → Already have a backup? → Connect Google Drive with the same account.\n2. Choose a backup, enter its password and confirm. All data on that phone is replaced by the backup.\nWithout a Google account\nMake a backup file under Backup to a file, keep it anywhere, and open it with Choose backup file.\nEmergency contacts and offline maps are not in the backup; add them again after restoring.</string>
     <string name="guide_records_segments_title">Records &amp; segments</string>
     <string name="guide_records_segments_summary">Automatic PRs and your own segments.</string>
     <string name="guide_records_segments_body" formatted="false">Records (PRs) are found every time you save a ride: fastest distances (1–100 km), best power (with a power meter), longest ride, most climbing. See History → Records.\nA segment is a favourite stretch of road you want to time, like a Strava segment but offline.\n1. Open a ride in History → Create a segment from this ride → drag the two handles to the start and end → Save. Or on a route: Make segment on a climb.\n2. Later rides over it in the same direction are matched automatically.\n3. While riding, a banner shows as you approach; on the segment the screen shows how far ahead or behind your record you are.</string>
@@ -318,7 +322,7 @@
     <string name="guide_tip_routes">A GPX file is a route line made in Strava, Komoot or similar. Import it here and RideComp guides you along it.</string>
     <string name="guide_tip_sensors">Heart-rate, cadence, speed and power sensors connect over Bluetooth. Wake the sensor, then tap it in the list to pair once.</string>
     <string name="guide_tip_export">Tap Upload to Strava below; link your account once in Settings → Strava. For other apps, send the FIT file.</string>
-    <string name="guide_tip_backup">Your rides live only on this phone. Make a backup to Google Drive now and then so you never lose them.</string>
+    <string name="guide_tip_backup">Connect Google Drive once and every new ride is backed up by itself. Or make a backup file yourself now and then.</string>
     <string name="guide_tip_offline_maps">Maps seen online show again without internet. For areas you have not viewed, download the province map.</string>
     <string name="settings_strava">Strava</string>
     <string name="strava_connect_title">Strava</string>
@@ -485,6 +489,7 @@
     <string name="welcome_sample_speed_unit">km/h</string>
     <string name="welcome_feature_free">Free, no account, open source.</string>
     <string name="welcome_start">Get started</string>
+    <string name="onboarding_restore">Already have a backup?</string>
     <string name="onboarding_skip">Skip</string>
     <string name="guide_tip_heart_rate_zones">Pair a heart rate sensor to see the time in each heart rate zone on the ride page.</string>
     <!-- Display (T11.9) -->
@@ -596,4 +601,101 @@
     <string name="tour_results_art">Sample distance per month</string>
     <string name="tour_km">km</string>
     <string name="tour_year_rides">86 rides in a year</string>
+
+    <!-- Google Drive backup (Phase 30) -->
+    <string name="drive_only_here_title">Your rides exist only on this phone</string>
+    <string name="drive_only_here_text">If the phone is lost or breaks, your history is lost too.</string>
+    <string name="drive_connect_title">Automatic backup to Google Drive</string>
+    <string name="drive_connect_text">After every new ride, RideComp saves a copy to your Google Drive.</string>
+    <string name="drive_connect_points">• Locked with a password you choose\n• Cannot see other files on your Drive\n• Never runs during a ride</string>
+    <string name="drive_connect">Connect Google Drive</string>
+    <string name="drive_unavailable">This phone has no Google services, so Drive backup is not possible. Backup to a file still works.</string>
+    <string name="drive_file_header">Backup to a file</string>
+    <string name="drive_file_title">Create or open a backup file</string>
+    <string name="drive_file_hint">By hand, without a Google account</string>
+    <string name="drive_password_title">Backup password</string>
+    <string name="drive_password_text">The backup holds ride locations and heart rate, so it is locked before it goes to Drive. Do not use your Google account password.</string>
+    <string name="drive_password_old_backups">Backups already on Drive keep the old password. A new backup with the new password is made right away.</string>
+    <string name="drive_password_note_title">Write this password down</string>
+    <string name="drive_password_note_text">You need it when you change phones. If you forget it, nobody can open the backup, not even RideComp.</string>
+    <string name="drive_password_noted">I wrote it down</string>
+    <string name="drive_password_save">Save and back up now</string>
+    <string name="drive_password_easy">Too easy to guess. Try a few unrelated words.</string>
+    <string name="drive_password_differs">Not the same as the password above.</string>
+    <string name="drive_password_change">Change password</string>
+    <string name="drive_password_missing">Backup is not on yet</string>
+    <string name="drive_password_new">One step left: choose a backup password.</string>
+    <string name="drive_password_lost">The backup key on this phone can no longer be read. Set a password again to continue.</string>
+    <string name="drive_password_make">Set password</string>
+    <string name="drive_check_title">Do you still know your backup password?</string>
+    <string name="drive_check_text">Type it once to be sure. If you forgot it, change it now while your rides are still on this phone.</string>
+    <string name="drive_check_wrong">That is not the password. Try again or change it.</string>
+    <string name="drive_check">Check</string>
+    <string name="drive_running">Backing up…</string>
+    <string name="drive_running_text">If you close the app, it continues the next time you open it.</string>
+    <string name="drive_safe">All rides are safe</string>
+    <string name="drive_now">Back up now</string>
+    <string name="drive_retry">Try again</string>
+    <string name="drive_reconnect">Connect again</string>
+    <string name="drive_failed">Backup did not work</string>
+    <string name="drive_waiting">Not everything is backed up</string>
+    <string name="drive_wait_wifi">Waiting for Wi-Fi.</string>
+    <string name="drive_wait_network">Waiting for internet. Tried again when you open the app.</string>
+    <string name="drive_wait_ride">Continues after the ride.</string>
+    <string name="drive_wait_off">Automatic backup is off.</string>
+    <string name="drive_wait_open">Tried again when you open the app.</string>
+    <string name="drive_no_rides">Google Drive is connected</string>
+    <string name="drive_no_rides_text">No rides on this phone yet. The first backup is made after your first ride.</string>
+    <string name="drive_options">Settings</string>
+    <string name="drive_automatic">Automatic backup</string>
+    <string name="drive_automatic_hint">After a ride or when the app opens</string>
+    <string name="drive_mobile">Use mobile data</string>
+    <string name="drive_mobile_hint">When off, waits for Wi-Fi</string>
+    <string name="drive_mobile_ask">Use mobile data?</string>
+    <string name="drive_mobile_ask_text">There is no Wi-Fi. This backup can use mobile data, just this once.</string>
+    <string name="drive_mobile_yes">Use mobile data</string>
+    <string name="drive_mobile_no">Wait for Wi-Fi</string>
+    <string name="drive_disconnect">Disconnect Google Drive</string>
+    <string name="drive_disconnect_ask">Disconnect Google Drive?</string>
+    <string name="drive_disconnect_text">Automatic backup stops. Existing files stay on Drive and still need their password. To delete them, open Google Drive and delete the RideComp Backup folder.</string>
+    <string name="drive_disconnect_yes">Disconnect</string>
+    <string name="drive_restore">Restore from Google Drive</string>
+    <string name="drive_pick_title">Choose a backup</string>
+    <string name="drive_pick_text">RideComp backups on %1$s</string>
+    <string name="drive_pick_empty">No RideComp backups on this account yet.</string>
+    <string name="drive_pick_hint">Choose one, then enter its password. Nothing on this phone changes until you confirm.</string>
+    <string name="drive_downloading">Downloading the backup…</string>
+    <string name="drive_start_fresh">Start a new backup</string>
+    <string name="drive_this_phone">this phone</string>
+    <string name="drive_error_offline">The connection was interrupted. Tried again when you open the app.</string>
+    <string name="drive_error_no_network">No internet. Check the connection, then try again.</string>
+    <string name="drive_error_access">RideComp is not allowed to use Google Drive. Connect again and allow access.</string>
+    <string name="drive_error_drive_full">Your Google Drive is full. Free some space, then try again.</string>
+    <string name="drive_error_phone_full">The phone is almost out of storage. Free some space, then try again.</string>
+    <string name="drive_error_damaged">The data on this phone is damaged, so it was not sent. Older backups on Drive are still safe.</string>
+    <string name="drive_error_checksum">The file was damaged on the way. Tried again when you open the app.</string>
+    <string name="drive_error_gone">That file is no longer on Drive.</string>
+    <string name="drive_error_server">Google Drive has a problem. Try again later.</string>
+    <string name="drive_error_write">A temporary file could not be written on this phone.</string>
+    <string name="backup_compare">On this phone: %1$s\nIn the backup: %2$s</string>
+    <plurals name="drive_rides">
+        <item quantity="one">%1$d ride</item>
+        <item quantity="other">%1$d rides</item>
+    </plurals>
+    <plurals name="drive_unsafe">
+        <item quantity="one">%1$d ride exists only on this phone.</item>
+        <item quantity="other">%1$d rides exist only on this phone.</item>
+    </plurals>
+    <plurals name="drive_restore_hint">
+        <item quantity="one">The last backup is kept</item>
+        <item quantity="other">The last %1$d backups are kept</item>
+    </plurals>
+    <plurals name="drive_password_rule">
+        <item quantity="one">At least %1$d character.</item>
+        <item quantity="other">At least %1$d characters.</item>
+    </plurals>
+    <plurals name="backup_compare_loss">
+        <item quantity="one">This phone has %1$d more ride than the backup. It can be lost.</item>
+        <item quantity="other">This phone has %1$d more rides than the backup. They can be lost.</item>
+    </plurals>
 </resources>
