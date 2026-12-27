@@ -5,7 +5,7 @@ Status & checklist: [STATUS.md](STATUS.md) · Indeks: [../../MEMORY.md](../../ME
 **Judul di roadmap:** Fase 36 — Modernisasi halaman
 
 **Hasil/tujuan:** Halaman yang dinilai kurang modern di [audit](../phase35-redesign-segmen/AUDIT-TAMPILAN.md) didesain ulang.
-**Status saat dokumen ini dibuat:** ⬜ Belum mulai (0/8). Fase diminta pemilik 2026-12-28. **Mockup menunggu persetujuan, belum boleh ditulis kodenya.** Dikerjakan setelah Fase 35.
+**Status saat dokumen ini dibuat:** ⬜ Belum mulai (0/8). Fase diminta pemilik 2026-12-28. Mockup 1–13 disetujui pemilik 2026-12-28. Dikerjakan setelah Fase 35.
 
 ## Mockup sebelum dan sesudah
 Semua halaman sekaligus: buka [index.html](mockup/index.html) di browser. "Sebelum" adalah potret layar asli. Angka contoh bukan data pemilik.
