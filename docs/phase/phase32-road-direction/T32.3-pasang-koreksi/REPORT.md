@@ -9,7 +9,7 @@ Related: D-288
 
 **Tanggal:** 2026-12-27
 **Branch:** `feature/T32.2-daftar-koreksi`
-**Status:** Kode selesai, menunggu cek emulator (T32.4)
+**Status:** Selesai, menunggu diterima pemilik
 
 ## 1. Ringkasan
 Aplikasi membalik ruas yang ada di daftar saat membaca jalan dari paket peta. Berlaku untuk Buat rute dan jalur balik. Tidak ada perubahan tampilan.
@@ -43,6 +43,10 @@ Empat kota, 3 × 3 petak per kota, dan 500 pasang titik per kota, dibandingkan d
 
 ## 6. Verifikasi
 - `./gradlew ktlintCheck detekt lint test koverVerify assembleDebug assembleRelease`: lulus.
+- Titik yang sama persis, dihitung dengan kode aplikasi dan paket Jawa Barat: Unpad ke Sumedang 1.545 m → 647 m, Sumedang ke Bandung tetap 462 m.
+- Emulator, build release, peta diunduh dari aplikasi: Unpad ke Sumedang 0,76 km dan garisnya mengikuti jalur ke timur, termasuk lengkungan di percabangan. Arah sebaliknya 0,76 km. Tidak ada crash. Titik diketuk dengan perkiraan, jadi jaraknya tidak sama persis dengan hitungan di atas.
+- Titik awal yang jatuh di jalur ke barat menghasilkan 1,18 km karena harus putar balik dulu. Itu benar untuk jalan dua jalur.
+- Jalur balik saat ride tidak dicoba di emulator. Kodenya sama dan tes unitnya lulus.
 - Unit test baru: `DirectionFixesTest`, `ShippedDirectionFixesTest`.
 
 ## 7. Keamanan
