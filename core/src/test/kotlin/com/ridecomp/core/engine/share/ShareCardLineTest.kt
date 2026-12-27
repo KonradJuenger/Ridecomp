@@ -2,7 +2,7 @@ package com.ridecomp.core.engine.share
 
 import com.ridecomp.core.testing.FakeClock
 import com.ridecomp.core.testing.FakeShareCardFiles
-import com.ridecomp.core.usecase.GetShareTargetsUseCase
+import com.ridecomp.core.usecase.SaveShareCardUseCase
 import com.ridecomp.core.usecase.ShareCardImageUseCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -54,16 +54,18 @@ class ShareCardLineTest {
         ShareCardImageUseCase(files, FakeClock(nowMs = 42))(byteArrayOf(1, 2, 3))
 
         assertEquals(listOf("RideComp_card_42.png"), files.shared)
-        assertEquals(listOf(ShareTarget.OTHER), files.targets)
         assertEquals(3, files.saved.getValue("RideComp_card_42.png").size)
     }
 
     @Test
-    fun `direct share buttons only for installed apps, the share sheet always`() {
-        val files = FakeShareCardFiles(installed = setOf(ShareTarget.INSTAGRAM))
+    fun `a card is saved to the gallery, or where the rider chose`() = runTest {
+        val files = FakeShareCardFiles()
+        val save = SaveShareCardUseCase(files, FakeClock(nowMs = 42))
 
-        assertEquals(listOf(ShareTarget.INSTAGRAM, ShareTarget.OTHER), GetShareTargetsUseCase(files)())
-        assertEquals(listOf(ShareTarget.OTHER), GetShareTargetsUseCase(FakeShareCardFiles())())
+        assertTrue(save(null, byteArrayOf(1)))
+        assertTrue(save("content://chosen", byteArrayOf(1, 2)))
+
+        assertEquals(setOf("RideComp_card_42.png", "content://chosen"), files.saved.keys)
     }
 
     @Test

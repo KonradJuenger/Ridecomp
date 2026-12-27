@@ -25,6 +25,7 @@ import com.ridecomp.core.util.UnitFormatter
 import com.ridecomp.feature.training.R
 import com.ridecomp.feature.training.model.label
 import com.ridecomp.feature.training.model.valueText
+import com.ridecomp.feature.training.viewmodel.shareStats
 import com.ridecomp.ui.map.RouteSnapshot
 import java.text.NumberFormat
 import java.time.Instant
@@ -185,15 +186,6 @@ internal class CardFacts(private val data: ShareCardData, unitSystem: UnitSystem
         const val BPM = "bpm"
         const val WATT = "W"
         const val KCAL = "kcal"
-    }
-}
-
-internal fun RideTotals.shareStats(): List<ShareStat> = ShareStat.entries.filter { stat ->
-    when (stat) {
-        ShareStat.DISTANCE, ShareStat.TIME, ShareStat.ASCENT, ShareStat.AVG_SPEED -> true
-        ShareStat.AVG_HEART_RATE -> avgHeartRateBpm != null
-        ShareStat.AVG_POWER -> avgPowerW != null
-        ShareStat.CALORIES -> calories != null
     }
 }
 

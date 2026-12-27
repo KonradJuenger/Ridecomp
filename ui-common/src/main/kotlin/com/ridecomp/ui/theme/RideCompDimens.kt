@@ -187,17 +187,27 @@ object RideCompDimens {
     /** Label column of the zone bars ("Z1"…"Z5", Training tab). */
     val zoneLabelWidth = 28.dp
 
-    /** Share card preview (13-UI-SCREENS #21): the 9:16 card is fitted into this height. */
-    val shareCardPreviewHeight = 440.dp
+    // Share page (Phase 34)
+    val shareTileMinWidth = 130.dp
+    val shareTileRadius = 18.dp
+    val shareRoundButton = 48.dp
+    val shareSheetRadius = 28.dp
+
+    /** How far each card behind the front one sticks out above it. */
+    val shareStackPeek = 14.dp
+    val shareStackMargin = 40.dp
+
+    /** The settings scroll inside this, so the card stays visible on small screens. */
+    val shareTabMaxHeight = 240.dp
+    val shareTabUnderline = 3.dp
+    val sliderThumb = 24.dp
+    val sliderTrack = 5.dp
 
     /** Checkerboard behind a transparent card in the preview (never exported). */
     val checkerCell = 12.dp
 
-    /** Colour swatch of the poster palette under the share preview. */
-    val swatchSize = 32.dp
-
-    /** Check mark on the chosen card of the share gallery (T10.6). */
-    val selectedBadgeSize = 24.dp
+    /** Colour swatches of the share page. */
+    val swatchSize = 44.dp
     val routeMapHeight = 220.dp
 
     /** Map detail (T27.7): the picture in the Maps screen's row, and the labels in the level's card. */

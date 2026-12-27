@@ -8,7 +8,6 @@ import com.ridecomp.core.engine.share.ShareCardDetails
 import com.ridecomp.core.engine.share.ShareDetails
 import com.ridecomp.core.engine.share.ShareRecord
 import com.ridecomp.core.engine.share.ShareSplits
-import com.ridecomp.core.engine.share.ShareTarget
 import com.ridecomp.core.engine.training.ZoneTime
 import com.ridecomp.core.model.Activity
 import com.ridecomp.core.repository.ActivityRepository
@@ -29,11 +28,14 @@ public interface ShareCardFiles {
     /** Writes the PNG and returns its absolute path. */
     public suspend fun save(fileName: String, png: ByteArray): String
 
-    /** Sends the image to [target], or opens the Android share sheet for [ShareTarget.OTHER]. */
-    public suspend fun share(path: String, fileName: String, target: ShareTarget)
+    /** Opens the Android share sheet with the image. */
+    public suspend fun share(path: String, fileName: String)
 
-    /** The direct targets installed on the phone (T10.6); [ShareTarget.OTHER] is always available. */
-    public fun installedTargets(): Set<ShareTarget>
+    /** Whether [saveToGallery] works here: Android 10+, older versions would need a storage permission. */
+    public val canSaveToGallery: Boolean
+
+    /** Writes the PNG to the phone's pictures; false when it failed. */
+    public suspend fun saveToGallery(fileName: String, png: ByteArray): Boolean
 
     /** Writes the PNG to a document the rider picked ("Simpan gambar", SAF); false when it failed. */
     public suspend fun saveTo(destinationUri: String, png: ByteArray): Boolean
@@ -69,7 +71,6 @@ public class LoadShareCardUseCase(
             ShareCardDetails.line(track) to ShareDetails(
                 elevationM = ShareCardDetails.elevation(track),
                 zonesS = ZoneTime.heartRate(track, hrMax),
-                splitsS = ShareCardDetails.splits(track),
                 splitsKm = ShareSplits.of(track, Units.METERS_PER_KM),
                 splitsMi = ShareSplits.of(track, Units.METERS_PER_MILE),
             )
@@ -86,29 +87,28 @@ public class LoadShareCardUseCase(
     }
 }
 
-/** Saves the rendered card and sends it to the chosen app (or the share sheet). */
+/** Saves the rendered card and opens the share sheet. */
 public class ShareCardImageUseCase(private val files: ShareCardFiles, private val clock: Clock) {
-    public suspend operator fun invoke(png: ByteArray, target: ShareTarget = ShareTarget.OTHER) {
-        val fileName = ShareCardConfig.FILE_PREFIX + clock.nowMs() + ShareCardConfig.FILE_EXTENSION
-        files.share(files.save(fileName, png), fileName, target)
+    public suspend operator fun invoke(png: ByteArray) {
+        val fileName = cardFileName(clock.nowMs())
+        files.share(files.save(fileName, png), fileName)
     }
 }
 
-/** The share buttons to show: direct apps that are installed, then "more" (T10.6). */
-public class GetShareTargetsUseCase(private val files: ShareCardFiles) {
-    public operator fun invoke(): List<ShareTarget> = files.installedTargets().let { installed ->
-        ShareTarget.entries.filter {
-            it == ShareTarget.OTHER ||
-                it in installed
-        }
-    }
-}
+/** Saves the rendered card to the gallery, or where the rider chose. */
+public class SaveShareCardUseCase(private val files: ShareCardFiles, private val clock: Clock) {
+    public val canSaveToGallery: Boolean get() = files.canSaveToGallery
 
-/** Saves the rendered card where the rider chose (download). */
-public class SaveShareCardUseCase(private val files: ShareCardFiles) {
-    public suspend operator fun invoke(destinationUri: String, png: ByteArray): Boolean =
+    /** [destinationUri] null = the gallery. */
+    public suspend operator fun invoke(destinationUri: String?, png: ByteArray): Boolean = if (destinationUri == null) {
+        files.saveToGallery(cardFileName(clock.nowMs()), png)
+    } else {
         files.saveTo(destinationUri, png)
+    }
 }
+
+/** The name every card file gets. */
+public fun cardFileName(timeMs: Long): String = ShareCardConfig.FILE_PREFIX + timeMs + ShareCardConfig.FILE_EXTENSION
 
 /** Removes the cards of earlier sessions (§11: "dihapus saat app dibuka berikutnya"). */
 public class ClearShareCardsUseCase(private val files: ShareCardFiles) {
