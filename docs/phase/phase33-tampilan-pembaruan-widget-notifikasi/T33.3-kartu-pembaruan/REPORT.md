@@ -9,7 +9,7 @@ Related: D-103, D-289
 
 **Tanggal:** 2026-12-27
 **Branch:** `feature/T33.3-kartu-pembaruan`
-**Status:** Menunggu review pemilik
+**Status:** Diterima pemilik 2026-12-27
 
 ## Ringkasan
 Kartu di Beranda memakai gaya B4: versi baru, versi terpasang, dua perubahan dalam satu kalimat, lalu Unduh dan Nanti. Ketuk teksnya untuk membuka Setelan → Pembaruan aplikasi, yang menampilkan semua perubahan dengan tombol Unduh menempel di bawah. Halaman itu juga menampilkan keadaan sudah terbaru, sedang mengecek, gagal, dan belum pernah dicek.
