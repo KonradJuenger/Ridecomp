@@ -1,6 +1,7 @@
 package com.ridecomp.core.engine.wayback
 
 import java.io.IOException
+import kotlin.math.max
 
 /** Which way a road may be ridden, seen along its line. */
 internal enum class RoadDirection { BOTH, FORWARD, BACKWARD }
@@ -42,18 +43,18 @@ internal object RoadTile {
     private val CLOSED_ACCESS = setOf("no", "private")
 
     /** Empty when the tile has no roads or is damaged. */
-    fun roads(tile: ByteArray): List<RoadLine> = try {
+    fun roads(tile: ByteArray, fixes: List<DirectionFix> = emptyList()): List<RoadLine> = try {
         val reader = ProtoReader(tile)
         buildList {
             while (reader.hasMore) {
-                if (reader.nextField() == LAYERS) addAll(layer(reader.message())) else reader.skip()
+                if (reader.nextField() == LAYERS) addAll(layer(reader.message(), fixes)) else reader.skip()
             }
         }
     } catch (_: IOException) {
         emptyList()
     }
 
-    private fun layer(reader: ProtoReader): List<RoadLine> {
+    private fun layer(reader: ProtoReader, fixes: List<DirectionFix>): List<RoadLine> {
         var name = ""
         var extent = DEFAULT_EXTENT
         val features = mutableListOf<ProtoReader>()
@@ -72,7 +73,9 @@ internal object RoadTile {
         // Every corner takes at least two bytes.
         val isPlausible = extent > 0 && features.sumOf { it.remaining } <= WayBackConfig.MAX_NUMBERS_PER_TILE
         return if (name == ROADS && isPlausible) {
-            features.flatMap { feature(it, keys, values, extent.toDouble()) }
+            features.flatMap { feature(it, keys, values) }
+                .flatMap { it.parts(fixes) }
+                .map { it.toRoadLine(extent.toDouble()) }
         } else {
             emptyList()
         }
@@ -85,7 +88,7 @@ internal object RoadTile {
         return text
     }
 
-    private fun feature(reader: ProtoReader, keys: List<String>, values: List<String>, extent: Double): List<RoadLine> {
+    private fun feature(reader: ProtoReader, keys: List<String>, values: List<String>): List<TileLine> {
         val tags = mutableMapOf<String, String>()
         var type = 0L
         var geometry: ProtoReader? = null
@@ -98,7 +101,7 @@ internal object RoadTile {
             }
         }
         val lines = geometry?.takeIf { type == TYPE_LINE && isRideable(tags) } ?: return emptyList()
-        return lines(lines, extent, tags)
+        return lines(lines, tags)
     }
 
     private fun tags(pairs: ProtoReader, keys: List<String>, values: List<String>): Map<String, String> = buildMap {
@@ -113,14 +116,14 @@ internal object RoadTile {
         tags["kind_detail"] !in CLOSED_DETAILS &&
         tags["access"] !in CLOSED_ACCESS
 
-    private fun lines(reader: ProtoReader, extent: Double, tags: Map<String, String>): List<RoadLine> {
+    private fun lines(reader: ProtoReader, tags: Map<String, String>): List<TileLine> {
         val level = (if ("is_bridge" in tags) 1 else 0) - (if ("is_tunnel" in tags) 1 else 0)
         val direction = when (tags["oneway"]) {
             "yes" -> RoadDirection.FORWARD
             "-1" -> RoadDirection.BACKWARD
             else -> RoadDirection.BOTH
         }
-        val lines = mutableListOf<MutableList<Int>>()
+        val lines = mutableListOf<MutableList<Corner>>()
         var x = 0
         var y = 0
         while (reader.hasMore) {
@@ -130,20 +133,50 @@ internal object RoadTile {
             repeat(command ushr COMMAND_BITS) {
                 x += reader.zigzag()
                 y += reader.zigzag()
-                if (kind == MOVE_TO || lines.isEmpty()) lines += mutableListOf<Int>()
-                lines.last().apply {
-                    add(x)
-                    add(y)
-                }
+                if (kind == MOVE_TO || lines.isEmpty()) lines += mutableListOf<Corner>()
+                lines.last() += Corner(x, y)
             }
         }
-        return lines.map { line ->
-            RoadLine(
-                xs = DoubleArray(line.size / 2) { line[2 * it] / extent },
-                ys = DoubleArray(line.size / 2) { line[2 * it + 1] / extent },
-                level = level,
-                direction = direction,
-            )
-        }
+        return lines.map { TileLine(it, level, direction) }
     }
+}
+
+/** A line as the tile has it. */
+private class TileLine(val corners: List<Corner>, val level: Int, val direction: RoadDirection) {
+    /** The line cut where its direction changes; the parts named by [fixes] are turned round. */
+    fun parts(fixes: List<DirectionFix>): List<TileLine> {
+        val usable = if (direction == RoadDirection.FORWARD) fixes else emptyList()
+        val wrong = usable.mapNotNull { fix -> startOf(fix)?.let { it to fix } }.sortedBy { it.first }
+        val parts = mutableListOf<TileLine>()
+        fun add(corners: List<Corner>, direction: RoadDirection) {
+            if (corners.distinct().size > 1) parts += TileLine(corners, level, direction)
+        }
+        var from = corners.first()
+        var next = 1
+        for ((start, fix) in wrong) {
+            val end = start + fix.steps
+            // Two fixes for the same part: the first one counts.
+            if (start < next - 1) continue
+            val first = fix.first ?: fix.start
+            val last = fix.last ?: fix.end
+            val untilFirst = if (fix.first == null) start else start + 1
+            add(listOf(from) + corners.subList(next, max(next, untilFirst)) + first, direction)
+            add(listOf(first) + corners.subList(start + 1, end) + last, RoadDirection.BACKWARD)
+            from = last
+            next = if (fix.last == null) end + 1 else end
+        }
+        add(listOf(from) + corners.subList(next, corners.size), direction)
+        return parts
+    }
+
+    private fun startOf(fix: DirectionFix): Int? = (0 until corners.size - fix.steps).firstOrNull {
+        corners[it] == fix.start && corners[it + fix.steps] == fix.end
+    }
+
+    fun toRoadLine(extent: Double) = RoadLine(
+        xs = DoubleArray(corners.size) { corners[it].x / extent },
+        ys = DoubleArray(corners.size) { corners[it].y / extent },
+        level = level,
+        direction = direction,
+    )
 }
