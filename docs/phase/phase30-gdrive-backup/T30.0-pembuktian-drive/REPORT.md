@@ -17,11 +17,11 @@ Diuji di emulator dengan akun uji pemilik dan layar uji sementara (sudah dihapus
 |---|---|---|
 | 1 | Token didapat lagi tanpa layar setelah app dibuka ulang | Ya |
 | 2 | File lama terlihat setelah izin dicabut lalu diberikan lagi | Ya, 2 dari 2 |
-| 2 | File lama terlihat setelah pasang ulang dan di HP lain | **Belum diuji**; masuk T30.3. Akses file melekat pada akun dan proyek Google, jadi diperkirakan sama |
+| 2 | File lama terlihat setelah pasang ulang dan di HP lain | Setelah pasang ulang: ya, diuji di T30.3. Di HP kedua belum diuji |
 | 3 | Unggahan dilanjutkan setelah terputus | Ya, 2,6 MB, SHA-256 dari Drive cocok |
 | 4 | Email dan sisa ruang terbaca dengan `drive.file` saja | Ya |
-| 5 | Peringatan yang dilihat pengguna | Status "Testing" menampilkan "Google hasn't verified this app". Untuk "In production" **belum dilihat** |
-| 6 | File unduhan manual bisa dibuka lewat "Restore dari file" | **Belum diuji**; perlu file backup asli, masuk T30.3 |
+| 5 | Peringatan yang dilihat pengguna | Status "Testing" menampilkan "Google hasn't verified this app". Untuk "In production" peringatan itu tidak tampil (dilihat 2026-12-27) |
+| 6 | File unduhan manual bisa dibuka lewat "Restore dari file" | Ya, diuji di T30.3 |
 | 7 | ID di awal berlaku untuk unggahan yang bisa dilanjutkan, ID yang sama ditolak | Ya, 409 |
 
 ## Yang harus diikuti saat menulis fitur

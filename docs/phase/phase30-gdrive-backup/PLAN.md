@@ -97,10 +97,10 @@ class ListDriveBackupsUseCase; class DownloadDriveBackupUseCase   // → file://
 ```
 - [x] Failing tests: incomplete or oversized download → error, temporary file gone, live data untouched; after a restore the store is unchanged and the next stamp differs.
 - [x] Implement screen 5, side-by-side ride counts with a stronger warning when the phone has more, and "Sudah punya backup?" in the first-launch screens.
-- [ ] On the emulator: a file downloaded by hand from Drive opens with "Restore dari file"; old backups visible after a reinstall (rides on the emulator backed up first, with the owner's yes).
+- [x] On the emulator: a file downloaded by hand from Drive opens with "Restore dari file"; old backups visible after a reinstall (rides on the emulator backed up first, with the owner's yes).
 - [x] Checks green, commit.
 
 ## Task 4 — T30.4 Documents and full test
 - [x] In-app guide, `11-SECURITY-RULES` (exception to SEC-BK-02, threat model), manifest comment with the new host, open-source notices, feature list, reports, decisions.
-- [ ] Emulator run of every row in the design tables that can be provoked; memory and battery checks of rules 09 §1.
-- [ ] Phase gate: CVE scan, licence report, one whole-branch review.
+- [x] Emulator run of every row in the design tables that can be provoked; memory and battery checks of rules 09 §1.
+- [x] Phase gate: CVE scan, licence report, one whole-branch review.
