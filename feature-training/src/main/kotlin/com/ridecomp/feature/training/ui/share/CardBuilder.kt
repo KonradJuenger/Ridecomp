@@ -161,7 +161,15 @@ internal class CardBuilder(val input: CardInput, measurer: TextMeasurer) {
     }
 
     /** The route's shape, as large as fits in [width] × [height] with its proportions kept. */
-    fun route(width: Float, height: Float, stroke: Float, color: Color = colors.line, isPaced: Boolean = false): Piece {
+    @Suppress("LongParameterList") // Size and look of one line.
+    fun route(
+        width: Float,
+        height: Float,
+        stroke: Float,
+        color: Color = colors.line,
+        isPaced: Boolean = false,
+        casing: Color? = colors.shadow?.let { it.copy(alpha = it.alpha * 0.45f) },
+    ): Piece {
         val points = input.line.points
         if (points.size < 2) return NOTHING
         val left = points.minOf { it.x }
@@ -177,7 +185,7 @@ internal class CardBuilder(val input: CardInput, measurer: TextMeasurer) {
         val placed = points.map { Offset(startX + (it.x - left) * side, startY + (it.y - top) * side) }
         val path = placed.toPath()
         return Piece(width, height) {
-            colors.shadow?.let { drawLine(path, it.copy(alpha = it.alpha * 0.45f), stroke * 1.8f) }
+            casing?.let { drawLine(path, it, stroke * 1.8f) }
             if (isPaced) {
                 for (i in 1 until placed.size) {
                     drawLine(colors.pace(points[i].pace), placed[i - 1], placed[i], stroke, StrokeCap.Round)

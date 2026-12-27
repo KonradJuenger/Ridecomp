@@ -46,17 +46,27 @@ internal data class CardInput(
     val icons: CardIcons,
     val line: PacedLine = PacedLine(emptyList()),
     val photo: ImageBitmap? = null,
-    val map: RouteSnapshot? = null,
+    val map: CardMap? = null,
     /** What lies behind the glass, already blurred; null while it is being made. */
     val blurred: ImageBitmap? = null,
 )
+
+/** The map picture with the source that must be printed on it. */
+@Immutable
+internal class CardMap(val snapshot: RouteSnapshot, val credit: String)
 
 /** White pictures, tinted where they are drawn; plain bitmaps can be drawn on any thread. */
 @Immutable
 internal class CardIcons(val bike: ImageBitmap, val trophy: ImageBitmap, val picture: ImageBitmap)
 
 /** One statistic: "684 m" + "climbed"; [title] is its name on the list layouts. */
-internal data class CardStat(val value: String, val label: String, val title: String, val full: String)
+internal data class CardStat(
+    val stat: ShareStat,
+    val value: String,
+    val label: String,
+    val title: String,
+    val full: String,
+)
 
 /** The number of the record card: "48:12", "1:36 faster". */
 internal data class CardRecord(val title: String, val value: String, val gain: String)
@@ -93,6 +103,13 @@ internal class CardFacts(private val data: ShareCardData, unitSystem: UnitSystem
         all.map { value -> (value ?: last).also { last = it }.toFloat() }
     }
     val highest: String = "${height(elevation.maxOrNull()?.toDouble() ?: 0.0)} ${formatter.elevationUnit}"
+    val zones: List<Long> = details.zonesS
+
+    /** "2 new PRs · 1 segment", empty without records. */
+    val badges: String = listOf(
+        R.plurals.share_badge_records to details.records,
+        R.plurals.share_badge_segments to details.segmentRecords,
+    ).filter { it.second > 0 }.joinToString(" · ") { (id, count) -> resources.getQuantityString(id, count, count) }
     val record: CardRecord? = details.record?.let(::recordText)
 
     /** Statistics with data: heart rate and power only when measured (estimated power never shows, §11). */
@@ -126,7 +143,7 @@ internal class CardFacts(private val data: ShareCardData, unitSystem: UnitSystem
             ShareStat.CALORIES -> "${formatter.integer(totals.calories)} $KCAL"
         }
         val full = if (stat == ShareStat.AVG_SPEED) "$value $speedUnit" else value
-        return CardStat(value, statLabel(stat), word(stat.titleRes()), full)
+        return CardStat(stat, value, statLabel(stat), word(stat.titleRes()), full)
     }
 
     private fun statLabel(stat: ShareStat): String = when (stat) {

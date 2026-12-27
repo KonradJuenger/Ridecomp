@@ -2,6 +2,7 @@ package com.ridecomp.feature.training.ui.share
 
 import android.graphics.Bitmap
 import android.graphics.Color
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -11,6 +12,7 @@ import com.ridecomp.core.engine.efforts.BestEffortKey
 import com.ridecomp.core.engine.share.LinePoint
 import com.ridecomp.core.engine.share.ShareCardConfig
 import com.ridecomp.core.engine.share.ShareCardLine
+import com.ridecomp.core.engine.share.ShareCategory
 import com.ridecomp.core.engine.share.ShareColors
 import com.ridecomp.core.engine.share.ShareDesign
 import com.ridecomp.core.engine.share.ShareDetails
@@ -25,6 +27,7 @@ import com.ridecomp.core.model.ActivityStatus
 import com.ridecomp.core.model.RideTotals
 import com.ridecomp.core.model.UnitSystem
 import com.ridecomp.core.usecase.ShareCardData
+import com.ridecomp.ui.map.RouteSnapshot
 import java.io.File
 import kotlin.math.PI
 import kotlin.math.cos
@@ -95,7 +98,18 @@ class CardRenderTest {
             renderer.icons,
             ShareCardLine.paced(data.line, isEndsHidden = true),
             photo,
+            map(data).takeIf { design.category == ShareCategory.MAP },
         )
+
+    /** Grey streets instead of a real map, which needs the network. */
+    private fun map(data: ShareCardData): CardMap {
+        val picture = Bitmap.createBitmap(360, 640, Bitmap.Config.ARGB_8888).apply {
+            eraseColor(Color.rgb(225, 230, 228))
+        }
+        val line = ShareCardLine.of(data.line, isEndsHidden = true)
+        val spots = line.map { Offset(0.14f + it.x * 0.72f, 0.12f + it.y * 0.45f) }
+        return CardMap(RouteSnapshot(picture.asImageBitmap(), spots), "© OpenFreeMap © OpenMapTiles © OpenStreetMap")
+    }
 
     private fun save(image: ImageBitmap, name: String) {
         val folder = File(context.getExternalFilesDir(null), "cards").apply { mkdirs() }
@@ -117,7 +131,7 @@ class CardRenderTest {
         save(renderer.render(input, WIDTH_PX), name)
     }
 
-    private val designs = ShareDesign.entries.filter { it.ordinal < READY }
+    private val designs = ShareDesign.entries.filter { it.category != ShareCategory.GLASS }
 
     @Test
     fun everyDesignInBothFormats() {
@@ -169,8 +183,5 @@ class CardRenderTest {
 
     private companion object {
         const val WIDTH_PX = 540
-
-        /** Designs drawn so far. */
-        const val READY = 8
     }
 }
