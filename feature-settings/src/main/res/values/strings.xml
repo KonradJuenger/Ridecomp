@@ -130,6 +130,8 @@
     </plurals>
     <string name="backup_restore_header">RESTORE</string>
     <string name="backup_restore_hint">Restoring replaces all data on this phone. Emergency contacts must be added again afterwards.</string>
+    <string name="backup_undo_restore">Undo the last restore</string>
+    <string name="backup_undo_restore_text">Back to the data from before it, kept %1$s</string>
     <string name="backup_restore_choose">Choose backup file</string>
     <string name="backup_encrypted_hint">This backup is protected. Enter its password.</string>
     <string name="backup_unlock">Open backup</string>
@@ -138,7 +140,7 @@
         <item quantity="other">Backup of %1$s · %2$d rides · RideComp %3$s</item>
     </plurals>
     <string name="backup_restore_warning">All rides and settings on this phone will be replaced. A safety copy of the current data is kept on the phone.</string>
-    <string name="backup_restore_final">Are you sure? This cannot be undone from the app.</string>
+    <string name="backup_restore_final">Are you sure? The current data is replaced. To go back later: Backup to a file → Undo the last restore.</string>
     <string name="backup_restore_confirm">Replace all data</string>
     <string name="backup_restore_confirm_final">Yes, restore now</string>
     <string name="backup_restored">Restore ready. RideComp restarts to finish. Add your emergency contacts again in Safety.</string>

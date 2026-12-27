@@ -33,6 +33,12 @@ public object DriveConfig {
     public const val WORK_SPACE_FACTOR: Int = 3
     public const val WORK_SPACE_MARGIN_BYTES: Long = 20L * 1024 * 1024
 
+    /** Automatic runs wait this long after a failed one, unless a ride was added or changed. */
+    public const val RETRY_AFTER_MS: Long = 10L * 60 * 1000
+
+    /** How often an automatic run looks if the last backup is still on Drive. */
+    public const val LOOK_EVERY_MS: Long = 24L * 60 * 60 * 1000
+
     public const val OVERDUE_DAYS: Long = 7
     public const val PASSWORD_CHECK_DAYS: Long = 30
 }

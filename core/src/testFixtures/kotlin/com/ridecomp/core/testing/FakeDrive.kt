@@ -74,6 +74,7 @@ public class FakeDriveApi : DriveApi {
     /** The file arrives but the reply does not. */
     public var isReplyLost: Boolean = false
     public var isDamagedOnTheWay: Boolean = false
+    public var deleteError: DriveError? = null
     public var onSend: suspend () -> Unit = {}
     private var ids = 0
     private var clock = 1_000L
@@ -124,10 +125,11 @@ public class FakeDriveApi : DriveApi {
     override suspend fun download(token: String, file: DriveBackupFile, target: File): Outcome<Unit, DriveError> =
         checked(token) { target.writeBytes(contents.getValue(file.id)) }
 
-    override suspend fun delete(token: String, id: String): Outcome<Unit, DriveError> = checked(token) {
-        deleted += id
-        files -= id
-    }
+    override suspend fun delete(token: String, id: String): Outcome<Unit, DriveError> =
+        deleteError?.asFailure() ?: checked(token) {
+            deleted += id
+            files -= id
+        }
 
     private fun <T> checked(token: String, block: () -> T): Outcome<T, DriveError> =
         if (token in validTokens) block().asSuccess() else DriveError.ACCESS_LOST.asFailure()

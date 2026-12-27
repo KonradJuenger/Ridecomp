@@ -42,7 +42,7 @@ public class DownloadDriveBackupUseCase(
             isDone.map { files.uriOf(target) }
         }
 
-    /** After the restore, or when the rider went back. */
+    /** At the start of the app: the file is of no use after a restore, and until then it is locked. */
     public suspend fun clear() {
         withContext(dispatchers.io) { files.downloadFile().delete() }
     }

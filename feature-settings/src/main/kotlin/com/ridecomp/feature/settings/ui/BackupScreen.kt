@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -24,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ridecomp.core.engine.backup.BackupError
 import com.ridecomp.core.usecase.BackupFileNames
+import com.ridecomp.core.usecase.SafetyCopy
 import com.ridecomp.feature.settings.R
 import com.ridecomp.feature.settings.viewmodel.BackupMessage
 import com.ridecomp.feature.settings.viewmodel.BackupUiEvent
@@ -39,6 +41,7 @@ import com.ridecomp.ui.component.BigButtonSize
 import com.ridecomp.ui.component.BigButtonStyle
 import com.ridecomp.ui.component.CardTone
 import com.ridecomp.ui.component.ListCard
+import com.ridecomp.ui.component.ListCardRow
 import com.ridecomp.ui.component.RideCompCard
 import com.ridecomp.ui.component.RideCompTextField
 import com.ridecomp.ui.component.ScreenScaffold
@@ -136,6 +139,7 @@ fun BackupScreen(
                         isEnabled = !state.isWorking,
                     )
                     Hint(stringResource(R.string.backup_restore_hint), isCentered = true)
+                    state.safetyCopy?.let { SafetyCopyRow(it, onEvent) }
                 }
                 is RestoreStep.NeedsPassword -> UnlockSection(state, onEvent)
                 is RestoreStep.Summary -> SummarySection(restore, state.isWorking, onEvent)
@@ -143,6 +147,20 @@ fun BackupScreen(
             }
             if (state.isWorking) Hint(stringResource(R.string.backup_working))
         }
+    }
+}
+
+/** Way back after a restore that was a mistake. */
+@Composable
+private fun SafetyCopyRow(copy: SafetyCopy, onEvent: (BackupUiEvent) -> Unit) {
+    val date = remember(copy.atMs) { DateFormat.getDateTimeInstance().format(Date(copy.atMs)) }
+    ListCard {
+        ListCardRow(
+            title = stringResource(R.string.backup_undo_restore),
+            subtitle = stringResource(R.string.backup_undo_restore_text, date),
+            onClick = { onEvent(BackupUiEvent.OpenFrom(copy.uri)) },
+            hasDivider = false,
+        )
     }
 }
 

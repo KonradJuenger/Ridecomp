@@ -25,6 +25,7 @@ import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -81,6 +82,36 @@ class BackupUseCasesTest {
                 it.name.startsWith("work") && it.listFiles().orEmpty().isNotEmpty()
             },
         )
+    }
+
+    @Test
+    fun `the last restore can be undone from its safety copy`() = runTest {
+        val dispatchers = TestDispatcherProvider(StandardTestDispatcher(testScheduler))
+        val create = CreateBackupUseCase(writer, files, state, controller, dispatchers, RecordingLogger())
+        val restore = RestoreBackupUseCase(writer, database, files, codec, controller, dispatchers)
+        val find = FindSafetyCopyUseCase(files, dispatchers)
+        assertNull(find())
+        database.content = "old"
+        create(DOC, null)
+        database.content = "new rides"
+        assertTrue(restore(DOC, null) is Outcome.Success)
+        database.content = "old"
+
+        val copy = assertNotNull(find())
+        assertTrue(restore(copy.uri, null) is Outcome.Success)
+        assertEquals("new rides", database.staged)
+        // And that undo can be undone.
+        assertTrue(restore(copy.uri, null) is Outcome.Success)
+        assertEquals("old", database.staged)
+    }
+
+    @Test
+    fun `a file that is gone is a message, not a crash`() = runTest {
+        val dispatchers = TestDispatcherProvider(StandardTestDispatcher(testScheduler))
+        val read = ReadBackupSummaryUseCase(files, codec, dispatchers)
+
+        assertFalse(read.isEncrypted("gone"))
+        assertEquals(Outcome.Failure(BackupError.WRITE_FAILED), read("gone", null))
     }
 
     @Test

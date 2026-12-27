@@ -3,8 +3,14 @@ package com.ridecomp.data.backup
 import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteDiskIOException
 import android.database.sqlite.SQLiteException
+import android.database.sqlite.SQLiteFullException
+import android.os.CancellationSignal
+import android.os.OperationCanceledException
+import com.ridecomp.core.engine.backup.BackupArchiveException
 import com.ridecomp.core.engine.backup.BackupError
+import com.ridecomp.core.engine.backup.forEachPiece
 import com.ridecomp.core.source.DispatcherProvider
 import com.ridecomp.core.source.Logger
 import com.ridecomp.core.usecase.BackupDatabase
@@ -14,6 +20,13 @@ import com.ridecomp.data.db.RideCompDatabase
 import com.ridecomp.data.mapper.SettingsKeys
 import java.io.File
 import java.security.MessageDigest
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -68,20 +81,50 @@ class RoomBackupDatabase(
         }
     }
 
-    override suspend fun isIntact(snapshot: File): Boolean = withContext(dispatchers.io) { validate(snapshot) == null }
+    override suspend fun isIntact(snapshot: File): Boolean = withContext(dispatchers.io) {
+        stoppable { signal -> validate(snapshot, signal) } == null
+    }
 
     override suspend fun snapshot(target: File): Unit = withContext(dispatchers.io) {
+        try {
+            copyLive(target)
+            stoppable { signal -> clean(target, signal) }
+        } catch (e: SQLiteFullException) {
+            throw notCopied(e, BackupError.WRITE_FAILED)
+        } catch (e: SQLiteDiskIOException) {
+            throw notCopied(e, BackupError.WRITE_FAILED)
+        } catch (e: SQLiteException) {
+            throw notCopied(e, BackupError.INVALID_DATABASE)
+        }
+        listOf(WAL_SUFFIX, SHM_SUFFIX).forEach { File(target.path + it).delete() }
+    }
+
+    private fun notCopied(cause: SQLiteException, error: BackupError): BackupArchiveException {
+        logger.warn(TAG, cause) { "Database cannot be copied" }
+        return BackupArchiveException(error)
+    }
+
+    private suspend fun copyLive(target: File) {
         val live = context.getDatabasePath(DbNames.DATABASE_FILE)
         val liveWal = File(live.path + WAL_SUFFIX)
-        val targetWal = File(target.path + WAL_SUFFIX)
+        val job = currentCoroutineContext()
         val writable = database.openHelper.writableDatabase
         writable.beginTransaction()
         try {
-            live.copyTo(target, overwrite = true)
-            if (liveWal.exists()) liveWal.copyTo(targetWal, overwrite = true)
+            live.copyInPieces(target) { job.ensureActive() }
+            if (liveWal.exists()) liveWal.copyInPieces(File(target.path + WAL_SUFFIX)) { job.ensureActive() }
         } finally {
             writable.endTransaction()
         }
+    }
+
+    private fun File.copyInPieces(target: File, checkpoint: () -> Unit) {
+        target.outputStream().use { output ->
+            forEachPiece(checkpoint) { buffer, size -> output.write(buffer, 0, size) }
+        }
+    }
+
+    private fun clean(target: File, signal: CancellationSignal) {
         SQLiteDatabase.openDatabase(target.path, null, SQLiteDatabase.OPEN_READWRITE).use { copy ->
             copy.execSQL("DELETE FROM `${DbNames.TABLE_EMERGENCY_CONTACTS}`")
             copy.execSQL(
@@ -100,9 +143,28 @@ class RoomBackupDatabase(
             )
             // Single-file archive member, and deleted rows physically removed.
             copy.rawQuery(JOURNAL_MODE_DELETE, null).use { it.moveToFirst() }
-            copy.execSQL(VACUUM)
+            // As a query: only those can be stopped halfway.
+            copy.rawQuery(VACUUM, null, signal).use { it.moveToFirst() }
         }
-        listOf(targetWal, File(target.path + SHM_SUFFIX)).forEach(File::delete)
+    }
+
+    /** Long SQLite work that ends at once when the coroutine is cancelled, e.g. because a ride starts. */
+    private suspend fun <T> stoppable(block: (CancellationSignal) -> T): T = coroutineScope {
+        val signal = CancellationSignal()
+        val watcher = launch(start = CoroutineStart.UNDISPATCHED) {
+            try {
+                awaitCancellation()
+            } finally {
+                signal.cancel()
+            }
+        }
+        try {
+            block(signal)
+        } catch (e: OperationCanceledException) {
+            throw CancellationException("Stopped").apply { initCause(e) }
+        } finally {
+            watcher.cancel()
+        }
     }
 
     override suspend fun stageRestore(candidate: File): BackupError? = withContext(dispatchers.io) {
@@ -111,15 +173,17 @@ class RoomBackupDatabase(
         error
     }
 
-    private fun validate(candidate: File): BackupError? = try {
-        SQLiteDatabase.openDatabase(candidate.path, null, SQLiteDatabase.OPEN_READONLY).use(::inspect)
+    private fun validate(candidate: File, signal: CancellationSignal? = null): BackupError? = try {
+        SQLiteDatabase.openDatabase(candidate.path, null, SQLiteDatabase.OPEN_READONLY).use { inspect(it, signal) }
     } catch (e: SQLiteException) {
         logger.warn(TAG, e) { "Backup database cannot be opened" }
         BackupError.INVALID_DATABASE
     }
 
-    private fun inspect(db: SQLiteDatabase): BackupError? {
-        val integrity = db.rawQuery(INTEGRITY_CHECK, null).use { if (it.moveToFirst()) it.getString(0) else null }
+    private fun inspect(db: SQLiteDatabase, signal: CancellationSignal?): BackupError? {
+        val integrity = db.rawQuery(INTEGRITY_CHECK, null, signal).use {
+            if (it.moveToFirst()) it.getString(0) else null
+        }
         val version = db.version
         val hasActivities = db.rawQuery(TABLE_EXISTS, arrayOf(DbNames.TABLE_ACTIVITIES)).use { it.moveToFirst() }
         return when {

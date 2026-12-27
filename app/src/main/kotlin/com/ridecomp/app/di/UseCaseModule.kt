@@ -60,6 +60,7 @@ import com.ridecomp.core.usecase.ExportedFileHandler
 import com.ridecomp.core.usecase.ExtendTrainingToTodayUseCase
 import com.ridecomp.core.usecase.FindDueComponentsUseCase
 import com.ridecomp.core.usecase.FindPositionUseCase
+import com.ridecomp.core.usecase.FindSafetyCopyUseCase
 import com.ridecomp.core.usecase.ForgetSensorUseCase
 import com.ridecomp.core.usecase.GenerateDailyPlanUseCase
 import com.ridecomp.core.usecase.GetActivityKindUseCase
@@ -319,6 +320,7 @@ val useCaseModule = module {
     factory { BackupWriter(get(), get(), get(), get(), get()) }
     factory { CreateBackupUseCase(get(), get(), get(), get(), get(), get()) }
     factory { ReadBackupSummaryUseCase(get(), get(), get()) }
+    factory { FindSafetyCopyUseCase(get(), get()) }
     factory { RestoreBackupUseCase(get(), get(), get(), get(), get(), get()) }
     factory { ObserveBackupReminderUseCase(get(), get(), get(), get()) }
     single { DriveBackupRequests() }

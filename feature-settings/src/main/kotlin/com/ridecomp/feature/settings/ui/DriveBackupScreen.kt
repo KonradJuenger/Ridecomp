@@ -411,7 +411,9 @@ private fun DriveBackupStatus.waitingRes(): Int = when ((lastRun?.result as? Dri
     DriveSkip.NO_NETWORK -> R.string.drive_wait_network
     DriveSkip.AUTOMATIC_OFF -> R.string.drive_wait_off
     DriveSkip.RIDE -> R.string.drive_wait_ride
-    DriveSkip.NOT_CONNECTED, DriveSkip.NO_PASSWORD, DriveSkip.NO_RIDES, DriveSkip.NO_CHANGE, null ->
+    DriveSkip.NOT_CONNECTED, DriveSkip.NO_PASSWORD, DriveSkip.NO_RIDES, DriveSkip.NO_CHANGE,
+    DriveSkip.JUST_FAILED, DriveSkip.ACCOUNT_CHANGED, null,
+    ->
         if (state.isAutomatic) R.string.drive_wait_open else R.string.drive_wait_off
 }
 

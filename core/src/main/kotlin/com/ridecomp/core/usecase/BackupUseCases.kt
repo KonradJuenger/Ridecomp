@@ -31,6 +31,8 @@ import java.io.OutputStream
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -163,7 +165,8 @@ public class BackupWriter(
                 isEncrypted = isEncrypted,
                 checksums = emptyMap(),
             )
-            wrap(output).use { BackupArchiveWriter(codec).write(it, manifest, entries) }
+            val context = currentCoroutineContext()
+            wrap(output).use { BackupArchiveWriter(codec).write(it, manifest, entries) { context.ensureActive() } }
             return BackupWritten(count, manifest.createdAtMs)
         } finally {
             work.deleteRecursively()
@@ -226,18 +229,25 @@ public class ReadBackupSummaryUseCase(
     private val codec: BackupManifestCodec,
     private val dispatchers: DispatcherProvider,
 ) {
+    /** False for a file that is gone; reading its summary then says why. */
     public suspend fun isEncrypted(uri: String): Boolean = withContext(dispatchers.io) {
-        files.openInput(uri).use { input ->
-            val head = ByteArray(BackupCryptoConfig.MAGIC.size)
-            val read = input.read(head)
-            read == head.size && BackupCrypto.isEncrypted(head)
+        try {
+            hasLock(uri)
+        } catch (_: IOException) {
+            false
         }
+    }
+
+    private fun hasLock(uri: String): Boolean = files.openInput(uri).use { input ->
+        val head = ByteArray(BackupCryptoConfig.MAGIC.size)
+        val read = input.read(head)
+        read == head.size && BackupCrypto.isEncrypted(head)
     }
 
     public suspend operator fun invoke(uri: String, password: CharArray?): Outcome<BackupSummary, BackupError> =
         withContext(dispatchers.io) {
             runBackupStep {
-                val encrypted = isEncrypted(uri)
+                val encrypted = hasLock(uri)
                 files.openInput(uri).use { raw ->
                     val input = if (encrypted) BackupCrypto.decrypt(raw, password ?: CharArray(0)) else raw
                     BackupSummary(BackupArchiveReader(codec).readManifest(input), encrypted)
@@ -265,7 +275,8 @@ public class RestoreBackupUseCase(
             val work = files.newWorkDir()
             try {
                 runBackupStep {
-                    writer.write(files.emergencyBackupFile().outputStream(), password = null)
+                    val safetyCopy = File(work, SAFETY_COPY)
+                    writer.write(safetyCopy.outputStream(), password = null)
                     val manifest = files.openInput(uri).use { raw ->
                         val input = if (password != null) BackupCrypto.decrypt(raw, password) else raw
                         BackupArchiveReader(codec).extract(input, work)
@@ -273,6 +284,8 @@ public class RestoreBackupUseCase(
                     if (manifest.dbSchemaVersion > database.schemaVersion) {
                         throw BackupArchiveException(BackupError.NEWER_SCHEMA)
                     }
+                    // Only now: the backup that was read may be the safety copy of the last restore itself.
+                    safetyCopy.replace(files.emergencyBackupFile())
                     database.stageRestore(File(work, BackupArchiveConfig.DATABASE))?.let {
                         throw BackupArchiveException(it)
                     }
@@ -284,6 +297,28 @@ public class RestoreBackupUseCase(
                 password?.fill(CLEARED)
             }
         }
+    }
+
+    /** Whole or not at all, so a full phone never costs the older safety copy. */
+    private fun File.replace(target: File) {
+        val next = File(target.path + NEXT_SUFFIX)
+        copyTo(next, overwrite = true)
+        if (!next.renameTo(target)) throw IOException("Cannot keep the safety copy")
+    }
+
+    private companion object {
+        const val SAFETY_COPY = "safety.rcbackup"
+        const val NEXT_SUFFIX = ".next"
+    }
+}
+
+/** The data as it was before the last restore. */
+public data class SafetyCopy(val uri: String, val atMs: Long)
+
+public class FindSafetyCopyUseCase(private val files: BackupFiles, private val dispatchers: DispatcherProvider) {
+    /** Null when nothing was restored yet. */
+    public suspend operator fun invoke(): SafetyCopy? = withContext(dispatchers.io) {
+        files.emergencyBackupFile().takeIf { it.length() > 0 }?.let { SafetyCopy(files.uriOf(it), it.lastModified()) }
     }
 }
 

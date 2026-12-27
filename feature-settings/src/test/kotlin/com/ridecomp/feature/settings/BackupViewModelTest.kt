@@ -12,6 +12,7 @@ import com.ridecomp.core.testing.RecordingLogger
 import com.ridecomp.core.testing.TestDispatcherProvider
 import com.ridecomp.core.usecase.BackupWriter
 import com.ridecomp.core.usecase.CreateBackupUseCase
+import com.ridecomp.core.usecase.FindSafetyCopyUseCase
 import com.ridecomp.core.usecase.ObserveHistoryCountUseCase
 import com.ridecomp.core.usecase.ObserveLastBackupUseCase
 import com.ridecomp.core.usecase.ReadBackupSummaryUseCase
@@ -74,6 +75,7 @@ class BackupViewModelTest {
                 RestoreBackupUseCase(writer, database, files, codec, controller, dispatchers),
                 RestartAfterRestoreUseCase(restarter),
                 ObserveHistoryCountUseCase(FakeActivityRepository()),
+                FindSafetyCopyUseCase(files, dispatchers),
             ),
         )
     }

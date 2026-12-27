@@ -3,6 +3,8 @@ package com.ridecomp.data.backup
 import android.database.sqlite.SQLiteDatabase
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.ridecomp.core.engine.backup.BackupArchiveException
+import com.ridecomp.core.engine.backup.BackupError
 import com.ridecomp.core.engine.map.MapDetail
 import com.ridecomp.core.engine.map.MapDetailChoice
 import com.ridecomp.core.engine.map.MapStutter
@@ -20,7 +22,9 @@ import com.ridecomp.data.repository.ActivityRepositoryImpl
 import com.ridecomp.data.repository.SafetyRepositoryImpl
 import com.ridecomp.data.repository.SettingsRepositoryImpl
 import java.io.File
+import java.io.RandomAccessFile
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
@@ -84,6 +88,41 @@ class RoomBackupDatabaseTest {
         target.delete()
     }
 
+    /** A broken page must become an answer, not a crash at every start of the app (Phase 30). */
+    @Test
+    fun a_damaged_database_is_an_error_of_the_backup() = runTest {
+        val database = RideCompDatabase.build(context)
+        val notes = "x".repeat(LARGE_VALUE)
+        repeat(LARGE_ROWS) { database.settingsDao().upsert(SettingEntity("$DAMAGED_KEY$it", notes)) }
+        database.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
+        val live = context.getDatabasePath(DbNames.DATABASE_FILE)
+        val good = live.readBytes()
+        RandomAccessFile(live, "rw").use { file ->
+            // Every page behind the first ones, so also the ones the copy has to read.
+            var at = PAGE * SPARED_PAGES
+            while (at < file.length()) {
+                file.seek(at)
+                file.write(ByteArray(PAGE_HEAD) { 0x7F })
+                at += PAGE
+            }
+        }
+        val target = File(context.cacheDir, SNAPSHOT_NAME)
+        try {
+            val error = assertFailsWith<BackupArchiveException> {
+                RoomBackupDatabase(context, database, dispatchers, logger).snapshot(target)
+            }
+            assertEquals(BackupError.INVALID_DATABASE, error.error)
+        } finally {
+            database.close()
+            live.writeBytes(good)
+            target.delete()
+            RideCompDatabase.build(context).run {
+                repeat(LARGE_ROWS) { settingsDao().delete("$DAMAGED_KEY$it") }
+                close()
+            }
+        }
+    }
+
     /** Decides if a backup is needed (Phase 30): every change of a ride counts, a setting only for the button. */
     @Test
     fun change_stamp_follows_rides_and_settings() = runTest {
@@ -121,5 +160,11 @@ class RoomBackupDatabaseTest {
 
     private companion object {
         const val SNAPSHOT_NAME = "snapshot-test.db"
+        const val DAMAGED_KEY = "test.damaged."
+        const val LARGE_VALUE = 3_000
+        const val LARGE_ROWS = 200
+        const val PAGE = 4_096L
+        const val PAGE_HEAD = 64
+        const val SPARED_PAGES = 100
     }
 }

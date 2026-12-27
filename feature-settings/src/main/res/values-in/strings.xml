@@ -126,6 +126,8 @@
     </plurals>
     <string name="backup_restore_header">RESTORE</string>
     <string name="backup_restore_hint">Restore mengganti semua data di HP ini. Kontak darurat perlu diisi ulang sesudahnya.</string>
+    <string name="backup_undo_restore">Batalkan restore terakhir</string>
+    <string name="backup_undo_restore_text">Kembali ke data sebelum restore, disimpan %1$s</string>
     <string name="backup_restore_choose">Restore dari file</string>
     <string name="backup_encrypted_hint">Backup ini dilindungi. Masukkan kata sandinya.</string>
     <string name="backup_unlock">Buka backup</string>
@@ -133,7 +135,7 @@
         <item quantity="other">Backup tanggal %1$s · %2$d ride · RideComp %3$s</item>
     </plurals>
     <string name="backup_restore_warning">Semua ride dan pengaturan di HP ini akan diganti. Salinan pengaman data saat ini disimpan di HP.</string>
-    <string name="backup_restore_final">Yakin? Ini tidak bisa dibatalkan dari app.</string>
+    <string name="backup_restore_final">Yakin? Data sekarang diganti. Kalau berubah pikiran, buka Backup ke file → Batalkan restore terakhir.</string>
     <string name="backup_restore_confirm">Ganti semua data</string>
     <string name="backup_restore_confirm_final">Ya, restore sekarang</string>
     <string name="backup_restored">Restore siap. RideComp dimulai ulang untuk menyelesaikannya. Isi lagi kontak darurat di Keselamatan.</string>

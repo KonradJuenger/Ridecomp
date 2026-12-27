@@ -1,11 +1,11 @@
 package com.ridecomp.core.usecase
 
 import com.ridecomp.core.config.DriveConfig
-import com.ridecomp.core.engine.backup.BackupArchiveConfig
 import com.ridecomp.core.engine.backup.BackupArchiveException
 import com.ridecomp.core.engine.backup.BackupError
 import com.ridecomp.core.engine.backup.BackupKey
 import com.ridecomp.core.engine.backup.DriveRetention
+import com.ridecomp.core.engine.backup.sha256
 import com.ridecomp.core.model.DriveBackupInfo
 import com.ridecomp.core.model.DriveBackupState
 import com.ridecomp.core.model.DriveError
@@ -19,12 +19,14 @@ import com.ridecomp.core.util.asFailure
 import com.ridecomp.core.util.asSuccess
 import com.ridecomp.core.util.flatMap
 import com.ridecomp.core.util.getOrNull
+import com.ridecomp.core.util.runCatchingCancellable
 import java.io.File
 import java.io.IOException
-import java.security.MessageDigest
 import java.time.ZoneId
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 
@@ -36,8 +38,7 @@ public class DriveArchiver(
 ) {
     public val phoneName: String get() = files.phoneName
 
-    public suspend fun stamps(): DriveStamps =
-        DriveStamps(database.changeStamp(StampScope.RIDES), database.changeStamp(StampScope.ALL))
+    public suspend fun stamp(scope: StampScope): String = database.changeStamp(scope)
 
     public suspend fun hasSpace(): Boolean =
         files.freeBytes() >= database.sizeBytes() * DriveConfig.WORK_SPACE_FACTOR + DriveConfig.WORK_SPACE_MARGIN_BYTES
@@ -78,9 +79,9 @@ public class DriveUploader(
     private val zone: ZoneId,
     private val logger: Logger,
 ) {
-    internal suspend fun stamps(): DriveStamps = archiver.stamps()
+    internal suspend fun stamp(scope: StampScope): String = archiver.stamp(scope)
 
-    /** The rider emptied the folder: the button makes a new backup, although nothing changed on the phone. */
+    /** The rider emptied the folder: a new backup is needed, although nothing changed on the phone. */
     internal suspend fun isGoneFromDrive(fileId: String?): Boolean {
         val reply = fileId?.let { id -> calls.run { find(it, id) } } ?: return false
         return reply == Outcome.Success(null) || reply == Outcome.Failure(DriveError.NOT_FOUND)
@@ -90,24 +91,40 @@ public class DriveUploader(
     internal suspend fun upload(state: DriveBackupState, stamps: DriveStamps): DriveRunResult =
         when (val outcome = send(state, stamps)) {
             is Outcome.Success -> DriveRunResult.Done(outcome.value)
-            is Outcome.Failure -> {
-                logger.info(TAG) { "Drive backup failed: ${outcome.error}" }
-                store.save(state) { it.copy(problem = outcome.error) }
-                DriveRunResult.Failed(outcome.error)
-            }
+            is Outcome.Failure -> failed(state, outcome.error)
         }
+
+    private suspend fun failed(state: DriveBackupState, error: DriveError): DriveRunResult {
+        logger.info(TAG) { "Drive backup failed: $error" }
+        store.save(state) { it.copy(problem = error) }
+        return DriveRunResult.Failed(error)
+    }
+
+    /** Something nobody foresaw (a broken database, a key store that fails): told, never a crash at every start. */
+    internal suspend fun crashed(cause: Throwable): DriveRunResult {
+        logger.warn(TAG, cause) { "Drive backup crashed" }
+        return runCatchingCancellable { failed(store.get(), DriveError.WRITE_FAILED) }
+            .getOrDefault(DriveRunResult.Failed(DriveError.WRITE_FAILED))
+    }
 
     @Suppress("ReturnCount") // One early-out per reason not to send.
     private suspend fun send(state: DriveBackupState, stamps: DriveStamps): Outcome<DriveBackupInfo, DriveError> {
         val key = state.key ?: return DriveError.ACCESS_LOST.asFailure()
-        val earlier = when (val reply = settlePending(state)) {
+        val earlier = when (val reply = settlePending(state, stamps)) {
             is Outcome.Failure -> return reply
             is Outcome.Success -> reply.value
         }
         if (earlier.done != null && earlier.done.stamps == stamps) return earlier.done.info.asSuccess()
         if (!archiver.hasSpace()) return DriveError.PHONE_FULL.asFailure()
+        // Asked first: making the archive is a lot of work for nothing when Drive is full or cannot be reached.
+        val space = when (val reply = calls.run { account(it) }) {
+            is Outcome.Failure -> return reply
+            is Outcome.Success -> reply.value.freeBytes ?: Long.MAX_VALUE
+        }
+        if (space < (state.last?.sizeBytes ?: 0)) return DriveError.DRIVE_FULL.asFailure()
         return archiver.withArchive(key) { archive, written ->
             val info = DriveBackupInfo(written.createdAtMs, written.activityCount, archive.length())
+            if (space < info.sizeBytes) return@withArchive DriveError.DRIVE_FULL.asFailure()
             prepare(state, earlier.freeId, stamps, info, archive).flatMap { transfer(state, it, archive) }
         }
     }
@@ -116,7 +133,10 @@ public class DriveUploader(
     private class Earlier(val done: PendingDriveUpload? = null, val freeId: String? = null)
 
     @Suppress("ReturnCount") // Nothing pending, no answer, or an answer.
-    private suspend fun settlePending(state: DriveBackupState): Outcome<Earlier, DriveError> {
+    private suspend fun settlePending(
+        state: DriveBackupState,
+        stamps: DriveStamps,
+    ): Outcome<Earlier, DriveError> {
         val pending = state.pending ?: return Earlier().asSuccess()
         val found = when (val reply = calls.run { find(it, pending.fileId) }) {
             // The id is taken by something that is no backup (in the bin, for example): use a new one.
@@ -126,14 +146,17 @@ public class DriveUploader(
         return when {
             found == null -> Earlier(freeId = pending.fileId)
             found.sha256 == pending.sha256 && found.sizeBytes == pending.info.sizeBytes -> {
-                record(state, pending)
+                record(state, pending, isCurrent = pending.stamps.rides == stamps.rides)
                 Earlier(done = pending)
             }
-            else -> Earlier()
+            // Damaged: gone before the next one is sent, or it would count as a good backup.
+            else -> when (val reply = calls.run { delete(it, pending.fileId) }) {
+                is Outcome.Failure -> return reply
+                is Outcome.Success -> Earlier()
+            }
         }.asSuccess()
     }
 
-    @Suppress("ReturnCount") // No answer, no space, or go on.
     private suspend fun prepare(
         state: DriveBackupState,
         freeId: String?,
@@ -141,14 +164,10 @@ public class DriveUploader(
         info: DriveBackupInfo,
         archive: File,
     ): Outcome<PendingDriveUpload, DriveError> {
-        val free = when (val reply = calls.run { account(it) }) {
-            is Outcome.Failure -> return reply
-            is Outcome.Success -> reply.value.freeBytes
-        }
-        if (free != null && free < info.sizeBytes) return DriveError.DRIVE_FULL.asFailure()
+        val context = currentCoroutineContext()
         val id = freeId?.asSuccess() ?: calls.run { newId(it) }
         return id.flatMap { fileId ->
-            val pending = PendingDriveUpload(fileId, stamps, info, sha256(archive))
+            val pending = PendingDriveUpload(fileId, stamps, info, archive.sha256 { context.ensureActive() })
             // Before sending: a lost reply must not lead to a second file.
             store.save(state) { it.copy(pending = pending) }
             pending.asSuccess()
@@ -177,7 +196,7 @@ public class DriveUploader(
             .flatMap { calls.run { token -> find(token, pending.fileId) } }
             .flatMap { file ->
                 if (file?.sha256 == pending.sha256 && file.sizeBytes == pending.info.sizeBytes) {
-                    record(state, pending)
+                    record(state, pending, isCurrent = true)
                     deleteOld(phoneId)
                     pending.info.asSuccess()
                 } else {
@@ -196,19 +215,20 @@ public class DriveUploader(
         return calls.api.send(session, archive)
     }
 
-    /** Not cancelled halfway: the file is on Drive, so this phone must know it. */
-    private suspend fun record(state: DriveBackupState, pending: PendingDriveUpload) = withContext(NonCancellable) {
-        store.save(state) {
-            it.copy(
-                last = pending.info,
-                lastFileId = pending.fileId,
-                stamps = pending.stamps,
-                pending = null,
-                problem = null,
-                unsafeSinceMs = null,
-            )
+    /** Not cancelled halfway: the file is on Drive, so this phone must know it. Rides are safe if it [isCurrent]. */
+    private suspend fun record(state: DriveBackupState, pending: PendingDriveUpload, isCurrent: Boolean) =
+        withContext(NonCancellable) {
+            store.save(state) {
+                it.copy(
+                    last = pending.info,
+                    lastFileId = pending.fileId,
+                    stamps = pending.stamps,
+                    pending = null,
+                    problem = null,
+                    unsafeSinceMs = if (isCurrent) null else it.unsafeSinceMs,
+                )
+            }
         }
-    }
 
     /** A failure here costs only some space; the next backup tidies up. */
     private suspend fun deleteOld(phoneId: String) {
@@ -217,21 +237,8 @@ public class DriveUploader(
     }
 
     private suspend fun dropDamaged(state: DriveBackupState, fileId: String) {
-        calls.run { delete(it, fileId) }
-        store.save(state) { it.copy(pending = null) }
-    }
-
-    private fun sha256(file: File): String {
-        val digest = MessageDigest.getInstance(BackupArchiveConfig.DIGEST)
-        val buffer = ByteArray(BackupArchiveConfig.COPY_BUFFER_BYTES)
-        file.inputStream().use { input ->
-            while (true) {
-                val read = input.read(buffer)
-                if (read < 0) break
-                digest.update(buffer, 0, read)
-            }
-        }
-        return digest.digest().joinToString("") { "%02x".format(it) }
+        // Not deleted: it stays noted, and the next run removes it first.
+        if (calls.run { delete(it, fileId) } is Outcome.Success) store.save(state) { it.copy(pending = null) }
     }
 
     private companion object {

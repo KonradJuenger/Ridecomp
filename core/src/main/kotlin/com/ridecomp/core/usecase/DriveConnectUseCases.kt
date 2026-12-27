@@ -107,6 +107,9 @@ public class SetDrivePasswordUseCase(
                     key = key,
                     stamps = null,
                     pending = null,
+                    problem = null,
+                    // What is on Drive needs the old password.
+                    unsafeSinceMs = it.unsafeSinceMs ?: it.last?.let { clock.nowMs() },
                     passwordSetAtMs = clock.nowMs(),
                     isPasswordChecked = false,
                 )

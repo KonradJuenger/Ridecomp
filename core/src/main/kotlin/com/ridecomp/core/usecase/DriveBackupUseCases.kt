@@ -12,6 +12,7 @@ import com.ridecomp.core.source.DriveAuthorizer
 import com.ridecomp.core.source.DriveBackupStore
 import com.ridecomp.core.source.NetworkStatusSource
 import com.ridecomp.core.source.RideController
+import com.ridecomp.core.util.runCatchingCancellable
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -50,6 +51,12 @@ public enum class DriveSkip {
     NO_CHANGE,
     NO_NETWORK,
     WAITING_WIFI,
+
+    /** The last automatic try failed a moment ago and nothing changed: the next one waits. */
+    JUST_FAILED,
+
+    /** Disconnected or another password while the run was busy. */
+    ACCOUNT_CHANGED,
 }
 
 public sealed interface DriveRunResult {
@@ -93,7 +100,12 @@ public data class DriveBackupStatus(
     val isPasswordDue: Boolean = false,
 ) {
     /** Rides that exist only on this phone. */
-    val unsafeRides: Int get() = maxOf(0, rideCount - (state.last?.rideCount ?: 0))
+    val unsafeRides: Int
+        get() {
+            val more = maxOf(0, rideCount - (state.last?.rideCount ?: 0))
+            // As many deleted as added, or one edited: at least one is not on Drive as it is here.
+            return if (more == 0 && rideCount > 0 && state.unsafeSinceMs != null) 1 else more
+        }
 
     val isSafe: Boolean get() = state.last != null && state.unsafeSinceMs == null && unsafeRides == 0
 }
@@ -167,6 +179,8 @@ public class RunDriveBackupUseCase(
     private val mutex = Mutex()
     private val running = MutableStateFlow(false)
     private val latest = MutableStateFlow<DriveRun?>(null)
+    private var lastLookAtMs: Long? = null
+    private var failedAt: Pair<String, Long>? = null
 
     public val isRunning: StateFlow<Boolean> = running.asStateFlow()
 
@@ -174,7 +188,9 @@ public class RunDriveBackupUseCase(
     public val lastRun: StateFlow<DriveRun?> = latest.asStateFlow()
 
     public suspend operator fun invoke(trigger: DriveTrigger): DriveRunResult = mutex.withLock {
-        withContext(dispatchers.io) { runOnce(trigger) }.also { result ->
+        withContext(dispatchers.io) {
+            runCatchingCancellable { runOnce(trigger) }.getOrElse { uploader.crashed(it) }
+        }.also { result ->
             latest.update { DriveRun((it?.number ?: 0) + 1, trigger, result) }
         }
     }
@@ -192,13 +208,9 @@ public class RunDriveBackupUseCase(
     }
 
     private suspend fun runIfChanged(state: DriveBackupState, trigger: DriveTrigger): DriveRunResult {
-        val stamps = uploader.stamps()
-        val isAutomatic = trigger == DriveTrigger.AUTOMATIC
-        val isSame = if (isAutomatic) {
-            state.stamps?.rides == stamps.rides
-        } else {
-            state.stamps?.all == stamps.all && !uploader.isGoneFromDrive(state.lastFileId)
-        }
+        val rides = uploader.stamp(StampScope.RIDES)
+        val isMobileAllowed = state.usesMobileData || trigger == DriveTrigger.MANUAL_MOBILE_DATA
+        val isSame = isOnDrive(state, rides, trigger, isMobileAllowed)
         store.save(state) {
             if (isSame) {
                 it.copy(problem = null, unsafeSinceMs = null)
@@ -206,20 +218,55 @@ public class RunDriveBackupUseCase(
                 it.copy(unsafeSinceMs = it.unsafeSinceMs ?: clock.nowMs())
             }
         }
-        val isMobileAllowed = state.usesMobileData || trigger == DriveTrigger.MANUAL_MOBILE_DATA
-        val reason = when {
-            isSame -> DriveSkip.NO_CHANGE
-            !state.isReady -> DriveSkip.NO_PASSWORD
-            isAutomatic && !state.isAutomatic -> DriveSkip.AUTOMATIC_OFF
-            else -> conditions.networkObstacle(isMobileAllowed)
+        val reason = if (isSame) DriveSkip.NO_CHANGE else obstacle(state, rides, trigger, isMobileAllowed)
+        if (reason != null) return DriveRunResult.Skipped(reason)
+        val stamps = DriveStamps(rides, uploader.stamp(StampScope.ALL))
+        return uploadUnlessStopped(state, stamps, isMobileAllowed).also { result ->
+            failedAt = if (result is DriveRunResult.Failed) rides to clock.nowMs() else null
         }
-        return if (reason ==
-            null
-        ) {
-            uploadUnlessStopped(state, stamps, isMobileAllowed)
-        } else {
-            DriveRunResult.Skipped(reason)
-        }
+    }
+
+    private suspend fun obstacle(
+        state: DriveBackupState,
+        rides: String,
+        trigger: DriveTrigger,
+        isMobileAllowed: Boolean,
+    ): DriveSkip? = when {
+        !state.isReady -> DriveSkip.NO_PASSWORD
+        trigger != DriveTrigger.AUTOMATIC -> conditions.networkObstacle(isMobileAllowed)
+        !state.isAutomatic -> DriveSkip.AUTOMATIC_OFF
+        hasJustFailed(state, rides) -> DriveSkip.JUST_FAILED
+        else -> conditions.networkObstacle(isMobileAllowed)
+    }
+
+    /** Connecting again or a new password clears the problem, and with it this wait. */
+    private fun hasJustFailed(state: DriveBackupState, rides: String): Boolean {
+        val (failedRides, atMs) = failedAt ?: return false
+        return state.problem != null &&
+            failedRides == rides &&
+            clock.nowMs() - atMs in 0 until DriveConfig.RETRY_AFTER_MS
+    }
+
+    /** True when Drive has this phone's rides, for the button also everything else, and the file is still there. */
+    @Suppress("ReturnCount") // Changed, no look needed, still there, or gone.
+    private suspend fun isOnDrive(
+        state: DriveBackupState,
+        rides: String,
+        trigger: DriveTrigger,
+        isMobileAllowed: Boolean,
+    ): Boolean {
+        val isAutomatic = trigger == DriveTrigger.AUTOMATIC
+        val isSame = state.stamps?.rides == rides &&
+            (isAutomatic || state.stamps.all == uploader.stamp(StampScope.ALL))
+        if (!isSame) return false
+        val isLookDue = lastLookAtMs?.let { clock.nowMs() - it !in 0 until DriveConfig.LOOK_EVERY_MS } ?: true
+        val canLook = conditions.networkObstacle(isMobileAllowed) == null
+        if ((isAutomatic && !isLookDue) || !canLook) return true
+        lastLookAtMs = clock.nowMs()
+        if (!uploader.isGoneFromDrive(state.lastFileId)) return true
+        // Forgotten at once: if this run is stopped, the next one still knows.
+        store.save(state) { it.copy(last = null, lastFileId = null, stamps = null) }
+        return false
     }
 
     /** The upload, given up as soon as a ride starts or only mobile data is left. */
@@ -233,6 +280,8 @@ public class RunDriveBackupUseCase(
             return merge<DriveRunResult>(
                 flow { emit(uploader.upload(state, stamps)) },
                 conditions.stops(isMobileAllowed).map { DriveRunResult.Skipped(it) },
+                store.observe().filter { it.account != state.account || it.key != state.key }
+                    .map { DriveRunResult.Skipped(DriveSkip.ACCOUNT_CHANGED) },
             ).first()
         } finally {
             running.value = false

@@ -6,11 +6,13 @@ import com.ridecomp.core.engine.backup.BackupError
 import com.ridecomp.core.usecase.BackupFileNames
 import com.ridecomp.core.usecase.BackupSummary
 import com.ridecomp.core.usecase.CreateBackupUseCase
+import com.ridecomp.core.usecase.FindSafetyCopyUseCase
 import com.ridecomp.core.usecase.ObserveHistoryCountUseCase
 import com.ridecomp.core.usecase.ObserveLastBackupUseCase
 import com.ridecomp.core.usecase.ReadBackupSummaryUseCase
 import com.ridecomp.core.usecase.RestartAfterRestoreUseCase
 import com.ridecomp.core.usecase.RestoreBackupUseCase
+import com.ridecomp.core.usecase.SafetyCopy
 import com.ridecomp.core.usecase.SuggestBackupFileNameUseCase
 import com.ridecomp.core.util.Outcome
 import com.ridecomp.ui.udf.NoEffect
@@ -27,6 +29,7 @@ data class BackupUseCases(
     val restore: RestoreBackupUseCase,
     val restart: RestartAfterRestoreUseCase,
     val observeRideCount: ObserveHistoryCountUseCase,
+    val findSafetyCopy: FindSafetyCopyUseCase,
 )
 
 sealed interface BackupMessage {
@@ -53,6 +56,8 @@ sealed interface RestoreStep {
 @Immutable
 data class BackupUiState(
     val lastBackupAtMs: Long? = null,
+    /** The data from before the last restore, to go back to. */
+    val safetyCopy: SafetyCopy? = null,
     val isPasswordEnabled: Boolean = true,
     val password: String = "",
     val passwordConfirm: String = "",
@@ -107,6 +112,7 @@ class BackupViewModel(private val useCases: BackupUseCases) :
 
     init {
         viewModelScope.launch { useCases.observeLastBackup().collect { updateState { copy(lastBackupAtMs = it) } } }
+        viewModelScope.launch { useCases.findSafetyCopy()?.let { updateState { copy(safetyCopy = it) } } }
     }
 
     override fun onEvent(event: BackupUiEvent) {

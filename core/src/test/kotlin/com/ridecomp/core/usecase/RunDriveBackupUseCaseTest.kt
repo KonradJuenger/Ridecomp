@@ -1,5 +1,6 @@
 package com.ridecomp.core.usecase
 
+import com.ridecomp.core.config.DriveConfig
 import com.ridecomp.core.engine.backup.BackupCrypto
 import com.ridecomp.core.engine.map.NetworkStatus
 import com.ridecomp.core.engine.recording.LiveRide
@@ -43,6 +44,7 @@ import kotlinx.coroutines.test.runTest
 
 /** One test per bad case of the design ("Kasus terbaik dan terburuk", "Tidak boleh ada duplikasi"). */
 @OptIn(ExperimentalCoroutinesApi::class)
+@Suppress("LargeClass") // The list of the design in one place.
 class RunDriveBackupUseCaseTest {
     private val root: File = Files.createTempDirectory("drive-uc").toFile()
     private val clock = FakeClock()
@@ -214,14 +216,14 @@ class RunDriveBackupUseCaseTest {
         repeat(7) { api.files["old$it"] = DriveBackupFile("old$it", "me", "Phone", 1, 1, null, it.toLong()) }
 
         api.freeBytes = 1
-        assertEquals(failed(DriveError.DRIVE_FULL), run(DriveTrigger.AUTOMATIC))
+        assertEquals(failed(DriveError.DRIVE_FULL), run(DriveTrigger.MANUAL))
         assertEquals(DriveError.DRIVE_FULL, store.state.value.problem)
         api.freeBytes = null
         files.free = 1
-        assertEquals(failed(DriveError.PHONE_FULL), run(DriveTrigger.AUTOMATIC))
+        assertEquals(failed(DriveError.PHONE_FULL), run(DriveTrigger.MANUAL))
         files.free = Long.MAX_VALUE
         database.isIntact = false
-        assertEquals(failed(DriveError.DAMAGED_DATABASE), run(DriveTrigger.AUTOMATIC))
+        assertEquals(failed(DriveError.DAMAGED_DATABASE), run(DriveTrigger.MANUAL))
 
         assertTrue(api.deleted.isEmpty())
         assertTrue(api.sent.isEmpty())
@@ -247,13 +249,13 @@ class RunDriveBackupUseCaseTest {
         ride()
         val run = useCase()
         api.sendErrors += List(FakeDriveApi.MAX_TRIES - 1) { DriveError.OFFLINE }
-        assertIs<DriveRunResult.Done>(run(DriveTrigger.AUTOMATIC))
+        assertIs<DriveRunResult.Done>(run(DriveTrigger.MANUAL))
 
         ride(2)
         api.sendErrors += List(FakeDriveApi.MAX_TRIES) { DriveError.OFFLINE }
-        assertEquals(failed(DriveError.OFFLINE), run(DriveTrigger.AUTOMATIC))
+        assertEquals(failed(DriveError.OFFLINE), run(DriveTrigger.MANUAL))
         val id = assertNotNull(store.state.value.pending).fileId
-        assertIs<DriveRunResult.Done>(run(DriveTrigger.AUTOMATIC))
+        assertIs<DriveRunResult.Done>(run(DriveTrigger.MANUAL))
         assertEquals(listOf("file1", id), api.sent)
     }
 
@@ -338,6 +340,85 @@ class RunDriveBackupUseCaseTest {
         useCase()(DriveTrigger.AUTOMATIC)
 
         assertEquals(DriveBackupState(), store.state.value)
+    }
+
+    @Test
+    fun `an unforeseen error is told and does not crash or repeat at once`() = runTest {
+        ride()
+        database.snapshotError = IllegalStateException("broken")
+        val run = useCase()
+
+        assertEquals(failed(DriveError.WRITE_FAILED), run(DriveTrigger.AUTOMATIC))
+        assertEquals(DriveError.WRITE_FAILED, store.state.value.problem)
+        assertTrue(api.files.isEmpty())
+    }
+
+    @Test
+    fun `an automatic run notices a deleted backup, once a day`() = runTest {
+        ride()
+        val run = useCase()
+        run(DriveTrigger.AUTOMATIC)
+        assertEquals(skipped(DriveSkip.NO_CHANGE), run(DriveTrigger.AUTOMATIC))
+        api.files.clear()
+        assertEquals(skipped(DriveSkip.NO_CHANGE), run(DriveTrigger.AUTOMATIC))
+
+        clock.advanceBy(DriveConfig.LOOK_EVERY_MS)
+        assertIs<DriveRunResult.Done>(run(DriveTrigger.AUTOMATIC))
+        assertEquals(setOf("file2"), api.files.keys)
+    }
+
+    @Test
+    fun `a failed automatic run waits, the button and a new ride do not`() = runTest {
+        ride()
+        api.freeBytes = 0
+        val run = useCase()
+        assertEquals(failed(DriveError.DRIVE_FULL), run(DriveTrigger.AUTOMATIC))
+        assertEquals(skipped(DriveSkip.JUST_FAILED), run(DriveTrigger.AUTOMATIC))
+        assertEquals(failed(DriveError.DRIVE_FULL), run(DriveTrigger.MANUAL))
+        ride(2)
+        assertEquals(failed(DriveError.DRIVE_FULL), run(DriveTrigger.AUTOMATIC))
+        clock.advanceBy(DriveConfig.RETRY_AFTER_MS)
+        api.freeBytes = null
+        assertIs<DriveRunResult.Done>(run(DriveTrigger.AUTOMATIC))
+    }
+
+    @Test
+    fun `a full Drive is noticed before the archive is made`() = runTest {
+        ride()
+        val run = useCase()
+        run(DriveTrigger.AUTOMATIC)
+        ride(2)
+        api.freeBytes = 1
+
+        assertEquals(failed(DriveError.DRIVE_FULL), run(DriveTrigger.AUTOMATIC))
+        assertEquals(1, database.snapshots)
+    }
+
+    @Test
+    fun `disconnecting stops the upload itself`() = runTest {
+        ride()
+        api.onSend = {
+            store.update { DriveBackupState() }
+            awaitCancellation()
+        }
+
+        assertEquals(skipped(DriveSkip.ACCOUNT_CHANGED), useCase()(DriveTrigger.AUTOMATIC))
+        assertTrue(api.files.isEmpty())
+    }
+
+    @Test
+    fun `a damaged file that could not be deleted goes before the next backup`() = runTest {
+        ride()
+        api.isDamagedOnTheWay = true
+        api.deleteError = DriveError.SERVER
+        val run = useCase()
+        assertEquals(failed(DriveError.CHECKSUM_MISMATCH), run(DriveTrigger.MANUAL))
+        assertEquals("file1", assertNotNull(store.state.value.pending).fileId)
+
+        api.isDamagedOnTheWay = false
+        api.deleteError = null
+        assertIs<DriveRunResult.Done>(run(DriveTrigger.MANUAL))
+        assertEquals(setOf("file2"), api.files.keys)
     }
 
     @Test

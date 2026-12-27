@@ -18,6 +18,8 @@ public class FakeBackupDatabase(private val root: File, override val schemaVersi
     public var staged: String? = null
     public var stageError: BackupError? = null
     public var isIntact: Boolean = true
+    public var snapshotError: Exception? = null
+    public var snapshots: Int = 0
     public var ridesStamp: String = "rides-1"
     public var allStamp: String = "all-1"
     public var size: Long = 100
@@ -32,6 +34,8 @@ public class FakeBackupDatabase(private val root: File, override val schemaVersi
     override suspend fun isIntact(snapshot: File): Boolean = isIntact
 
     override suspend fun snapshot(target: File) {
+        snapshots++
+        snapshotError?.let { throw it }
         target.writeText(content)
     }
 

@@ -59,7 +59,7 @@ val settingsFeatureModule = module {
     viewModel { GuideViewModel(get(), get(), get(), get()) }
     factory { SafetyUseCases(get(), get(), get(), get(), get(), get(), get()) }
     viewModel { SafetyViewModel(get()) }
-    factory { BackupUseCases(get(), get(), get(), get(), get(), get(), get()) }
+    factory { BackupUseCases(get(), get(), get(), get(), get(), get(), get(), get()) }
     factory { DriveBackupUseCases(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { DriveBackupViewModel(get()) }
     viewModel { BackupViewModel(get()) }
