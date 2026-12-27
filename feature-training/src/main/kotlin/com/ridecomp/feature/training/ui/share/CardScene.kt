@@ -222,12 +222,17 @@ internal class CardColors(
         )
 
         /** White with a soft shadow, readable on any photo. */
-        fun onPhoto(colors: ShareColors, line: Color, isDarkText: Boolean = false): CardColors = CardColors(
+        fun onPhoto(
+            colors: ShareColors,
+            line: Color,
+            isDarkText: Boolean = false,
+            fill: Color = Color(colors.fill),
+        ): CardColors = CardColors(
             background = Color(colors.background),
             ink = Color(if (isDarkText) ShareColors.BLACK else ShareColors.WHITE),
             soft = if (isDarkText) Color(0xFF3C444C) else Color(0xFFE3E8EF),
             line = line,
-            fill = Color(colors.fill),
+            fill = fill,
             shadow = if (isDarkText) Color(0x99FFFFFF) else Color(0x80000000),
         )
     }

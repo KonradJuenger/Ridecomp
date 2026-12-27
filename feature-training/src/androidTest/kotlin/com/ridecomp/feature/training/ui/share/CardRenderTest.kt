@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.ridecomp.core.engine.efforts.BestEffortKey
+import com.ridecomp.core.engine.share.ElementPlacement
 import com.ridecomp.core.engine.share.LinePoint
 import com.ridecomp.core.engine.share.ShareCardConfig
 import com.ridecomp.core.engine.share.ShareCardLine
@@ -131,7 +132,7 @@ class CardRenderTest {
         save(renderer.render(input, WIDTH_PX), name)
     }
 
-    private val designs = ShareDesign.entries.filter { it.category != ShareCategory.GLASS }
+    private val designs = ShareDesign.entries
 
     @Test
     fun everyDesignInBothFormats() {
@@ -167,6 +168,17 @@ class CardRenderTest {
         val blended = ShareStyle(photo = SharePhoto("x", blendPercent = 70))
         designs.forEach { check(input(it, data(), blended, photo), "photo_${it.name}") }
         designs.forEach { check(input(it, data(), ShareStyle(colors = ShareColors.PAPER)), "paper_${it.name}") }
+    }
+
+    /** Hidden parts may leave a gap, never a crash or a glass plate without content. */
+    @Test
+    fun hiddenPartsLeaveACardWithTheLogo() {
+        designs.forEach { design ->
+            val hidden = design.elements.associateWith { ElementPlacement(isHidden = true) }
+            val scene = renderer.layout(input(design, data(), ShareStyle(placements = hidden)))
+            assertTrue(design.name, scene.items.any { it.element == ShareElement.LOGO })
+            assertTrue(design.name, scene.items.none { it.element in design.hideable })
+        }
     }
 
     @Test
