@@ -78,7 +78,7 @@ Arti geseran di kartu: di tab Foto memindahkan foto, di tab Elemen memindahkan e
 - [x] T34.6 Desain Kaca.
 - [x] T34.7 Galeri, halaman atur, dan tumpukan kartu. Desain lama dihapus di sini.
 - [x] T34.8 Kustomisasi: foto, elemen, teks, Gayaku, Urungkan dan Ulangi.
-- [ ] T34.9 Uji menyeluruh dengan build release, panduan pengguna, dan laporan.
+- [x] T34.9 Uji menyeluruh dengan build release, panduan pengguna, dan laporan.
 
 Setiap task: kode dan test, code review, uji emulator, laporan, lalu merge ke `development`.
 
