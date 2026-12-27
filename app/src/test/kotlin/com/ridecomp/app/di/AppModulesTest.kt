@@ -15,6 +15,8 @@ import com.ridecomp.core.repository.ActivityAnalysisRepository
 import com.ridecomp.core.repository.ActivityDayRepository
 import com.ridecomp.core.repository.ActivityProfileRepository
 import com.ridecomp.core.repository.ActivityRepository
+import com.ridecomp.core.repository.ActivityRoutePreviewRepository
+import com.ridecomp.core.repository.ActivityYearRepository
 import com.ridecomp.core.repository.BestEffortRepository
 import com.ridecomp.core.repository.BikeComponentRepository
 import com.ridecomp.core.repository.BikeRepository
@@ -27,6 +29,7 @@ import com.ridecomp.core.repository.OfflineMapRepository
 import com.ridecomp.core.repository.PlacePackRepository
 import com.ridecomp.core.repository.ProfileRepository
 import com.ridecomp.core.repository.RidePositionRepository
+import com.ridecomp.core.repository.RoutePoint
 import com.ridecomp.core.repository.RouteRepository
 import com.ridecomp.core.repository.RouteRideRepository
 import com.ridecomp.core.repository.SafetyRepository
@@ -136,6 +139,7 @@ import com.ridecomp.core.usecase.BackupStateRepository
 import com.ridecomp.core.usecase.ExportFileStore
 import com.ridecomp.core.usecase.ExportedFileHandler
 import com.ridecomp.core.usecase.GetMapLabelsUseCase
+import com.ridecomp.core.usecase.LoadWidgetSummaryUseCase
 import com.ridecomp.core.usecase.ReleaseSource
 import com.ridecomp.core.usecase.ShareCardFiles
 import com.ridecomp.core.usecase.UpdateRepository
@@ -223,6 +227,12 @@ class AppModulesTest {
         single<ActivityRepository> { FakeActivityRepository() }
         single<RouteRideRepository> { FakeActivityRepository() }
         single<ActivityDayRepository> { FakeActivityRepository() }
+        single<ActivityYearRepository> { FakeActivityRepository() }
+        single<ActivityRoutePreviewRepository> {
+            object : ActivityRoutePreviewRepository {
+                override suspend fun getRoutePreview(activityId: Long, maxPoints: Int) = emptyList<RoutePoint>()
+            }
+        }
         single<ProfileRepository> { FakeProfileRepository() }
         single<SettingsRepository> { FakeSettingsRepository() }
         single<LocationSource> { FakeLocationSource() }
@@ -401,5 +411,10 @@ class AppModulesTest {
     @Test
     fun `the update check resolves from the app graph`() {
         assertNotNull(getKoin().get<AppUpdateViewModel>())
+    }
+
+    @Test
+    fun `the home screen widget resolves from the app graph`() {
+        assertNotNull(getKoin().get<LoadWidgetSummaryUseCase>())
     }
 }
