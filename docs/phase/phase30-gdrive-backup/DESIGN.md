@@ -134,6 +134,8 @@ Kasus di tabel ini dan di tabel duplikasi masing-masing mendapat tes otomatis at
 | Belum diperiksa | CVE, tambahan ukuran APK, manifest gabungan, perilaku di HP tanpa layanan Google |
 
 ## Yang disiapkan pemilik
+Langkah lengkap: [PANDUAN-GOOGLE-CLOUD.md](PANDUAN-GOOGLE-CLOUD.md)
+
 1. Membuat proyek di Google Cloud dengan akun pemilik, dipandu langkah demi langkah.
 2. Mendaftarkan sidik jari app rilis dan app uji.
 3. Status persetujuan "In production". Status "Testing" membuat izin hangus setelah 7 hari.
