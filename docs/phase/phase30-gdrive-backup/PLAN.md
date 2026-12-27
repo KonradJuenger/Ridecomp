@@ -59,11 +59,11 @@ sealed interface DriveAccess { Granted(token); NeedsConsent(consent); data objec
 interface DriveAuthorizer { fun isAvailable(): Boolean; suspend fun access(): DriveAccess; suspend fun forget(token: String) }
 interface DriveBackupStore { fun observe(): Flow<DriveBackupState>; suspend fun get(); suspend fun update(transform) }
 ```
-- [ ] Failing tests `BackupPasswordTest`: `"short"` → TOO_SHORT; `"aaaaaaaaaa"`, `"1234567890"`, `"abcdefghij"`, `"password123"`, `"ridecomp123"` → TOO_EASY; `"sepeda biru 7"` → null.
-- [ ] Failing tests in `BackupCryptoTest`: a file made with `BackupKey` opens with the password; two files with one key have the same salt and different nonce prefix; `matches` is false for another password.
-- [ ] Failing tests `DriveConnectUseCasesTest`: connect saves the e-mail and finds existing backups; setting a password stores the key and no password; disconnect empties the store and keeps the Drive files; changing the password makes a new salt.
-- [ ] Failing test `DriveJsonTest`: round trip of the state; broken JSON → null; file list ignores entries without our `appProperties`.
-- [ ] Implement, then screens 1 and 2, "Ganti kata sandi" and "Putuskan". Checks green, commit.
+- [x] Failing tests `BackupPasswordTest`: `"short"` → TOO_SHORT; `"aaaaaaaaaa"`, `"1234567890"`, `"abcdefghij"`, `"password123"`, `"ridecomp123"` → TOO_EASY; `"sepeda biru 7"` → null.
+- [x] Failing tests in `BackupCryptoTest`: a file made with `BackupKey` opens with the password; two files with one key have the same salt and different nonce prefix; `matches` is false for another password.
+- [x] Failing tests `DriveConnectUseCasesTest`: connect saves the e-mail and finds existing backups; setting a password stores the key and no password; disconnect empties the store and keeps the Drive files; changing the password makes a new salt.
+- [x] Failing test `DriveJsonTest`: round trip of the state; broken JSON → null; file list ignores entries without our `appProperties`.
+- [x] Implement, then screens 1 and 2, "Ganti kata sandi" and "Putuskan". Checks green, commit.
 
 ## Task 2 — T30.2 Automatic backup, status, failures
 
@@ -84,10 +84,10 @@ suspend fun BackupDatabase.changeStamp(scope: StampScope): String           // R
 object DriveRetention { fun toDelete(mine: List<DriveBackupFile>): List<DriveBackupFile> }
 class RunDriveBackupUseCase { suspend operator fun invoke(trigger: DriveTrigger): DriveRunResult }
 ```
-- [ ] Failing tests `DriveRetentionTest`: 5 files → none; 7 files → the 2 oldest; the oldest has the most rides → it stays; another phone's files are never in the result.
-- [ ] Failing tests `RunDriveBackupUseCaseTest`, one per row of the design's failure and duplicate tables: no change, no rides, ride running, ride starts midway, no Wi-Fi, mobile data allowed, Drive full, phone full, 401 twice, reply lost, folder deleted, checksum differs (nothing deleted), two runs at once (one upload), damaged database.
-- [ ] Failing instrumented test in `RoomBackupDatabaseTest`: the stamp changes when a ride is added, renamed or deleted, and stays the same when only a setting changes (RIDES).
-- [ ] Implement; hook into `AppViewModel` after the Strava queue; screens 3 and 4; home card after 7 days replaces the reminder when connected; password check once after 30 days. Checks green, commit.
+- [x] Failing tests `DriveRetentionTest`: 5 files → none; 7 files → the 2 oldest; the oldest has the most rides → it stays; another phone's files are never in the result.
+- [x] Failing tests `RunDriveBackupUseCaseTest`, one per row of the design's failure and duplicate tables: no change, no rides, ride running, ride starts midway, no Wi-Fi, mobile data allowed, Drive full, phone full, 401 twice, reply lost, folder deleted, checksum differs (nothing deleted), two runs at once (one upload), damaged database.
+- [x] Failing instrumented test in `RoomBackupDatabaseTest`: the stamp changes when a ride is added, renamed or deleted, and stays the same when only a setting changes (RIDES).
+- [x] Implement; hook into `AppViewModel` after the Strava queue; screens 3 and 4; home card after 7 days replaces the reminder when connected; password check once after 30 days. Checks green, commit.
 
 ## Task 3 — T30.3 Restore
 
@@ -95,12 +95,12 @@ class RunDriveBackupUseCase { suspend operator fun invoke(trigger: DriveTrigger)
 ```kotlin
 class ListDriveBackupsUseCase; class DownloadDriveBackupUseCase   // → file:// address for RestoreBackupUseCase
 ```
-- [ ] Failing tests: incomplete or oversized download → error, temporary file gone, live data untouched; after a restore the store is unchanged and the next stamp differs.
-- [ ] Implement screen 5, side-by-side ride counts with a stronger warning when the phone has more, and "Sudah punya backup?" in the first-launch screens.
+- [x] Failing tests: incomplete or oversized download → error, temporary file gone, live data untouched; after a restore the store is unchanged and the next stamp differs.
+- [x] Implement screen 5, side-by-side ride counts with a stronger warning when the phone has more, and "Sudah punya backup?" in the first-launch screens.
 - [ ] On the emulator: a file downloaded by hand from Drive opens with "Restore dari file"; old backups visible after a reinstall (rides on the emulator backed up first, with the owner's yes).
-- [ ] Checks green, commit.
+- [x] Checks green, commit.
 
 ## Task 4 — T30.4 Documents and full test
-- [ ] In-app guide, `11-SECURITY-RULES` (exception to SEC-BK-02, threat model), manifest comment with the new host, open-source notices, feature list, reports, decisions.
+- [x] In-app guide, `11-SECURITY-RULES` (exception to SEC-BK-02, threat model), manifest comment with the new host, open-source notices, feature list, reports, decisions.
 - [ ] Emulator run of every row in the design tables that can be provoked; memory and battery checks of rules 09 §1.
 - [ ] Phase gate: CVE scan, licence report, one whole-branch review.
