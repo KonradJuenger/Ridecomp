@@ -74,6 +74,7 @@ internal object SettingsKeys {
     const val UPDATE_LAST_CHECK_MS = "update.last_check_ms"
     const val UPDATE_LATEST_VERSION = "update.latest_version"
     const val UPDATE_LATEST_URL = "update.latest_url"
+    const val UPDATE_LATEST_NOTES = "update.latest_notes"
     const val UPDATE_DISMISSED_VERSION = "update.dismissed_version"
     const val TRAINING_CUSTOM_PLANS = "training.custom_plans"
     const val TRAINING_ACTIVE_PLAN = "training.active_plan"

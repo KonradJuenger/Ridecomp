@@ -61,6 +61,7 @@ Mulai dari [MEMORY.md](MEMORY.md) (status & cara baca). Nomor file (`08-CODING-R
 - [reports/HISTORY.md](reports/HISTORY.md) — arsip catatan status lama dari MEMORY
 - [reports/security/](reports/security) — hasil scan CVE & pengukuran per fase
 - [templates/FEATURE_REPORT.md](templates/FEATURE_REPORT.md) — template laporan task
+- [templates/RELEASE_NOTES.md](templates/RELEASE_NOTES.md) — template catatan rilis; isinya dibaca app, cek dengan `scripts/check-release-notes.py`
 - [testing/field-tests.md](testing/field-tests.md) — catatan uji lapangan
 - [brand/](brand) — ikon, poster, gambar pratinjau sosial
 

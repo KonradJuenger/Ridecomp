@@ -60,7 +60,13 @@ class GitHubReleaseSource(private val dispatchers: DispatcherProvider, private v
         (0 until releases.length()).asSequence()
             .map(releases::getJSONObject)
             .filterNot { it.optBoolean(DRAFT) }
-            .map { AppRelease(it.optString(TAG_NAME).removePrefix(V), it.optString(HTML_URL)) }
+            .map {
+                AppRelease(
+                    version = it.optString(TAG_NAME).removePrefix(V),
+                    pageUrl = it.optString(HTML_URL),
+                    notes = it.optString(BODY).take(UpdateConfig.MAX_NOTES_CHARS),
+                )
+            }
             .firstOrNull {
                 AppVersion.parse(it.version) != null &&
                     it.pageUrl.startsWith(UpdateConfig.RELEASE_PAGE_PREFIX)
@@ -89,6 +95,7 @@ class GitHubReleaseSource(private val dispatchers: DispatcherProvider, private v
         const val DRAFT = "draft"
         const val TAG_NAME = "tag_name"
         const val HTML_URL = "html_url"
+        const val BODY = "body"
         const val V = "v"
         const val BUFFER_BYTES = 8 * 1024
     }
