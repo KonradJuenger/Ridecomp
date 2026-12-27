@@ -72,7 +72,7 @@ Arti geseran di kartu: di tab Foto memindahkan foto, di tab Elemen memindahkan e
 ## Daftar task
 - [x] T34.1 Percobaan: kecepatan buram dan blend di Android 8, kelancaran galeri, dan sudut transparan saat dibagikan.
 - [x] T34.2 Data: kecepatan sepanjang rute, split tanpa batas 20 km, dan rekor dengan nilai lamanya.
-- [ ] T34.3 Model gaya: warna, sudut, font, letak elemen, riwayat langkah, dan penyimpanan Gayaku.
+- [x] T34.3 Model gaya: warna, sudut, font, letak elemen, riwayat langkah, dan penyimpanan Gayaku.
 - [ ] T34.4 Delapan desain Kartu dan font Outfit.
 - [ ] T34.5 Desain Transparan, Foto, dan Peta. Stiker lama ikut gaya baru.
 - [ ] T34.6 Desain Kaca.

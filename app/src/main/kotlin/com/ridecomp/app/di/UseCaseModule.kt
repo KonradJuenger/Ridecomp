@@ -36,6 +36,7 @@ import com.ridecomp.core.usecase.DeleteMapRegionUseCase
 import com.ridecomp.core.usecase.DeleteOfflineMapUseCase
 import com.ridecomp.core.usecase.DeleteRouteUseCase
 import com.ridecomp.core.usecase.DeleteSegmentUseCase
+import com.ridecomp.core.usecase.DeleteShareStyleUseCase
 import com.ridecomp.core.usecase.DeleteWorkoutUseCase
 import com.ridecomp.core.usecase.DisconnectDriveUseCase
 import com.ridecomp.core.usecase.DisconnectStravaUseCase
@@ -168,6 +169,7 @@ import com.ridecomp.core.usecase.ObserveSavedSensorsUseCase
 import com.ridecomp.core.usecase.ObserveSegmentEffortsUseCase
 import com.ridecomp.core.usecase.ObserveSegmentUseCase
 import com.ridecomp.core.usecase.ObserveSegmentsUseCase
+import com.ridecomp.core.usecase.ObserveShareStylesUseCase
 import com.ridecomp.core.usecase.ObserveStravaStatusUseCase
 import com.ridecomp.core.usecase.ObserveStravaUploadUseCase
 import com.ridecomp.core.usecase.ObserveTrainerUseCase
@@ -220,6 +222,7 @@ import com.ridecomp.core.usecase.SaveRideAsRouteUseCase
 import com.ridecomp.core.usecase.SaveRideSettingsUseCase
 import com.ridecomp.core.usecase.SaveRiderNameUseCase
 import com.ridecomp.core.usecase.SaveShareCardUseCase
+import com.ridecomp.core.usecase.SaveShareStyleUseCase
 import com.ridecomp.core.usecase.SaveWorkoutUseCase
 import com.ridecomp.core.usecase.ScanSensorsUseCase
 import com.ridecomp.core.usecase.SegmentsStep
@@ -541,6 +544,9 @@ val useCaseModule = module {
     factory { LoadWeekZonesUseCase(get(), get(), get(), get(), get(), get()) }
     factory { ExtendTrainingToTodayUseCase(get(), get()) }
     factory { GetLoadInputsUseCase(get(), get()) }
+    factory { ObserveShareStylesUseCase(get()) }
+    factory { SaveShareStyleUseCase(get()) }
+    factory { DeleteShareStyleUseCase(get()) }
     factory { LoadShareCardUseCase(get(), get(), get(), get(), get(), get(), get()) }
     factory { SaveShareCardUseCase(get()) }
     factory { ShareCardImageUseCase(get(), get()) }

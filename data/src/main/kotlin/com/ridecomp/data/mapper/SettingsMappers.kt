@@ -59,6 +59,7 @@ internal object SettingsKeys {
     const val WEATHER_LAST = "weather.last"
     const val ONBOARDING_DONE = "app.onboarding_done"
     const val DATA_PAGES = "ride.data_pages"
+    const val SHARE_STYLES = "app.share_styles"
     const val LAST_PROFILE_ID = "app.last_profile_id"
     const val LAST_BIKE_ID = "app.last_bike_id"
     const val BACKUP_LAST_AT = "backup.last_at"
