@@ -19,22 +19,42 @@ public data class SplitGroup(val endIndex: Int, val split: ShareSplit, val elaps
 public object ShareSplits {
     private val STEPS = listOf(1, 2, 5, 10, 20, 50, 100, 200, 500, 1_000)
 
-    /** Every full split of [splitM] (moving time: pauses never count, like best efforts). */
+    /**
+     * Every full split of [splitM] (moving time: pauses never count, like best efforts). A stretch ridden
+     * without signal arrives as one jump; the splits in it share its time and climb.
+     */
     public fun of(track: RideTrack, splitM: Double): List<ShareSplit> {
+        if (track.size == 0) return emptyList()
         val splits = mutableListOf<ShareSplit>()
-        var start = 0
-        var startMoving = 0.0
+        var last = Mark(0.0, 0.0, track.altitudeM(0))
+        var start = last
         var moving = 0.0
         for (i in 1 until track.size) {
             val gapS = (track.timeMs(i) - track.timeMs(i - 1)).toDouble() / Units.MS_PER_SECOND
             moving += if (gapS <= BestEffortConfig.MAX_CONTINUOUS_GAP_S) gapS else BestEffortConfig.SAMPLE_INTERVAL_S
-            if (track.distanceM(i) - track.distanceM(0) < (splits.size + 1) * splitM) continue
-            val climb = (track.altitudeM(i) - track.altitudeM(start)).takeUnless(Double::isNaN)
-            splits += ShareSplit(splitM, moving - startMoving, climb)
-            start = i
-            startMoving = moving
+            val here = Mark(track.distanceM(i) - track.distanceM(0), moving, track.altitudeM(i))
+            if (here.distanceM <= last.distanceM) continue
+            while (here.distanceM >= (splits.size + 1) * splitM) {
+                val end = last.towards(here, (splits.size + 1) * splitM)
+                val climb = (end.altitudeM - start.altitudeM).takeUnless(Double::isNaN)
+                splits += ShareSplit(splitM, end.movingS - start.movingS, climb)
+                start = end
+            }
+            last = here
         }
         return splits
+    }
+
+    /** Where the ride was after [distanceM]; the altitude is NaN when unknown. */
+    private class Mark(val distanceM: Double, val movingS: Double, val altitudeM: Double) {
+        fun towards(next: Mark, atM: Double): Mark {
+            val share = (atM - distanceM) / (next.distanceM - distanceM)
+            return Mark(
+                atM,
+                movingS + (next.movingS - movingS) * share,
+                altitudeM + (next.altitudeM - altitudeM) * share,
+            )
+        }
     }
 
     /** [splits] by the smallest round step that gives at most [maxRows]; the last group may be shorter. */

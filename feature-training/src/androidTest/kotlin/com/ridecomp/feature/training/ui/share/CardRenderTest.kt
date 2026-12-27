@@ -132,6 +132,27 @@ class CardRenderTest {
         save(renderer.render(input, WIDTH_PX), name)
     }
 
+    /** The owner's rule: the logo can be moved, never lost, whatever a stored style says. */
+    @Test
+    fun theLogoIsNeverCoveredOrOffTheCard() {
+        ShareFormat.entries.forEach { format ->
+            designs.forEach { design ->
+                listOf(-2_000f to -2_000f, 2_000f to 2_000f, 0f to 300f, 2_000f to 150f).forEach { (dx, dy) ->
+                    val places = design.elements.associateWith { ElementPlacement(dx, dy, scale = 0.4f) }
+                    val scene = renderer.layout(input(design, data(), ShareStyle(format = format, placements = places)))
+                    val logo = scene.items.last()
+                    assertEquals("$design", ShareElement.LOGO, logo.element)
+                    val box = scene.placed(logo)
+                    assertTrue(
+                        "$design $format: logo at $box",
+                        box.left > -1 && box.top > -1 && box.right < CARD_WIDTH + 1 && box.bottom < scene.height + 1,
+                    )
+                    assertTrue("$design $format: credit", scene.credit.isEmpty || !box.overlaps(scene.credit))
+                }
+            }
+        }
+    }
+
     private val designs = ShareDesign.entries
 
     @Test

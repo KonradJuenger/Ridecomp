@@ -112,7 +112,7 @@ public enum class ShareDesign(
     // The transparent layouts after the owner's Strava references (T4.5b, T10.6), kept by D-299.
     STICKER(
         ShareCategory.TRANSPARENT,
-        emptySet(),
+        setOf(ShareNeed.ROUTE),
         setOf(DATE, TITLE, HERO, ROUTE, CHART, STATS, LOGO),
         maxStats = ShareCardConfig.GRID_STATS,
     ),

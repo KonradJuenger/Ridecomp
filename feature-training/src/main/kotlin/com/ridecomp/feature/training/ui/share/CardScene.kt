@@ -38,9 +38,6 @@ internal class CardItem(
     val glass: List<Rect> = emptyList(),
     val paint: DrawScope.() -> Unit,
 ) {
-    /** The upright box around this part where the rider put it. */
-    fun placed(style: ShareStyle): Rect = (style.placements[element] ?: ElementPlacement()).matrix(box.center).map(box)
-
     val elementBox: ElementBox get() = ElementBox(box.left, box.top, box.right, box.bottom)
 }
 
@@ -52,6 +49,8 @@ internal class CardLayers(
     val backdrop: DrawScope.() -> Unit = {},
     /** Over everything, such as the map's source. */
     val front: DrawScope.() -> Unit = {},
+    /** Where the map's source stands: nothing may cover it, and it may not cover the logo. */
+    val credit: Rect = Rect.Zero,
 )
 
 /** A finished layout: what is behind, the parts in drawing order, and what always stays on top. */
@@ -61,10 +60,29 @@ internal class CardScene(
     val colors: CardColors,
     /** Where the rider's photo goes: the whole card, or a frame. */
     val photoArea: Rect,
-    val items: List<CardItem>,
+    items: List<CardItem>,
     private val layers: CardLayers,
 ) {
     private val style: ShareStyle get() = input.style
+    val credit: Rect get() = layers.credit
+
+    /** The logo comes last, so no panel, tile or photo ever covers it (D-299). */
+    val items: List<CardItem> = items.sortedBy { it.element == ShareElement.LOGO }
+
+    /**
+     * How [item] was moved, brought back onto the card: the stored position may come from the other format
+     * or from a damaged file.
+     */
+    fun placement(item: CardItem): ElementPlacement {
+        val stored = style.placements[item.element] ?: return ElementPlacement()
+        val kept = stored.keptInside(item.elementBox, CARD_WIDTH, height)
+        val box = kept.matrix(item.box.center).map(item.box)
+        val isUnderCredit = item.element == ShareElement.LOGO && !credit.isEmpty && box.overlaps(credit)
+        return if (isUnderCredit) kept.copy(dy = kept.dy - (box.bottom - credit.top)) else kept
+    }
+
+    /** The upright box around [item] where the rider put it. */
+    fun placed(item: CardItem): Rect = placement(item).matrix(item.box.center).map(item.box)
 
     /** Draws the card over the whole canvas. */
     fun drawOn(scope: DrawScope) = scope.scale(scope.size.width / CARD_WIDTH, Offset.Zero) {
@@ -115,7 +133,7 @@ internal class CardScene(
     }
 
     private fun DrawScope.drawItem(item: CardItem) {
-        val placement = style.placements[item.element] ?: ElementPlacement()
+        val placement = placement(item)
         if (item.glass.isNotEmpty()) drawGlass(item, placement)
         withTransform({
             translate(placement.dx, placement.dy)
@@ -191,6 +209,12 @@ internal object PhotoCrop {
         val left = area.center.x - width / 2 + placed.x.coerceIn(-spareX, spareX)
         val top = area.center.y - height / 2 + placed.y.coerceIn(-spareY, spareY)
         return Rect(left, top, left + width, top + height)
+    }
+
+    /** Without the part of the shift that has no effect, so dragging back works at once. */
+    fun kept(picture: ImageBitmap, area: Rect, placed: SharePhoto?): SharePhoto? = placed?.let {
+        val crop = of(picture.width, picture.height, area, it)
+        it.copy(x = crop.center.x - area.center.x, y = crop.center.y - area.center.y)
     }
 }
 

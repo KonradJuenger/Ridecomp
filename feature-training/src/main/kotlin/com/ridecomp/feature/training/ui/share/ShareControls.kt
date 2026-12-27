@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -142,17 +143,31 @@ internal fun PillButton(
 
 /** "Sudut kartu 25%" with its slider; one drag is one undo step. */
 @Composable
-internal fun PercentSlider(label: String, percent: Int, onChange: (Int) -> Unit, onDone: () -> Unit) {
+internal fun PercentSlider(
+    label: String,
+    percent: Int,
+    onChange: (Int) -> Unit,
+    onDone: () -> Unit,
+    range: IntRange = 0..ShareStyle.PERCENT_MAX,
+    isEnabled: Boolean = true,
+) {
     Column {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(label, style = RideCompTheme.typography.bodyStrong, color = RideCompTheme.colors.textPrimary)
-            Text("$percent%", style = RideCompTheme.typography.bodyStrong, color = RideCompTheme.colors.textPrimary)
+            if (isEnabled) {
+                Text(
+                    "$percent%",
+                    style = RideCompTheme.typography.bodyStrong,
+                    color = RideCompTheme.colors.textPrimary,
+                )
+            }
         }
         CardSlider(
             label = label,
-            value = percent.toFloat() / ShareStyle.PERCENT_MAX,
-            onChange = { onChange((it * ShareStyle.PERCENT_MAX).roundToInt()) },
+            value = (percent - range.first).toFloat() / (range.last - range.first),
+            onChange = { onChange(range.first + (it * (range.last - range.first)).roundToInt()) },
             onDone = onDone,
+            isEnabled = isEnabled,
         )
     }
 }
@@ -166,13 +181,15 @@ internal fun CardSlider(
     onChange: (Float) -> Unit,
     onDone: () -> Unit,
     track: Brush? = null,
+    isEnabled: Boolean = true,
 ) {
     val colors = RideCompTheme.colors
     Slider(
         value = value,
         onValueChange = onChange,
         onValueChangeFinished = onDone,
-        modifier = Modifier.semantics { contentDescription = label },
+        enabled = isEnabled,
+        modifier = Modifier.alpha(if (isEnabled) 1f else DIMMED).semantics { contentDescription = label },
         thumb = { Box(Modifier.size(RideCompDimens.sliderThumb).background(Color.White, CircleShape)) },
         track = {
             Box(

@@ -73,8 +73,8 @@ internal class CardRenderer(context: Context) {
         layout(if (input.design.needsBlur) input.copy(blurred = blur(input)) else input)
 
     private fun CardScene.usedRows(): ClosedFloatingPointRange<Float> {
-        val top = items.minOfOrNull { it.placed(input.style).top } ?: 0f
-        val bottom = items.maxOfOrNull { it.placed(input.style).bottom } ?: height
+        val top = items.minOfOrNull { placed(it).top } ?: 0f
+        val bottom = items.maxOfOrNull { placed(it).bottom } ?: height
         return maxOf(0f, top - ROW_MARGIN)..minOf(height, bottom + ROW_MARGIN)
     }
 

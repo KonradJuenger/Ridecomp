@@ -61,10 +61,8 @@ internal fun CardStack(
     front: ShareDesign,
     onEvent: (ShareCardUiEvent) -> Unit,
     modifier: Modifier = Modifier,
-    /** False while a finger on the card means something else (moving the photo or a part). */
-    isThrowable: Boolean = true,
-    /** Over the front card, exactly as large. */
-    overlay: @Composable () -> Unit = {},
+    /** Over the front card, exactly as large. It takes the finger, so the card cannot be thrown meanwhile. */
+    overlay: (@Composable (CardScene) -> Unit)? = null,
 ) {
     BoxWithConstraints(modifier, contentAlignment = Alignment.TopCenter) {
         val pile = listOf(front) + source.state.following(front, CARDS_BEHIND)
@@ -76,7 +74,7 @@ internal fun CardStack(
         val cardSize = DpSize(width, width / ratio)
         val widthPx = with(LocalDensity.current) { width.toPx() }
         val offset = remember(front) { Animatable(Offset.Zero, Offset.VectorConverter) }
-        val canThrow = isThrowable && pile.size > 1 && !source.state.isBusy
+        val canThrow = overlay == null && pile.size > 1 && !source.state.isBusy
         for (index in pile.indices.reversed()) {
             val design = pile[index]
             key(design) {
@@ -107,8 +105,7 @@ internal fun CardStack(
                             },
                         ),
                 ) {
-                    LiveCard(source, design)
-                    if (index == 0) overlay()
+                    LiveCard(source, design, overlay = overlay?.takeIf { index == 0 })
                 }
             }
         }
@@ -167,7 +164,12 @@ private fun Modifier.frontCard(
 
 /** The card itself, drawn directly so it follows every change at once (D-302). */
 @Composable
-internal fun LiveCard(source: CardSource, design: ShareDesign, modifier: Modifier = Modifier) {
+internal fun LiveCard(
+    source: CardSource,
+    design: ShareDesign,
+    modifier: Modifier = Modifier,
+    overlay: (@Composable (CardScene) -> Unit)? = null,
+) {
     val input = source.input(design)
     val blurred = rememberBlur(source, input)
     val measurer = remember(source.renderer) { source.renderer.measurer(TEXT_CACHE) }
@@ -182,6 +184,7 @@ internal fun LiveCard(source: CardSource, design: ShareDesign, modifier: Modifie
         ) {
             scene.drawOn(this)
         }
+        overlay?.invoke(scene)
     }
 }
 

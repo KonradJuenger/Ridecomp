@@ -11,5 +11,5 @@ Format: `- [x]` done · `- [ ]` pending · `- [⏸]` blocked/ditunda.
 - [x] T34.5 Desain Transparan, Foto, dan Peta. [Report](T34.5-transparan-foto-peta/REPORT.md)
 - [x] T34.6 Desain Kaca. [Report](T34.6-kaca/REPORT.md)
 - [x] T34.7 Galeri, halaman atur, dan tumpukan kartu. [Report](T34.7-halaman-share/REPORT.md)
-- [ ] T34.8 Kustomisasi, Urungkan dan Ulangi.
+- [x] T34.8 Kustomisasi, Urungkan dan Ulangi. [Report](T34.8-kustomisasi/REPORT.md)
 - [ ] T34.9 Uji menyeluruh.

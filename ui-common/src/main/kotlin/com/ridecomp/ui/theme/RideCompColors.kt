@@ -354,6 +354,9 @@ object SharePageColors {
     /** Round buttons and hints on top of a coloured page or card. */
     val Overlay = Color(0x73000000)
 
+    /** Behind a hint on top of any photo. */
+    val Hint = Color(0xB3000000)
+
     /** Thin line that keeps cards of the same colour apart in the pile; never exported. */
     val CardEdge = Color(0x2EFFFFFF)
 

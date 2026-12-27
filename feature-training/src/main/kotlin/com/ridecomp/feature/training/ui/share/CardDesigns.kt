@@ -264,7 +264,7 @@ internal fun CardBuilder.record() {
     put(ShareElement.DATE, CARD_WIDTH - EDGE - day.width, top, day)
     val gain = text(record.gain, 18f, weight = 600, maxWidth = 200f)
     val since = text(facts.word(R.string.share_card_than_before), 16f, colors.soft)
-    val number = hero(by(72f, 58f), 205f, record.value, "")
+    val number = hero(by(72f, 58f), 194f, record.value, "")
     val block = column(listOf(text(record.title, by(20f, 17f), colors.soft, 500, CONTENT), number), gap = 12f)
     put(
         ShareElement.HERO,

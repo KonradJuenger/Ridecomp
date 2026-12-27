@@ -200,6 +200,9 @@ object RideCompDimens {
     /** The settings scroll inside this, so the card stays visible on small screens. */
     val shareTabMaxHeight = 240.dp
     val shareTabUnderline = 3.dp
+
+    /** Picture of a saved look. */
+    val shareSavedWidth = 72.dp
     val sliderThumb = 24.dp
     val sliderTrack = 5.dp
 

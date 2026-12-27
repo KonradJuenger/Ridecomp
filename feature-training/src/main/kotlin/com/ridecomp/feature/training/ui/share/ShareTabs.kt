@@ -47,11 +47,15 @@ internal fun TabContent(tab: EditTab, source: CardSource, design: ShareDesign, a
     val style = source.state.styleOf(design)
     val edit = Editing(actions.onEvent)
     when (tab) {
+        EditTab.PHOTO -> PhotoTab(design, style.photo, edit, actions.onPickPhoto)
+        EditTab.ELEMENTS -> ElementsTab(source, design, edit)
+        EditTab.TEXT -> TextTab(source, design, style, edit)
         EditTab.COLOR -> ColorTab(style.colors ?: design.ownColors(source.facts), edit)
         EditTab.GLASS -> GlassTab(style, edit)
         EditTab.CORNERS -> CornersTab(style, edit)
         EditTab.DATA -> DataTab(source, design, style, edit)
         EditTab.SIZE -> SizeTab(style.format, edit)
+        EditTab.SAVED -> SavedTab(source, design, style, actions.onEvent)
     }
 }
 

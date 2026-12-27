@@ -51,6 +51,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -64,6 +65,7 @@ class ShareCardViewModelTest {
     private val activities = FakeActivityRepository()
     private val files = FakeShareCardFiles()
     private val styles = FakeShareStyleRepository()
+    private var slowPhoto = CompletableDeferred(Unit)
 
     @BeforeTest
     fun setUp() {
@@ -115,7 +117,10 @@ class ShareCardViewModelTest {
             SaveShareStyleUseCase(styles),
             DeleteShareStyleUseCase(styles),
         ),
-        { uri, _ -> if (uri == BROKEN) null else FakeImage },
+        { uri, _ ->
+            if (uri == SLOW) slowPhoto.await()
+            if (uri == BROKEN) null else FakeImage
+        },
         dispatchers,
     )
 
@@ -304,6 +309,57 @@ class ShareCardViewModelTest {
         assertTrue(ShareStat.AVG_HEART_RATE in shown)
     }
 
+    @Test
+    fun `an export without an open design does not lock the page`() {
+        // The system closed the app behind the save screen: the answer comes to a fresh page.
+        val viewModel = viewModel()
+        viewModel.onEvent(ShareCardUiEvent.Export(ShareAction.Save("content://file")))
+        assertFalse(viewModel.state.isBusy)
+
+        viewModel.onEvent(ShareCardUiEvent.Open(ShareDesign.LABELS))
+        assertEquals(ShareDesign.LABELS, viewModel.state.design)
+    }
+
+    @Test
+    fun `the card waits for its photo and a late photo of another design is dropped`() {
+        val viewModel = viewModel().apply { onEvent(ShareCardUiEvent.Open(ShareDesign.LABELS)) }
+        viewModel.onEvent(ShareCardUiEvent.PhotoPicked(SLOW))
+        viewModel.onEvent(ShareCardUiEvent.PhotoPicked("second"))
+        slowPhoto = CompletableDeferred()
+        viewModel.onEvent(ShareCardUiEvent.Undo)
+        assertTrue(viewModel.state.isPhotoLoading)
+        viewModel.onEvent(ShareCardUiEvent.Export(ShareAction.Share))
+        assertFalse(viewModel.state.isBusy)
+
+        viewModel.onEvent(ShareCardUiEvent.Redo)
+        slowPhoto.complete(Unit)
+
+        assertEquals("second", viewModel.state.photoUri)
+        assertFalse(viewModel.state.isPhotoLoading)
+    }
+
+    @Test
+    fun `an unfinished gesture ends when the design is opened again`() {
+        val viewModel = viewModel().apply { onEvent(ShareCardUiEvent.Open(ShareDesign.TRACK_LINE)) }
+        fun type(title: String) = viewModel.onEvent(ShareCardUiEvent.Edit("title") { copy(title = title) })
+        type("A")
+        viewModel.onEvent(ShareCardUiEvent.BackToGallery)
+        viewModel.onEvent(ShareCardUiEvent.Open(ShareDesign.TRACK_LINE))
+        type("B")
+
+        viewModel.onEvent(ShareCardUiEvent.Undo)
+
+        assertEquals("A", viewModel.state.style.title)
+    }
+
+    @Test
+    fun `a ride without altitude shows no climbing`() {
+        ride(points = 401, hasPosition = false, hasAltitude = false)
+        assertFalse(ShareStat.ASCENT in viewModel().state.stats)
+        ride(points = 401)
+        assertTrue(ShareStat.ASCENT in viewModel().state.stats)
+    }
+
     /** Pixels are never read in these tests. */
     private object FakeImage : ImageBitmap {
         override val width = 1
@@ -327,5 +383,6 @@ class ShareCardViewModelTest {
 
     private companion object {
         const val BROKEN = "broken"
+        const val SLOW = "slow"
     }
 }

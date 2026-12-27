@@ -1,8 +1,10 @@
 package com.ridecomp.core.engine.share
 
+import kotlin.math.IEEErem
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.pow
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /** Fonts of a share card: Outfit is bundled (D-298), the others come with Android. */
@@ -111,8 +113,28 @@ public data class ElementPlacement(
             dx = kept(box.centerX + dx, (width * across + height * along) / 2, cardWidth) - box.centerX,
             dy = kept(box.centerY + dy, (width * along + height * across) / 2, cardHeight) - box.centerY,
             scale = size,
+            // Between half a turn left and right, however often the rider turned it.
+            rotationDeg = rotationDeg.IEEErem(FULL_TURN_DEG),
         )
     }
+
+    /** Jumps to the middle of the card, and to upright or a quarter turn, when it is almost there. */
+    public fun snapped(box: ElementBox, cardWidth: Float, cardHeight: Float): ElementPlacement {
+        val toMiddle = cardWidth / 2 - box.centerX
+        val toHalfway = cardHeight / 2 - box.centerY
+        val upright = (rotationDeg / QUARTER_DEG).roundToInt() * QUARTER_DEG
+        return copy(
+            dx = if (abs(dx - toMiddle) < SNAP_UNITS) toMiddle else dx,
+            dy = if (abs(dy - toHalfway) < SNAP_UNITS) toHalfway else dy,
+            rotationDeg = if (abs(rotationDeg - upright) < SNAP_DEG) upright else rotationDeg,
+        )
+    }
+
+    public fun isCenteredAcross(box: ElementBox, cardWidth: Float): Boolean =
+        abs(box.centerX + dx - cardWidth / 2) < ON_LINE
+
+    public fun isCenteredDown(box: ElementBox, cardHeight: Float): Boolean =
+        abs(box.centerY + dy - cardHeight / 2) < ON_LINE
 
     private fun kept(center: Float, half: Float, length: Float): Float =
         if (half * 2 <= length) center.coerceIn(half, length - half) else center.coerceIn(0f, length)
@@ -120,6 +142,11 @@ public data class ElementPlacement(
     public companion object {
         public const val MIN_SCALE: Float = 0.4f
         public const val MAX_SCALE: Float = 2.5f
+        private const val SNAP_UNITS = 6f
+        private const val SNAP_DEG = 4f
+        private const val QUARTER_DEG = 90f
+        private const val FULL_TURN_DEG = 360f
+        private const val ON_LINE = 0.5f
     }
 }
 
@@ -196,7 +223,7 @@ public data class ShareStyle(
     }
 }
 
-/** A look the rider keeps ("Gayaku"): never the photo or title, those belong to one ride. */
+/** A look the rider keeps ("Gayaku"): never the photo, title or privacy, those belong to one ride. */
 public class SavedShareStyle private constructor(
     public val name: String,
     public val design: ShareDesign,
@@ -206,6 +233,7 @@ public class SavedShareStyle private constructor(
     public fun applyTo(current: ShareStyle, target: ShareDesign): ShareStyle = style.copy(
         title = current.title,
         photo = current.photo,
+        isEndsHidden = current.isEndsHidden,
         placements = if (target == design) style.placements else emptyMap(),
     )
 
@@ -221,7 +249,11 @@ public class SavedShareStyle private constructor(
         public const val MAX_SAVED: Int = 20
 
         public operator fun invoke(name: String, design: ShareDesign, style: ShareStyle): SavedShareStyle =
-            SavedShareStyle(name.trim().take(MAX_NAME_LENGTH), design, style.copy(title = null, photo = null))
+            SavedShareStyle(
+                name.trim().take(MAX_NAME_LENGTH),
+                design,
+                style.copy(title = null, photo = null, isEndsHidden = true),
+            )
     }
 }
 
