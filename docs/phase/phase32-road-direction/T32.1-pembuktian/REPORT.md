@@ -1,18 +1,18 @@
 ---
 Phase: phase32-road-direction
-Status: in-progress
+Status: done
 Depends on: T27.0, T31.1
-Related: D-261, D-266
+Related: D-261, D-266, D-288
 ---
 
 # Laporan — T32.1: Pembuktian aturan arah jalan
 
 **Tanggal:** 2026-12-27
 **Branch:** `feature/T32.1-pembuktian-arah-jalan`
-**Status:** Sasaran tidak tercapai, menunggu keputusan pemilik. Tidak ada kode aplikasi yang berubah.
+**Status:** Selesai. Sasaran tidak tercapai, pemilik memilih daftar koreksi dari OSM (D-288). Tidak ada kode aplikasi yang berubah.
 
 ## Ringkasan
-Menebak arah dari bentuk jalan membetulkan Unpad, tetapi hanya 12% dari semua jalan terbalik di empat kota. T32.2 tidak dimulai.
+Menebak arah dari bentuk jalan membetulkan Unpad, tetapi hanya 12% dari semua jalan terbalik di empat kota. Aturan ini tidak dipakai.
 
 ## Sumber kesalahan
 Petak Jatinangor dibaca langsung dari build Protomaps `20261224` dan dibandingkan dengan paket Jawa Barat: isinya identik. Kesalahan sudah ada di build itu, bukan dari cara kita memotong peta.
