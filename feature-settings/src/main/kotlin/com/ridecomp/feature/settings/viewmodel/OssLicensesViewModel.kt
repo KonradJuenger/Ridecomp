@@ -37,6 +37,7 @@ enum class OssComponent(
     OVERTURE(R.string.licenses_overture, R.string.licenses_overture_all, R.raw.license_overture),
     COPERNICUS(R.string.licenses_copernicus, R.string.licenses_copernicus_dem, R.raw.license_copernicus_dem),
     OPEN_METEO(R.string.licenses_open_meteo, R.string.licenses_cc_by_4, R.raw.license_open_meteo),
+    PLAY_SERVICES(R.string.licenses_play_services, R.string.licenses_android_sdk, R.raw.license_play_services),
     NOTO_SANS(R.string.licenses_noto_sans, R.string.licenses_ofl, R.raw.license_noto_sans),
 }
 

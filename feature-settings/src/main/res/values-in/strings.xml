@@ -236,6 +236,7 @@
     <string name="licenses_apache_libraries">AndroidX, Jetpack Compose, Room, Kotlin, kotlinx, Koin, MapLibre Java, OkHttp, Okio, Gson, Timber, Stately, JSpecify</string>
     <string name="licenses_openstreetmap">Data peta OpenStreetMap</string>
     <string name="licenses_overture">Nama tempat Overture Maps</string>
+    <string name="licenses_play_services">Layanan Google Play (login Google Drive)</string>
     <string name="licenses_noto_sans">Noto Sans, huruf di peta</string>
     <string name="licenses_copernicus">Data tanjakan Copernicus</string>
     <string name="licenses_open_meteo">Data cuaca Open-Meteo</string>
