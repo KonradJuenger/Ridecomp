@@ -9,7 +9,7 @@ Related: D-96, D-290, T33.6
 
 **Tanggal:** 2026-12-27
 **Branch:** `feature/T33.4-data-widget`
-**Status:** Menunggu review pemilik
+**Status:** Diterima pemilik 2026-12-27
 
 ## Ringkasan
 Satu fungsi di `:core` (`widgetState`) menentukan salah satu dari 12 keadaan widget beserta datanya. Tampilan widget belum berubah; itu T33.6. Yang sudah terasa: widget langsung diperbarui saat ride dijeda, dilanjutkan, atau mulai mengikuti rute, tidak lagi menunggu sampai satu menit.
