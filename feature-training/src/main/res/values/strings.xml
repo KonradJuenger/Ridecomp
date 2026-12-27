@@ -32,7 +32,12 @@
     <string name="segment_title">Segment</string>
     <string name="segment_back">Back</string>
     <string name="segment_missing">This segment was deleted.</string>
-    <string name="segment_facts">%1$s · %2$s%% · %3$d×</string>
+    <string name="segment_facts">%1$s · %2$s%%</string>
+    <string name="segment_ridden_times">Ridden %1$d×</string>
+    <string name="segment_never_ridden">Not ridden yet</string>
+    <string name="segment_record_short">Record</string>
+    <string name="segment_last">Last · %1$s</string>
+    <string name="segment_new_record">New record</string>
     <string name="segment_length">Length</string>
     <string name="segment_gain">Climb</string>
     <string name="segment_grade">Avg grade</string>

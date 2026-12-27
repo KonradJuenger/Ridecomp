@@ -95,6 +95,32 @@ class RankedEffortsTest {
         assertEquals(SEGMENT_M, passes.first().lengthM)
     }
 
+    @Test
+    fun the_segment_list_has_the_last_pass_and_puts_the_last_ridden_first() = runTest {
+        val first = ride(startedAt = 1_000)
+        val second = ride(startedAt = 2_000)
+        val climb = segments.create(segment("Climb"))
+        val sprint = segments.create(segment("Sprint"))
+        segments.create(segment("Never ridden"))
+        segments.replaceForActivity(first, listOf(pass(sprint, first, startMs = 0, seconds = 30.0)))
+        // Two laps in one ride: the second one is the last.
+        segments.replaceForActivity(
+            second,
+            listOf(
+                pass(climb, second, startMs = 10, seconds = 100.0),
+                pass(climb, second, startMs = 500, seconds = 120.0),
+            ),
+        )
+
+        val list = segments.observeSummaries().first()
+
+        assertEquals(listOf("Climb", "Sprint", "Never ridden"), list.map { it.segment.name })
+        assertEquals(listOf(120.0, 30.0, null), list.map { it.lastElapsedS })
+        assertEquals(listOf(100.0, 30.0, null), list.map { it.bestElapsedS })
+        assertEquals(listOf(2_000L, 1_000L, null), list.map { it.lastRiddenAtMs })
+        assertEquals(listOf(2, 1, 0), list.map { it.effortCount })
+    }
+
     private fun segment(name: String) = Segment(
         id = 0,
         name = name,

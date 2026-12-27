@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -20,7 +21,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ridecomp.core.config.Units
 import com.ridecomp.core.engine.segments.SegmentError
 import com.ridecomp.core.repository.SegmentEffortView
-import com.ridecomp.core.repository.SegmentSummary
 import com.ridecomp.core.util.UnitFormatter
 import com.ridecomp.feature.training.R
 import com.ridecomp.feature.training.viewmodel.SegmentDetailEffect
@@ -32,8 +32,6 @@ import com.ridecomp.feature.training.viewmodel.SegmentEditorEffect
 import com.ridecomp.feature.training.viewmodel.SegmentEditorViewModel
 import com.ridecomp.feature.training.viewmodel.SegmentsUiState
 import com.ridecomp.feature.training.viewmodel.SegmentsViewModel
-import com.ridecomp.ui.component.Badge
-import com.ridecomp.ui.component.BadgeTone
 import com.ridecomp.ui.component.BigButton
 import com.ridecomp.ui.component.BigButtonStyle
 import com.ridecomp.ui.component.CardTone
@@ -48,8 +46,6 @@ import com.ridecomp.ui.component.ScreenScaffold
 import com.ridecomp.ui.component.SectionHeader
 import com.ridecomp.ui.component.StatGrid
 import com.ridecomp.ui.component.StatItem
-import com.ridecomp.ui.preview.RideCompPreview
-import com.ridecomp.ui.preview.ThemePreviews
 import com.ridecomp.ui.theme.RideCompDimens
 import com.ridecomp.ui.theme.RideCompTheme
 import com.ridecomp.ui.udf.ObserveEffects
@@ -90,36 +86,18 @@ fun SegmentsContent(state: SegmentsUiState, onOpenSegment: (Long) -> Unit, modif
             end = RideCompDimens.screenPaddingHorizontal,
             bottom = RideCompDimens.screenPaddingBottom,
         ),
+        verticalArrangement = Arrangement.spacedBy(RideCompDimens.cardGap),
     ) {
-        item {
-            ListCard {
-                state.segments.forEachIndexed { index, summary ->
-                    SegmentRow(summary, formatter, hasDivider = index < state.segments.lastIndex) {
-                        onOpenSegment(summary.segment.id)
-                    }
-                }
-            }
+        items(state.segments, key = { it.segment.id }) { summary ->
+            SegmentCard(
+                summary = summary,
+                formatter = formatter,
+                nowMs = state.nowMs,
+                shape = { SegmentShape(summary.segment.id) },
+                onClick = { onOpenSegment(summary.segment.id) },
+            )
         }
     }
-}
-
-@Composable
-private fun SegmentRow(summary: SegmentSummary, formatter: UnitFormatter, hasDivider: Boolean, onClick: () -> Unit) {
-    val segment = summary.segment
-    ListCardRow(
-        title = segment.name,
-        subtitle = stringResource(
-            R.string.segment_facts,
-            "${formatter.distance(segment.lengthM)} ${formatter.distanceUnit}",
-            formatter.grade(segment.avgGradePercent),
-            summary.effortCount,
-        ),
-        hasDivider = hasDivider,
-        onClick = onClick,
-        trailing = {
-            summary.bestElapsedS?.let { Badge(text = formatter.duration(it.toMs()), tone = BadgeTone.ACCENT) }
-        },
-    )
 }
 
 /** Segment detail (T4.2): numbers, record, fastest efforts, trend over time, delete. */
@@ -329,12 +307,6 @@ internal fun SegmentError.messageRes(): Int = when (this) {
 
 private fun SegmentEffortView.date(): String = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(startedAtMs))
 
-private fun Double.toMs(): Long = (this * Units.MS_PER_SECOND).roundToLong()
+internal fun Double.toMs(): Long = (this * Units.MS_PER_SECOND).roundToLong()
 
 private const val TOP_EFFORTS = 5
-
-@ThemePreviews
-@Composable
-private fun SegmentsPreview() {
-    RideCompPreview { SegmentsContent(SegmentsUiState(isLoaded = true), onOpenSegment = {}) }
-}

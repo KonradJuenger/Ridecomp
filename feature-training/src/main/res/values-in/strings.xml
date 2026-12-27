@@ -31,7 +31,12 @@
     <string name="segment_title">Segmen</string>
     <string name="segment_back">Kembali</string>
     <string name="segment_missing">Segmen ini sudah dihapus.</string>
-    <string name="segment_facts">%1$s · %2$s%% · %3$d×</string>
+    <string name="segment_facts">%1$s · %2$s%%</string>
+    <string name="segment_ridden_times">%1$d× dilewati</string>
+    <string name="segment_never_ridden">Belum pernah dilewati</string>
+    <string name="segment_record_short">Rekor</string>
+    <string name="segment_last">Terakhir · %1$s</string>
+    <string name="segment_new_record">Rekor baru</string>
     <string name="segment_length">Panjang</string>
     <string name="segment_gain">Tanjakan</string>
     <string name="segment_grade">Grade rata-rata</string>

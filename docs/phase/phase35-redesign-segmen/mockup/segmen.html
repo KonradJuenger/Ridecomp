@@ -1,0 +1,57 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><title>Mockup segmen</title><style>
+*{box-sizing:border-box;margin:0}
+body{background:#34363b;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;padding:32px;width:1240px;color:#fff}
+.set{display:none;gap:40px;align-items:flex-start}
+.col>h2{font-size:20px;margin-bottom:14px}
+.ph{width:360px;border-radius:28px;overflow:hidden;background:var(--bg);color:var(--t);font-size:15px;line-height:22px;min-height:760px;display:flex;flex-direction:column}
+.d{--bg:#000;--s:#121212;--alt:#0a0a0a;--r:#1e1e1e;--dv:#2a2a2a;--t:#fff;--t2:#a0a0a0;--t3:#c8c8c8;--a:#fc6a1e;--oa:#000;--ok:#3ddc84;--at:#1f1208;--land:#0e0e10;--wat:#0b1a2a;--park:#14201a;--rm:#3c3c45;--rM:#6a6a76;--dg:#ff4d4d}
+.l{--bg:#fff;--s:#f2f2f2;--alt:#eaeaea;--r:#ddd;--dv:#bdbdbd;--t:#000;--t2:#4a4a4a;--t3:#2e2e2e;--a:#b3390a;--oa:#fff;--ok:#17683a;--at:#fde8dc;--land:#ececec;--wat:#b9d3ea;--park:#d4e8d0;--rm:#fff;--rM:#ffd98a;--dg:#b3261e}
+h1{font-size:26px;font-weight:800;padding:24px 20px 16px;line-height:32px}
+.bar{display:flex;gap:12px;align-items:center;padding:24px 20px 16px;font-size:22px;font-weight:800}
+.bar b{flex:1}.sq{width:48px;height:48px;border-radius:12px;background:var(--s);display:grid;place-items:center}
+.tabs{display:flex;gap:4px;margin:0 20px 10px;background:var(--s);border-radius:12px;padding:4px}
+.tabs div{flex:1;text-align:center;font-weight:700;border-radius:12px;padding:9px 0;color:var(--t3)}.tabs .on{background:var(--t);color:var(--bg)}
+.body{padding:0 20px 24px;display:flex;flex-direction:column;gap:16px;flex:1}
+.card{background:var(--s);border-radius:16px;overflow:hidden}.pad{padding:14px 16px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:56px}.row+.row{border-top:1px solid var(--dv)}
+.g{flex:1;min-width:0}.st{font-weight:600}.ct{font-weight:700;font-size:16px}
+.c{font-size:12px;line-height:16px;color:var(--t2)}.lb{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.5px;color:var(--t2)}
+.v{font-size:22px;line-height:28px;font-weight:800}.v small{font-size:12px;font-weight:400;color:var(--t2)}
+.bdg{background:var(--a);color:var(--oa);font-size:12px;line-height:16px;border-radius:8px;padding:4px 12px}
+.ac{color:var(--a)}.okc{color:var(--ok)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--dv);border-radius:16px;overflow:hidden}
+.grid>div{background:var(--s);padding:10px 12px}.grid .lb{font-size:11px;letter-spacing:0}
+.big{font-size:44px;line-height:50px;font-weight:900}
+.sh{width:64px;height:64px;border-radius:12px;background:var(--r);flex:none}
+.sp{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.hr{height:1px;background:var(--dv);margin:12px 0}
+.nav{display:flex;background:var(--alt);border-top:1px solid var(--dv);align-items:center;font-size:11px;font-weight:600;color:var(--t2);text-align:center}
+.nav div{flex:1;padding:8px 0;line-height:14px}.nav svg{display:block;margin:0 auto 4px}.nav i{display:grid;place-items:center;width:56px;height:56px;margin:auto;border-radius:18px;background:var(--a)}
+.rk{width:28px;height:28px;border-radius:50%;background:var(--r);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}.rk.one{background:var(--a);color:var(--oa)}
+</style><body><script>
+const P={dago:"M12 54 C16 44 26 48 27 38 S20 28 30 24 S46 28 45 18 S50 12 54 10",sprint:"M8 44 L24 38 L40 24 L56 18",kali:"M30 56 C28 46 38 44 35 34 S26 24 32 8",taman:"M14 40 C10 20 30 10 44 16 S58 40 44 50 S24 54 20 46"};
+const ends={dago:[12,54,54,10],sprint:[8,44,56,18],kali:[30,56,32,8],taman:[14,40,20,46]};
+const line=(k,w=3)=>`<path d="${P[k]}" fill="none" stroke="var(--a)" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const dots=(k,r)=>{const e=ends[k];return `<circle cx="${e[0]}" cy="${e[1]}" r="${r}" fill="var(--ok)" stroke="var(--s)" stroke-width="${r/2.5}"/><circle cx="${e[2]}" cy="${e[3]}" r="${r}" fill="var(--t)" stroke="var(--s)" stroke-width="${r/2.5}"/>`};
+const shape=k=>`<svg class="sh" viewBox="0 0 64 64">${line(k)}${dots(k,3.5)}</svg>`;
+const chev=`<svg width="24" height="24" fill="none" stroke="var(--t2)" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>`;
+const ic=p=>`<svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">${p}</svg>`;
+const nav=`<div class="nav"><div class="ac">${ic('<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>')}Riwayat</div><div>${ic('<path d="M5 19V11M12 19V5M19 19v-6"/>')}Latihan</div><div><i><svg width="24" height="24" fill="var(--bg)"><path d="M8 5l11 7-11 7z"/></svg></i></div><div>${ic('<path d="M5 19c8 0 0-14 14-14"/>')}Rute</div><div>${ic('<path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2"/><circle cx="15" cy="16" r="2"/>')}Setelan</div></div>`;
+const head=`<h1>Riwayat</h1><div class="tabs"><div>Aktivitas</div><div>Rekor</div><div class="on">Segmen</div></div>`;
+const S=[["dago","Tanjakan Dago","2,10 km","6%",12,"8:42","8:55","+0:13","4 hari lalu"],["sprint","Sprint Pasteur","1,20 km","0%",7,"1:58","1:58","Rekor baru","minggu lalu"],["kali","Tanjakan Punclut","3,40 km","8%",3,"17:25","18:07","+0:42","2 minggu lalu"],["taman","Putaran Taman","0,80 km","0%",0]];
+const listOld=head+`<div class="body"><div class="card">${S.map(s=>`<div class="row"><div class="g"><div class="st">${s[1]}</div><div class="c">${s[2]} · ${s[3]} · ${s[4]}×</div></div>${s[5]?`<span class="bdg">${s[5]}</span>`:''}${chev}</div>`).join('')}</div></div>`+nav;
+const listNew=head+`<div class="body" style="gap:10px">${S.map(s=>`<div class="card pad"><div style="display:flex;gap:12px;align-items:center">${shape(s[0])}<div class="g"><div class="ct">${s[1]}</div><div class="c">${s[2]} · ${s[3]}${s[4]?` · ${s[4]}× dilewati`:''}</div>${s[4]?'':'<div class="c" style="margin-top:4px">Belum pernah dilewati</div>'}</div>${s[4]?`<div style="text-align:right"><div class="lb ac">REKOR</div><div class="v">${s[5]}</div></div>`:''}</div>${s[4]?`<div class="hr" style="margin:12px 0 10px"></div><div class="sp c"><span>Terakhir ${s[8]}</span><span><b style="color:var(--t)">${s[6]}</b> &nbsp;<b class="${s[7][0]=='+'?'':'okc'}">${s[7]}</b></span></div>`:''}</div>`).join('')}</div>`+nav;
+const grid=`<div class="grid"><div><div class="lb">PANJANG</div><div class="v">2,10 <small>km</small></div></div><div><div class="lb">TANJAKAN</div><div class="v">130 <small>m</small></div></div><div><div class="lb">GRADE RATA-RATA</div><div class="v">6 <small>%</small></div></div></div>`;
+const T=[582,571,575,560,566,549,543,551,538,529,522,535];
+const pts=(h,pad)=>T.map((t,i)=>[pad+i*(320-2*pad)/11,pad+(582-t)/60*(h-2*pad)]);
+const E=[["8:42","Gowes Pagi","12 Des 2026","14,5",""],["8:49","Dago Pakar","5 Des 2026","14,3","+0:07"],["8:55","Gowes Sore","24 Des 2026","14,1","+0:13"],["8:58","Muter Bandung","28 Nov 2026","14,1","+0:16"],["9:03","Gowes Pagi","14 Nov 2026","13,9","+0:21"]];
+const bar=m=>`<div class="bar"><span class="sq">${ic('<path d="M15 5l-7 7 7 7"/>')}</span><b>Tanjakan Dago</b>${m?`<span class="sq"><svg width="24" height="24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span>`:''}</div>`;
+const lbl=t=>`<div class="lb" style="margin-bottom:-6px">${t}</div>`;
+const detOld=bar(0)+`<div class="body">${grid}<div class="card" style="border:2px solid var(--a)"><div class="pad"><div class="lb ac">REKORMU</div><div class="v" style="margin:8px 0">8:42</div><div class="c">Gowes Pagi · 12 Des 2026</div></div></div>${lbl('EFFORT TERCEPAT')}<div class="card">${E.map(e=>`<div class="row"><div class="g"><div class="st">${e[0]}</div><div class="c">${e[1]} · ${e[2]}</div></div><span class="c">${e[3]} km/j</span>${chev}</div>`).join('')}</div><div><div class="lb">Waktu per ride (menit)</div><svg width="320" height="140"><polyline points="${T.map((t,i)=>[i*320/11,140-(t-522)/60*140]).join(' ')}" fill="none" stroke="var(--a)" stroke-width="2"/></svg></div><div style="text-align:center;color:var(--dg);font-weight:700;padding:16px">Hapus segmen</div></div>`;
+const map=`<svg width="320" height="220" viewBox="0 0 320 220" style="border-radius:16px;display:block;background:var(--land)"><path d="M0 0H80L60 60 0 80z M230 130l90-20v110H210z" fill="var(--park)"/><path d="M0 170C60 150 90 200 150 190S230 215 240 220H0z" fill="var(--wat)"/><g fill="none" stroke="var(--rm)" stroke-width="4"><path d="M0 120L320 70M60 0L110 220M190 0L170 100 260 220M0 40L320 20M230 0L320 160M100 150L320 190"/></g><path d="M0 95C90 100 120 60 200 70S290 40 320 45" fill="none" stroke="var(--rM)" stroke-width="7"/><g transform="translate(52,2) scale(3.4)">${line('dago',1.7)}${dots('dago',2.2)}</g></svg>`;
+const p2=T.map((t,i)=>[8+i*272/11,112-(t-522)/60*96]);
+const chart=`<div class="card pad"><div class="sp"><span class="ct">Waktu per ride</span><span class="c">makin rendah makin cepat</span></div><svg width="288" height="124" style="display:block;margin-top:10px"><path d="M0 112H288" stroke="var(--t2)" stroke-dasharray="4 4"/><polyline points="${p2.join(' ')}" fill="none" stroke="var(--a)" stroke-width="2"/>${p2.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${i==10?6:3}" fill="var(--a)" ${i==10?'stroke="var(--s)" stroke-width="2"':''}/>`).join('')}<text x="0" y="104" font-size="12" fill="var(--t2)">Rekor 8:42</text></svg><div class="sp c"><span>2 Agu</span><span>24 Des</span></div></div>`;
+const detNew=bar(1)+`<div class="body">${map}<div class="card pad"><div class="sp"><div><div class="lb ac">REKORMU</div><div class="big">8:42</div></div><div class="c" style="text-align:right;padding-bottom:6px">12 Des 2026<br>14,5 km/j</div></div><div class="hr"></div><div class="sp" style="align-items:center"><span class="c">Terakhir · 24 Des 2026</span><span class="st">8:55 &nbsp;<span style="color:var(--t2)">+0:13</span></span></div></div>${grid.replace("GRADE RATA-RATA","KEMIRINGAN")}${chart}${lbl('WAKTU TERCEPAT')}<div class="card">${E.map((e,i)=>`<div class="row"><span class="rk ${i?'':'one'}">${i+1}</span><div class="g"><div class="st">${e[0]}</div><div class="c">${e[1]} · ${e[2].replace(" 2026","")}</div></div><div style="text-align:right"><div class="${i?'st':'st ac'}" style="font-size:13px;line-height:18px">${e[4]||'Rekor'}</div><div class="c">${e[3]} km/j</div></div>${chev}</div>`).join('')}</div></div>`;
+const col=(t,c,h)=>`<div class="col"><h2>${t}</h2><div class="ph ${c}">${h}</div></div>`;
+const which=location.hash.slice(1);
+for(const [id,o,n] of [["daftar",listOld,listNew],["detail",detOld,detNew]])if(!which||which==id)document.body.insertAdjacentHTML('beforeend',`<div class="set" style="display:flex;margin-bottom:40px">${col('Sebelum','d',o)}${col('Sesudah, tema gelap','d',n)}${col('Sesudah, tema terang','l',n)}</div>`);
+</script></body></html>

@@ -40,7 +40,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -75,6 +74,7 @@ import com.ridecomp.ui.component.SegmentedTabs
 import com.ridecomp.ui.component.StatGrid
 import com.ridecomp.ui.component.StatItem
 import com.ridecomp.ui.component.TrackSketch
+import com.ridecomp.ui.component.relativeDay
 import com.ridecomp.ui.map.MapSource
 import com.ridecomp.ui.map.rememberRouteSnapshot
 import com.ridecomp.ui.preview.RideCompPreview
@@ -84,9 +84,6 @@ import com.ridecomp.ui.theme.RideCompTheme
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
-import java.time.format.TextStyle
-import java.time.temporal.ChronoUnit
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import org.koin.androidx.compose.koinViewModel
@@ -537,21 +534,10 @@ private fun CardStat(value: String, unit: String) {
 /** "Hari ini · 05:31", "Kemarin · 16:40", "Selasa · 16:40" within a week, then the date. */
 @Composable
 private fun relativeTime(startedAtMs: Long, nowMs: Long): String {
-    val zone = ZoneId.systemDefault()
-    val locale = LocalConfiguration.current.locales[0]
-    val start = Instant.ofEpochMilli(startedAtMs).atZone(zone)
-    val days = ChronoUnit.DAYS.between(start.toLocalDate(), Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate())
-    val day = when {
-        days == 0L -> stringResource(R.string.history_today)
-        days == 1L -> stringResource(R.string.history_yesterday)
-        days in 2 until DAYS_PER_WEEK -> start.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
-        else -> DATE_FORMAT.withLocale(locale).format(start)
-    }
-    return stringResource(R.string.history_when, day, TIME_FORMAT.format(start))
+    val time = TIME_FORMAT.format(Instant.ofEpochMilli(startedAtMs).atZone(ZoneId.systemDefault()))
+    return stringResource(R.string.history_when, relativeDay(startedAtMs, nowMs), time)
 }
 
-private const val DAYS_PER_WEEK = 7L
-private val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
 private val TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
 /** Empty history (13-UI-SCREENS #28): bike drawing, first-ride button, restore link. */

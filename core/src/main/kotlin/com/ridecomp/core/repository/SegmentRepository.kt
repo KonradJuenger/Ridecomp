@@ -1,5 +1,6 @@
 package com.ridecomp.core.repository
 
+import com.ridecomp.core.config.Units
 import com.ridecomp.core.engine.segments.Segment
 import com.ridecomp.core.engine.segments.SegmentMatch
 import kotlinx.coroutines.flow.Flow
@@ -22,8 +23,31 @@ public data class RankedSegmentEffort(
     val rank: Int,
 )
 
-/** A segment in the list: its best time and how many efforts it has. */
-public data class SegmentSummary(val segment: Segment, val bestElapsedS: Double?, val effortCount: Int)
+/** A segment in the list: its best time, how many efforts it has and the last one (T35.1). */
+public data class SegmentSummary(
+    val segment: Segment,
+    val bestElapsedS: Double?,
+    val effortCount: Int,
+    val lastElapsedS: Double? = null,
+    /** Start of the ride with the last effort. */
+    val lastRiddenAtMs: Long? = null,
+    /** The last effort was the record when its ride was analyzed. */
+    val isLastPr: Boolean = false,
+) {
+    /** How much slower the last effort was than the record; null with fewer than two efforts. */
+    val lastGapMs: Long?
+        get() {
+            if (effortCount < 2 || lastElapsedS == null || bestElapsedS == null) return null
+            return segmentGapMs(lastElapsedS, bestElapsedS)
+        }
+
+    /** The last effort beat every earlier one and still stands (an older ride added later may be faster). */
+    val isNewRecord: Boolean get() = isLastPr && lastGapMs == 0L
+}
+
+/** Difference between two times as shown, in whole seconds, so it always fits the numbers next to it (T35.1). */
+public fun segmentGapMs(elapsedS: Double, recordS: Double): Long =
+    (elapsedS.toLong() - recordS.toLong()) * Units.MS_PER_SECOND
 
 /** Personal segments and their efforts (05-DATA-MODEL, 12-FEATURE-SPECS §9). Implemented in :data. */
 public interface SegmentRepository {

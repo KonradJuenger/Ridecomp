@@ -74,8 +74,6 @@
     </plurals>
     <string name="history_ascent_unit">%1$s ↑</string>
     <string name="history_track_description">Ride track</string>
-    <string name="history_today">Today</string>
-    <string name="history_yesterday">Yesterday</string>
     <string name="history_when">%1$s · %2$s</string>
     <string name="history_empty_title">No rides yet</string>
     <string name="history_empty_restore">Have a backup? Restore from file</string>

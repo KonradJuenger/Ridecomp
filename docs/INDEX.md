@@ -55,6 +55,7 @@ Mulai dari [MEMORY.md](MEMORY.md) (status & cara baca). Nomor file (`08-CODING-R
 | phase/phase32-road-direction | [PHASE-PLAN](phase/phase32-road-direction/PHASE-PLAN.md) | [STATUS](phase/phase32-road-direction/STATUS.md) |
 | phase/phase33-tampilan-pembaruan-widget-notifikasi | [PHASE-PLAN](phase/phase33-tampilan-pembaruan-widget-notifikasi/PHASE-PLAN.md) | [STATUS](phase/phase33-tampilan-pembaruan-widget-notifikasi/STATUS.md) |
 | phase/phase34-redesign-kartu-share | [PHASE-PLAN](phase/phase34-redesign-kartu-share/PHASE-PLAN.md) | [STATUS](phase/phase34-redesign-kartu-share/STATUS.md) |
+| phase/phase35-redesign-segmen | [PHASE-PLAN](phase/phase35-redesign-segmen/PHASE-PLAN.md) | [STATUS](phase/phase35-redesign-segmen/STATUS.md) |
 
 ## Lainnya
 - [releases/](releases) — catatan rilis & [PRIVACY](releases/PRIVACY.md)
