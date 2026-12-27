@@ -9,7 +9,7 @@ Related: D-291, D-292, D-293, D-294, T17.2, T33.7
 
 **Tanggal:** 2026-12-27
 **Branch:** `feature/T33.5-notifikasi`
-**Status:** Menunggu review pemilik
+**Status:** Diterima pemilik 2026-12-27
 
 ## Ringkasan
 - Android 8 sampai 15: tiga angka besar, kuning saat dijeda, merah saat insiden.
