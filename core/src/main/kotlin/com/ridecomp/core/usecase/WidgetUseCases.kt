@@ -109,11 +109,19 @@ public class WidgetLineSource(
     private val routes: RouteRepository,
     private val previews: ActivityRoutePreviewRepository,
 ) {
-    public suspend fun ofRoute(routeId: Long): List<SharePoint> {
+    private data class RouteLine(val routeId: Long, val rideStartedAtMs: Long?, val line: List<SharePoint>)
+
+    @Volatile private var lastRoute: RouteLine? = null
+
+    /** Read once per ride: a long route has tens of thousands of points, and the widget asks every minute. */
+    public suspend fun ofRoute(routeId: Long, rideStartedAtMs: Long?): List<SharePoint> {
+        lastRoute?.takeIf { it.routeId == routeId && it.rideStartedAtMs == rideStartedAtMs }?.let { return it.line }
         val points = routes.getPoints(routeId)
         // The last point is kept: without it the shape stops short of the finish.
         val kept = (points.downsample(MAX_POINTS) + points.takeLast(1)).distinct()
-        return shape(kept.map { LinePoint(it.latDeg, it.lonDeg, it.cumDistanceM) })
+        val line = shape(kept.map { LinePoint(it.latDeg, it.lonDeg, it.cumDistanceM) })
+        lastRoute = RouteLine(routeId, rideStartedAtMs, line)
+        return line
     }
 
     public suspend fun ofRide(activityId: Long): List<SharePoint> =
@@ -163,7 +171,7 @@ public class LoadWidgetSummaryUseCase(
             week = WidgetWeek(today.dayOfWeek, week.map { calendar.dateOf(it.startedAtMs).dayOfWeek }.toSet()),
             lastRideM = lastRide?.totals?.distanceM,
             line = when {
-                routeId != null -> lines.ofRoute(routeId)
+                routeId != null -> lines.ofRoute(routeId, live.startedAtMs)
                 lineRideId != null -> lines.ofRide(lineRideId)
                 else -> emptyList()
             },

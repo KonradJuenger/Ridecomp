@@ -120,6 +120,7 @@ GRADLE_USER_HOME=<folder sementara kosong> ./gradlew --no-configuration-cache --
 | SEC-SMS-05 | Kontak dipilih via `ACTION_PICK` (tanpa izin `READ_CONTACTS`). Nomor kontak = data pribadi pihak ketiga: disimpan lokal, tidak di-log, tidak masuk crash log, export, backup data share, maupun kartu share. |
 | SEC-SMS-06 | Intent/komponen tidak ter-export yang bisa memicu pengiriman SMS dari luar app (SEC-PLT-01). |
 | SEC-SMS-07 | Bila kelak didistribusikan lewat Google Play, kebijakan izin SMS ditinjau ulang sebelum rilis (ajukan pilihan ke pemilik). |
+| SEC-SMS-08 | `READ_PHONE_STATE` hanya untuk Android 8.0 (`maxSdkVersion 26`), karena sistemnya menolak mengirim SMS tanpa izin itu. Diminta bersama `SEND_SMS` (SEC-SMS-01). Kode app tidak membaca data telepon. |
 
 ### B.5c Backup & restore
 

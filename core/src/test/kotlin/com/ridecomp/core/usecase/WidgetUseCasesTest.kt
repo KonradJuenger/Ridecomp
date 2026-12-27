@@ -130,6 +130,20 @@ class WidgetUseCasesTest {
     }
 
     @Test
+    fun `the followed route is read once per ride`() = runTest {
+        fun line(from: Double, to: Double) =
+            listOf(RoutePoint(from, 110.0, null, 0.0), RoutePoint(to, 110.0, null, 11_000.0))
+        val routeId = routes.save(NewRoute("R", null, line(-7.0, -7.1), 11_000.0, 0.0, 0))
+        val onRoute = RIDING.copy(routeId = routeId, route = progress(0.0, 1.0), startedAtMs = 1)
+        val first = assertIs<WidgetState.RouteRide>(state(onRoute)).line
+
+        routes.replace(routeId, NewRoute("R", null, line(-7.1, -7.0), 11_000.0, 0.0, 0))
+        assertEquals(first, assertIs<WidgetState.RouteRide>(state(onRoute)).line)
+        val nextRide = assertIs<WidgetState.RouteRide>(state(onRoute.copy(startedAtMs = 2))).line
+        assertEquals(first.reversed(), nextRide)
+    }
+
+    @Test
     fun `a ride without a route, and one waiting for its first fix, shows numbers`() = runTest {
         followPlan()
         val expected = WidgetState.FreeRide(WidgetRide(24_600.0, 4_328_000), avgSpeedMps = 5.7)

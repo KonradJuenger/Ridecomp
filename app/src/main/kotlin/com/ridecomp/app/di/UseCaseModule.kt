@@ -454,7 +454,7 @@ val useCaseModule = module {
     factory { ObserveBikeChoiceUseCase(get()) }
     factory { SaveBikeUseCase(get()) }
     factory { SelectBikeUseCase(get()) }
-    factory { WidgetLineSource(get(), get()) }
+    single { WidgetLineSource(get(), get()) }
     factory { LoadWidgetSummaryUseCase(get(), get(), get(), get(), get(), get()) }
     factory { ObserveTrainerUseCase(get()) }
     factory { SetTrainerTargetUseCase(get()) }
