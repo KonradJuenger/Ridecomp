@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.unit.Density
@@ -45,26 +46,36 @@ internal class CardRenderer(context: Context) {
         )
     }
 
-    fun measurer(): TextMeasurer = TextMeasurer(fonts, Density(1f), LayoutDirection.Ltr, cacheSize = 0)
+    fun measurer(cacheSize: Int = 0): TextMeasurer = TextMeasurer(fonts, Density(1f), LayoutDirection.Ltr, cacheSize)
 
     fun layout(input: CardInput): CardScene = layoutCard(input, measurer())
 
     /** The card [widthPx] wide with its rounded corners left transparent. */
     fun render(input: CardInput, widthPx: Int): ImageBitmap {
-        val scene = layout(
-            if (input.design.needsBlur &&
-                input.blurred == null
-            ) {
-                input.copy(blurred = blur(input))
-            } else {
-                input
-            },
-        )
+        val scene = blurredScene(input)
         val size = Size(widthPx.toFloat(), (widthPx * scene.height / CARD_WIDTH).roundToInt().toFloat())
         return bitmap(size) {
             scene.drawOn(this)
             cutCorners(CardScene.cardRadius(input.style) * widthPx / CARD_WIDTH)
         }
+    }
+
+    /** For the gallery: a sticker without a photo is cut to the rows it uses. */
+    fun thumbnail(input: CardInput, widthPx: Int): ImageBitmap {
+        val scene = blurredScene(input)
+        val rows = if (input.design.isTransparent && input.photo == null) scene.usedRows() else 0f..scene.height
+        val scale = widthPx / CARD_WIDTH
+        val size = Size(widthPx.toFloat(), ((rows.endInclusive - rows.start) * scale).roundToInt().toFloat())
+        return bitmap(size) { translate(top = -rows.start * scale) { scene.drawOn(this) } }
+    }
+
+    private fun blurredScene(input: CardInput): CardScene =
+        layout(if (input.design.needsBlur) input.copy(blurred = blur(input)) else input)
+
+    private fun CardScene.usedRows(): ClosedFloatingPointRange<Float> {
+        val top = items.minOfOrNull { it.placed(input.style).top } ?: 0f
+        val bottom = items.maxOfOrNull { it.placed(input.style).bottom } ?: height
+        return maxOf(0f, top - ROW_MARGIN)..minOf(height, bottom + ROW_MARGIN)
     }
 
     /** What the glass sees: the card's base in a small picture, blurred (T34.1). */
@@ -99,6 +110,7 @@ internal class CardRenderer(context: Context) {
 
     private companion object {
         const val ICON_PX = 192
+        const val ROW_MARGIN = 28f
         const val BLUR_WIDTH_PX = 270
         const val MAX_BLUR_PX = 24
     }

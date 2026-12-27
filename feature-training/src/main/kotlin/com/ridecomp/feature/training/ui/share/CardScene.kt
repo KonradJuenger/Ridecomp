@@ -38,6 +38,9 @@ internal class CardItem(
     val glass: List<Rect> = emptyList(),
     val paint: DrawScope.() -> Unit,
 ) {
+    /** The upright box around this part where the rider put it. */
+    fun placed(style: ShareStyle): Rect = (style.placements[element] ?: ElementPlacement()).matrix(box.center).map(box)
+
     val elementBox: ElementBox get() = ElementBox(box.left, box.top, box.right, box.bottom)
 }
 

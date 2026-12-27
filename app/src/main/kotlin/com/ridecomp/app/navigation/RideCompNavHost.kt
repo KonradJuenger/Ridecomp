@@ -78,10 +78,10 @@ import com.ridecomp.feature.training.ui.RideResultsCard
 import com.ridecomp.feature.training.ui.SegmentDetailRoute
 import com.ridecomp.feature.training.ui.SegmentEditorRoute
 import com.ridecomp.feature.training.ui.SegmentsRoute
-import com.ridecomp.feature.training.ui.ShareCardRoute
 import com.ridecomp.feature.training.ui.TrainingRoute
 import com.ridecomp.feature.training.ui.WorkoutEditorRoute
 import com.ridecomp.feature.training.ui.WorkoutsRoute
+import com.ridecomp.feature.training.ui.share.ShareCardRoute
 import com.ridecomp.ui.component.ScreenScaffold
 
 /** Routes that are not bottom-bar tabs, in one place. */
@@ -195,7 +195,7 @@ object AppRoutes {
     fun shareCard(activityId: Long): String = "share/$activityId"
 
     /** Full-screen routes where the bottom bar is hidden (ride flow, onboarding). */
-    val FULL_SCREEN: Set<String> = setOf(ONBOARDING, PRE_RIDE, RIDE, SUMMARY, ROUTE_PLANNER)
+    val FULL_SCREEN: Set<String> = setOf(ONBOARDING, PRE_RIDE, RIDE, SUMMARY, ROUTE_PLANNER, SHARE_CARD)
 }
 
 /**

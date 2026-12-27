@@ -44,9 +44,11 @@ fun rememberRouteSnapshot(
     widthPx: Int,
     heightPx: Int,
     isDark: Boolean,
+    /** Share of the height covered from below: the line stays above it. */
+    coveredShare: Float = 0f,
 ): RouteSnapshot? {
     val context = LocalContext.current
-    val request = SnapshotRequest(trail, isOnline, regionPaths, widthPx, heightPx, isDark)
+    val request = SnapshotRequest(trail, isOnline, regionPaths, widthPx, heightPx, isDark, coveredShare)
     var snapshot by remember(request) { mutableStateOf<RouteSnapshot?>(null) }
     // The native library loads off the main thread first (T11.2a).
     val io = LocalMapIoContext.current
@@ -68,7 +70,7 @@ fun rememberRouteSnapshot(
                 Style.Builder().fromJson(OfflineMapStyle.json(isOnline, isCached = false, regionPaths, colors)),
             )
             .withRegion(LatLngBounds.Builder().includes(points).build())
-            .withPadding(margin, margin, margin, margin)
+            .withPadding(margin, margin, margin, margin + (heightPx * coveredShare).toInt())
             .withPixelRatio(1f)
             .withLogo(false)
             .withAttribution(false)
@@ -98,6 +100,7 @@ private data class SnapshotRequest(
     val widthPx: Int,
     val heightPx: Int,
     val isDark: Boolean,
+    val coveredShare: Float,
 )
 
 /** Padding on each side as a share of the shorter side, so the line is not cut at the edge. */

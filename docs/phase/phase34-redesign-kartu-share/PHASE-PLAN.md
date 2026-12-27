@@ -76,7 +76,7 @@ Arti geseran di kartu: di tab Foto memindahkan foto, di tab Elemen memindahkan e
 - [x] T34.4 Delapan desain Kartu dan font Outfit.
 - [x] T34.5 Desain Transparan, Foto, dan Peta. Stiker lama ikut gaya baru.
 - [x] T34.6 Desain Kaca.
-- [ ] T34.7 Galeri, halaman atur, dan tumpukan kartu. Desain lama dihapus di sini.
+- [x] T34.7 Galeri, halaman atur, dan tumpukan kartu. Desain lama dihapus di sini.
 - [ ] T34.8 Kustomisasi: foto, elemen, teks, Gayaku, Urungkan dan Ulangi.
 - [ ] T34.9 Uji menyeluruh dengan build release, panduan pengguna, dan laporan.
 

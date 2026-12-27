@@ -87,7 +87,6 @@ import com.ridecomp.core.usecase.GetRouteGuidanceUseCase
 import com.ridecomp.core.usecase.GetRoutePointsUseCase
 import com.ridecomp.core.usecase.GetRouteProfileUseCase
 import com.ridecomp.core.usecase.GetSelectedBikeUseCase
-import com.ridecomp.core.usecase.GetShareTargetsUseCase
 import com.ridecomp.core.usecase.GetStravaAccessTokenUseCase
 import com.ridecomp.core.usecase.GetTrainingDashboardUseCase
 import com.ridecomp.core.usecase.GetTrainingGoalUseCase
@@ -548,9 +547,8 @@ val useCaseModule = module {
     factory { SaveShareStyleUseCase(get()) }
     factory { DeleteShareStyleUseCase(get()) }
     factory { LoadShareCardUseCase(get(), get(), get(), get(), get(), get(), get()) }
-    factory { SaveShareCardUseCase(get()) }
+    factory { SaveShareCardUseCase(get(), get()) }
     factory { ShareCardImageUseCase(get(), get()) }
-    factory { GetShareTargetsUseCase(get()) }
     factory { CheckForUpdateUseCase(get(), get(), get(), get()) }
     factory { ObserveAvailableUpdateUseCase(get(), get()) }
     factory { ObserveUpdateSettingsUseCase(get(), get()) }
