@@ -541,7 +541,7 @@ val useCaseModule = module {
     factory { LoadWeekZonesUseCase(get(), get(), get(), get(), get(), get()) }
     factory { ExtendTrainingToTodayUseCase(get(), get()) }
     factory { GetLoadInputsUseCase(get(), get()) }
-    factory { LoadShareCardUseCase(get(), get(), get(), get(), get(), get()) }
+    factory { LoadShareCardUseCase(get(), get(), get(), get(), get(), get(), get()) }
     factory { SaveShareCardUseCase(get()) }
     factory { ShareCardImageUseCase(get(), get()) }
     factory { GetShareTargetsUseCase(get()) }
