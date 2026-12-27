@@ -4,6 +4,6 @@ Rencana: [PHASE-PLAN.md](PHASE-PLAN.md) · Indeks: [../../MEMORY.md](../../MEMOR
 
 Format: `- [x]` done · `- [ ]` pending · `- [⏸]` blocked/ditunda.
 
-- [ ] T35.1 Daftar segmen. Kode dan uji selesai, menunggu review pemilik. [Report](T35.1-daftar-segmen/REPORT.md)
+- [x] T35.1 Daftar segmen. Diterima pemilik 2026-12-28. [Report](T35.1-daftar-segmen/REPORT.md)
 - [ ] T35.2 Detail segmen.
 - [ ] T35.3 Bottom nav dan ikonnya.

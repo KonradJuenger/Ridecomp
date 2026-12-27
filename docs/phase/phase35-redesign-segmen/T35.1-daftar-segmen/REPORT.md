@@ -1,6 +1,6 @@
 ---
 Phase: phase35-redesign-segmen
-Status: in-progress
+Status: done
 Depends on: -
 Related: -
 ---
@@ -9,7 +9,7 @@ Related: -
 
 **Tanggal:** 2026-12-28
 **Branch:** `feature/T35.1-daftar-segmen`
-**Status:** Menunggu review pemilik
+**Status:** Diterima (2026-12-28)
 
 ## 1. Ringkasan
 Tiap segmen punya kartu sendiri: bentuk jalur, panjang, kemiringan, jumlah dilewati, rekor, serta waktu terakhir dan selisihnya. Segmen yang terakhir dilewati ada di atas.
