@@ -17,7 +17,14 @@ public fun interface FileBytes {
 public fun interface RoadTiles {
     /** Null when there is no such tile or it is damaged. */
     public fun tile(x: Int, y: Int): ByteArray?
+
+    /** What is wrong in these tiles. */
+    public val fixes: DirectionFixes get() = DirectionFixes.NONE
 }
+
+/** The rideable roads of a tile, with [RoadTiles.fixes]; empty when there is no such tile. */
+internal fun RoadTiles.roads(x: Int, y: Int): List<RoadLine> =
+    tile(x, y)?.let { RoadTile.roads(it, fixes.at(x, y)) }.orEmpty()
 
 /** A file that does not follow its format (SEC-IN-01): imported maps are untrusted. */
 internal class TileFormatException(message: String) : IOException(message)
