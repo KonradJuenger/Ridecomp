@@ -29,6 +29,11 @@ public data class ReleaseNotes(val news: List<ReleaseChange>, val fixes: List<Re
         public const val MAX_TITLE_CHARS: Int = 80
         public const val MAX_DETAIL_CHARS: Int = 300
 
+        /** Sections of the template; `scripts/check-release-notes.py` checks the same ones. */
+        private const val NEWS_ID = "Yang baru"
+        private const val FIXES_ID = "Perbaikan"
+        private const val NEWS_EN = "What's new"
+        private const val FIXES_EN = "Fixes"
         private const val HEADING = "## "
         private const val BULLET = "- "
         private const val ELLIPSIS = "…"
@@ -36,13 +41,15 @@ public data class ReleaseNotes(val news: List<ReleaseChange>, val fixes: List<Re
         /** Android still reports Indonesian as "in" on some versions. */
         private val INDONESIAN = setOf("in", "id")
         private val BOLD_TITLE = Regex("""^\*\*(.+?)\*\*(.*)$""")
-        private val LINK = Regex("""\[([^\]]*)]\([^)]*\)""")
-        private val MARKS = Regex("""[*`\p{C}]""")
+        private val LINK = Regex("""!?\[([^\]]*)]\([^)]*\)""")
+
+        /** Marks and invisible characters, except the joiner inside an emoji. */
+        private val MARKS = Regex("""[*`\p{C}&&[^\u200D]]""")
 
         public fun parse(text: String, language: String): ReleaseNotes = if (language in INDONESIAN) {
-            ReleaseNotes(changes(text, "Yang baru"), changes(text, "Perbaikan"))
+            ReleaseNotes(changes(text, NEWS_ID), changes(text, FIXES_ID))
         } else {
-            ReleaseNotes(changes(text, "What's new"), changes(text, "Fixes"))
+            ReleaseNotes(changes(text, NEWS_EN), changes(text, FIXES_EN))
         }
 
         private fun changes(text: String, heading: String): List<ReleaseChange> = text.lineSequence()

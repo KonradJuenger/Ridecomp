@@ -11,6 +11,9 @@ public object SafetyConfig {
 
     /** Test SMS at most once per minute (SEC-SMS-03). */
     public const val TEST_SMS_MIN_INTERVAL_MS: Long = 60_000L
+
+    /** Android 8.0 (API 26) sends an SMS only with the phone permission too (D-294); asked and checked only there. */
+    public const val PHONE_PERMISSION_SDK: Int = 26
 }
 
 /**

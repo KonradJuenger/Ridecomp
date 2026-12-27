@@ -52,7 +52,14 @@ public data class RouteProgress(
     val nextClimb: NextClimb? = null,
     /** One-shot alert of this second (vibration + banner). */
     val alert: RouteAlert? = null,
-)
+) {
+    /** The part of the route behind the rider, 0..1. */
+    public val fractionDone: Float
+        get() {
+            val total = distanceAlongM + distanceRemainingM
+            return if (total > 0) (distanceAlongM / total).toFloat() else 0f
+        }
+}
 
 /**
  * Projects GPS fixes onto a route (T3.6). Pure and confined to one coroutine (CONC-01). Uses the original

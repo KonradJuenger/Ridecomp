@@ -104,6 +104,7 @@
     <string name="safety_ok">OK</string>
     <string name="safety_error_no_contacts">Tambahkan kontak darurat dulu.</string>
     <string name="safety_error_permission">Izin SMS diperlukan untuk pesan darurat.</string>
+    <string name="safety_error_permission_phone">Izin SMS dan Telepon diperlukan untuk pesan darurat di Android 8.0.</string>
     <string name="safety_error_phone">Nomor HP tidak valid.</string>
     <string name="safety_error_too_many">Maksimal 3 kontak.</string>
     <string name="safety_error_too_soon">Tunggu satu menit sebelum SMS uji berikutnya.</string>

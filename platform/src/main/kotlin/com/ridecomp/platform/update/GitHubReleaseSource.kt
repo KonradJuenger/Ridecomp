@@ -64,7 +64,8 @@ class GitHubReleaseSource(private val dispatchers: DispatcherProvider, private v
                 AppRelease(
                     version = it.optString(TAG_NAME).removePrefix(V),
                     pageUrl = it.optString(HTML_URL),
-                    notes = it.optString(BODY).take(UpdateConfig.MAX_NOTES_CHARS),
+                    // optString makes the text "null" of a release without a description.
+                    notes = if (it.isNull(BODY)) "" else it.optString(BODY).take(UpdateConfig.MAX_NOTES_CHARS),
                 )
             }
             .firstOrNull {

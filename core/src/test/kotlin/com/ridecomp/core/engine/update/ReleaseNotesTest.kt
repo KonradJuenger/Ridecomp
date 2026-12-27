@@ -69,6 +69,13 @@ class ReleaseNotesTest {
     }
 
     @Test
+    fun `a picture leaves its description and a joined emoji stays whole`() {
+        val rider = "\uD83D\uDEB4\u200D\u2640\uFE0F"
+        val change = ReleaseNotes.parse("## Yang baru\n- **Peta $rider.** Lihat ![peta](x.png).", "in").news.single()
+        assertEquals(ReleaseChange("Peta $rider", "Lihat peta."), change)
+    }
+
+    @Test
     fun `the headline names the first changes and counts the rest`() {
         fun headline(count: Int, maxTitles: Int) =
             ReleaseNotes(List(count) { ReleaseChange("Judul $it", "") }, emptyList()).headline(maxTitles)

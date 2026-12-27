@@ -2,6 +2,7 @@ package com.ridecomp.feature.settings.ui
 
 import android.Manifest
 import android.content.Intent
+import android.os.Build
 import android.provider.ContactsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -29,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ridecomp.core.model.EmergencyContact
+import com.ridecomp.core.model.SafetyConfig
 import com.ridecomp.core.usecase.SafetyError
 import com.ridecomp.core.util.PhoneMask
 import com.ridecomp.feature.settings.R
@@ -60,11 +62,20 @@ import com.ridecomp.ui.udf.ObserveEffects
 import kotlinx.collections.immutable.persistentListOf
 import org.koin.androidx.compose.koinViewModel
 
+/** Android 8.0 needs the phone permission too to send an SMS (as AndroidSmsGateway checks). */
+private val NEEDS_PHONE_PERMISSION = Build.VERSION.SDK_INT == SafetyConfig.PHONE_PERMISSION_SDK
+private val SMS_PERMISSIONS =
+    if (NEEDS_PHONE_PERMISSION) {
+        arrayOf(Manifest.permission.SEND_SMS, Manifest.permission.READ_PHONE_STATE)
+    } else {
+        arrayOf(Manifest.permission.SEND_SMS)
+    }
+
 /** Safety screen entry point (T2.14): permission and contact picker launchers live here (UI glue only). */
 @Composable
 fun SafetyRoute(modifier: Modifier = Modifier, onBack: () -> Unit = {}, viewModel: SafetyViewModel = koinViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         viewModel.onEvent(SafetyUiEvent.SmsPermissionResult)
     }
     // ACTION_PICK on phone numbers: the system picker returns one row, no READ_CONTACTS (SEC-SMS-05).
@@ -73,7 +84,7 @@ fun SafetyRoute(modifier: Modifier = Modifier, onBack: () -> Unit = {}, viewMode
     }
     ObserveEffects(viewModel.effects) { effect ->
         when (effect) {
-            SafetyEffect.RequestSmsPermission -> permissionLauncher.launch(Manifest.permission.SEND_SMS)
+            SafetyEffect.RequestSmsPermission -> permissionLauncher.launch(SMS_PERMISSIONS)
         }
     }
     SafetyScreen(
@@ -290,7 +301,8 @@ private fun SafetyBanner(message: SafetyMessage, onEvent: (SafetyUiEvent) -> Uni
 @StringRes
 private fun SafetyError.messageRes(): Int = when (this) {
     SafetyError.NO_CONTACTS -> R.string.safety_error_no_contacts
-    SafetyError.NO_SMS_PERMISSION -> R.string.safety_error_permission
+    SafetyError.NO_SMS_PERMISSION ->
+        if (NEEDS_PHONE_PERMISSION) R.string.safety_error_permission_phone else R.string.safety_error_permission
     SafetyError.INVALID_PHONE -> R.string.safety_error_phone
     SafetyError.TOO_MANY_CONTACTS -> R.string.safety_error_too_many
     SafetyError.TOO_SOON -> R.string.safety_error_too_soon

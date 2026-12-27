@@ -2,7 +2,6 @@ package com.ridecomp.core.usecase
 
 import com.ridecomp.core.config.Units
 import com.ridecomp.core.engine.recording.LiveRide
-import com.ridecomp.core.engine.route.RouteProgress
 import com.ridecomp.core.engine.share.LinePoint
 import com.ridecomp.core.engine.share.ShareCardLine
 import com.ridecomp.core.engine.share.SharePoint
@@ -81,10 +80,10 @@ public fun widgetState(live: LiveRide, summary: WidgetSummary?): WidgetState {
     return when (live.status) {
         RideStatus.IDLE -> summary?.let(::restingState) ?: WidgetState.Unknown
         RideStatus.RECORDING -> live.route?.let {
-            WidgetState.RouteRide(ride, it.distanceRemainingM, it.fractionDone(), line)
+            WidgetState.RouteRide(ride, it.distanceRemainingM, it.fractionDone, line)
         } ?: WidgetState.FreeRide(ride, live.avgSpeedMps)
         RideStatus.PAUSED -> WidgetState.Paused(ride, live.pausedSinceMs)
-        RideStatus.AUTO_PAUSED -> WidgetState.AutoPaused(ride, live.pausedSinceMs, live.route?.fractionDone())
+        RideStatus.AUTO_PAUSED -> WidgetState.AutoPaused(ride, live.pausedSinceMs, live.route?.fractionDone)
         RideStatus.FINISHED -> WidgetState.Unsaved(ride, line)
     }
 }
@@ -105,21 +104,24 @@ private fun restingState(summary: WidgetSummary): WidgetState {
     }
 }
 
-private fun RouteProgress.fractionDone(): Float {
-    val total = distanceAlongM + distanceRemainingM
-    return if (total > 0) (distanceAlongM / total).toFloat() else 0f
-}
-
 /** Shapes for the widget, 0..1 without coordinates; empty when there is nothing to draw. */
 public class WidgetLineSource(
     private val routes: RouteRepository,
     private val previews: ActivityRoutePreviewRepository,
 ) {
-    public suspend fun ofRoute(routeId: Long): List<SharePoint> {
+    private data class RouteLine(val routeId: Long, val rideStartedAtMs: Long?, val line: List<SharePoint>)
+
+    @Volatile private var lastRoute: RouteLine? = null
+
+    /** Read once per ride: a long route has tens of thousands of points, and the widget asks every minute. */
+    public suspend fun ofRoute(routeId: Long, rideStartedAtMs: Long?): List<SharePoint> {
+        lastRoute?.takeIf { it.routeId == routeId && it.rideStartedAtMs == rideStartedAtMs }?.let { return it.line }
         val points = routes.getPoints(routeId)
         // The last point is kept: without it the shape stops short of the finish.
         val kept = (points.downsample(MAX_POINTS) + points.takeLast(1)).distinct()
-        return shape(kept.map { LinePoint(it.latDeg, it.lonDeg, it.cumDistanceM) })
+        val line = shape(kept.map { LinePoint(it.latDeg, it.lonDeg, it.cumDistanceM) })
+        lastRoute = RouteLine(routeId, rideStartedAtMs, line)
+        return line
     }
 
     public suspend fun ofRide(activityId: Long): List<SharePoint> =
@@ -169,7 +171,7 @@ public class LoadWidgetSummaryUseCase(
             week = WidgetWeek(today.dayOfWeek, week.map { calendar.dateOf(it.startedAtMs).dayOfWeek }.toSet()),
             lastRideM = lastRide?.totals?.distanceM,
             line = when {
-                routeId != null -> lines.ofRoute(routeId)
+                routeId != null -> lines.ofRoute(routeId, live.startedAtMs)
                 lineRideId != null -> lines.ofRide(lineRideId)
                 else -> emptyList()
             },

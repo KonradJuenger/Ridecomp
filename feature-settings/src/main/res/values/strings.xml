@@ -106,6 +106,7 @@
     <string name="safety_ok">OK</string>
     <string name="safety_error_no_contacts">Add an emergency contact first.</string>
     <string name="safety_error_permission">SMS permission is needed for emergency messages.</string>
+    <string name="safety_error_permission_phone">SMS and phone permissions are needed for emergency messages on Android 8.0.</string>
     <string name="safety_error_phone">This phone number is not valid.</string>
     <string name="safety_error_too_many">At most 3 contacts.</string>
     <string name="safety_error_too_soon">Wait one minute before the next test SMS.</string>
