@@ -7,11 +7,12 @@
 - **Rilis terakhir:** 0.12.0 (beta), 2026-12-25, skema DB v18 · [GitHub Releases](https://github.com/wahyurama-creator/Ridecomp/releases) · [Release notes](releases/RELEASE-NOTES-0.12.0.md).
 - **Task sebelumnya:** T27.7 nama daerah dan tempat di peta, selesai 2026-12-27, merge diizinkan pemilik setelah review; laporannya belum dibaca pemilik ([Report](phase/phase27-advanced-maps/T27.7-nama-tempat-peta/REPORT.md)). Belum dirilis.
 - **Task terakhir:** T27.8 jarak saat GPS melaporkan kecepatan 0 dan peta kosong di Indonesia, selesai dan diterima pemilik 2026-12-27 ([Report](phase/phase27-advanced-maps/T27.8-jarak-dan-peta-kosong/REPORT.md)).
-- **Task berikutnya:** menunggu pilihan pemilik (Fase 6, 25, atau 30; atau update dependency di bawah).
+- **Task berjalan:** Fase 30 backup Google Drive, masuk rilis yang sama dengan T27.7 dan T27.8. T30.0 selesai, T30.1 berjalan ([Status](phase/phase30-gdrive-backup/STATUS.md)).
+- **Task berikutnya:** T30.2, T30.3, T30.4, lalu rilis (minta izin pemilik dulu).
 - **Setelah rilis:** update Kotlin 2.5, Compose, MapLibre, OkHttp 5, ktlint 15 (D-270).
 - **Perlu HP fisik:** T28.2 uji baterai ride panjang, ride sungguhan di rute buatan sendiri, sensor BLE sungguhan.
 - **Belum dicek pemilik:** T26.1, T26.2, T27.1, T28.0, T28.1, T29.3 (di-merge atas delegasi).
-- **Ditunda:** T1.16 Baseline Profile, T12.4 Wear OS, T12.5c. Fase 6, 25, dan 30 belum mulai. Fase 24 dibatalkan (D-219).
+- **Ditunda:** T1.16 Baseline Profile, T12.4 Wear OS, T12.5c. Fase 6 dan 25 belum mulai. Fase 24 dibatalkan (D-219).
 - **Kesepakatan kerja:** ① Rencana → ①b mockup UI bila menyentuh tampilan → ② kode + test → ③ review → ④ uji emulator/HP → ⑤ Feature Report → diterima pemilik → merge. Keputusan praktis didelegasikan ke agent dan dicatat di [DECISIONS](reports/DECISIONS.md). Push, akun baru, layanan berbayar, dependency baru, dan unggah paket data ke GitHub harus ditanyakan dulu.
 - **Analytics:** Firebase/SDK analytics pihak ketiga tetap dilarang (DEP-03/SUP-09).
 - Catatan status lama: [reports/HISTORY.md](reports/HISTORY.md) (tidak perlu dibaca untuk mulai bekerja).

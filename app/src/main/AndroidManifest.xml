@@ -118,6 +118,16 @@
             </intent-filter>
         </service>
 
+        <!-- play-services-auth (T30.0): parts of the old Google Sign-In, not used by the Drive backup. -->
+        <activity
+            android:name="com.google.android.gms.auth.api.signin.internal.SignInHubActivity"
+            tools:ignore="MissingClass"
+            tools:node="remove" />
+        <service
+            android:name="com.google.android.gms.auth.api.signin.RevocationBoundService"
+            tools:ignore="MissingClass"
+            tools:node="remove" />
+
         <!-- Daily training reminder alarm (Fase 16 §7, T16.8); not exported (SEC-PLT-01/02). -->
         <receiver
             android:name=".reminder.TrainingReminderReceiver"

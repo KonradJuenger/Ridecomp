@@ -25,5 +25,7 @@ Dikerjakan pemilik dengan akun Google miliknya. Jangan kirim kata sandi atau fil
 
 SHA-1 rilis dibaca dari APK 0.12.0 yang sudah publik, SHA-1 uji dari APK yang terpasang di emulator.
 
-## Belum pasti
-- Google mewajibkan halaman depan dan kebijakan privasi di domain terverifikasi supaya nama dan logo app tampil di layar izin. Tanpa itu, langkah 6 mungkin tertahan atau nama app tidak tampil. Pilihannya dibahas setelah terlihat di T30.0.
+## Branding
+Diisi sebelum langkah 6: home page `https://wahyurama-creator.github.io/Ridecomp/`, privacy policy `https://wahyurama-creator.github.io/Ridecomp/privacy.html`, authorized domain `wahyurama-creator.github.io`. Logo dan terms of service dikosongkan. Jangan kirim verifikasi dulu, lihat [laporan T30.0](T30.0-pembuktian-drive/REPORT.md).
+
+Sebelum "In production", akun uji ditambahkan di **Audience** → **Test users**.
