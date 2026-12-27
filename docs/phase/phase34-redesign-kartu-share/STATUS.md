@@ -7,7 +7,7 @@ Format: `- [x]` done · `- [ ]` pending · `- [⏸]` blocked/ditunda.
 - [x] T34.1 Percobaan buram, blend, galeri, dan sudut transparan. [Report](T34.1-percobaan/REPORT.md)
 - [x] T34.2 Data: kecepatan sepanjang rute, split panjang, rekor. [Report](T34.2-data-kartu/REPORT.md)
 - [x] T34.3 Model gaya, riwayat langkah, dan Gayaku. [Report](T34.3-model-gaya/REPORT.md)
-- [ ] T34.4 Delapan desain Kartu dan font Outfit.
+- [x] T34.4 Delapan desain Kartu dan font Outfit. [Report](T34.4-kartu-baru/REPORT.md)
 - [ ] T34.5 Desain Transparan, Foto, dan Peta.
 - [ ] T34.6 Desain Kaca.
 - [ ] T34.7 Galeri, halaman atur, dan tumpukan kartu.

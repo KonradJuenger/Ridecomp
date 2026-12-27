@@ -393,4 +393,25 @@
         <item quantity="other">%1$d steps</item>
     </plurals>
     <string name="workout_ride">Ride with this workout</string>
+    <!-- Words printed on the share cards (T34.4) -->
+    <string name="share_card_distance">distance</string>
+    <string name="share_card_time">time</string>
+    <string name="share_card_ascent">climbed</string>
+    <string name="share_card_avg_speed">%1$s average</string>
+    <string name="share_card_average">average</string>
+    <string name="share_card_calories">burned</string>
+    <string name="share_card_climbed_unit">%1$s climbed</string>
+    <string name="share_card_faster">%1$s faster</string>
+    <string name="share_card_more">%1$s more</string>
+    <string name="share_card_than_before">than my old record</string>
+    <string name="share_card_new_record">New\nrecord</string>
+    <string name="share_card_travel">Travel card</string>
+    <string name="share_card_done">%1$s done</string>
+    <string name="share_card_slow">slow</string>
+    <string name="share_card_fast">fast</string>
+    <string name="share_card_board_time">time</string>
+    <string name="share_card_board_climb">height</string>
+    <string name="share_card_speed_per_split">Speed per %1$s</string>
+    <string name="share_card_kilometres">kilometres</string>
+    <string name="share_card_miles">miles</string>
 </resources>
