@@ -98,7 +98,7 @@ An APK signed with a different key is not an official build.
 5. **Afterwards.** Open **History** for the activity, map, charts and records. Export a **FIT** or **GPX** file or upload to **Strava** (connect it in Settings).
 6. **Routes.** Under **Routes**, tap **Create route** and tap the map to draw one, or import a GPX file. Open the route and tap **Ride this route** to get turn guidance. Lines follow roads once the map of the province is downloaded.
 7. **Training.** Set a goal in the **Training** tab to get a target for every day, or pick a training plan there. Today's session sets the target zone during the ride, and with a smart trainer it can also set ERG power.
-8. **Widget.** Long-press the home screen, choose **Widgets → RideComp** to see today's session, your weekly total and a quick Start button.
+8. **Widget.** Long-press the home screen, choose **Widgets → RideComp** to see today's session or the ride being recorded, with a quick Start button. Resize it from 2×2 to the full width.
 
 > [!TIP]
 > Some phones (Xiaomi, Oppo, Vivo, Samsung) stop apps in the background. If recording stops, set RideComp's battery mode to **"No restrictions"**. The app shows a reminder for this.

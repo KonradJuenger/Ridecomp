@@ -78,7 +78,7 @@ Satu fungsi murni di `:core` menentukan keadaan. Lapisan Android hanya menggamba
 - [x] T33.4 Data widget: penentu 12 keadaan, menit latihan hari ini, hari yang sudah gowes, garis rute.
 - [x] T33.5 Notifikasi gabungan untuk semua versi Android.
 - [x] T33.6 Tampilan widget tiga ukuran, gambar pratinjau, dan pilihan garis rute di Setelan.
-- [ ] T33.7 Uji menyeluruh dengan build release, laporan, dan panduan pengguna.
+- [x] T33.7 Uji menyeluruh dengan build release, laporan, dan panduan pengguna.
 
 ## Kasus yang harus benar
 | # | Kasus | Yang terjadi |
@@ -98,7 +98,7 @@ Satu fungsi murni di `:core` menentukan keadaan. Lapisan Android hanya menggamba
 ## Risiko
 - **Tampilan tiap merek berbeda.** Karena itu T33.1 dikerjakan pertama.
 - **Dua tampilan notifikasi** harus dirawat. Teks dan datanya dibuat dari satu sumber.
-- **Emulator Android 8 dan 11 terpasang sementara** dengan izin pemilik (2026-12-27). Image dan AVD `tmp_api26`, `tmp_api30` wajib dihapus di T33.7.
+- **Emulator Android 8 dan 11 terpasang sementara** dengan izin pemilik (2026-12-27). Image dan AVD `tmp_api26`, `tmp_api30` sudah dihapus di T33.7.
 
 ## Di luar lingkup
 Mengunduh dan memasang APK dari dalam app, izin baru, dependency baru, perubahan database, tombol jeda di widget. Redesign kartu share dikerjakan setelah fase ini.

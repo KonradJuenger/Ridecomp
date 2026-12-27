@@ -313,6 +313,11 @@ internal val GUIDE_TEXTS: Map<GuideTopic, GuideTexts> = mapOf(
         R.string.guide_share_card_summary,
         R.string.guide_share_card_body,
     ),
+    GuideTopic.WIDGET to GuideTexts(
+        R.string.guide_widget_title,
+        R.string.guide_widget_summary,
+        R.string.guide_widget_body,
+    ),
     GuideTopic.SAFETY to GuideTexts(
         R.string.guide_safety_title,
         R.string.guide_safety_summary,

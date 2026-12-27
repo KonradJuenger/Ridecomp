@@ -82,6 +82,20 @@ class RouteTrackerTest {
     }
 
     @Test
+    fun `progress stands still while the rider is away from the route`() {
+        val out = (0 until 21).map { GpxPoint(it * STEP, 0.0, null) }
+        val tracker = RouteTracker(RouteBuilder.build(out + out.reversed().drop(1), "r", null, 0).points)
+        ((0..20) + (20 downTo 5)).forEachIndexed { i, step -> tracker.update(step * STEP, 0.0, 5.0, i * 1_000L, 5.0) }
+
+        // On the way back, ~110 m beside the road: the way out is just as near, but was ridden long ago.
+        val away = (40..55).map { second -> tracker.update(5 * STEP, STEP, 5.0, second * 1_000L, 5.0) }
+
+        away.forEach { near(3_896.0, it.distanceAlongM, 5.0) }
+        assertTrue(away.last().isOffRoute)
+        assertEquals(0.875f, away.last().fractionDone, 0.01f)
+    }
+
+    @Test
     fun `rejoining far ahead after being off route is found by a full search`() {
         val tracker = RouteTracker(northLine(41))
         var time = 0L
