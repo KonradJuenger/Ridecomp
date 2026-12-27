@@ -4,7 +4,7 @@ Rencana: [PHASE-PLAN.md](PHASE-PLAN.md) · Indeks: [../../MEMORY.md](../../MEMOR
 
 Format: `- [x]` done · `- [ ]` pending · `- [⏸]` blocked/ditunda.
 
-- [ ] T34.1 Percobaan buram, blend, galeri, dan sudut transparan.
+- [x] T34.1 Percobaan buram, blend, galeri, dan sudut transparan. [Report](T34.1-percobaan/REPORT.md)
 - [ ] T34.2 Data: kecepatan sepanjang rute, split panjang, rekor.
 - [ ] T34.3 Model gaya, riwayat langkah, dan Gayaku.
 - [ ] T34.4 Delapan desain Kartu dan font Outfit.
