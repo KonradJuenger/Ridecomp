@@ -72,7 +72,7 @@ Satu fungsi murni di `:core` menentukan keadaan. Lapisan Android hanya menggamba
 - Warna penuh memakai `setColorized`. Kalau merek HP tidak mendukung, latar kembali ke bawaan dan teks harus tetap terbaca.
 
 ## Daftar task
-- [ ] T33.1 Percobaan notifikasi: warna penuh dan tata letak khusus di Android 8, 11, dan 15, Live Update di 16+. Hasilnya menentukan T33.5.
+- [x] T33.1 Percobaan notifikasi: warna penuh dan tata letak khusus di Android 8 dan 11, Live Update di 17. Android 12 sampai 16 belum diuji. Hasilnya menentukan T33.5.
 - [x] T33.2 Isi rilis: pembaca catatan rilis, penyimpanan, dan pemeriksa format.
 - [ ] T33.3 Kartu pembaruan di Beranda dan halaman Setelan.
 - [ ] T33.4 Data widget: penentu 12 keadaan, menit latihan hari ini, hari yang sudah gowes, garis rute.
@@ -98,7 +98,7 @@ Satu fungsi murni di `:core` menentukan keadaan. Lapisan Android hanya menggamba
 ## Risiko
 - **Tampilan tiap merek berbeda.** Karena itu T33.1 dikerjakan pertama.
 - **Dua tampilan notifikasi** harus dirawat. Teks dan datanya dibuat dari satu sumber.
-- **Emulator Android 8 dan 11 belum terpasang** di laptop. Memasangnya butuh izin pemilik.
+- **Emulator Android 8 dan 11 terpasang sementara** dengan izin pemilik (2026-12-27). Image dan AVD `tmp_api26`, `tmp_api30` wajib dihapus di T33.7.
 
 ## Di luar lingkup
 Mengunduh dan memasang APK dari dalam app, izin baru, dependency baru, perubahan database, tombol jeda di widget. Redesign kartu share dikerjakan setelah fase ini.

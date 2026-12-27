@@ -7,7 +7,7 @@
 - **Rilis terakhir:** 0.13.1 (beta), 2026-12-27, skema DB v18 · [GitHub Releases](https://github.com/wahyurama-creator/Ridecomp/releases) · [Release notes](releases/RELEASE-NOTES-0.13.1.md).
 - **Task sebelumnya:** Fase 30 backup Google Drive, selesai 2026-12-27 ([Status](phase/phase30-gdrive-backup/STATUS.md)).
 - **Task terakhir:** Fase 32 arah jalan satu arah, T32.1 sampai T32.4 selesai 2026-12-27 ([Status](phase/phase32-road-direction/STATUS.md)).
-- **Task berikutnya:** Fase 33: T33.1 percobaan notifikasi, lalu T33.3. Pemilik mengizinkan emulator Android 8 dan 11 sementara, wajib dihapus setelah uji Fase 33 ([Rencana](phase/phase33-tampilan-pembaruan-widget-notifikasi/PHASE-PLAN.md)). Sesudahnya: redesign kartu share supaya lebih modern (permintaan pemilik 2026-12-27, belum ada mockup). Usulan lain: sambungan jalan pendek yang hilang dari paket peta, rute di Bandung masih memutar ([Bugs](phase/phase32-road-direction/T32.3-pasang-koreksi/BUGS.md) nomor 2). Verifikasi merek di Google masih ditinjau (dikirim 2026-12-27); file dan tag Search Console di `gh-pages` jangan dihapus.
+- **Task berikutnya:** Fase 33: T33.1 menunggu review pemilik, lalu T33.3. Pemilik mengizinkan emulator Android 8 dan 11 sementara, wajib dihapus setelah uji Fase 33 ([Rencana](phase/phase33-tampilan-pembaruan-widget-notifikasi/PHASE-PLAN.md)). Sesudahnya: redesign kartu share supaya lebih modern (permintaan pemilik 2026-12-27, belum ada mockup). Usulan lain: sambungan jalan pendek yang hilang dari paket peta, rute di Bandung masih memutar ([Bugs](phase/phase32-road-direction/T32.3-pasang-koreksi/BUGS.md) nomor 2). Verifikasi merek di Google masih ditinjau (dikirim 2026-12-27); file dan tag Search Console di `gh-pages` jangan dihapus.
 - **Pekerjaan alat build:** update Kotlin 2.5, Compose, MapLibre, OkHttp 5, ktlint 15 (D-270).
 - **Perlu HP fisik:** T28.2 uji baterai ride panjang, ride sungguhan di rute buatan sendiri, sensor BLE sungguhan.
 - **Belum dicek pemilik:** T26.1, T26.2, T27.1, T28.0, T28.1, T29.3 (di-merge atas delegasi).
@@ -59,7 +59,7 @@ Peta lengkap: [INDEX.md](INDEX.md).
 | 30 | Backup otomatis Google Drive | Selesai (5/5) | [PHASE-PLAN](phase/phase30-gdrive-backup/PHASE-PLAN.md) · [STATUS](phase/phase30-gdrive-backup/STATUS.md) |
 | 31 | Buat rute sendiri | Selesai (6/6), di `development` | [PHASE-PLAN](phase/phase31-route-builder/PHASE-PLAN.md) · [STATUS](phase/phase31-route-builder/STATUS.md) |
 | 32 | Perbaikan arah jalan satu arah | Selesai (4/4) | [PHASE-PLAN](phase/phase32-road-direction/PHASE-PLAN.md) · [STATUS](phase/phase32-road-direction/STATUS.md) |
-| 33 | Tampilan pembaruan, widget, dan notifikasi | Berjalan (1/7) | [PHASE-PLAN](phase/phase33-tampilan-pembaruan-widget-notifikasi/PHASE-PLAN.md) · [STATUS](phase/phase33-tampilan-pembaruan-widget-notifikasi/STATUS.md) |
+| 33 | Tampilan pembaruan, widget, dan notifikasi | Berjalan (2/7) | [PHASE-PLAN](phase/phase33-tampilan-pembaruan-widget-notifikasi/PHASE-PLAN.md) · [STATUS](phase/phase33-tampilan-pembaruan-widget-notifikasi/STATUS.md) |
 
 ## Setup di device baru
 1. `git clone https://github.com/wahyurama-creator/Ridecomp.git` (atau `git pull`), lalu `git switch development`.
