@@ -75,7 +75,7 @@ Satu fungsi murni di `:core` menentukan keadaan. Lapisan Android hanya menggamba
 - [x] T33.1 Percobaan notifikasi: warna penuh dan tata letak khusus di Android 8 dan 11, Live Update di 17. Android 12 sampai 16 belum diuji. Hasilnya menentukan T33.5.
 - [x] T33.2 Isi rilis: pembaca catatan rilis, penyimpanan, dan pemeriksa format.
 - [x] T33.3 Kartu pembaruan di Beranda dan halaman Setelan.
-- [ ] T33.4 Data widget: penentu 12 keadaan, menit latihan hari ini, hari yang sudah gowes, garis rute.
+- [x] T33.4 Data widget: penentu 12 keadaan, menit latihan hari ini, hari yang sudah gowes, garis rute.
 - [ ] T33.5 Notifikasi gabungan untuk semua versi Android.
 - [ ] T33.6 Tampilan widget tiga ukuran, gambar pratinjau, dan pilihan garis rute di Setelan.
 - [ ] T33.7 Uji menyeluruh dengan build release, laporan, dan panduan pengguna.

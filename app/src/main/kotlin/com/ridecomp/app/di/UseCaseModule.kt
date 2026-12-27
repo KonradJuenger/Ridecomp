@@ -256,6 +256,7 @@ import com.ridecomp.core.usecase.SuggestWorkoutUseCase
 import com.ridecomp.core.usecase.SummarizeWorkoutUseCase
 import com.ridecomp.core.usecase.TrainingCalendar
 import com.ridecomp.core.usecase.TrainingLoadStep
+import com.ridecomp.core.usecase.WidgetLineSource
 import com.ridecomp.platform.export.AndroidExportFileStore
 import com.ridecomp.platform.export.AndroidExportedFileHandler
 import com.ridecomp.platform.export.AndroidShareCardFiles
@@ -453,7 +454,8 @@ val useCaseModule = module {
     factory { ObserveBikeChoiceUseCase(get()) }
     factory { SaveBikeUseCase(get()) }
     factory { SelectBikeUseCase(get()) }
-    factory { LoadWidgetSummaryUseCase(get(), get(), get(), get()) }
+    factory { WidgetLineSource(get(), get()) }
+    factory { LoadWidgetSummaryUseCase(get(), get(), get(), get(), get(), get()) }
     factory { ObserveTrainerUseCase(get()) }
     factory { SetTrainerTargetUseCase(get()) }
     factory { ObservePlansUseCase(get()) }

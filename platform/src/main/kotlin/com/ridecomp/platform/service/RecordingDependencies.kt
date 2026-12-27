@@ -1,11 +1,13 @@
 package com.ridecomp.platform.service
 
 import com.ridecomp.core.config.Units
+import com.ridecomp.core.engine.recording.LiveRide
 import com.ridecomp.core.engine.recording.RecordingSession
 import com.ridecomp.core.engine.safety.IncidentManager
 import com.ridecomp.core.engine.sensors.SensorConnector
 import com.ridecomp.core.engine.sensors.SensorRepository
 import com.ridecomp.core.engine.sensors.TrainerControl
+import com.ridecomp.core.model.RideStatus
 import com.ridecomp.core.repository.ActivityRepository
 import com.ridecomp.core.repository.ProfileRepository
 import com.ridecomp.core.repository.RouteRepository
@@ -113,14 +115,20 @@ fun interface RideWidget {
     fun refresh()
 }
 
-/** Widget updates while riding at most once a minute (T9.2, BAT-03); [now] when the ride ends. */
+/**
+ * Widget updates while riding at most once a minute (T9.2, BAT-03), except when the widget changes shape (paused,
+ * resumed, on the route; T33.4); [now] when the ride ends.
+ */
 class ThrottledRideWidget(private val widget: RideWidget, private val clock: Clock) {
     private var lastRefreshMs: Long? = null
+    private var lastShape: Pair<RideStatus, Boolean>? = null
 
-    fun onRideUpdate() {
+    fun onRideUpdate(live: LiveRide) {
         val now = clock.nowMs()
         val last = lastRefreshMs
-        if (last != null && now - last < REFRESH_MS) return
+        val shape = live.status to (live.route != null)
+        if (last != null && now - last < REFRESH_MS && shape == lastShape) return
+        lastShape = shape
         lastRefreshMs = now
         widget.refresh()
     }

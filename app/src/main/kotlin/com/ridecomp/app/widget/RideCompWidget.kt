@@ -50,7 +50,7 @@ class RideCompWidget :
                 val live = rideState.liveRide.value
                 // Without the summary (database busy, timeout) the widget still shows the start button.
                 val summary = withTimeoutOrNull(WidgetConfig.LOAD_TIMEOUT_MS) {
-                    runCatchingCancellable { loadSummary() }
+                    runCatchingCancellable { loadSummary(live, rideState.activeActivityId.value) }
                         .onFailure { logger.warn(TAG, it) { "Widget summary unavailable" } }
                         .getOrNull()
                 }
@@ -109,7 +109,7 @@ class RideCompWidget :
     }
 
     private fun weekText(context: Context, summary: WidgetSummary?): String {
-        val week = summary?.week ?: return ""
+        val week = summary?.weekTotals ?: return ""
         val formatter = UnitFormatter(summary.unitSystem)
         return context.resources.getQuantityString(
             R.plurals.widget_week,
