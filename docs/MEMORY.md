@@ -5,8 +5,8 @@
 ## Lanjut dari sini
 - **Branch kerja:** `development`. `main` khusus rilis stabil, sekarang di 0.12.0 (D-200, lihat `CLAUDE.md` §"Strategi branch").
 - **Rilis terakhir:** 0.12.0 (beta), 2026-12-25, skema DB v18 · [GitHub Releases](https://github.com/wahyurama-creator/Ridecomp/releases) · [Release notes](releases/RELEASE-NOTES-0.12.0.md).
-- **Task terakhir:** T27.7 nama daerah dan tempat di peta, selesai 2026-12-27, merge diizinkan pemilik setelah review; laporannya belum dibaca pemilik ([Report](phase/phase27-advanced-maps/T27.7-nama-tempat-peta/REPORT.md)). Belum dirilis.
-- **Task berjalan:** T27.8 jarak saat GPS melaporkan kecepatan 0 dan peta kosong di Indonesia, menunggu diterima pemilik ([Report](phase/phase27-advanced-maps/T27.8-jarak-dan-peta-kosong/REPORT.md)).
+- **Task sebelumnya:** T27.7 nama daerah dan tempat di peta, selesai 2026-12-27, merge diizinkan pemilik setelah review; laporannya belum dibaca pemilik ([Report](phase/phase27-advanced-maps/T27.7-nama-tempat-peta/REPORT.md)). Belum dirilis.
+- **Task terakhir:** T27.8 jarak saat GPS melaporkan kecepatan 0 dan peta kosong di Indonesia, selesai dan diterima pemilik 2026-12-27 ([Report](phase/phase27-advanced-maps/T27.8-jarak-dan-peta-kosong/REPORT.md)).
 - **Task berikutnya:** menunggu pilihan pemilik (Fase 6, 25, atau 30; atau update dependency di bawah).
 - **Setelah rilis:** update Kotlin 2.5, Compose, MapLibre, OkHttp 5, ktlint 15 (D-270).
 - **Perlu HP fisik:** T28.2 uji baterai ride panjang, ride sungguhan di rute buatan sendiri, sensor BLE sungguhan.

@@ -1,6 +1,6 @@
 ---
 Phase: phase27-advanced-maps
-Status: in-progress
+Status: done
 Depends on: T27.7 (temuan no. 6 dan 11)
 Related: D-278
 ---
@@ -9,7 +9,7 @@ Related: D-278
 
 **Tanggal:** 2026-12-27
 **Branch:** `feature/T27.8-jarak-dan-peta-kosong`
-**Status:** Menunggu diterima pemilik
+**Status:** Diterima pemilik (2026-12-27)
 
 ## 1. Ringkasan
 - Ride tidak lagi tercatat 0,00 km bila GPS melaporkan kecepatan 0 padahal posisinya bergerak.
