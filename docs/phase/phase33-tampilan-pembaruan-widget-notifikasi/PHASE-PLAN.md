@@ -5,7 +5,7 @@ Status & checklist: [STATUS.md](STATUS.md) · Indeks: [../../MEMORY.md](../../ME
 **Judul di roadmap:** Fase 33 — Tampilan pembaruan, widget, dan notifikasi
 
 **Hasil/tujuan:** Kartu pembaruan menjelaskan isi versi baru. Widget dan notifikasi terbaca sekilas di setiap keadaan, di Android 8 sampai yang terbaru.
-**Status saat dokumen ini dibuat:** ⬜ Belum mulai (0/7). Mockup disetujui pemilik 2026-12-27, rencana menunggu persetujuan.
+**Status saat dokumen ini dibuat:** ⬜ Belum mulai (0/7). Mockup dan rencana disetujui pemilik 2026-12-27.
 
 **Terkait:** [T10.9 cek pembaruan](../../reports/decisions/phase10-beta-release.md) (D-103), [T9.2 widget](../phase09-trainer-widget/T9.2-home-widget/REPORT.md), [Fase 17 notifikasi](../phase17-live-update-notification/PHASE-PLAN.md) (D-172 sampai D-176).
 
@@ -16,7 +16,7 @@ Canvas: https://claude.ai/artifact/G7xBw4YpHL3UG6emA8L3GQ (privat, milik pemilik
 |---|---|---|
 | Kartu pembaruan | B4, halaman Setelan dengan daftar lengkap | [pembaruan.png](mockup/pembaruan.png) |
 | Widget | Campuran, 12 keadaan, tiga ukuran | [widget.png](mockup/widget.png) |
-| Notifikasi | Gabungan, menunggu konfirmasi bersama rencana ini | [notifikasi.png](mockup/notifikasi.png) |
+| Notifikasi | Gabungan (D-291) | [notifikasi.png](mockup/notifikasi.png) |
 
 ## Keadaan sekarang
 - App hanya menyimpan nomor versi dan link rilis. Isi rilis ada di balasan GitHub yang sama, jadi tidak perlu permintaan jaringan tambahan.
