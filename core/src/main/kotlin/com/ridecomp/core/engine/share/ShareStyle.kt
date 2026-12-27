@@ -1,5 +1,6 @@
 package com.ridecomp.core.engine.share
 
+import kotlin.math.IEEErem
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.pow
@@ -112,6 +113,8 @@ public data class ElementPlacement(
             dx = kept(box.centerX + dx, (width * across + height * along) / 2, cardWidth) - box.centerX,
             dy = kept(box.centerY + dy, (width * along + height * across) / 2, cardHeight) - box.centerY,
             scale = size,
+            // Between half a turn left and right, however often the rider turned it.
+            rotationDeg = rotationDeg.IEEErem(FULL_TURN_DEG),
         )
     }
 
@@ -142,6 +145,7 @@ public data class ElementPlacement(
         private const val SNAP_UNITS = 6f
         private const val SNAP_DEG = 4f
         private const val QUARTER_DEG = 90f
+        private const val FULL_TURN_DEG = 360f
         private const val ON_LINE = 0.5f
     }
 }
@@ -219,7 +223,7 @@ public data class ShareStyle(
     }
 }
 
-/** A look the rider keeps ("Gayaku"): never the photo or title, those belong to one ride. */
+/** A look the rider keeps ("Gayaku"): never the photo, title or privacy, those belong to one ride. */
 public class SavedShareStyle private constructor(
     public val name: String,
     public val design: ShareDesign,
@@ -229,6 +233,7 @@ public class SavedShareStyle private constructor(
     public fun applyTo(current: ShareStyle, target: ShareDesign): ShareStyle = style.copy(
         title = current.title,
         photo = current.photo,
+        isEndsHidden = current.isEndsHidden,
         placements = if (target == design) style.placements else emptyMap(),
     )
 
@@ -244,7 +249,11 @@ public class SavedShareStyle private constructor(
         public const val MAX_SAVED: Int = 20
 
         public operator fun invoke(name: String, design: ShareDesign, style: ShareStyle): SavedShareStyle =
-            SavedShareStyle(name.trim().take(MAX_NAME_LENGTH), design, style.copy(title = null, photo = null))
+            SavedShareStyle(
+                name.trim().take(MAX_NAME_LENGTH),
+                design,
+                style.copy(title = null, photo = null, isEndsHidden = true),
+            )
     }
 }
 

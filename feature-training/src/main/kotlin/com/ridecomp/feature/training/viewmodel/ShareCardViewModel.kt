@@ -17,7 +17,6 @@ import com.ridecomp.core.engine.share.ShareNeed
 import com.ridecomp.core.engine.share.SharePhoto
 import com.ridecomp.core.engine.share.ShareStat
 import com.ridecomp.core.engine.share.ShareStyle
-import com.ridecomp.core.model.RideTotals
 import com.ridecomp.core.model.UnitSystem
 import com.ridecomp.core.source.DispatcherProvider
 import com.ridecomp.core.usecase.DeleteShareStyleUseCase
@@ -96,6 +95,9 @@ data class ShareCardUiState(
 ) {
     val isBusy: Boolean get() = pending != null
 
+    /** The look asks for another photo than the one in memory. */
+    val isPhotoLoading: Boolean get() = style.photo?.let { it.uri != photoUri } == true
+
     /** The designs this ride has the data for. */
     val available: ImmutableList<ShareDesign>
         get() = data?.let { ShareDesign.available(needs(it)) }.orEmpty().toImmutableList()
@@ -104,8 +106,7 @@ data class ShareCardUiState(
     val designs: ImmutableList<ShareDesign>
         get() = available.filter { category == null || it.category == category }.toImmutableList()
 
-    /** Statistics with data: heart rate and power only when measured (estimated power never shows, §11). */
-    val stats: List<ShareStat> get() = data?.activity?.totals?.shareStats().orEmpty()
+    val stats: List<ShareStat> get() = data?.shareStats().orEmpty()
 
     val style: ShareStyle get() = design?.let(::styleOf) ?: lastStyle
     val canUndo: Boolean get() = edits[design]?.canUndo == true
@@ -149,12 +150,15 @@ private fun ShareStyle.inheritedBy(design: ShareDesign): ShareStyle = ShareStyle
 private fun newPhoto(uri: String, design: ShareDesign) =
     SharePhoto(uri, blendPercent = if (design.category == ShareCategory.CARD) CARD_BLEND_PERCENT else 0)
 
-internal fun RideTotals.shareStats(): List<ShareStat> = ShareStat.entries.filter { stat ->
+/** Statistics with data: heart rate and power only when measured (estimated power never shows, §11). */
+internal fun ShareCardData.shareStats(): List<ShareStat> = ShareStat.entries.filter { stat ->
+    val totals = activity.totals
     when (stat) {
-        ShareStat.DISTANCE, ShareStat.TIME, ShareStat.ASCENT, ShareStat.AVG_SPEED -> true
-        ShareStat.AVG_HEART_RATE -> avgHeartRateBpm != null
-        ShareStat.AVG_POWER -> avgPowerW != null
-        ShareStat.CALORIES -> calories != null
+        ShareStat.DISTANCE, ShareStat.TIME, ShareStat.AVG_SPEED -> true
+        ShareStat.ASCENT -> totals.ascentM > 0 || details.elevationM.any { it != null }
+        ShareStat.AVG_HEART_RATE -> totals.avgHeartRateBpm != null
+        ShareStat.AVG_POWER -> totals.avgPowerW != null
+        ShareStat.CALORIES -> totals.calories != null
     }
 }
 
@@ -271,14 +275,14 @@ class ShareCardViewModel(
             is ShareCardUiEvent.PhotoPicked -> pick(event.uri)
             is ShareCardUiEvent.SaveStyle -> saveStyle(event.name)
             is ShareCardUiEvent.DeleteStyle -> deleteStyle(event.name)
-            is ShareCardUiEvent.Export -> updateState { copy(pending = event.action, message = null) }
+            is ShareCardUiEvent.Export -> export(event.action)
             is ShareCardUiEvent.Drawn -> finish(event.image)
         }
     }
 
     private fun open(design: ShareDesign) {
         updateState {
-            val history = edits[design] ?: EditHistory(styleOf(design))
+            val history = (edits[design] ?: EditHistory(styleOf(design))).endGesture()
             copy(
                 design = design,
                 edits = edits + (design to history),
@@ -337,6 +341,8 @@ class ShareCardViewModel(
         photoLoading?.cancel()
         photoLoading = viewModelScope.launch {
             val photo = load(uri)
+            // Meanwhile the rider may have moved on to a look with another photo.
+            if (currentState.style.photo?.uri != uri) return@launch
             updateState {
                 copy(photo = photo, photoUri = uri, message = if (photo == null) ShareMessage.PHOTO_FAILED else message)
             }
@@ -355,6 +361,12 @@ class ShareCardViewModel(
 
     private fun deleteStyle(name: String) {
         viewModelScope.launch { useCases.deleteStyle(name) }
+    }
+
+    /** Only what is on the page can be drawn: after a restart by the system the gallery is open. */
+    private fun export(action: ShareAction) {
+        if (currentState.data == null || currentState.design == null || currentState.isPhotoLoading) return
+        updateState { copy(pending = action, message = null) }
     }
 
     /** A failure (memory, storage, no app to share with) is shown, never a crash; the buttons come back. */

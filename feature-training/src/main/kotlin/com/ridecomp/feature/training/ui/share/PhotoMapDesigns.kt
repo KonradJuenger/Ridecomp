@@ -83,7 +83,11 @@ internal fun CardBuilder.map() {
         18f,
         badge(if (isDark) DARK_INK else Color.White, if (isDark) Color.White else DARK_INK),
     )
-    if (map != null) front = { credit(map.credit, top).let { (piece, at) -> draw(piece, at.x, at.y) } }
+    if (map != null) {
+        val (piece, at) = credit(map.credit, top)
+        credit = Rect(at, Size(piece.width, piece.height))
+        front = { draw(piece, at.x, at.y) }
+    }
 }
 
 private fun CardBuilder.mapPanel(): Piece {

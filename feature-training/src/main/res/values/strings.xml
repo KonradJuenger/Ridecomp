@@ -474,6 +474,7 @@
     <string name="share_card_average">average</string>
     <string name="share_card_calories">burned</string>
     <string name="share_card_climbed_unit">%1$s climbed</string>
+    <string name="share_card_farther">%1$s farther</string>
     <string name="share_card_faster">%1$s faster</string>
     <string name="share_card_more">%1$s more</string>
     <string name="share_card_than_before">than my old record</string>

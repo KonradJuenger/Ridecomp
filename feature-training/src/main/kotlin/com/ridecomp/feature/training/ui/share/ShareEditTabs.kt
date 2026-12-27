@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -184,6 +185,8 @@ internal fun ElementsTab(source: CardSource, design: ShareDesign, edit: Editing)
 
 @Composable
 internal fun TextTab(source: CardSource, design: ShareDesign, style: ShareStyle, edit: Editing) {
+    // Everything typed in one visit is one step.
+    DisposableEffect(design) { onDispose(edit::done) }
     if (ShareElement.TITLE in design.elements) {
         RideCompTextField(
             label = stringResource(R.string.share_element_title),

@@ -17,7 +17,7 @@ import org.json.JSONObject
 
 /**
  * "Gayaku" as `{"v":1,"s":[…]}` (T34.3). Decoding never throws and never trusts a value (SEC-IN-03): a damaged
- * document gives no styles, a style of an unknown design is skipped, numbers are brought back into range.
+ * document gives no styles, a damaged one or one of an unknown design is skipped, numbers are brought back into range.
  */
 internal object ShareStylesJson {
     private const val VERSION = 1
@@ -33,7 +33,6 @@ internal object ShareStylesJson {
     private const val BLUR = "blur"
     private const val DARK = "dark"
     private const val FORMAT = "format"
-    private const val ENDS_HIDDEN = "ends"
     private const val STATS = "stats"
     private const val PLACES = "places"
     private const val X = "x"
@@ -53,16 +52,22 @@ internal object ShareStylesJson {
     fun decode(json: String?): List<SavedShareStyle> = try {
         val root = JSONObject(json.orEmpty())
         val array = if (root.optInt(V) == VERSION) root.getJSONArray(STYLES) else JSONArray()
-        (0 until array.length()).mapNotNull { fromJson(array.getJSONObject(it)) }.takeLast(SavedShareStyle.MAX_SAVED)
+        (0 until array.length()).mapNotNull { style(array, it) }.takeLast(SavedShareStyle.MAX_SAVED)
     } catch (_: JSONException) {
         emptyList()
+    }
+
+    private fun style(all: JSONArray, index: Int): SavedShareStyle? = try {
+        fromJson(all.getJSONObject(index))
+    } catch (_: JSONException) {
+        null
     }
 
     private fun toJson(saved: SavedShareStyle): JSONObject = with(saved.style) {
         val json = JSONObject().put(NAME, saved.name).put(DESIGN, saved.design.toDbValue())
             .put(FONT, font.toDbValue()).put(FORMAT, format.toDbValue())
             .put(CARD_CORNER, cardCornerPercent).put(CONTENT_CORNER, contentCornerPercent)
-            .put(BLUR, blurPercent).put(DARK, darkPercent).put(ENDS_HIDDEN, isEndsHidden)
+            .put(BLUR, blurPercent).put(DARK, darkPercent)
         colors?.let { json.put(BACKGROUND, it.background).put(LINE, it.line) }
         stats?.let { all -> json.put(STATS, JSONArray(all.map { it.toDbValue() })) }
         val places = JSONObject()
@@ -91,8 +96,6 @@ internal object ShareStylesJson {
             blurPercent = json.percent(BLUR, default.blurPercent),
             darkPercent = json.percent(DARK, default.darkPercent),
             format = json.optString(FORMAT).toEnumOrNull<ShareFormat>() ?: default.format,
-            // Privacy: anything unreadable hides the ends.
-            isEndsHidden = json.optBoolean(ENDS_HIDDEN, true),
             stats = json.optJSONArray(STATS)?.let { all ->
                 (0 until all.length()).mapNotNull { all.optString(it).toEnumOrNull<ShareStat>() }.distinct()
             },

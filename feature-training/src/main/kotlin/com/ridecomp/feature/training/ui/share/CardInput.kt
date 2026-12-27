@@ -9,6 +9,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import com.ridecomp.core.config.Units
+import com.ridecomp.core.engine.efforts.BestEffortKey
 import com.ridecomp.core.engine.efforts.BestEffortType
 import com.ridecomp.core.engine.share.PacedLine
 import com.ridecomp.core.engine.share.ShareDesign
@@ -113,8 +114,7 @@ internal class CardFacts(private val data: ShareCardData, unitSystem: UnitSystem
     ).filter { it.second > 0 }.joinToString(" · ") { (id, count) -> resources.getQuantityString(id, count, count) }
     val record: CardRecord? = details.record?.let(::recordText)
 
-    /** Statistics with data: heart rate and power only when measured (estimated power never shows, §11). */
-    val availableStats: List<ShareStat> = totals.shareStats()
+    val availableStats: List<ShareStat> = data.shareStats()
 
     fun word(id: Int, vararg arguments: Any): String = resources.getString(id, *arguments)
 
@@ -162,11 +162,7 @@ internal class CardFacts(private val data: ShareCardData, unitSystem: UnitSystem
         return CardRecord(
             title = record.key.label(resources),
             value = record.key.valueText(record.value, formatter),
-            gain = if (record.key.type == BestEffortType.DISTANCE) {
-                word(R.string.share_card_faster, text)
-            } else {
-                word(R.string.share_card_more, text)
-            },
+            gain = word(record.key.gainRes(), text),
         )
     }
 
@@ -187,6 +183,13 @@ internal class CardFacts(private val data: ShareCardData, unitSystem: UnitSystem
         const val WATT = "W"
         const val KCAL = "kcal"
     }
+}
+
+private fun BestEffortKey.gainRes(): Int = when {
+    this == BestEffortKey.LONGEST_RIDE -> R.string.share_card_farther
+    this == BestEffortKey.FASTEST_AVG_SPEED -> R.string.share_card_faster
+    type == BestEffortType.DISTANCE || type == BestEffortType.SPEED -> R.string.share_card_faster
+    else -> R.string.share_card_more
 }
 
 internal fun ShareStat.titleRes(): Int = when (this) {

@@ -163,4 +163,22 @@ class ShareStyleTest {
         assertEquals(null, saved.style.title)
         assertEquals(null, saved.style.photo)
     }
+
+    @Test
+    fun `turning past half a turn stays a small angle`() {
+        val box = ElementBox(left = 20f, top = 20f, right = 120f, bottom = 60f)
+        fun turned(degrees: Float) = ElementPlacement(rotationDeg = degrees).keptInside(box, 360f, 640f).rotationDeg
+
+        assertEquals(8f, turned(-352f), 0.01f)
+        assertEquals(-90f, turned(270f), 0.01f)
+        assertEquals(45f, turned(45f), 0.01f)
+    }
+
+    @Test
+    fun `a saved style never decides whether the ends of the route show`() {
+        val open = SavedShareStyle("Tim", ShareDesign.TRACK_LINE, ShareStyle(isEndsHidden = false))
+
+        assertTrue(open.applyTo(ShareStyle(isEndsHidden = true), ShareDesign.TRACK_LINE).isEndsHidden)
+        assertFalse(open.applyTo(ShareStyle(isEndsHidden = false), ShareDesign.TRACK_LINE).isEndsHidden)
+    }
 }

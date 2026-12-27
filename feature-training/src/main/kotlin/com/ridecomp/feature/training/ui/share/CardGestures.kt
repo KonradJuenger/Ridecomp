@@ -53,14 +53,13 @@ internal fun PhotoOverlay(scene: CardScene, edit: Editing) {
         Modifier.fillMaxSize().pointerInput(Unit) {
             awaitEachGesture {
                 awaitFirstDown()
-                trackFingers { change ->
+                trackFingers(edit) { change ->
                     val picture = current.input.photo ?: return@trackFingers
                     val area = current.photoArea
                     edit.drag("photo") {
                         copy(photo = photo?.dragged(change).let { PhotoCrop.kept(picture, area, it) })
                     }
                 }
-                edit.done()
             }
         },
     ) {
@@ -108,14 +107,13 @@ internal fun ElementOverlay(
                     if (target == null) return@awaitEachGesture
                     onSelect(target.element)
                     val move = PartMove(current, target)
-                    trackFingers { change ->
+                    trackFingers(edit) { change ->
                         isDragging = true
                         val next = if (corner != null) move.pullCorner(change.position) else move.drag(change)
                         edit.drag("part") { withPlacement(target.element, next) }
                     }
                     if (isBeside && !isDragging) onSelect(null)
                     isDragging = false
-                    edit.done()
                 }
             }
             .drawBehind {
@@ -132,7 +130,7 @@ internal fun ElementOverlay(
 
 /** One finger movement on one part. It keeps where the finger is, so snapping never eats small steps. */
 private class PartMove(private val scene: CardScene, private val item: CardItem) {
-    private val start = scene.input.style.placements[item.element] ?: ElementPlacement()
+    private val start = scene.placement(item)
     private var free = start
     private var grip: Offset? = null
 
@@ -174,8 +172,14 @@ private class PartMove(private val scene: CardScene, private val item: CardItem)
 /** What the fingers did since the last event, in card units and degrees. */
 private class FingerChange(val pan: Offset, val zoom: Float, val rotation: Float, val position: Offset)
 
-/** Reports every movement until the last finger is lifted. */
-private suspend fun AwaitPointerEventScope.trackFingers(onChange: (FingerChange) -> Unit) {
+/** Reports every movement until the last finger is lifted; then the step is done, also when the tab changes. */
+private suspend fun AwaitPointerEventScope.trackFingers(edit: Editing, onChange: (FingerChange) -> Unit) = try {
+    followFingers(onChange)
+} finally {
+    edit.done()
+}
+
+private suspend fun AwaitPointerEventScope.followFingers(onChange: (FingerChange) -> Unit) {
     val unit = CARD_WIDTH / size.width
     var isMoving = false
     var moved = Offset.Zero
@@ -194,14 +198,14 @@ private suspend fun AwaitPointerEventScope.trackFingers(onChange: (FingerChange)
 
 /** The smallest movable part under the finger, so a number on top of the route can be picked. */
 private fun CardScene.partAt(position: Offset): CardItem? = items
-    .filter { it.element in input.design.movable && it.placed(input.style).inflate(TOUCH_MARGIN).contains(position) }
+    .filter { it.element in input.design.movable && placed(it).inflate(TOUCH_MARGIN).contains(position) }
     .minByOrNull { it.box.width * it.box.height }
 
 private fun CardScene.isCorner(item: CardItem, position: Offset, reach: Float): Boolean =
     item.corners(this).any { (it - position).getDistance() < reach }
 
 private fun CardItem.corners(scene: CardScene): List<Offset> {
-    val matrix = (scene.input.style.placements[element] ?: ElementPlacement()).matrix(box.center)
+    val matrix = scene.placement(this).matrix(box.center)
     return with(box.inflate(FRAME_MARGIN)) { listOf(topLeft, topRight, bottomRight, bottomLeft) }.map(matrix::map)
 }
 
@@ -221,7 +225,7 @@ private fun DrawScope.drawFrame(scene: CardScene, item: CardItem, accent: Color)
 
 /** Dashed lines while the part stands exactly in the middle. */
 private fun DrawScope.drawGuides(scene: CardScene, item: CardItem) {
-    val placement = scene.input.style.placements[item.element] ?: return
+    val placement = scene.placement(item)
     val dash = RideCompDimens.spacingXs.toPx()
     val effect = PathEffect.dashPathEffect(floatArrayOf(dash, dash))
     val line = RideCompDimens.borderThin.toPx()
@@ -267,7 +271,7 @@ private fun Modifier.elementActions(
                     add(
                         CustomAccessibilityAction(label) {
                             edit.once {
-                                val from = placements[item.element] ?: ElementPlacement()
+                                val from = scene.placement(item)
                                 val to = from.copy(dx = from.dx + by.x, dy = from.dy + by.y)
                                 withPlacement(item.element, to.keptInside(item.elementBox, CARD_WIDTH, scene.height))
                             }

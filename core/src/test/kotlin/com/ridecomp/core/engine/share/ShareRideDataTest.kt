@@ -117,4 +117,25 @@ class ShareRideDataTest {
         assertEquals(100.0, requireNotNull(strip[ShareCardConfig.PROFILE_POINTS / 2]), 5.0)
         assertEquals(200.0, requireNotNull(strip.last()), 2.0)
     }
+
+    @Test
+    fun `kilometres ridden without signal share the time it took`() {
+        // 500 m, five minutes without GPS, then 3 km at once.
+        val lost = track(500, { s ->
+            when {
+                s <= 50 -> 10.0
+                s < 350 -> 0.0
+                s == 350 -> 3_000.0
+                else -> 10.0
+            }
+        }) { it.toDouble() }
+
+        val splits = ShareSplits.of(lost, 1_000.0)
+
+        assertEquals(5, splits.size)
+        assertEquals(100.0, splits[1].movingS, 1.0)
+        assertEquals(100.0, splits[2].movingS, 1.0)
+        assertEquals(100.0, requireNotNull(splits[1].climbM), 1.0)
+        assertTrue(splits.all { it.speedMps < 15 })
+    }
 }

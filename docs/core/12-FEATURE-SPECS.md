@@ -306,18 +306,18 @@ Selama profil punya objektif aktif, **`GenerateDailyPlanUseCase`** menghasilkan 
 
 ## 11. Kartu share WA/IG (SC)
 
-- Dari ringkasan/detail aktivitas: tombol **"Bagikan"** → editor sederhana.
-- Format: **Story 1080×1920** dan **Kotak 1080×1080**.
-- Isi yang bisa dipilih: jejak rute (garis, tanpa peta tile), hingga 4 statistik (jarak, waktu, tanjakan, avg speed/HR/power), nama aktivitas, tanggal, PR baru (bila ada), logo kecil RideComp. Tema gelap/terang.
-- **Privasi (wajib):** opsi "Sembunyikan awal & akhir rute" (default **aktif**, memotong 500 m pertama & terakhir dari garis), opsi "Tanpa peta". Tidak ada koordinat/teks lokasi di gambar. Zona privasi (`11-SECURITY-RULES.md` SEC-STO-05) diterapkan bila aktif.
-- Render offline (Canvas → bitmap → PNG terkompresi) di `Dispatchers.Default`; bitmap dilepas setelah ditulis (MEM-06); file di cache app dan dibagikan via **FileProvider** (SEC-PLT-04), dihapus saat app dibuka berikutnya.
-- Share lewat share sheet Android (WhatsApp, Instagram, dll.); tanpa SDK media sosial.
+Diperbarui di Fase 34. Keputusan: `docs/reports/decisions/phase34-kartu-share.md` (D-296 sampai D-303).
 
-**Galeri share (T10.6, D-100; referensi pemilik dari layar "Bagikan Aktivitas" Strava):**
-- Layar Bagikan berupa **grid 2 kolom** berisi semua desain dengan data ride asli; ketuk untuk memilih (bingkai aksen + centang). Di bawahnya: opsi gaya terpilih (warna poster, tombol foto, atau catatan stiker/peta), tombol **app langsung** (Instagram, WhatsApp — hanya bila terpasang; membuka app tersebut dengan gambar terlampir, pengguna memilih Story/Feed/Pesan di sana; tanpa Facebook App ID), lalu **Sesuaikan**, **Simpan**, **Bagikan** (share sheet).
-- Desain: Peta; Tiket tanggal; 14 tata letak **stiker transparan** (rute + statistik vertikal di sisi, statistik vertikal, daftar bertitik, rute + daftar bertitik, tumpuk tengah, tumpuk di atas rute, pil, baris 3 statistik, kisi, rute + angka di samping, rute + baris, angka besar, rute + logo, angka + rute kecil); Peta berbingkai; lalu Poster, Foto, Stiker, Klasik. Logo **RideComp** (bukan merek pihak lain).
-- Statistik: hingga **6** (jarak, tanjakan, waktu, avg power, avg speed, kalori, avg HR — hanya yang ada datanya); tata letak baris memakai 3 pertama, gaya lama 4 pertama.
-- **Kartu peta** (Peta, Peta berbingkai): hanya bila ada peta (online diizinkan Setelan → Peta, atau region offline). Gambar peta dibuat sekali per layar dengan `MapSnapshotter` di luar layar, garis dipotong 500 m awal/akhir seperti kartu lain, atribusi peta tercetak di kartu. Kartu peta **memperlihatkan lokasi asli**; catatan privasi tampil saat dipilih. Tombol share terkunci sampai peta siap.
+- Dari ringkasan atau detail aktivitas: **Bagikan sebagai gambar** → galeri "Pilih gayamu" → halaman atur.
+- Format: **Story 1080×1920** dan **Kotak 1080×1080**, PNG.
+- **36 desain** dalam lima kategori: Kartu 8, Kaca 4, Transparan 20 (4 baru dan 16 stiker lama), Foto 2, Peta 2. Desain yang datanya tidak ada di ride tidak muncul.
+- **Halaman atur:** tumpukan kartu yang bisa dilempar, tab Foto, Elemen, Teks, Warna, Kaca, Sudut, Data, Ukuran, dan Gayaku, serta Urungkan dan Ulangi (50 langkah per desain, satu geseran jari satu langkah).
+- **Logo RideComp selalu tampil.** Posisinya boleh digeser, tidak boleh disembunyikan. Atribusi peta selalu tampil dan tidak bisa digeser.
+- **Foto pengguna** lewat Photo Picker, tanpa izin baru. Tanpa foto, stiker berlatar transparan.
+- **Gayaku:** paling banyak 20 gaya. Foto dan judul tidak ikut disimpan.
+- **Privasi (wajib):** "Sembunyikan awal & akhir rute" (500 m pertama dan terakhir) aktif sejak awal. Tidak ada koordinat atau teks lokasi di gambar. Hanya kategori Peta yang memperlihatkan lokasi asli, dengan catatan di layar. Estimated power tidak pernah tampil.
+- Pratinjau, gambar kecil, dan hasil memakai kode gambar yang sama, di luar thread utama (D-302). Kaca memakai buram buatan sendiri (D-301), jadi sama di semua versi Android.
+- **Simpan:** Android 10 ke atas langsung ke galeri (`Pictures/RideComp`), Android 8 dan 9 lewat pemilih lokasi. **Bagikan:** share sheet lewat **FileProvider** (SEC-PLT-04), file di cache dihapus saat app dibuka berikutnya. Tanpa SDK media sosial.
 
 ---
 

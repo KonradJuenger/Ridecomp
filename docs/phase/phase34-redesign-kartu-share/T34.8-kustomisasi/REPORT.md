@@ -28,14 +28,20 @@ Untuk TalkBack, kartu di tab Elemen punya aksi pilih elemen berikutnya dan geser
 ## Test
 - `ShareStyleTest`: menempel ke tengah dan ke posisi tegak.
 - `SharePhotoLoaderTest` di emulator Android 8: delapan arah foto, foto 6000×4000, file rusak.
-- `CardRenderTest`: 6 test lulus, 36 desain.
+- `CardRenderTest`: 7 test lulus di emulator, 36 desain. Termasuk aturan bahwa logo tidak pernah tertutup atau keluar dari kartu.
+- `ShareCardViewModelTest`: 15 test, empat baru untuk temuan review.
 - `./gradlew ktlintCheck detekt test lint`: BUILD SUCCESSFUL.
 - Dicoba di emulator: foto miring tampil tegak, foto rusak ditolak dengan pesan, geser dan tarik sudut, urungkan, judul dengan keyboard, simpan, pakai, dan hapus gaya, atur ulang.
 
 Cubit dua jari dan aksi TalkBack belum dicoba di layar.
 
+## Code review
+Satu reviewer terpisah memeriksa seluruh kode Fase 34. Temuannya diperbaiki di sini, kecuali satu, lihat [BUGS.md](BUGS.md).
+
 ## Batasan
 Saat keyboard terbuka di layar pendek, kartu tidak terlihat karena tempatnya habis. Judul yang diketik tetap terlihat di kolomnya.
+
+Kalau sistem menutup app saat pemilih foto terbuka, halaman mulai lagi dari galeri.
 
 ## Keamanan
 Tidak ada izin atau dependency baru. Foto dibaca lewat Photo Picker, hanya disimpan di memori, dan tidak dicatat di log.

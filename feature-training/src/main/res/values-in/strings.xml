@@ -465,6 +465,7 @@
     <string name="share_card_average">rata-rata</string>
     <string name="share_card_calories">terbakar</string>
     <string name="share_card_climbed_unit">%1$s naik</string>
+    <string name="share_card_farther">%1$s lebih jauh</string>
     <string name="share_card_faster">%1$s lebih cepat</string>
     <string name="share_card_more">%1$s lebih banyak</string>
     <string name="share_card_than_before">dari rekor lama</string>

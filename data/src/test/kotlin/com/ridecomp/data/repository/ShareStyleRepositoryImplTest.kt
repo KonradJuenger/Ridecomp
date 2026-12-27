@@ -32,7 +32,6 @@ class ShareStyleRepositoryImplTest {
             blurPercent = 10,
             darkPercent = 90,
             format = ShareFormat.SQUARE,
-            isEndsHidden = false,
             stats = listOf(ShareStat.TIME),
             placements = mapOf(ShareElement.TITLE to ElementPlacement(10f, -20f, 1.5f, 45f, isHidden = true)),
         ),
@@ -93,5 +92,23 @@ class ShareStyleRepositoryImplTest {
         assertEquals(100, style.cardCornerPercent)
         assertEquals(0xFF shl 24 or 1, style.colors?.background)
         assertEquals(ElementPlacement.MAX_SCALE, style.placements[ShareElement.TITLE]?.scale)
+    }
+
+    @Test
+    fun `one damaged style does not take the others with it`() = runTest {
+        repository.save(full)
+        repository.save(plain)
+        val json = requireNotNull(dao.get(SettingsKeys.SHARE_STYLES))
+        val broken =
+            listOf(
+                json.replace("\"line\"", "\"lime\""),
+                json.replaceFirst("\"x\"", "\"z\""),
+                json.replace("\"s\":[", "\"s\":[1,"),
+            )
+
+        broken.forEach {
+            store(it)
+            assertEquals(plain, repository.observe().first().last(), it)
+        }
     }
 }

@@ -49,9 +49,7 @@ public data class ShareCardData(
     val activity: Activity,
     val line: List<LinePoint>,
     val details: ShareDetails = ShareDetails(),
-) {
-    val newRecords: Int get() = details.records
-}
+)
 
 @Suppress("LongParameterList") // The sources a card is made of, injected.
 public class LoadShareCardUseCase(

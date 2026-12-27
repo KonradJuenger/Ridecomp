@@ -76,6 +76,9 @@ internal class CardSource(
             ShareDesign.MAP_LIGHT -> lightMap
             ShareDesign.MAP_DARK -> darkMap
             else -> null
+        }.takeIf {
+            // One map is kept, made for the open look.
+            style.format == state.style.format && style.isEndsHidden == state.style.isEndsHidden
         },
     )
 }

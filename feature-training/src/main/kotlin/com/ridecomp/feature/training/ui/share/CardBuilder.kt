@@ -36,6 +36,7 @@ internal class CardBuilder(val input: CardInput, measurer: TextMeasurer) {
     var base: DrawScope.() -> Unit = {}
     var backdrop: DrawScope.() -> Unit = {}
     var front: DrawScope.() -> Unit = {}
+    var credit: Rect = Rect.Zero
 
     /** Picks the size for the story or the square card. */
     fun by(story: Float, square: Float): Float = if (isSquare) square else story
@@ -62,7 +63,8 @@ internal class CardBuilder(val input: CardInput, measurer: TextMeasurer) {
         fun part(element: ShareElement, x: Float, y: Float, piece: Piece)
     }
 
-    fun scene(): CardScene = CardScene(input, height, colors, photoArea, items, CardLayers(base, backdrop, front))
+    fun scene(): CardScene =
+        CardScene(input, height, colors, photoArea, items, CardLayers(base, backdrop, front, credit))
 
     private fun colors(): CardColors {
         val own = input.style.colors ?: input.design.ownColors(facts)

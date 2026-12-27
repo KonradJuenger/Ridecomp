@@ -243,7 +243,7 @@ private fun Buttons(source: CardSource, design: ShareDesign, actions: ShareCardA
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
-        val isReady = !state.isBusy && !isMapMissing && !isPhotoMissing
+        val isReady = !state.isBusy && !isMapMissing && !isPhotoMissing && !state.isPhotoLoading
         Row(horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm)) {
             PillButton(
                 text = stringResource(R.string.share_save_short),

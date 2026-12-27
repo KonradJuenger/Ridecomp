@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -76,7 +77,7 @@ internal fun ShareGallery(source: CardSource, actions: ShareCardActions, modifie
         }
         Categories(source, actions.onEvent)
         // A new list position for every filter.
-        val grid = rememberLazyStaggeredGridState()
+        val grid = key(state.category) { rememberLazyStaggeredGridState() }
         LazyVerticalStaggeredGrid(
             columns = StaggeredGridCells.Adaptive(RideCompDimens.shareTileMinWidth),
             state = grid,
