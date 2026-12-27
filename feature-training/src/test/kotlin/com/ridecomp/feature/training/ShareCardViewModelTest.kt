@@ -10,6 +10,7 @@ import com.ridecomp.core.model.Activity
 import com.ridecomp.core.model.ActivityStatus
 import com.ridecomp.core.model.RideSample
 import com.ridecomp.core.model.RideTotals
+import com.ridecomp.core.testing.FakeActivityProfileRepository
 import com.ridecomp.core.testing.FakeActivityRepository
 import com.ridecomp.core.testing.FakeBestEffortRepository
 import com.ridecomp.core.testing.FakeClock
@@ -20,6 +21,7 @@ import com.ridecomp.core.testing.FakeSegmentRepository
 import com.ridecomp.core.testing.FakeSettingsRepository
 import com.ridecomp.core.testing.FakeShareCardFiles
 import com.ridecomp.core.testing.TestDispatcherProvider
+import com.ridecomp.core.usecase.GetActivityKindUseCase
 import com.ridecomp.core.usecase.GetLoadInputsUseCase
 import com.ridecomp.core.usecase.GetShareTargetsUseCase
 import com.ridecomp.core.usecase.LoadShareCardUseCase
@@ -89,6 +91,7 @@ class ShareCardViewModelTest {
                 activities,
                 FakeBestEffortRepository(activities),
                 FakeSegmentRepository(activities),
+                GetActivityKindUseCase(FakeActivityProfileRepository()),
                 GetLoadInputsUseCase(FakeProfileRepository(), FakeClock()),
                 ReadRideTrackUseCase(activities, dispatchers),
                 dispatchers,

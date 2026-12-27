@@ -38,6 +38,15 @@ public object ShareCardConfig {
 
     /** At most this many split bars fit on a card; longer rides show the first ones. */
     public const val MAX_SPLITS: Int = 20
+
+    /** A card is 1080 px wide: more points than this only cost time in 36 thumbnails (T34.2). */
+    public const val MAX_LINE_POINTS: Int = 1_000
+
+    /** The speed at a point is taken over this long before and after it, so GPS noise does not flicker. */
+    public const val PACE_WINDOW_S: Long = 15
+
+    /** The slowest and fastest colours start here (share of the points), so one spike does not grey out the rest. */
+    public const val PACE_EDGE_SHARE: Double = 0.05
 }
 
 /** How a card is drawn behind its numbers. */
@@ -126,7 +135,7 @@ public enum class ShareDetail { ELEVATION, HEART_RATE_ZONES, SPLITS, BADGES }
 
 /** Training details of a ride for a card; empty lists when the ride has no such data. */
 public data class ShareDetails(
-    /** Altitude every few hundred metres, oldest first; null = no altitude there. */
+    /** Altitude at equal distances along the ride, oldest first; null = no altitude there. */
     val elevationM: List<Double?> = emptyList(),
     /** Seconds in heart-rate zones Z1..Z5. */
     val zonesS: List<Long> = emptyList(),
@@ -135,6 +144,11 @@ public data class ShareDetails(
     /** New personal records and segment records of the ride. */
     val records: Int = 0,
     val segmentRecords: Int = 0,
+    /** Every full kilometre, and every full mile for imperial units. */
+    val splitsKm: List<ShareSplit> = emptyList(),
+    val splitsMi: List<ShareSplit> = emptyList(),
+    /** The record this ride broke, if any. */
+    val record: ShareRecord? = null,
 )
 
 /** Splits and elevation strip of a ride for a card (moving time: pauses never count, like best efforts). */
@@ -157,11 +171,31 @@ public object ShareCardDetails {
         return splits
     }
 
+    /** The located points of a ride with the speed around each of them. */
+    public fun line(track: RideTrack): List<LinePoint> {
+        val points = mutableListOf<LinePoint>()
+        val windowMs = ShareCardConfig.PACE_WINDOW_S * Units.MS_PER_SECOND
+        var from = 0
+        var to = 0
+        for (i in 0 until track.size) {
+            while (track.timeMs(i) - track.timeMs(from) > windowMs) from++
+            while (to < track.size - 1 && track.timeMs(to + 1) - track.timeMs(i) <= windowMs) to++
+            if (!track.hasPosition(i)) continue
+            val seconds = (track.timeMs(to) - track.timeMs(from)).toDouble() / Units.MS_PER_SECOND
+            val speed = if (seconds > 0) (track.distanceM(to) - track.distanceM(from)) / seconds else 0.0
+            points += LinePoint(track.latDeg(i), track.lonDeg(i), track.distanceM(i), speed)
+        }
+        return points
+    }
+
     public fun elevation(track: RideTrack): List<Double?> {
         if (track.size < 2) return emptyList()
-        val step = (track.size - 1).toDouble() / (ShareCardConfig.PROFILE_POINTS - 1)
+        val startM = track.distanceM(0)
+        val stepM = (track.distanceM(track.size - 1) - startM) / (ShareCardConfig.PROFILE_POINTS - 1)
+        var i = 0
         return (0 until ShareCardConfig.PROFILE_POINTS).map { n ->
-            track.altitudeM((n * step).toInt().coerceAtMost(track.size - 1)).takeUnless(Double::isNaN)
+            while (i < track.size - 1 && track.distanceM(i) < startM + n * stepM) i++
+            track.altitudeM(i).takeUnless(Double::isNaN)
         }.takeIf { values -> values.any { it != null } }.orEmpty()
     }
 }
@@ -183,19 +217,43 @@ public enum class ShareTarget {
 /** Statistics a card can show (§11: up to 4). */
 public enum class ShareStat { DISTANCE, ASCENT, TIME, AVG_POWER, AVG_SPEED, CALORIES, AVG_HEART_RATE }
 
-/** A point of the card's line in 0..1 (x right, y down), keeping the ride's proportions. */
-public data class SharePoint(val x: Float, val y: Float)
+/** A point of the card's line in 0..1 (x right, y down), keeping the ride's proportions; pace 0 = slow, 1 = fast. */
+public data class SharePoint(val x: Float, val y: Float, val pace: Float = 0f)
 
 /** A ride position and its distance from the start, as read for the card. */
-public data class LinePoint(val latDeg: Double, val lonDeg: Double, val distanceM: Double)
+public data class LinePoint(val latDeg: Double, val lonDeg: Double, val distanceM: Double, val speedMps: Double = 0.0)
+
+/** The card's line with the speeds its slowest and fastest colours stand for (null without a line). */
+public data class PacedLine(val points: List<SharePoint>, val slowMps: Double? = null, val fastMps: Double? = null)
 
 /**
  * The ride's shape for a card (§11 privacy): optionally without the first and last 500 m, projected to 0..1
  * so no coordinate ever reaches the image. Empty when nothing is left to draw.
  */
 public object ShareCardLine {
-    public fun of(points: List<LinePoint>, isEndsHidden: Boolean): List<SharePoint> =
-        trimmed(points, isEndsHidden).let { kept -> if (kept.isEmpty()) emptyList() else normalize(kept) }
+    public fun of(points: List<LinePoint>, isEndsHidden: Boolean): List<SharePoint> = paced(points, isEndsHidden).points
+
+    /** As [of], with the pace of every point between the slow and fast speeds of the part that is shown. */
+    public fun paced(points: List<LinePoint>, isEndsHidden: Boolean): PacedLine {
+        val kept = thinned(trimmed(points, isEndsHidden))
+        val shape = if (kept.isEmpty()) emptyList() else normalize(kept)
+        if (shape.isEmpty()) return PacedLine(emptyList())
+        val speeds = kept.map { it.speedMps }.sorted()
+        val slow = speeds[(speeds.lastIndex * ShareCardConfig.PACE_EDGE_SHARE).toInt()]
+        val fast = speeds[(speeds.lastIndex * (1 - ShareCardConfig.PACE_EDGE_SHARE)).toInt()]
+        val range = (fast - slow).takeIf { it > 0 } ?: 1.0
+        val paced = shape.mapIndexed { i, p ->
+            p.copy(pace = ((kept[i].speedMps - slow) / range).coerceIn(0.0, 1.0).toFloat())
+        }
+        return PacedLine(paced, slow, fast)
+    }
+
+    /** Evenly picked points, first and last always kept. */
+    private fun thinned(points: List<LinePoint>): List<LinePoint> {
+        val max = ShareCardConfig.MAX_LINE_POINTS
+        if (points.size <= max) return points
+        return List(max) { points[(it.toLong() * points.lastIndex / (max - 1)).toInt()] }
+    }
 
     /**
      * The located points left to draw, optionally without the first and last 500 m; empty when fewer than two

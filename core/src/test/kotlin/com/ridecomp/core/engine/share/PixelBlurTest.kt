@@ -22,7 +22,8 @@ class PixelBlurTest {
         val horizontal = IntArray(size * size) { if (it / size < size / 2) 0xFF000000.toInt() else 0xFFFFFFFF.toInt() }
 
         val row = PixelBlur.blur(vertical, size, size, radiusPx = 4).slice(size * 20 until size * 21).map(::red)
-        val column = PixelBlur.blur(horizontal, size, size, radiusPx = 4).filterIndexed { i, _ -> i % size == 20 }.map(::red)
+        val column = PixelBlur.blur(horizontal, size, size, radiusPx = 4)
+            .filterIndexed { i, _ -> i % size == 20 }.map(::red)
 
         assertEquals(row, column)
         assertEquals(row, row.sorted())

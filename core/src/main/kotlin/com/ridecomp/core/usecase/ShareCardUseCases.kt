@@ -1,9 +1,12 @@
 package com.ridecomp.core.usecase
 
+import com.ridecomp.core.config.Units
 import com.ridecomp.core.engine.share.LinePoint
 import com.ridecomp.core.engine.share.ShareCardConfig
 import com.ridecomp.core.engine.share.ShareCardDetails
 import com.ridecomp.core.engine.share.ShareDetails
+import com.ridecomp.core.engine.share.ShareRecord
+import com.ridecomp.core.engine.share.ShareSplits
 import com.ridecomp.core.engine.share.ShareTarget
 import com.ridecomp.core.engine.training.ZoneTime
 import com.ridecomp.core.model.Activity
@@ -12,6 +15,7 @@ import com.ridecomp.core.repository.BestEffortRepository
 import com.ridecomp.core.repository.SegmentRepository
 import com.ridecomp.core.source.Clock
 import com.ridecomp.core.source.DispatcherProvider
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /**
@@ -44,10 +48,12 @@ public data class ShareCardData(
     val newRecords: Int get() = details.records
 }
 
+@Suppress("LongParameterList") // The sources a card is made of, injected.
 public class LoadShareCardUseCase(
     private val activities: ActivityRepository,
     private val efforts: BestEffortRepository,
     private val segments: SegmentRepository,
+    private val kindOf: GetActivityKindUseCase,
     private val loadInputs: GetLoadInputsUseCase,
     private val readTrack: ReadRideTrackUseCase,
     private val dispatchers: DispatcherProvider,
@@ -57,17 +63,21 @@ public class LoadShareCardUseCase(
         val track = readTrack(activityId)
         val hrMax = loadInputs().hrMaxBpm
         val (line, details) = withContext(dispatchers.default) {
-            val line = (0 until track.size).filter(track::hasPosition)
-                .map { LinePoint(track.latDeg(it), track.lonDeg(it), track.distanceM(it)) }
-            line to ShareDetails(
+            ShareCardDetails.line(track) to ShareDetails(
                 elevationM = ShareCardDetails.elevation(track),
                 zonesS = ZoneTime.heartRate(track, hrMax),
                 splitsS = ShareCardDetails.splits(track),
+                splitsKm = ShareSplits.of(track, Units.METERS_PER_KM),
+                splitsMi = ShareSplits.of(track, Units.METERS_PER_MILE),
             )
         }
         val withRecords = details.copy(
             records = efforts.countRecords(activityId),
             segmentRecords = segments.countRecords(activityId),
+            record = ShareRecord.best(
+                efforts.observeRanked(activityId).first(),
+                efforts.bestsBefore(kindOf(activity), activity.startedAtMs),
+            ),
         )
         return ShareCardData(activity, line, withRecords)
     }
