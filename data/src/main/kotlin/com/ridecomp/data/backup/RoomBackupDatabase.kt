@@ -1,16 +1,19 @@
 package com.ridecomp.data.backup
 
 import android.content.Context
+import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteException
 import com.ridecomp.core.engine.backup.BackupError
 import com.ridecomp.core.source.DispatcherProvider
 import com.ridecomp.core.source.Logger
 import com.ridecomp.core.usecase.BackupDatabase
+import com.ridecomp.core.usecase.StampScope
 import com.ridecomp.data.db.DbNames
 import com.ridecomp.data.db.RideCompDatabase
 import com.ridecomp.data.mapper.SettingsKeys
 import java.io.File
+import java.security.MessageDigest
 import kotlinx.coroutines.withContext
 
 /**
@@ -31,6 +34,41 @@ class RoomBackupDatabase(
     private val logger: Logger,
 ) : BackupDatabase {
     override val schemaVersion: Int = RideCompDatabase.VERSION
+
+    override suspend fun sizeBytes(): Long = withContext(dispatchers.io) {
+        val live = context.getDatabasePath(DbNames.DATABASE_FILE)
+        live.length() + File(live.path + WAL_SUFFIX).length()
+    }
+
+    override suspend fun changeStamp(scope: StampScope): String = withContext(dispatchers.io) {
+        val digest = MessageDigest.getInstance(DIGEST)
+        val readable = database.openHelper.readableDatabase
+        val queries = when (scope) {
+            StampScope.RIDES -> listOf(RIDES_STAMP)
+            StampScope.ALL -> readable.query(TABLES).use { tables ->
+                buildList { while (tables.moveToNext()) add(tables.getString(0)) }
+            }.filterNot { it in NOT_IN_STAMP }.map { "SELECT * FROM `$it` ORDER BY rowid" }
+        }
+        queries.forEach { query -> readable.query(query).use { digest.updateWith(it) } }
+        digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    /** Every value with its length, so "ab"+"c" and "a"+"bc" differ. */
+    private fun MessageDigest.updateWith(rows: Cursor) {
+        while (rows.moveToNext()) {
+            repeat(rows.columnCount) { column ->
+                val value = when (rows.getType(column)) {
+                    Cursor.FIELD_TYPE_NULL -> null
+                    Cursor.FIELD_TYPE_BLOB -> rows.getBlob(column)
+                    else -> rows.getString(column).toByteArray()
+                }
+                update("${value?.size}:".toByteArray())
+                value?.let(::update)
+            }
+        }
+    }
+
+    override suspend fun isIntact(snapshot: File): Boolean = withContext(dispatchers.io) { validate(snapshot) == null }
 
     override suspend fun snapshot(target: File): Unit = withContext(dispatchers.io) {
         val live = context.getDatabasePath(DbNames.DATABASE_FILE)
@@ -93,6 +131,21 @@ class RoomBackupDatabase(
 
     private companion object {
         const val TAG = "BackupDatabase"
+        const val DIGEST = "SHA-256"
+
+        /** What the rider sees of a ride. Values worked out later (training load, file paths) are left out. */
+        const val RIDES_STAMP = "SELECT uuid, name, ended_at, moving_s, distance_m, bike_id " +
+            "FROM `${DbNames.TABLE_ACTIVITIES}` WHERE status = '${DbNames.ActivityStatus.FINISHED}' ORDER BY id"
+        const val TABLES = "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name"
+
+        /** Large or not in a backup. */
+        val NOT_IN_STAMP = setOf(
+            DbNames.TABLE_TRACK_POINTS,
+            DbNames.TABLE_EMERGENCY_CONTACTS,
+            "sqlite_sequence",
+            "android_metadata",
+            "room_master_table",
+        )
         const val WAL_SUFFIX = "-wal"
         const val SHM_SUFFIX = "-shm"
         const val INTEGRITY_CHECK = "PRAGMA integrity_check"

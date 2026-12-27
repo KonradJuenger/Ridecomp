@@ -5,6 +5,7 @@ import com.ridecomp.core.source.AppRestarter
 import com.ridecomp.core.usecase.BackupDatabase
 import com.ridecomp.core.usecase.BackupFiles
 import com.ridecomp.core.usecase.BackupStateRepository
+import com.ridecomp.core.usecase.StampScope
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
@@ -16,6 +17,19 @@ public class FakeBackupDatabase(private val root: File, override val schemaVersi
     public var content: String = "rides"
     public var staged: String? = null
     public var stageError: BackupError? = null
+    public var isIntact: Boolean = true
+    public var ridesStamp: String = "rides-1"
+    public var allStamp: String = "all-1"
+    public var size: Long = 100
+
+    override suspend fun sizeBytes(): Long = size
+
+    override suspend fun changeStamp(scope: StampScope): String = when (scope) {
+        StampScope.RIDES -> ridesStamp
+        StampScope.ALL -> allStamp
+    }
+
+    override suspend fun isIntact(snapshot: File): Boolean = isIntact
 
     override suspend fun snapshot(target: File) {
         target.writeText(content)
@@ -31,6 +45,15 @@ public class FakeBackupDatabase(private val root: File, override val schemaVersi
 /** Documents are files named by their "uri" inside [root]. */
 public class FakeBackupFiles(private val root: File) : BackupFiles {
     override val appVersion: String = "test"
+    override val phoneName: String = "Test phone"
+    public var free: Long = Long.MAX_VALUE
+
+    override fun freeBytes(): Long = free
+
+    override fun downloadFile(): File = File(root, "download.rcbackup")
+
+    override fun uriOf(file: File): String = file.name
+
     public val fitDir: File = File(root, "fit").apply { mkdirs() }
     public val restoredFit: MutableList<String> = mutableListOf()
     private var workDirs = 0

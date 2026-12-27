@@ -2,6 +2,7 @@ package com.ridecomp.platform.backup
 
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
 import androidx.core.net.toUri
 import com.ridecomp.core.usecase.BackupFiles
 import com.ridecomp.platform.export.ExportPaths
@@ -26,6 +27,20 @@ class AndroidBackupFiles(private val context: Context) : BackupFiles {
             ""
         }
     }
+
+    override val phoneName: String =
+        if (Build.MODEL.startsWith(Build.MANUFACTURER, ignoreCase = true)) {
+            Build.MODEL
+        } else {
+            "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}"
+        }
+
+    override fun freeBytes(): Long = context.cacheDir.usableSpace
+
+    override fun downloadFile(): File =
+        File(File(context.cacheDir, WORK_DIRECTORY).apply { mkdirs() }, DOWNLOAD_FILE)
+
+    override fun uriOf(file: File): String = file.toUri().toString()
 
     override fun newWorkDir(): File =
         File(File(context.cacheDir, WORK_DIRECTORY), UUID.randomUUID().toString()).apply { mkdirs() }
@@ -52,6 +67,7 @@ class AndroidBackupFiles(private val context: Context) : BackupFiles {
 
     private companion object {
         const val WORK_DIRECTORY = "backup-work"
+        const val DOWNLOAD_FILE = "from-drive.rcbackup"
         const val BACKUP_DIRECTORY = "backups"
         const val EMERGENCY_FILE = "before-restore.rcbackup"
         const val FIT_EXTENSION = "fit"

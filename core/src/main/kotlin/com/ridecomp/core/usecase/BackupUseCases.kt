@@ -1,5 +1,6 @@
 package com.ridecomp.core.usecase
 
+import com.ridecomp.core.config.DriveConfig
 import com.ridecomp.core.config.Units
 import com.ridecomp.core.engine.backup.BackupArchiveConfig
 import com.ridecomp.core.engine.backup.BackupArchiveException
@@ -10,12 +11,15 @@ import com.ridecomp.core.engine.backup.BackupCryptoConfig
 import com.ridecomp.core.engine.backup.BackupDecryptionException
 import com.ridecomp.core.engine.backup.BackupEntrySource
 import com.ridecomp.core.engine.backup.BackupError
+import com.ridecomp.core.engine.backup.BackupKey
 import com.ridecomp.core.engine.backup.BackupManifest
 import com.ridecomp.core.engine.backup.BackupManifestCodec
+import com.ridecomp.core.model.DriveBackupState
 import com.ridecomp.core.repository.ActivityRepository
 import com.ridecomp.core.source.AppRestarter
 import com.ridecomp.core.source.Clock
 import com.ridecomp.core.source.DispatcherProvider
+import com.ridecomp.core.source.DriveBackupStore
 import com.ridecomp.core.source.Logger
 import com.ridecomp.core.source.RideController
 import com.ridecomp.core.util.Outcome
@@ -43,9 +47,26 @@ public object BackupReminderConfig {
 
 private const val HOURS_PER_DAY = 24L
 
+/** What a change stamp looks at. */
+public enum class StampScope {
+    /** The rides themselves: decides if an automatic backup is needed. */
+    RIDES,
+
+    /** Everything in a backup except recorded points, which only change together with their ride. */
+    ALL,
+}
+
 /** The database side of a backup (implemented in :data). */
 public interface BackupDatabase {
     public val schemaVersion: Int
+
+    public suspend fun sizeBytes(): Long
+
+    /** The same text as long as nothing in [scope] changed. */
+    public suspend fun changeStamp(scope: StampScope): String
+
+    /** False when [snapshot] is damaged: it must not replace good backups. */
+    public suspend fun isIntact(snapshot: File): Boolean
 
     /** Consistent copy of the database into [target], without emergency contacts (SEC-BK-01). */
     public suspend fun snapshot(target: File)
@@ -57,6 +78,16 @@ public interface BackupDatabase {
 /** Files and documents of a backup (implemented in :platform). */
 public interface BackupFiles {
     public val appVersion: String
+
+    /** Maker and model, to tell backups of several phones apart. */
+    public val phoneName: String
+
+    public fun freeBytes(): Long
+
+    /** Where a backup from Drive is kept until the restore is done, and its address for [openInput]. */
+    public fun downloadFile(): File
+
+    public fun uriOf(file: File): String
 
     /** A fresh, empty folder in internal cache; the caller deletes it (SEC-BK-04). */
     public fun newWorkDir(): File
@@ -103,11 +134,26 @@ public class BackupWriter(
     private val clock: Clock,
 ) {
     /** Streams a backup into [output] (closed at the end). */
-    public suspend fun write(output: OutputStream, password: CharArray?): BackupWritten {
+    public suspend fun write(output: OutputStream, password: CharArray?): BackupWritten =
+        write(output, isEncrypted = password != null) { raw ->
+            password?.let { BackupCrypto.encrypt(raw, it) } ?: raw
+        }
+
+    /** As above for Drive: with a stored key, and only from an intact database. */
+    public suspend fun write(output: OutputStream, key: BackupKey): BackupWritten =
+        write(output, isEncrypted = true, isChecked = true) { BackupCrypto.encrypt(it, key) }
+
+    private suspend fun write(
+        output: OutputStream,
+        isEncrypted: Boolean,
+        isChecked: Boolean = false,
+        wrap: (OutputStream) -> OutputStream,
+    ): BackupWritten {
         val work = files.newWorkDir()
         try {
             val dbFile = File(work, DB_SNAPSHOT_NAME)
             database.snapshot(dbFile)
+            if (isChecked && !database.isIntact(dbFile)) throw BackupArchiveException(BackupError.INVALID_DATABASE)
             val entries = listOf(BackupEntrySource(BackupArchiveConfig.DATABASE, dbFile)) + fitEntries()
             val count = activities.observeFinishedCount().first()
             val manifest = BackupManifest(
@@ -115,11 +161,10 @@ public class BackupWriter(
                 dbSchemaVersion = database.schemaVersion,
                 createdAtMs = clock.nowMs(),
                 activityCount = count,
-                isEncrypted = password != null,
+                isEncrypted = isEncrypted,
                 checksums = emptyMap(),
             )
-            val target = password?.let { BackupCrypto.encrypt(output, it) } ?: output
-            target.use { BackupArchiveWriter(codec).write(it, manifest, entries) }
+            wrap(output).use { BackupArchiveWriter(codec).write(it, manifest, entries) }
             return BackupWritten(count, manifest.createdAtMs)
         } finally {
             work.deleteRecursively()
@@ -243,27 +288,60 @@ public class RestoreBackupUseCase(
     }
 }
 
-/** Home card "Last backup 34 days ago" (12-FEATURE-SPECS §12.4); null when not due. */
-public data class BackupReminder(val daysSinceBackup: Long?, val newActivities: Int)
+/** Home card about backups; at most one at a time. */
+public sealed interface BackupReminder {
+    /** "Last backup 34 days ago" (12-FEATURE-SPECS §12.4), for riders without Drive backup. */
+    public data class File(val daysSinceBackup: Long?, val newActivities: Int) : BackupReminder
+
+    /** Rides have not reached Drive for a week. */
+    public data class DriveBehind(val rideCount: Int) : BackupReminder
+
+    /** "Do you still know your backup password?", once. */
+    public data object DrivePassword : BackupReminder
+}
 
 public class ObserveBackupReminderUseCase(
     private val state: BackupStateRepository,
     private val activities: ActivityRepository,
     private val clock: Clock,
+    private val drive: DriveBackupStore,
 ) {
     public operator fun invoke(): Flow<BackupReminder?> = combine(
-        state.observeLastBackupAtMs(),
-        state.observeActivityCountAtBackup(),
+        file(),
+        drive.observe(),
         state.observeReminderSnoozedUntilMs(),
         activities.observeFinishedCount(),
-    ) { lastAt, countAtBackup, snoozedUntil, count ->
+    ) { file, drive, snoozedUntil, count ->
+        when {
+            snoozedUntil != null && clock.nowMs() < snoozedUntil -> null
+            drive.isConnected -> drive(drive, count)
+            else -> file
+        }
+    }
+
+    private fun drive(drive: DriveBackupState, count: Int): BackupReminder? = when {
+        isPast(drive.unsafeSinceMs, DriveConfig.OVERDUE_DAYS) ->
+            // An edited or deleted ride counts as one.
+            BackupReminder.DriveBehind(maxOf(1, count - (drive.last?.rideCount ?: 0)))
+        !drive.isPasswordChecked && isPast(drive.passwordSetAtMs, DriveConfig.PASSWORD_CHECK_DAYS) ->
+            BackupReminder.DrivePassword
+        else -> null
+    }
+
+    private fun isPast(sinceMs: Long?, days: Long): Boolean =
+        sinceMs != null && clock.nowMs() - sinceMs >= days * BackupReminderConfig.MS_PER_DAY
+
+    private fun file(): Flow<BackupReminder?> = combine(
+        state.observeLastBackupAtMs(),
+        state.observeActivityCountAtBackup(),
+        activities.observeFinishedCount(),
+    ) { lastAt, countAtBackup, count ->
         val now = clock.nowMs()
         val days = lastAt?.let { (now - it) / BackupReminderConfig.MS_PER_DAY }
         val newActivities = count - countAtBackup
         val isDue = (days == null || days > BackupReminderConfig.MIN_DAYS_SINCE_BACKUP) &&
-            newActivities >= BackupReminderConfig.MIN_NEW_ACTIVITIES &&
-            (snoozedUntil == null || now >= snoozedUntil)
-        if (isDue) BackupReminder(days, newActivities) else null
+            newActivities >= BackupReminderConfig.MIN_NEW_ACTIVITIES
+        if (isDue) BackupReminder.File(days, newActivities) else null
     }
 }
 
