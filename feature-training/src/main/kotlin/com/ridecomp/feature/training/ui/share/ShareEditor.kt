@@ -86,7 +86,8 @@ internal fun ShareEditor(
 ) {
     var chosen by rememberSaveable { mutableStateOf(EditTab.entries.first()) }
     val tabs = EditTab.entries.filter { it.isFor(design.category) }
-    val tab = chosen.takeIf { it in tabs } ?: tabs.first()
+    // Not the next tab: on Elemen a swipe would no longer change the design.
+    val tab = chosen.takeIf { it in tabs } ?: EditTab.COLOR
     val page by animateColorAsState(source.input(design).pageColor(), label = "sharePage")
     Column(modifier = modifier.fillMaxSize().pageColor(page).aboveKeyboard()) {
         TopBar(source, design, actions.onEvent)
