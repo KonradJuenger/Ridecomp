@@ -142,6 +142,7 @@ class HomeViewModelTest {
         releases.release = AppRelease("0.9.2", UPDATE_PAGE)
         val viewModel = homeViewModel()
         assertEquals("0.9.2", viewModel.uiState.value.update?.version)
+        assertEquals("0.9.1", viewModel.uiState.value.installedVersion)
         assertEquals(1, releases.requests)
 
         viewModel.effects.test {

@@ -24,13 +24,13 @@ Canvas: https://claude.ai/artifact/G7xBw4YpHL3UG6emA8L3GQ (privat, milik pemilik
 - Bar notifikasi penuh setiap satu jam lalu mulai lagi. Artinya tidak jelas bagi pengguna.
 
 ## 1. Kartu pembaruan
-- Beranda: dua perubahan teratas dalam satu kalimat, lalu "N perubahan lain". Ketuk kalimatnya untuk membuka Setelan → Pembaruan aplikasi. Layar pendek: satu perubahan dalam satu baris.
+- Beranda: dua perubahan teratas dalam satu kalimat, lalu "N perubahan lain". Ketuk kalimatnya untuk membuka Setelan → Pembaruan aplikasi. Kalau tidak muat dua baris, jumlah perubahan yang disebut berkurang.
 - Setelan: semua perubahan dengan penjelasannya, bisa digulir, tombol Unduh menempel di bawah.
 - Tombol Unduh tetap membuka halaman rilis di browser (D-103).
 - Hanya isi rilis terbaru yang ditampilkan, juga untuk pengguna yang melewati beberapa versi.
 - Bahasa mengikuti app: `Yang baru` dan `Perbaikan`, atau `What's new` dan `Fixes`.
 
-**Format catatan rilis mulai versi berikutnya:** tiap poin `- **Judul pendek.** Penjelasan.`, judul paling banyak 40 huruf, yang terpenting di atas. Pemeriksa di `scripts/` menolak catatan rilis yang tidak sesuai.
+**Format catatan rilis mulai versi berikutnya:** tiap poin `- **Judul pendek.** Penjelasan.`, judul paling banyak 40 huruf (dua yang pertama 24), yang terpenting di atas. Pemeriksa di `scripts/` menolak catatan rilis yang tidak sesuai.
 
 Isi rilis adalah input luar (SEC-IN): jumlah poin dan panjang teks dibatasi, ditampilkan sebagai teks biasa, link di dalamnya tidak bisa diketuk.
 
@@ -74,7 +74,7 @@ Satu fungsi murni di `:core` menentukan keadaan. Lapisan Android hanya menggamba
 ## Daftar task
 - [x] T33.1 Percobaan notifikasi: warna penuh dan tata letak khusus di Android 8 dan 11, Live Update di 17. Android 12 sampai 16 belum diuji. Hasilnya menentukan T33.5.
 - [x] T33.2 Isi rilis: pembaca catatan rilis, penyimpanan, dan pemeriksa format.
-- [ ] T33.3 Kartu pembaruan di Beranda dan halaman Setelan.
+- [x] T33.3 Kartu pembaruan di Beranda dan halaman Setelan.
 - [ ] T33.4 Data widget: penentu 12 keadaan, menit latihan hari ini, hari yang sudah gowes, garis rute.
 - [ ] T33.5 Notifikasi gabungan untuk semua versi Android.
 - [ ] T33.6 Tampilan widget tiga ukuran, gambar pratinjau, dan pilihan garis rute di Setelan.

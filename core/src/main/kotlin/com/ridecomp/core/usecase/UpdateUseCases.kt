@@ -67,6 +67,8 @@ public class CheckForUpdateUseCase(
 
 /** The release to offer on the home screen: newer than this app and not put off with "Nanti". */
 public class ObserveAvailableUpdateUseCase(private val repository: UpdateRepository, private val app: AppInfoSource) {
+    public val installedVersion: String get() = app.versionName
+
     public operator fun invoke(): Flow<AppRelease?> = repository.observe().map { preferences ->
         preferences.latest?.takeIf { it.isNewerThan(app.versionName) && it.version != preferences.dismissedVersion }
     }.distinctUntilChanged()

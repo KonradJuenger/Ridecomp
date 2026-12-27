@@ -3,6 +3,9 @@ package com.ridecomp.core.engine.update
 /** One change of a release: a short [title] and what it means ([detail], may be empty). Plain text. */
 public data class ReleaseChange(val title: String, val detail: String)
 
+/** The start of a sentence about a release: its first [titles] and how many [others] it does not name. */
+public data class ReleaseHeadline(val titles: List<String>, val others: Int)
+
 /**
  * What a release changes (T33.2), read from the text of its GitHub page. The format is fixed by
  * `docs/templates/RELEASE_NOTES.md`; anything else gives empty lists and the app shows only the version.
@@ -10,6 +13,16 @@ public data class ReleaseChange(val title: String, val detail: String)
  */
 public data class ReleaseNotes(val news: List<ReleaseChange>, val fixes: List<ReleaseChange>) {
     val all: List<ReleaseChange> get() = news + fixes
+
+    /** Titles after the first one start small, except abbreviations ("GPS"). */
+    public fun headline(maxTitles: Int): ReleaseHeadline {
+        val titles = all.take(maxTitles).mapIndexed { index, change ->
+            // shortcut: a name ("Strava …") also starts small, so the template keeps names out of the first word.
+            val isWord = change.title.getOrNull(1)?.isUpperCase() == false
+            if (index > 0 && isWord) change.title.replaceFirstChar(Char::lowercase) else change.title
+        }
+        return ReleaseHeadline(titles, all.size - titles.size)
+    }
 
     public companion object {
         public const val MAX_CHANGES: Int = 20

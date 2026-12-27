@@ -9,7 +9,7 @@ Tap **Download** on the update card on Home, then install the APK **over the old
 Tidak yakin file mana? Pilih **arm64-v8a**. Untuk HP lama 32-bit, pilih **armeabi-v7a**.
 
 ## Yang baru
-- **Judul pendek.** Penjelasan satu atau dua kalimat.
+- **Judul pendek.** Penjelasan satu atau dua kalimat. Dua judul pertama tampil di Beranda: paling banyak 24 huruf, jangan diawali nama merek. Judul lain paling banyak 40 huruf.
 
 ## Perbaikan
 - **Judul pendek.** Penjelasan satu atau dua kalimat.
