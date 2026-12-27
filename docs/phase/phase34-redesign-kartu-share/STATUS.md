@@ -1,0 +1,15 @@
+# Status Fase 34 — Redesign kartu share
+
+Rencana: [PHASE-PLAN.md](PHASE-PLAN.md) · Indeks: [../../MEMORY.md](../../MEMORY.md) · Aturan: [../../core/](../../core)
+
+Format: `- [x]` done · `- [ ]` pending · `- [⏸]` blocked/ditunda.
+
+- [ ] T34.1 Percobaan buram, blend, galeri, dan sudut transparan.
+- [ ] T34.2 Data: kecepatan sepanjang rute, split panjang, rekor.
+- [ ] T34.3 Model gaya, riwayat langkah, dan Gayaku.
+- [ ] T34.4 Delapan desain Kartu dan font Outfit.
+- [ ] T34.5 Desain Transparan, Foto, dan Peta.
+- [ ] T34.6 Desain Kaca.
+- [ ] T34.7 Galeri, halaman atur, dan tumpukan kartu.
+- [ ] T34.8 Kustomisasi, Urungkan dan Ulangi.
+- [ ] T34.9 Uji menyeluruh.
