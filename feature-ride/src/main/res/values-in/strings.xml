@@ -173,10 +173,19 @@
         <item quantity="other">%1$d ride belum di-backup ke Google Drive</item>
     </plurals>
     <string name="home_backup_later">Nanti</string>
-    <string name="home_update_title">Versi %1$s tersedia</string>
-    <string name="home_update_body">Pasang di atasnya, data aman.</string>
-    <string name="home_update_download">Unduh pembaruan</string>
+    <string name="home_update_title">Versi %1$s</string>
     <string name="home_update_new">Baru</string>
+    <string name="home_update_installed">Kamu pakai %1$s</string>
+    <string name="home_update_download">Unduh</string>
+    <string name="home_update_details">Lihat semua perubahan</string>
+    <string name="home_update_two">%1$s dan %2$s</string>
+    <string name="home_update_three">%1$s, %2$s, dan %3$s</string>
+    <plurals name="home_update_others">
+        <item quantity="other">%1$d\u00A0perubahan lain</item>
+    </plurals>
+    <plurals name="home_update_changes">
+        <item quantity="other">%1$d\u00A0perubahan</item>
+    </plurals>
     <string name="incident_question">Apakah kamu baik-baik saja?</string>
     <string name="incident_countdown_hint">Jika tidak dijawab, kontak darurat menerima SMS berisi lokasimu.</string>
     <string name="incident_ok">SAYA BAIK-BAIK SAJA</string>

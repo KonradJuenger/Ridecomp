@@ -14,7 +14,7 @@ import com.ridecomp.ui.theme.RideCompDimens
 import com.ridecomp.ui.theme.RideCompTheme
 
 /** Tone of a [Badge] pill (Fase 18 redesign — shares the design system's status colors). */
-enum class BadgeTone { ACCENT, OK, WARN, DANGER, NEUTRAL, TRACK }
+enum class BadgeTone { ACCENT, ACCENT_TINT, OK, WARN, DANGER, NEUTRAL, TRACK }
 
 private val badgeCornerRadius = 10.dp
 
@@ -39,6 +39,7 @@ fun Badge(text: String, modifier: Modifier = Modifier, tone: BadgeTone = BadgeTo
 /** Background and text. */
 internal fun BadgeTone.look(colors: RideCompColors): Pair<Color, Color> = when (this) {
     BadgeTone.ACCENT -> colors.accent to colors.onAccent
+    BadgeTone.ACCENT_TINT -> colors.accentTint to colors.accent
     BadgeTone.OK -> colors.ok to colors.onOk
     BadgeTone.WARN -> colors.warn to colors.onWarn
     BadgeTone.DANGER -> colors.danger to colors.onDangerBanner

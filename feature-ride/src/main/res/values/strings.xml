@@ -177,10 +177,21 @@
         <item quantity="other">%1$d rides are not backed up to Google Drive</item>
     </plurals>
     <string name="home_backup_later">Later</string>
-    <string name="home_update_title">Version %1$s is available</string>
-    <string name="home_update_body">Install over it, data stays.</string>
-    <string name="home_update_download">Download update</string>
+    <string name="home_update_title">Version %1$s</string>
     <string name="home_update_new">New</string>
+    <string name="home_update_installed">You have %1$s</string>
+    <string name="home_update_download">Download</string>
+    <string name="home_update_details">See all changes</string>
+    <string name="home_update_two">%1$s and %2$s</string>
+    <string name="home_update_three">%1$s, %2$s, and %3$s</string>
+    <plurals name="home_update_others">
+        <item quantity="one">%1$d\u00A0more change</item>
+        <item quantity="other">%1$d\u00A0more changes</item>
+    </plurals>
+    <plurals name="home_update_changes">
+        <item quantity="one">%1$d\u00A0change</item>
+        <item quantity="other">%1$d\u00A0changes</item>
+    </plurals>
     <string name="incident_question">Are you OK?</string>
     <string name="incident_countdown_hint">If you do not answer, your emergency contacts get an SMS with your location.</string>
     <string name="incident_ok">I AM OK</string>

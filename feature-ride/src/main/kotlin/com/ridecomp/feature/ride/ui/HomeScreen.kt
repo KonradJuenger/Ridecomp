@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -53,7 +52,6 @@ import com.ridecomp.core.engine.sensors.isBatteryLow
 import com.ridecomp.core.engine.training.DailyPlan
 import com.ridecomp.core.engine.training.PlanReason
 import com.ridecomp.core.engine.training.TrainingDayType
-import com.ridecomp.core.engine.update.AppRelease
 import com.ridecomp.core.model.Activity
 import com.ridecomp.core.model.TrainingGoal
 import com.ridecomp.core.model.TrainingGoalType
@@ -74,7 +72,6 @@ import com.ridecomp.ui.component.BigButtonSize
 import com.ridecomp.ui.component.BigButtonStyle
 import com.ridecomp.ui.component.CardTone
 import com.ridecomp.ui.component.ConfirmDialog
-import com.ridecomp.ui.component.LinkText
 import com.ridecomp.ui.component.RideCompCard
 import com.ridecomp.ui.component.StatusTone
 import com.ridecomp.ui.preview.RideCompPreview
@@ -106,6 +103,8 @@ fun HomeRoute(
     onOpenTraining: () -> Unit = {},
     /** The map strip opens Settings → Map (T16.12). */
     onOpenMaps: () -> Unit = {},
+    /** The update card opens Settings → App updates, with every change (T33.3). */
+    onOpenUpdate: () -> Unit = {},
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -130,6 +129,7 @@ fun HomeRoute(
         onOpenSensors = onOpenSensors,
         onOpenTraining = onOpenTraining,
         onOpenMaps = onOpenMaps,
+        onOpenUpdate = onOpenUpdate,
     )
 }
 
@@ -143,6 +143,7 @@ fun HomeScreen(
     onOpenSensors: () -> Unit = {},
     onOpenTraining: () -> Unit = {},
     onOpenMaps: () -> Unit = {},
+    onOpenUpdate: () -> Unit = {},
 ) {
     var isDiscardDialogShown by remember { mutableStateOf(false) }
     val format = remember(state.unitSystem) { UnitFormatter(state.unitSystem) }
@@ -167,7 +168,7 @@ fun HomeScreen(
         } else {
             state.backupReminder?.let { BackupReminderCard(it, onEvent) }
         }
-        state.update?.let { UpdateCard(it, onEvent) }
+        state.update?.let { UpdateCard(it, state.installedVersion, onEvent, onOpenDetails = onOpenUpdate) }
         state.mapOffer?.let { MapStrip(it, onOpenMaps, onDismiss = { onEvent(HomeUiEvent.DismissMap) }) }
         StatusTiles(state, onOpenSensors)
         if (state.isRideInProgress) {
@@ -454,73 +455,6 @@ private fun BackupReminderCard(reminder: BackupReminder, onEvent: (HomeUiEvent) 
 }
 
 /**
- * "Versi 0.9.2 tersedia" (T10.9, redesigned T10.14): a dark card in the app's style, a download icon in an
- * accent circle, a "BARU" tag, a "Unduh pembaruan" link and ✕ to put this version off. A link, not a filled
- * button: an optional update must not compete with MULAI RIDE below it.
- */
-@Composable
-private fun UpdateCard(release: AppRelease, onEvent: (HomeUiEvent) -> Unit) {
-    val colors = RideCompTheme.colors
-    val closeLabel = stringResource(R.string.home_backup_later)
-    RideCompCard {
-        Row(horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm)) {
-            Box(
-                modifier = Modifier
-                    .size(RideCompDimens.iconTileSize)
-                    .clip(CircleShape)
-                    .background(colors.accentTint),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painter = painterResource(UiR.drawable.ic_download),
-                    contentDescription = null,
-                    tint = colors.accent,
-                    modifier = Modifier.size(RideCompDimens.iconSize),
-                )
-            }
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingXs),
-            ) {
-                Text(
-                    text = stringResource(R.string.home_update_new).uppercase(),
-                    style = RideCompTheme.typography.dataLabel,
-                    color = colors.accent,
-                )
-                Text(
-                    text = stringResource(R.string.home_update_title, release.version),
-                    style = RideCompTheme.typography.cardTitle,
-                    color = colors.textPrimary,
-                )
-                Text(
-                    text = stringResource(R.string.home_update_body),
-                    style = RideCompTheme.typography.caption,
-                    color = colors.textSecondary,
-                )
-                LinkText(
-                    text = stringResource(R.string.home_update_download),
-                    onClick = { onEvent(HomeUiEvent.OpenUpdate) },
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .size(RideCompDimens.touchTargetMin)
-                    .clickable(role = Role.Button) { onEvent(HomeUiEvent.DismissUpdate) }
-                    .semantics { contentDescription = closeLabel },
-                contentAlignment = Alignment.TopEnd,
-            ) {
-                Icon(
-                    painter = painterResource(UiR.drawable.ic_close),
-                    contentDescription = null,
-                    tint = colors.textSecondary,
-                    modifier = Modifier.size(RideCompDimens.iconSize),
-                )
-            }
-        }
-    }
-}
-
-/**
  * A thin full-width strip that leads to Settings → Map, where the rider picks the province (T16.12); ✕ = later.
  * The download and its progress live there.
  */
@@ -592,7 +526,8 @@ private fun HomeScreenPreview() {
         HomeScreen(
             state = HomeUiState(
                 battery = BatteryStatus(86, isCharging = false),
-                update = AppRelease("0.9.3", "https://github.com/wahyurama-creator/Ridecomp/releases/tag/v0.9.3"),
+                update = PreviewRelease,
+                installedVersion = "0.12.0",
                 mapOffer = MapRegionOffer(
                     MapRegionState(
                         MapRegion("di-yogyakarta", "DI Yogyakarta", MapBounds(109.9, -8.4, 110.8, -7.5), emptyList()),

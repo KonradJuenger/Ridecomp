@@ -64,6 +64,7 @@ data class HomeUiState(
     val trainingDashboard: TrainingDashboard? = null,
     /** A newer RideComp release to download (T10.9); null = none or put off. */
     val update: AppRelease? = null,
+    val installedVersion: String = "",
     /** "Download your region's map" (T11.12): the region of the last ride when not installed. */
     val mapOffer: MapRegionOffer? = null,
 )
@@ -167,6 +168,7 @@ class HomeViewModel(private val useCases: HomeUseCases) :
         }
         // Opening the app checks for a new release at most once a day, when the rider allows it (D-103).
         viewModelScope.launch { useCases.updates.check() }
+        updateState { copy(installedVersion = useCases.updates.observe.installedVersion) }
         viewModelScope.launch { useCases.updates.observe().collect { updateState { copy(update = it) } } }
         viewModelScope.launch { useCases.maps.observeOffer().collect { updateState { copy(mapOffer = it) } } }
         viewModelScope.launch {

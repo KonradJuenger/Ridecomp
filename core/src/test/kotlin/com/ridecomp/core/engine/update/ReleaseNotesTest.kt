@@ -68,6 +68,25 @@ class ReleaseNotesTest {
         assertTrue(changes.first().title.endsWith("…"))
     }
 
+    @Test
+    fun `the headline names the first changes and counts the rest`() {
+        fun headline(count: Int, maxTitles: Int) =
+            ReleaseNotes(List(count) { ReleaseChange("Judul $it", "") }, emptyList()).headline(maxTitles)
+
+        assertEquals(ReleaseHeadline(listOf("Judul 0"), 0), headline(count = 1, maxTitles = 2))
+        assertEquals(ReleaseHeadline(listOf("Judul 0", "judul 1"), 0), headline(count = 2, maxTitles = 2))
+        assertEquals(ReleaseHeadline(listOf("Judul 0", "judul 1"), 1), headline(count = 3, maxTitles = 2))
+        assertEquals(ReleaseHeadline(listOf("Judul 0"), 19), headline(count = 20, maxTitles = 1))
+        assertEquals(ReleaseHeadline(emptyList(), 3), headline(count = 3, maxTitles = 0))
+    }
+
+    @Test
+    fun `an abbreviation keeps its capitals inside the headline`() {
+        val notes = ReleaseNotes(listOf(ReleaseChange("Peta baru", "")), listOf(ReleaseChange("GPS lebih cepat", "")))
+
+        assertEquals(listOf("Peta baru", "GPS lebih cepat"), notes.headline(2).titles)
+    }
+
     private companion object {
         val NOTES = """
             # RideComp 0.13.0 (beta)
