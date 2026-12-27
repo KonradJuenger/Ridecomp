@@ -6,12 +6,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -53,14 +56,27 @@ import com.ridecomp.ui.theme.SharePageColors
 
 /** What can be changed; one group per tab. */
 internal enum class EditTab(@StringRes val labelRes: Int) {
+    PHOTO(R.string.share_tab_photo),
+    ELEMENTS(R.string.share_tab_elements),
+    TEXT(R.string.share_tab_text),
     COLOR(R.string.share_tab_color),
     GLASS(R.string.share_tab_glass),
     CORNERS(R.string.share_tab_corners),
     DATA(R.string.share_tab_data),
     SIZE(R.string.share_tab_size),
+    SAVED(R.string.share_tab_saved),
+    ;
+
+    fun isFor(category: ShareCategory): Boolean = when (this) {
+        GLASS -> category == ShareCategory.GLASS
+        // The map is the background there.
+        PHOTO -> category != ShareCategory.MAP
+        else -> true
+    }
 }
 
 /** One design with its settings: the pile above, the tabs below, and Save and Share. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ShareEditor(
     source: CardSource,
@@ -69,12 +85,32 @@ internal fun ShareEditor(
     modifier: Modifier = Modifier,
 ) {
     var chosen by rememberSaveable { mutableStateOf(EditTab.entries.first()) }
-    val tabs = EditTab.entries.filter { it != EditTab.GLASS || design.category == ShareCategory.GLASS }
+    val tabs = EditTab.entries.filter { it.isFor(design.category) }
     val tab = chosen.takeIf { it in tabs } ?: tabs.first()
     val page by animateColorAsState(source.input(design).pageColor(), label = "sharePage")
-    Column(modifier = modifier.fillMaxSize().pageColor(page)) {
+    Column(modifier = modifier.fillMaxSize().pageColor(page).aboveKeyboard()) {
         TopBar(source, design, actions.onEvent)
-        CardStack(source, design, actions.onEvent, Modifier.weight(1f).fillMaxWidth())
+        val hasPhoto = source.input(design).photo != null
+        CardStack(
+            source = source,
+            front = design,
+            onEvent = actions.onEvent,
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            // A finger on the card moves what the tab is about.
+            overlay = when {
+                source.state.isBusy -> null
+                tab == EditTab.PHOTO && hasPhoto -> { scene -> PhotoOverlay(scene, Editing(actions.onEvent)) }
+                tab == EditTab.ELEMENTS -> { scene ->
+                    ElementOverlay(
+                        scene = scene,
+                        selected = source.state.selected,
+                        onSelect = { actions.onEvent(ShareCardUiEvent.Select(it)) },
+                        edit = Editing(actions.onEvent),
+                    )
+                }
+                else -> null
+            },
+        )
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -92,7 +128,8 @@ internal fun ShareEditor(
                     .padding(horizontal = RideCompDimens.screenPaddingHorizontal, vertical = RideCompDimens.spacingSm),
                 verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingXs),
             ) { TabContent(tab, source, design, actions) }
-            Buttons(source, design, actions)
+            // While the title is typed the card needs the room more.
+            if (!WindowInsets.isImeVisible) Buttons(source, design, actions)
         }
     }
 }

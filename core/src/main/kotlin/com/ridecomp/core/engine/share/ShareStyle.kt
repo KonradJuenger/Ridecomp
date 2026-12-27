@@ -3,6 +3,7 @@ package com.ridecomp.core.engine.share
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.pow
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /** Fonts of a share card: Outfit is bundled (D-298), the others come with Android. */
@@ -114,12 +115,34 @@ public data class ElementPlacement(
         )
     }
 
+    /** Jumps to the middle of the card, and to upright or a quarter turn, when it is almost there. */
+    public fun snapped(box: ElementBox, cardWidth: Float, cardHeight: Float): ElementPlacement {
+        val toMiddle = cardWidth / 2 - box.centerX
+        val toHalfway = cardHeight / 2 - box.centerY
+        val upright = (rotationDeg / QUARTER_DEG).roundToInt() * QUARTER_DEG
+        return copy(
+            dx = if (abs(dx - toMiddle) < SNAP_UNITS) toMiddle else dx,
+            dy = if (abs(dy - toHalfway) < SNAP_UNITS) toHalfway else dy,
+            rotationDeg = if (abs(rotationDeg - upright) < SNAP_DEG) upright else rotationDeg,
+        )
+    }
+
+    public fun isCenteredAcross(box: ElementBox, cardWidth: Float): Boolean =
+        abs(box.centerX + dx - cardWidth / 2) < ON_LINE
+
+    public fun isCenteredDown(box: ElementBox, cardHeight: Float): Boolean =
+        abs(box.centerY + dy - cardHeight / 2) < ON_LINE
+
     private fun kept(center: Float, half: Float, length: Float): Float =
         if (half * 2 <= length) center.coerceIn(half, length - half) else center.coerceIn(0f, length)
 
     public companion object {
         public const val MIN_SCALE: Float = 0.4f
         public const val MAX_SCALE: Float = 2.5f
+        private const val SNAP_UNITS = 6f
+        private const val SNAP_DEG = 4f
+        private const val QUARTER_DEG = 90f
+        private const val ON_LINE = 0.5f
     }
 }
 

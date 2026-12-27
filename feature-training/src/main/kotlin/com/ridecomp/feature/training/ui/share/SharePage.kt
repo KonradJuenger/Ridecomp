@@ -6,7 +6,11 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -153,6 +157,10 @@ internal fun Modifier.pageColor(color: Color): Modifier = drawBehind {
     val bars = BARS.toPx()
     drawRect(color, Offset(-bars, -bars), Size(size.width + 2 * bars, size.height + 2 * bars))
 }
+
+/** Shrinks the page when the title is typed; the app's scaffold already kept clear of the navigation bar. */
+@Composable
+internal fun Modifier.aboveKeyboard(): Modifier = consumeWindowInsets(WindowInsets.navigationBars).imePadding()
 
 /** Fills the lower half and the navigation bar under it, for a sheet with rounded top corners. */
 internal fun Modifier.downToTheEdge(color: Color): Modifier = drawBehind {

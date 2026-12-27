@@ -4,6 +4,8 @@ import androidx.annotation.StringRes
 import com.ridecomp.core.engine.share.ShareCategory
 import com.ridecomp.core.engine.share.ShareColors
 import com.ridecomp.core.engine.share.ShareDesign
+import com.ridecomp.core.engine.share.ShareElement
+import com.ridecomp.core.engine.share.ShareFont
 import com.ridecomp.core.engine.share.ShareFormat
 import com.ridecomp.feature.training.R
 
@@ -74,4 +76,27 @@ internal fun ShareColors.labelRes(): Int = when (this) {
     ShareColors.MAROON -> R.string.share_color_maroon
     ShareColors.STEEL -> R.string.share_color_steel
     else -> R.string.share_color_paper
+}
+
+@StringRes
+internal fun ShareElement.labelRes(design: ShareDesign): Int = when (this) {
+    ShareElement.TITLE -> R.string.share_element_title
+    ShareElement.DATE -> R.string.share_element_date
+    ShareElement.HERO -> if (design.isDistanceHero) R.string.share_stat_distance else R.string.share_element_hero
+    ShareElement.ROUTE -> R.string.share_element_route
+    ShareElement.CHART -> R.string.share_element_chart
+    ShareElement.STATS -> R.string.share_element_stats
+    ShareElement.STAT_1 -> R.string.share_element_stat_1
+    ShareElement.STAT_2 -> R.string.share_element_stat_2
+    ShareElement.STAT_3 -> R.string.share_element_stat_3
+    ShareElement.PANEL -> R.string.share_element_panel
+    ShareElement.LOGO -> R.string.share_element_logo
+}
+
+@StringRes
+internal fun ShareFont.labelRes(): Int = when (this) {
+    ShareFont.OUTFIT -> R.string.share_font_outfit
+    ShareFont.CONDENSED -> R.string.share_font_condensed
+    ShareFont.SERIF -> R.string.share_font_serif
+    ShareFont.MONO -> R.string.share_font_mono
 }

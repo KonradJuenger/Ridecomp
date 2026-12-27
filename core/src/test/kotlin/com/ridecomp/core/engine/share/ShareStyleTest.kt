@@ -68,6 +68,19 @@ class ShareStyleTest {
     }
 
     @Test
+    fun `an element near the middle or upright snaps to it`() {
+        val box = ElementBox(left = 20f, top = 20f, right = 120f, bottom = 60f)
+
+        val near = ElementPlacement(dx = 107f, dy = 283f, rotationDeg = 88f).snapped(box, 360f, 640f)
+        assertEquals(ElementPlacement(dx = 110f, dy = 280f, rotationDeg = 90f), near)
+        assertTrue(near.isCenteredAcross(box, 360f) && near.isCenteredDown(box, 640f))
+
+        val free = ElementPlacement(dx = 60f, dy = 60f, rotationDeg = -20f)
+        assertEquals(free, free.snapped(box, 360f, 640f))
+        assertFalse(free.isCenteredAcross(box, 360f) || free.isCenteredDown(box, 640f))
+    }
+
+    @Test
     fun `one finger movement is one undo step`() {
         var history = EditHistory(0)
         history = history.edit(1, gesture = "drag").edit(2, "drag").edit(3, "drag").endGesture()

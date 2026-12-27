@@ -192,6 +192,12 @@ internal object PhotoCrop {
         val top = area.center.y - height / 2 + placed.y.coerceIn(-spareY, spareY)
         return Rect(left, top, left + width, top + height)
     }
+
+    /** Without the part of the shift that has no effect, so dragging back works at once. */
+    fun kept(picture: ImageBitmap, area: Rect, placed: SharePhoto?): SharePhoto? = placed?.let {
+        val crop = of(picture.width, picture.height, area, it)
+        it.copy(x = crop.center.x - area.center.x, y = crop.center.y - area.center.y)
+    }
 }
 
 /** The colours a card is drawn with, from the rider's choice or the design's own. */
