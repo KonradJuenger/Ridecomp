@@ -33,4 +33,8 @@
     <string name="weather_rain_at">Rain is likely around %1$s</string>
     <string name="weather_source">Weather data by Open-Meteo.com (CC BY 4.0)</string>
     <string name="planner_map_locate">My location</string>
+
+    <!-- Relative day of a ride (Riwayat, Segmen) -->
+    <string name="day_today">Today</string>
+    <string name="day_yesterday">Yesterday</string>
 </resources>

@@ -25,4 +25,8 @@
     <string name="weather_rain_at">Mungkin hujan sekitar %1$s</string>
     <string name="weather_source">Data cuaca: Open-Meteo.com (CC BY 4.0)</string>
     <string name="planner_map_locate">Lokasi saya</string>
+
+    <!-- Relative day of a ride (Riwayat, Segmen) -->
+    <string name="day_today">Hari ini</string>
+    <string name="day_yesterday">Kemarin</string>
 </resources>

@@ -72,8 +72,6 @@
         <item quantity="other">dari %1$d ride, %2$s di atas sadel</item>
     </plurals>
     <string name="history_track_description">Jalur ride</string>
-    <string name="history_today">Hari ini</string>
-    <string name="history_yesterday">Kemarin</string>
     <string name="history_when">%1$s · %2$s</string>
     <string name="history_empty_title">Belum ada ride</string>
     <string name="history_empty_restore">Punya backup? Restore dari file</string>

@@ -11,6 +11,7 @@ import com.ridecomp.core.engine.segments.TrackProfile
 import com.ridecomp.core.model.UnitSystem
 import com.ridecomp.core.repository.SegmentEffortView
 import com.ridecomp.core.repository.SegmentSummary
+import com.ridecomp.core.source.Clock
 import com.ridecomp.core.usecase.CreateSegmentFromActivityUseCase
 import com.ridecomp.core.usecase.DeleteSegmentUseCase
 import com.ridecomp.core.usecase.LoadTrackOutlineUseCase
@@ -34,17 +35,22 @@ import kotlinx.coroutines.launch
 @Immutable
 data class SegmentsUiState(
     val segments: ImmutableList<SegmentSummary> = persistentListOf(),
+    /** For "today" and "yesterday". */
+    val nowMs: Long = 0,
     val unitSystem: UnitSystem = UnitSystem.METRIC,
     val isLoaded: Boolean = false,
 )
 
 /** Segments tab of History (T4.2, 12-FEATURE-SPECS §9.2): every segment with its record. */
-class SegmentsViewModel(observeSegments: ObserveSegmentsUseCase, observeSettings: ObserveRideSettingsUseCase) :
-    UdfViewModel<SegmentsUiState, Unit, NoEffect>(SegmentsUiState()) {
+class SegmentsViewModel(
+    observeSegments: ObserveSegmentsUseCase,
+    observeSettings: ObserveRideSettingsUseCase,
+    clock: Clock,
+) : UdfViewModel<SegmentsUiState, Unit, NoEffect>(SegmentsUiState()) {
     init {
         viewModelScope.launch {
             observeSegments().collect { segments ->
-                updateState { copy(segments = segments.toImmutableList(), isLoaded = true) }
+                updateState { copy(segments = segments.toImmutableList(), nowMs = clock.nowMs(), isLoaded = true) }
             }
         }
         viewModelScope.launch {

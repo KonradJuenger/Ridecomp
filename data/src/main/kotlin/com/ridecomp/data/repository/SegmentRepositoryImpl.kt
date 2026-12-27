@@ -33,7 +33,16 @@ class SegmentRepositoryImpl(private val dao: SegmentDao) : SegmentRepository {
     }
 
     override fun observeSummaries(): Flow<List<SegmentSummary>> = dao.observeSummaries().map { rows ->
-        rows.map { SegmentSummary(it.segment.toDomain(emptyList()), it.bestElapsedS, it.effortCount) }
+        rows.map {
+            SegmentSummary(
+                segment = it.segment.toDomain(emptyList()),
+                bestElapsedS = it.bestElapsedS,
+                effortCount = it.effortCount,
+                lastElapsedS = it.lastElapsedS,
+                lastRiddenAtMs = it.lastRiddenAt,
+                isLastPr = it.isLastPr,
+            )
+        }
     }
 
     override fun observe(id: Long): Flow<Segment?> = dao.observe(id).map { entity ->
