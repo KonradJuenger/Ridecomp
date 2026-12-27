@@ -9,7 +9,7 @@ Related: D-103, D-289
 
 **Tanggal:** 2026-12-27
 **Branch:** `feature/T33.2-isi-rilis`
-**Status:** Menunggu review pemilik
+**Status:** Diterima pemilik 2026-12-27
 
 ## Ringkasan
 App sekarang ikut menyimpan teks rilis saat mengecek pembaruan, dan bisa memecahnya menjadi daftar perubahan sesuai bahasa app. Belum ada tampilan yang berubah; daftar ini dipakai di T33.3.
