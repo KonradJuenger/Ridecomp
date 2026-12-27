@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="../../releases"><img src="https://img.shields.io/github/v/release/wahyurama-creator/Ridecomp?include_prereleases&filter=v*&label=release" alt="Latest release"></a>
-  <a href="../../releases"><img src="https://img.shields.io/badge/APK_downloads-1.5k%2B-FC6A1E" alt="More than 1,500 APK downloads"></a>
+  <a href="../../releases"><img src="https://img.shields.io/badge/APK_downloads-1.6k%2B-FC6A1E" alt="More than 1,600 APK downloads"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/wahyurama-creator/Ridecomp" alt="License"></a>
   <a href="#installation-apk"><img src="https://img.shields.io/badge/platform-Android%208.0%2B-3DDC84?logo=android&logoColor=white" alt="Platform"></a>
   <a href="../../stargazers"><img src="https://img.shields.io/github/stars/wahyurama-creator/Ridecomp?style=social" alt="Stars"></a>
@@ -28,7 +28,7 @@
 </p>
 
 <!-- Counted by hand per release: .apk files only. The automatic GitHub total also counts map files. -->
-<p align="center"><b>Downloaded more than 1,500 times</b> since the first beta (APK files, all versions, 27 December 2026).</p>
+<p align="center"><b>Downloaded more than 1,600 times</b> since the first beta (APK files, all versions, 27 December 2026).</p>
 
 > [!NOTE]
 > RideComp is in beta and is distributed as an APK on [GitHub Releases](../../releases), not on the Play Store yet. The app is available in Indonesian and English.

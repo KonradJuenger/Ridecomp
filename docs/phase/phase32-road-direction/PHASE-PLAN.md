@@ -47,7 +47,7 @@ Setiap catatan berisi petak, titik awal, jumlah ruas, dan titik akhir **menurut 
 - [x] T32.1 Pembuktian aturan menebak dari bentuk jalan. Hasil: tidak cukup, diganti daftar koreksi.
 - [x] T32.2 Skrip pembuat daftar koreksi (`scripts/maps`), dijalankan untuk 38 provinsi.
 - [x] T32.3 Pasang daftar koreksi di aplikasi, tes ditulis lebih dulu.
-- [ ] T32.4 Uji menyeluruh: ulangi semua pengukuran, cek di emulator dengan build release, laporan, dan catatan rilis.
+- [x] T32.4 Uji menyeluruh: ulangi semua pengukuran, cek di emulator dengan build release, laporan, dan catatan rilis.
 
 ## Kasus yang harus benar
 | # | Kasus | Yang terjadi |
