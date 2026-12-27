@@ -39,6 +39,9 @@ data class DriveBackupQueue(
     val download: DownloadDriveBackupUseCase,
 )
 
+/** What the app sends while it is open, grouped to keep the constructor short (KT-05). */
+data class UploadQueues(val strava: StravaQueue, val drive: DriveBackupQueue)
+
 /**
  * Where the app starts: null while loading, then onboarding (first launch) or home. While the app is open it
  * also analyzes saved rides (records and segments, D-67): at start for rides not analyzed yet, then whenever a
@@ -51,8 +54,7 @@ class AppViewModel(
     analysisRequests: AnalysisRequests,
     analyze: AnalyzeActivitiesUseCase,
     clearShareCards: ClearShareCardsUseCase,
-    strava: StravaQueue,
-    private val drive: DriveBackupQueue,
+    private val queues: UploadQueues,
 ) : ViewModel() {
     val isOnboardingDone: StateFlow<Boolean?> = observeOnboardingDone()
         .map<Boolean, Boolean?> { it }
@@ -67,28 +69,28 @@ class AppViewModel(
         // Strava uploads (T5.3): at start, after each saved ride (auto-upload) and when a ride is queued.
         // One run at a time, never cancelled mid-upload.
         viewModelScope.launch {
-            merge(observeRideCount().distinctUntilChanged().map { }, strava.requests.flow).collect {
+            merge(observeRideCount().distinctUntilChanged().map { }, queues.strava.requests.flow).collect {
                 // First, so Strava gets the climb the app shows (T27.3c).
                 analyze()
-                strava.queueNewRides()
-                strava.process()
+                queues.strava.queueNewRides()
+                queues.strava.process()
                 // Last, so the backup also knows which rides are on Strava.
-                drive.requests.request(DriveTrigger.AUTOMATIC)
+                queues.drive.requests.request(DriveTrigger.AUTOMATIC)
             }
         }
         // Drive backup: apart from the queue above, a long upload must not hold up Strava.
         viewModelScope.launch {
-            drive.download.clear()
-            drive.requests.flow.collect { drive.run(it) }
+            queues.drive.download.clear()
+            queues.drive.requests.flow.collect { queues.drive.run(it) }
         }
         // Catches up on a Strava revoke sooner than the next natural refresh (T15.2). Once per app
         // session: this use case runs only from here, in this one-shot init block.
-        viewModelScope.launch { strava.checkConnection() }
+        viewModelScope.launch { queues.strava.checkConnection() }
     }
 
     /** Each time the app comes to the front: a backup that waited for Wi-Fi or internet gets its next try. */
     fun onAppShown() {
-        drive.requests.request(DriveTrigger.AUTOMATIC)
+        queues.drive.requests.request(DriveTrigger.AUTOMATIC)
     }
 
     private companion object {

@@ -134,7 +134,15 @@ class BackupUseCasesTest {
 
     @Test
     fun `with Drive the card is about rides that are not there for a week, and the password once`() = runTest {
-        val store = FakeDriveBackupStore(DriveBackupState("a@example.com", BackupKey(ByteArray(1), ByteArray(1), 1), "me", passwordSetAtMs = clock.nowMs()))
+        val store =
+            FakeDriveBackupStore(
+                DriveBackupState(
+                    "a@example.com",
+                    BackupKey(ByteArray(1), ByteArray(1), 1),
+                    "me",
+                    passwordSetAtMs = clock.nowMs(),
+                ),
+            )
         val observe = ObserveBackupReminderUseCase(state, activities, clock, store)
         finishedRides(6)
         assertNull(observe().first())

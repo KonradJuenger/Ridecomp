@@ -41,7 +41,10 @@ class DriveJsonTest {
         assertEquals(state, DriveJson.decodeState(text, ::flip))
         assertEquals(state.copy(key = null), DriveJson.decodeState(text) { null })
         assertFalse("600000" in text)
-        assertEquals(DriveBackupState(), DriveJson.decodeState(DriveJson.encodeState(DriveBackupState(), ::flip), ::flip))
+        assertEquals(
+            DriveBackupState(),
+            DriveJson.decodeState(DriveJson.encodeState(DriveBackupState(), ::flip), ::flip),
+        )
         assertNull(DriveJson.decodeState("{", ::flip))
     }
 

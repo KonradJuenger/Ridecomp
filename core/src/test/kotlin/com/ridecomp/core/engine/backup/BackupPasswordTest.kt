@@ -13,7 +13,13 @@ class BackupPasswordTest {
     @Test
     fun `easy passwords are refused`() {
         listOf(
-            "aaaaaaaaaa", "1234567890", "0812555777", "abcdefghij", "password123", "RideComp2026!", "123sepeda123",
+            "aaaaaaaaaa",
+            "1234567890",
+            "0812555777",
+            "abcdefghij",
+            "password123",
+            "RideComp2026!",
+            "123sepeda123",
         ).forEach { assertEquals(PasswordProblem.TOO_EASY, BackupPassword.problem(it), it) }
     }
 

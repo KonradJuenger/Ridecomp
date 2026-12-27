@@ -53,7 +53,6 @@ class RunDriveBackupUseCaseTest {
     private val controller = FakeRideController()
     private val authorizer = FakeDriveAuthorizer()
     private val api = FakeDriveApi()
-    private val logger = RecordingLogger()
     private val store = FakeDriveBackupStore(DriveBackupState(account = "a@example.com", key = KEY, phoneId = "me"))
 
     @AfterTest
@@ -62,20 +61,18 @@ class RunDriveBackupUseCaseTest {
     }
 
     private fun TestScope.useCase() = RunDriveBackupUseCase(
-        DriveCalls(authorizer, api),
         store,
-        DriveArchiver(
-            BackupWriter(database, files, activities, FakeBackupManifestCodec(), clock),
-            database,
-            files,
+        DriveUploader(
+            DriveCalls(authorizer, api),
+            store,
+            DriveArchiver(BackupWriter(database, files, activities, FakeBackupManifestCodec(), clock), database, files),
+            ZoneOffset.UTC,
+            RecordingLogger(),
         ),
         activities,
-        network,
-        controller,
+        DriveConditions(network, controller),
         clock,
-        ZoneOffset.UTC,
         TestDispatcherProvider(StandardTestDispatcher(testScheduler)),
-        logger,
     )
 
     private suspend fun ride(number: Int = 1) {
@@ -327,8 +324,10 @@ class RunDriveBackupUseCaseTest {
         api.onSend = {}
 
         assertIs<DriveRunResult.Done>(run(DriveTrigger.MANUAL))
-        assertTrue(BackupCrypto.decrypt(api.contents.getValue("file2").inputStream(), "kopi tanpa gula".toCharArray())
-            .use { it.readBytes() }.isNotEmpty())
+        assertTrue(
+            BackupCrypto.decrypt(api.contents.getValue("file2").inputStream(), "kopi tanpa gula".toCharArray())
+                .use { it.readBytes() }.isNotEmpty(),
+        )
     }
 
     @Test

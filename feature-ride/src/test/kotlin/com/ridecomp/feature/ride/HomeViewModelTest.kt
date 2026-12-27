@@ -21,8 +21,8 @@ import com.ridecomp.core.testing.FakeBackupStateRepository
 import com.ridecomp.core.testing.FakeBatteryLevelSource
 import com.ridecomp.core.testing.FakeBikeRepository
 import com.ridecomp.core.testing.FakeClock
-import com.ridecomp.core.testing.FakeDriveBackupStore
 import com.ridecomp.core.testing.FakeDailyPlanRepository
+import com.ridecomp.core.testing.FakeDriveBackupStore
 import com.ridecomp.core.testing.FakeLocationSource
 import com.ridecomp.core.testing.FakeReleaseSource
 import com.ridecomp.core.testing.FakeRideController

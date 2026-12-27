@@ -54,7 +54,7 @@ public interface DriveApi {
     public suspend fun startUpload(token: String, upload: DriveUpload): Outcome<String, DriveError>
 
     /** Sends [file], or the rest of it when part has arrived already. */
-    public suspend fun send(session: String, file: File, onProgress: (Long) -> Unit): Outcome<Unit, DriveError>
+    public suspend fun send(session: String, file: File): Outcome<Unit, DriveError>
 
     public suspend fun download(token: String, file: DriveBackupFile, target: File): Outcome<Unit, DriveError>
 

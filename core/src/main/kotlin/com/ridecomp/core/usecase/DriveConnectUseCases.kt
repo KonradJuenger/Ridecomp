@@ -60,6 +60,7 @@ public class ConnectDriveUseCase(
     private val store: DriveBackupStore,
     private val ids: IdGenerator,
 ) {
+    @Suppress("ReturnCount") // No account, no list, or connected.
     public suspend operator fun invoke(): DriveConnectResult {
         val account = when (val reply = calls.run { account(it) }) {
             is Outcome.Failure -> return refused(reply.error)

@@ -48,8 +48,10 @@ public object BackupCryptoConfig {
  * goes into every file made with it; the nonce prefix is still random per file.
  */
 public class BackupKey(public val key: ByteArray, public val salt: ByteArray, public val iterations: Int) {
-    override fun equals(other: Any?): Boolean = other is BackupKey && key.contentEquals(other.key) &&
-        salt.contentEquals(other.salt) && iterations == other.iterations
+    override fun equals(other: Any?): Boolean = other is BackupKey &&
+        key.contentEquals(other.key) &&
+        salt.contentEquals(other.salt) &&
+        iterations == other.iterations
 
     override fun hashCode(): Int = salt.contentHashCode()
 

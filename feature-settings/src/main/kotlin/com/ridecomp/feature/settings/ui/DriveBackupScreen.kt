@@ -390,7 +390,8 @@ internal fun BackupText(text: String) {
 
 @Composable
 private fun lastBackup(info: DriveBackupInfo): String =
-    stringResource(R.string.backup_last, backupTime(info.atMs)) + SEPARATOR + ridesAndSize(info.rideCount, info.sizeBytes)
+    stringResource(R.string.backup_last, backupTime(info.atMs)) + SEPARATOR +
+        ridesAndSize(info.rideCount, info.sizeBytes)
 
 @Composable
 internal fun ridesAndSize(rides: Int, bytes: Long): String =

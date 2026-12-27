@@ -7,15 +7,21 @@ import com.ridecomp.core.engine.map.MapDetail
 import com.ridecomp.core.engine.map.MapDetailChoice
 import com.ridecomp.core.engine.map.MapStutter
 import com.ridecomp.core.model.EmergencyContact
+import com.ridecomp.core.model.RideTotals
+import com.ridecomp.core.repository.NewActivity
 import com.ridecomp.core.source.DispatcherProvider
 import com.ridecomp.core.source.Logger
+import com.ridecomp.core.usecase.StampScope
 import com.ridecomp.data.db.DbNames
 import com.ridecomp.data.db.RideCompDatabase
+import com.ridecomp.data.db.entity.SettingEntity
 import com.ridecomp.data.mapper.SettingsKeys
+import com.ridecomp.data.repository.ActivityRepositoryImpl
 import com.ridecomp.data.repository.SafetyRepositoryImpl
 import com.ridecomp.data.repository.SettingsRepositoryImpl
 import java.io.File
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
@@ -76,6 +82,41 @@ class RoomBackupDatabaseTest {
         safety.getContacts().forEach { safety.removeContact(it.id) }
         database.close()
         target.delete()
+    }
+
+    /** Decides if a backup is needed (Phase 30): every change of a ride counts, a setting only for the button. */
+    @Test
+    fun change_stamp_follows_rides_and_settings() = runTest {
+        val database = RideCompDatabase.build(context)
+        val rides = ActivityRepositoryImpl(
+            database.activityDao(),
+            database.trackPointDao(),
+            database.eventDao(),
+            database.lapDao(),
+            dispatchers,
+        )
+        val backup = RoomBackupDatabase(context, database, dispatchers, logger)
+        suspend fun stamps() = backup.changeStamp(StampScope.RIDES) to backup.changeStamp(StampScope.ALL)
+
+        val empty = stamps()
+        assertEquals(empty, stamps())
+        val id = rides.create(NewActivity("stamp-test", "Ride", 1))
+        assertEquals(empty.first, stamps().first)
+        rides.finish(id, "Ride", RideTotals(), 2)
+        val finished = stamps()
+        assertNotEquals(empty.first, finished.first)
+        assertNotEquals(empty.second, finished.second)
+        rides.rename(id, "Other")
+        assertNotEquals(finished.first, stamps().first)
+        val renamed = stamps()
+        database.settingsDao().upsert(SettingEntity("stamp.test", "1"))
+        assertEquals(renamed.first, stamps().first)
+        assertNotEquals(renamed.second, stamps().second)
+        database.settingsDao().delete("stamp.test")
+        rides.delete(id)
+        assertEquals(empty.first, stamps().first)
+        assertTrue(backup.sizeBytes() > 0)
+        database.close()
     }
 
     private companion object {

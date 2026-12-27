@@ -46,6 +46,8 @@ import com.ridecomp.core.usecase.DownloadDriveBackupUseCase
 import com.ridecomp.core.usecase.DriveArchiver
 import com.ridecomp.core.usecase.DriveBackupRequests
 import com.ridecomp.core.usecase.DriveCalls
+import com.ridecomp.core.usecase.DriveConditions
+import com.ridecomp.core.usecase.DriveUploader
 import com.ridecomp.core.usecase.DuplicateActivityProfileUseCase
 import com.ridecomp.core.usecase.EstimateFtpUseCase
 import com.ridecomp.core.usecase.EstimateHrMaxUseCase
@@ -323,7 +325,9 @@ val useCaseModule = module {
     factory { DriveCalls(get(), get()) }
     factory { DriveArchiver(get(), get(), get()) }
     // Single: one backup at a time.
-    single { RunDriveBackupUseCase(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { RunDriveBackupUseCase(get(), get(), get(), get(), get(), get()) }
+    factory { DriveUploader(get(), get(), get(), get(), get()) }
+    factory { DriveConditions(get(), get()) }
     factory { ObserveDriveBackupUseCase(get(), get(), get(), get(), get()) }
     factory { ConnectDriveUseCase(get(), get(), get(), get()) }
     factory { DisconnectDriveUseCase(get(), get()) }

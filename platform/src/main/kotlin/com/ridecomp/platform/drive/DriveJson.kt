@@ -24,6 +24,7 @@ internal class DrivePage(val files: List<DriveBackupFile>, val nextPage: String?
  * JSON of Drive and of the state file, with org.json (D-26). Drive's replies are untrusted (SEC-NET-04):
  * anything unexpected gives null, and files without RideComp's marks are left out, never a crash.
  */
+@Suppress("TooManyFunctions") // One function per kind of reply; the format in one place.
 internal object DriveJson {
     const val FILE_FIELDS = "id,size,sha256Checksum,createdTime,trashed,appProperties"
     private const val KIND = "ridecomp"
@@ -60,7 +61,12 @@ internal object DriveJson {
     fun createdId(text: String): String? = parse(text) { it.getString("id").takeIf(::isId) }
 
     fun page(text: String): DrivePage? = parse(text) { json ->
-        DrivePage(json.getJSONArray("files").objects().mapNotNull(::backup), json.optString("nextPageToken").ifEmpty { null })
+        DrivePage(
+            json.getJSONArray("files").objects().mapNotNull(::backup),
+            json.optString("nextPageToken").ifEmpty {
+                null
+            },
+        )
     }
 
     /** The first folder of a list ordered by creation time. */
@@ -76,7 +82,8 @@ internal object DriveJson {
         val size = json.optString("size").toLongOrNull() ?: 0
         val created = json.optString("createdTime").toEpochMs()
         val isOurs = marks?.optString(KIND) == KIND_BACKUP && phoneId.isNotEmpty() && !json.optBoolean("trashed")
-        if (!isOurs || size <= 0 || created == null || !isId(json.optString("id"))) return null
+        val isWhole = size > 0 && isId(json.optString("id"))
+        if (!isOurs || !isWhole || created == null) return null
         return DriveBackupFile(
             id = json.getString("id"),
             phoneId = phoneId,

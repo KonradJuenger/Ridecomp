@@ -27,6 +27,8 @@ import com.ridecomp.core.usecase.DownloadDriveBackupUseCase
 import com.ridecomp.core.usecase.DriveArchiver
 import com.ridecomp.core.usecase.DriveBackupRequests
 import com.ridecomp.core.usecase.DriveCalls
+import com.ridecomp.core.usecase.DriveConditions
+import com.ridecomp.core.usecase.DriveUploader
 import com.ridecomp.core.usecase.ListDriveBackupsUseCase
 import com.ridecomp.core.usecase.ObserveDriveBackupUseCase
 import com.ridecomp.core.usecase.RunDriveBackupUseCase
@@ -91,16 +93,12 @@ class DriveBackupViewModelTest {
         val calls = DriveCalls(authorizer, api)
         val writer = BackupWriter(database, files, activities, FakeBackupManifestCodec(), clock)
         val run = RunDriveBackupUseCase(
-            calls,
             store,
-            DriveArchiver(writer, database, files),
+            DriveUploader(calls, store, DriveArchiver(writer, database, files), ZoneOffset.UTC, RecordingLogger()),
             activities,
-            network,
-            FakeRideController(),
+            DriveConditions(network, FakeRideController()),
             clock,
-            ZoneOffset.UTC,
             dispatchers,
-            RecordingLogger(),
         )
         val requests = DriveBackupRequests()
         // The app's part (AppViewModel).

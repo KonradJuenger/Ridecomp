@@ -100,7 +100,7 @@ public class FakeDriveApi : DriveApi {
         "session"
     }
 
-    override suspend fun send(session: String, file: File, onProgress: (Long) -> Unit): Outcome<Unit, DriveError> {
+    override suspend fun send(session: String, file: File): Outcome<Unit, DriveError> {
         onSend()
         sendErrors.removeFirstOrNull()?.let { return it.asFailure() }
         val upload = checkNotNull(open)
@@ -118,7 +118,6 @@ public class FakeDriveApi : DriveApi {
             if (isDamagedOnTheWay) "damaged" else hash,
             clock++,
         )
-        onProgress(bytes.size.toLong())
         return if (isReplyLost) DriveError.OFFLINE.asFailure() else Unit.asSuccess()
     }
 

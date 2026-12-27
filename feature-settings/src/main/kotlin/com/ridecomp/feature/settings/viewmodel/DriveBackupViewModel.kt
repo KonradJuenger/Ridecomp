@@ -64,7 +64,9 @@ data class DriveBackupUiState(
     val error: DriveError? = null,
 ) {
     val canSavePassword: Boolean
-        get() = !isWorking && isPasswordNoted && password.length >= BackupPassword.MIN_LENGTH &&
+        get() = !isWorking &&
+            isPasswordNoted &&
+            password.length >= BackupPassword.MIN_LENGTH &&
             password == passwordConfirm
 
     /** Just connected: the list also offers to start without the old backups. */
@@ -145,6 +147,7 @@ class DriveBackupViewModel(private val useCases: DriveBackupUseCases) :
         }
     }
 
+    @Suppress("CyclomaticComplexMethod") // One branch per event.
     override fun onEvent(event: DriveBackupUiEvent) {
         when (event) {
             DriveBackupUiEvent.Connect -> work { connect(isAfterConsent = false) }
@@ -153,14 +156,6 @@ class DriveBackupViewModel(private val useCases: DriveBackupUseCases) :
             DriveBackupUiEvent.UseMobileDataOnce -> {
                 updateState { copy(dialog = null) }
                 useCases.requests.request(DriveTrigger.MANUAL_MOBILE_DATA)
-            }
-            is DriveBackupUiEvent.Automatic -> viewModelScope.launch {
-                useCases.setOptions.setAutomatic(event.isOn)
-                if (event.isOn) useCases.requests.request(DriveTrigger.AUTOMATIC)
-            }
-            is DriveBackupUiEvent.MobileData -> viewModelScope.launch {
-                useCases.setOptions.setMobileData(event.isOn)
-                if (event.isOn) useCases.requests.request(DriveTrigger.AUTOMATIC)
             }
             DriveBackupUiEvent.OpenBackups -> work { openBackups() }
             is DriveBackupUiEvent.Pick -> work { download(event.file) }
@@ -172,7 +167,19 @@ class DriveBackupViewModel(private val useCases: DriveBackupUseCases) :
             DriveBackupUiEvent.DialogDismissed -> updateState { copy(dialog = null) }
             DriveBackupUiEvent.ErrorShown -> updateState { copy(error = null) }
             DriveBackupUiEvent.Back -> show(DriveBackupPage.HOME)
+            is DriveBackupUiEvent.Automatic, is DriveBackupUiEvent.MobileData -> setOption(event)
             else -> onPasswordEvent(event)
+        }
+    }
+
+    private fun setOption(event: DriveBackupUiEvent) {
+        viewModelScope.launch {
+            val isOn = when (event) {
+                is DriveBackupUiEvent.Automatic -> event.isOn.also { useCases.setOptions.setAutomatic(it) }
+                is DriveBackupUiEvent.MobileData -> event.isOn.also { useCases.setOptions.setMobileData(it) }
+                else -> false
+            }
+            if (isOn) useCases.requests.request(DriveTrigger.AUTOMATIC)
         }
     }
 
@@ -256,9 +263,9 @@ class DriveBackupViewModel(private val useCases: DriveBackupUseCases) :
 
     /** Only after the rider's own request: an automatic run never asks. */
     private fun offerMobileData(status: DriveBackupStatus) {
-        val run = status.lastRun ?: return
-        val asked = askedAfterRun ?: return
-        if (run.number <= asked || run.trigger != DriveTrigger.MANUAL) return
+        val asked = askedAfterRun
+        val run = status.lastRun?.takeIf { it.trigger == DriveTrigger.MANUAL }
+        if (asked == null || run == null || run.number <= asked) return
         askedAfterRun = null
         if (run.result == DriveRunResult.Skipped(DriveSkip.WAITING_WIFI)) {
             updateState { copy(dialog = DriveBackupDialog.MOBILE_DATA) }

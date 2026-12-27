@@ -56,6 +56,7 @@ class HttpDriveApi(private val dispatchers: DispatcherProvider, private val logg
                 .read(DriveJson::createdId)
     }
 
+    @Suppress("ReturnCount") // Last page, no answer, or the page limit.
     override suspend fun list(token: String): Outcome<List<DriveBackupFile>, DriveError> {
         val files = mutableListOf<DriveBackupFile>()
         var next: String? = ""
@@ -108,7 +109,8 @@ class HttpDriveApi(private val dispatchers: DispatcherProvider, private val logg
      * In parts, so a ride that starts stops it within one part. Asks first how much arrived: a cut connection
      * can leave part of a part behind (T30.0).
      */
-    override suspend fun send(session: String, file: File, onProgress: (Long) -> Unit): Outcome<Unit, DriveError> {
+    @Suppress("ReturnCount") // One early-out per answer that ends the loop.
+    override suspend fun send(session: String, file: File): Outcome<Unit, DriveError> {
         val size = file.length()
         var reply = send(Request(PUT, session, headers = mapOf(CONTENT_RANGE to "bytes */$size"), isUpload = true))
         while (true) {
@@ -119,12 +121,17 @@ class HttpDriveApi(private val dispatchers: DispatcherProvider, private val logg
             }
             if (state.status != HTTP_RESUME) return Unit.asSuccess()
             val from = state.received
-            onProgress(from)
             if (from >= size) return DriveError.BAD_RESPONSE.asFailure()
             val length = minOf(DriveConfig.CHUNK_BYTES.toLong(), size - from).toInt()
             val range = "bytes $from-${from + length - 1}/$size"
             reply = send(
-                Request(PUT, session, headers = mapOf(CONTENT_RANGE to range), isUpload = true, part = Part(file, from, length)),
+                Request(
+                    PUT,
+                    session,
+                    headers = mapOf(CONTENT_RANGE to range),
+                    isUpload = true,
+                    part = Part(file, from, length),
+                ),
             )
             val after = (reply as? Outcome.Success)?.value
             // Nothing arrived although Drive answered: stop instead of asking forever.
@@ -155,7 +162,11 @@ class HttpDriveApi(private val dispatchers: DispatcherProvider, private val logg
     override suspend fun delete(token: String, id: String): Outcome<Unit, DriveError> =
         send(Request(DELETE, "${DriveConfig.API_URL}/$FILES/$id", token)).map { }
 
-    private suspend fun get(token: String, path: String, vararg query: Pair<String, String>): Outcome<Reply, DriveError> {
+    private suspend fun get(
+        token: String,
+        path: String,
+        vararg query: Pair<String, String>,
+    ): Outcome<Reply, DriveError> {
         val text = query.filter { it.second.isNotEmpty() }
             .joinToString("&") { (key, value) -> "$key=${URLEncoder.encode(value, StandardCharsets.UTF_8.name())}" }
         return send(Request(GET, "${DriveConfig.API_URL}/$path?$text", token))
@@ -247,6 +258,7 @@ class HttpDriveApi(private val dispatchers: DispatcherProvider, private val logg
         }
     }
 
+    @Suppress("LongParameterList") // Named arguments of one HTTP request; all but two have a default.
     private class Request(
         val method: String,
         val url: String,

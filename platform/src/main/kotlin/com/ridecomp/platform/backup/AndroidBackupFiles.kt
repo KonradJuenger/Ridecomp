@@ -6,6 +6,7 @@ import android.os.Build
 import androidx.core.net.toUri
 import com.ridecomp.core.usecase.BackupFiles
 import com.ridecomp.platform.export.ExportPaths
+import com.ridecomp.platform.map.allocatableBytes
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.InputStream
@@ -35,10 +36,9 @@ class AndroidBackupFiles(private val context: Context) : BackupFiles {
             "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}"
         }
 
-    override fun freeBytes(): Long = context.cacheDir.usableSpace
+    override fun freeBytes(): Long = context.allocatableBytes(context.cacheDir)
 
-    override fun downloadFile(): File =
-        File(File(context.cacheDir, WORK_DIRECTORY).apply { mkdirs() }, DOWNLOAD_FILE)
+    override fun downloadFile(): File = File(File(context.cacheDir, WORK_DIRECTORY).apply { mkdirs() }, DOWNLOAD_FILE)
 
     override fun uriOf(file: File): String = file.toUri().toString()
 
