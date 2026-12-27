@@ -23,6 +23,7 @@ import com.ridecomp.core.repository.RouteRideRepository
 import com.ridecomp.core.repository.SafetyRepository
 import com.ridecomp.core.repository.SegmentRepository
 import com.ridecomp.core.repository.SettingsRepository
+import com.ridecomp.core.repository.ShareStyleRepository
 import com.ridecomp.core.repository.StravaUploadRepository
 import com.ridecomp.core.repository.TrainingGoalRepository
 import com.ridecomp.core.repository.TrainingPlanRepository
@@ -57,6 +58,7 @@ import com.ridecomp.data.repository.SafetyRepositoryImpl
 import com.ridecomp.data.repository.SegmentRepositoryImpl
 import com.ridecomp.data.repository.SensorRepositoryImpl
 import com.ridecomp.data.repository.SettingsRepositoryImpl
+import com.ridecomp.data.repository.ShareStyleRepositoryImpl
 import com.ridecomp.data.repository.StravaUploadRepositoryImpl
 import com.ridecomp.data.repository.TrainingGoalRepositoryImpl
 import com.ridecomp.data.repository.TrainingPlanRepositoryImpl
@@ -98,6 +100,7 @@ val dataModule = module {
     single<ActivityRoutePreviewRepository> { ActivityRoutePreviewRepositoryImpl(get()) }
     single<ProfileRepository> { ProfileRepositoryImpl(get()) }
     single<SettingsRepository> { SettingsRepositoryImpl(get(), phoneModel = Build.MODEL.orEmpty()) }
+    single<ShareStyleRepository> { ShareStyleRepositoryImpl(get()) }
     single<MapPackStateRepository> { MapPackStateRepositoryImpl(get()) }
     single<RidePositionRepository> { RidePositionRepositoryImpl(get()) }
     single<SensorRepository> { SensorRepositoryImpl(get()) }

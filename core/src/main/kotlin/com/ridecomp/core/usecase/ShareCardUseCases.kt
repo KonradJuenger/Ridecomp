@@ -2,6 +2,7 @@ package com.ridecomp.core.usecase
 
 import com.ridecomp.core.config.Units
 import com.ridecomp.core.engine.share.LinePoint
+import com.ridecomp.core.engine.share.SavedShareStyle
 import com.ridecomp.core.engine.share.ShareCardConfig
 import com.ridecomp.core.engine.share.ShareCardDetails
 import com.ridecomp.core.engine.share.ShareDetails
@@ -13,8 +14,10 @@ import com.ridecomp.core.model.Activity
 import com.ridecomp.core.repository.ActivityRepository
 import com.ridecomp.core.repository.BestEffortRepository
 import com.ridecomp.core.repository.SegmentRepository
+import com.ridecomp.core.repository.ShareStyleRepository
 import com.ridecomp.core.source.Clock
 import com.ridecomp.core.source.DispatcherProvider
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
@@ -111,5 +114,22 @@ public class SaveShareCardUseCase(private val files: ShareCardFiles) {
 public class ClearShareCardsUseCase(private val files: ShareCardFiles) {
     public suspend operator fun invoke() {
         files.clear()
+    }
+}
+
+/** The rider's own share styles, "Gayaku" (T34.3). */
+public class ObserveShareStylesUseCase(private val styles: ShareStyleRepository) {
+    public operator fun invoke(): Flow<List<SavedShareStyle>> = styles.observe()
+}
+
+public class SaveShareStyleUseCase(private val styles: ShareStyleRepository) {
+    public suspend operator fun invoke(style: SavedShareStyle) {
+        if (style.name.isNotEmpty()) styles.save(style)
+    }
+}
+
+public class DeleteShareStyleUseCase(private val styles: ShareStyleRepository) {
+    public suspend operator fun invoke(name: String) {
+        styles.delete(name)
     }
 }
