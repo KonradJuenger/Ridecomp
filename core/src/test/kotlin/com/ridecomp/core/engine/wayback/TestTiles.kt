@@ -124,3 +124,25 @@ internal fun pmTiles(tileX: Int, tileY: Int, tile: ByteArray): ByteArray {
 
 internal fun gzip(bytes: ByteArray): ByteArray =
     ByteArrayOutputStream().also { out -> GZIPOutputStream(out).use { it.write(bytes) } }.toByteArray()
+
+/** The file of `scripts/maps/build-oneway-fixes` for one tile. */
+internal fun directionFixes(tileX: Int, tileY: Int, vararg fixes: DirectionFix): ByteArray = gzip(
+    "RCOW".toByteArray() + 1 + Proto().apply {
+        varint(1)
+        varint(tileX * 16_384L + tileY)
+        varint(fixes.size.toLong())
+        fixes.forEach { fix ->
+            fun corner(corner: Corner) {
+                zigzag(corner.x - fix.start.x)
+                zigzag(corner.y - fix.start.y)
+            }
+            zigzag(fix.start.x)
+            zigzag(fix.start.y)
+            varint(fix.steps.toLong())
+            corner(fix.end)
+            varint((if (fix.first != null) 1L else 0L) + if (fix.last != null) 2L else 0L)
+            fix.first?.let(::corner)
+            fix.last?.let(::corner)
+        }
+    }.bytes(),
+)

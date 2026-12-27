@@ -30,6 +30,22 @@ scripts/maps/build-regions upload --release maps-2026-11
 scripts/maps/build-regions index --release maps-2026-11
 ```
 
+## Daftar koreksi arah jalan (T32.2, wajib setiap paket dibuat ulang)
+Build Protomaps menyambung jalan tanpa melihat arahnya, jadi sebagian jalan satu arah terbalik. `build-oneway-fixes` membandingkan semua
+paket dengan OpenStreetMap dan menulis `app/src/main/assets/maps/oneway-fixes.bin`, yang ikut APK. Aturannya ada di `oneway.py`.
+
+```sh
+python3 -m venv ~/RideComp-maps/venv && ~/RideComp-maps/venv/bin/pip install osmium    # pyosmium, BSD-2
+# Pakai tanggal yang SAMA dengan build paket (YYMMDD), ±1,7 GB, lalu cocokkan dengan berkas .md5 di sebelahnya
+curl -fL -o ~/RideComp-maps/indonesia.osm.pbf https://download.geofabrik.de/asia/indonesia/indonesia-261224.osm.pbf
+~/RideComp-maps/venv/bin/python scripts/maps/build-oneway-fixes --packs ~/RideComp-maps --osm ~/RideComp-maps/indonesia.osm.pbf --doubts doubts.txt
+python3 -m unittest scripts/maps/test_oneway.py
+```
+
+Jalankan sebelum salinan paket di Mac dihapus. Geofabrik hanya menyimpan data harian beberapa waktu. `--doubts` mencatat garis yang
+arahnya tidak bisa dipastikan dan dibiarkan. Hasil 2026-12-27 untuk `maps-2026-12`: 1.907 koreksi, 15.776 byte, 13 garis dibiarkan, ±1,5 menit.
+
+## Catatan
 - Zoom 0–14, sama dengan detail peta online (OpenFreeMap); MapLibre memperbesar dengan halus di atas zoom 14.
 - Provinsi lebih dari 300 MB ditandai ⚠ dan perlu dipecah per kota/kabupaten. Format indeks sudah mendukung
   beberapa file per wilayah.

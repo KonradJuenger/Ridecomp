@@ -4,11 +4,11 @@ import com.ridecomp.core.engine.map.TrailPoint
 import com.ridecomp.core.engine.wayback.RoadJoiner
 import com.ridecomp.core.engine.wayback.RoadNetwork
 import com.ridecomp.core.engine.wayback.RoadPiece
-import com.ridecomp.core.engine.wayback.RoadTile
 import com.ridecomp.core.engine.wayback.RoadTiles
 import com.ridecomp.core.engine.wayback.Spot
 import com.ridecomp.core.engine.wayback.TilePlane
 import com.ridecomp.core.engine.wayback.pieces
+import com.ridecomp.core.engine.wayback.roads
 import kotlin.math.hypot
 import kotlin.math.max
 
@@ -52,7 +52,7 @@ internal class RoadArea private constructor(
             val tiles = plane.tilesFor(from, to)
             val pieces = ArrayList<RoadPiece>()
             for ((x, y) in tiles) {
-                source.tile(x, y)?.let { pieces += plane.pieces(x, y, RoadTile.roads(it)) }
+                pieces += plane.pieces(x, y, source.roads(x, y))
                 if (pieces.size > PlannerConfig.MAX_PIECES) return RoadLoad.TooMany
             }
             return if (pieces.isEmpty()) {
