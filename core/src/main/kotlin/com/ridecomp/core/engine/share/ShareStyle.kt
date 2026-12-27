@@ -23,13 +23,18 @@ public data class ShareColors(val background: Int, val line: Int) {
         get() = SOFT_SHARES.map { mix(ink, background, it) }.firstOrNull { contrast(it, background) >= MIN_SOFT } ?: ink
 
     /** Quiet shapes on the background: bars, hills, tiles. */
-    val fill: Int get() = mix(background, ink, FILL_SHARE)
+    val fill: Int
+        get() = if (isLight) mix(background, ink, FILL_SHARE) else brighter(mix(background, ink, GLOW_SHARE))
 
     public companion object {
         public const val WHITE: Int = -0x1
         public const val BLACK: Int = -0xebe8e6
         private const val MIN_SOFT = 3.0
         private const val FILL_SHARE = 0.13f
+
+        // A dark background keeps its hue when it is lit instead of whitened.
+        private const val GLOW_SHARE = 0.06f
+        private const val GLOW = 1.25f
         private val SOFT_SHARES = listOf(0.32f, 0.2f, 0.1f)
         private const val CHANNEL_MASK = 0xFF
         private const val CHANNEL_MAX = 255.0
@@ -60,6 +65,11 @@ public data class ShareColors(val background: Int, val line: Int) {
             val from = a shr shift and CHANNEL_MASK
             val to = b shr shift and CHANNEL_MASK
             color or ((from + (to - from) * share).toInt() shl shift)
+        }
+
+        private fun brighter(color: Int): Int = SHIFTS.fold(OPAQUE) { all, shift ->
+            val channel = ((color shr shift and CHANNEL_MASK) * GLOW).toInt().coerceAtMost(CHANNEL_MASK)
+            all or (channel shl shift)
         }
 
         /** WCAG contrast ratio, 1..21. */

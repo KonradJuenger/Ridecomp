@@ -65,7 +65,7 @@ public enum class ShareDesign(
         setOf(TITLE, DATE, CHART, HERO, STATS, LOGO),
         setOf(LOGO),
     ),
-    SPEED_COLORS(ShareCategory.CARD, setOf(ShareNeed.ROUTE), setOf(TITLE, DATE, ROUTE, HERO, STATS, LOGO)),
+    SPEED_COLORS(ShareCategory.CARD, setOf(ShareNeed.ROUTE), setOf(TITLE, DATE, ROUTE, CHART, HERO, STATS, LOGO)),
     CHART_CARD(
         ShareCategory.CARD,
         setOf(ShareNeed.ELEVATION, ShareNeed.SPLITS),
