@@ -1,6 +1,6 @@
 ---
 Phase: phase32-road-direction
-Status: in-review
+Status: done
 Depends on: T32.2, T27.0, T31.1
 Related: D-288
 ---
@@ -9,7 +9,7 @@ Related: D-288
 
 **Tanggal:** 2026-12-27
 **Branch:** `feature/T32.2-daftar-koreksi`
-**Status:** Selesai, menunggu diterima pemilik
+**Status:** Diterima pemilik 2026-12-27
 
 ## 1. Ringkasan
 Aplikasi membalik ruas yang ada di daftar saat membaca jalan dari paket peta. Berlaku untuk Buat rute dan jalur balik. Tidak ada perubahan tampilan.
@@ -47,7 +47,9 @@ Empat kota, 3 × 3 petak per kota, dan 500 pasang titik per kota, dibandingkan d
 - Emulator, build release, peta diunduh dari aplikasi: Unpad ke Sumedang 0,76 km dan garisnya mengikuti jalur ke timur, termasuk lengkungan di percabangan. Arah sebaliknya 0,76 km. Tidak ada crash. Titik diketuk dengan perkiraan, jadi jaraknya tidak sama persis dengan hitungan di atas.
 - Titik awal yang jatuh di jalur ke barat menghasilkan 1,18 km karena harus putar balik dulu. Itu benar untuk jalan dua jalur.
 - Jalur balik saat ride tidak dicoba di emulator. Kodenya sama dan tes unitnya lulus.
-- Unit test baru: `DirectionFixesTest`, `ShippedDirectionFixesTest`.
+- Unit test baru: `DirectionFixesTest`, `ShippedDirectionFixesTest`, `AndroidRoadTileSourceTest`.
+- Tangkapan layar pengguna cocok: 1,54 km lewat gang yang sama sebelum perbaikan, dan jalur GPX-nya sama dengan rute sesudah perbaikan.
+- Code review 2026-12-27: enam catatan kecil. Empat dikerjakan (BUGS nomor 3 dan 4, tes sumber peta, pemeriksaan format). Dua dibiarkan: T32.2 dan T32.3 satu branch, dan angka format di tes sengaja ditulis terpisah supaya perubahan format ketahuan.
 
 ## 7. Keamanan
 Daftar ikut di dalam APK, tidak diunduh. Berkas rusak tidak membuat crash. Tidak ada izin, jaringan, komponen, atau log koordinat baru.

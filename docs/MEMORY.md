@@ -7,7 +7,7 @@
 - **Rilis terakhir:** 0.13.0 (beta), 2026-12-27, skema DB v18 · [GitHub Releases](https://github.com/wahyurama-creator/Ridecomp/releases) · [Release notes](releases/RELEASE-NOTES-0.13.0.md).
 - **Task sebelumnya:** T27.7 nama tempat di peta dan T27.8 jarak saat GPS melaporkan kecepatan 0 dan peta kosong di Indonesia, selesai dan diterima pemilik 2026-12-27 ([Report](phase/phase27-advanced-maps/T27.8-jarak-dan-peta-kosong/REPORT.md)).
 - **Task terakhir:** Fase 30 backup Google Drive, T30.0 sampai T30.4 selesai 2026-12-27 ([Status](phase/phase30-gdrive-backup/STATUS.md)).
-- **Task berikutnya:** T32.4 uji menyeluruh arah jalan, [rencana Fase 32](phase/phase32-road-direction/PHASE-PLAN.md) (laporan pengguna: rute Unpad ke Sumedang memutar). Verifikasi merek di Google masih ditinjau (dikirim 2026-12-27); file dan tag Search Console di `gh-pages` jangan dihapus.
+- **Task berikutnya:** rilis perbaikan arah jalan menunggu aba-aba pemilik, lalu T32.5 sambungan jalan yang putus ([Bugs](phase/phase32-road-direction/T32.3-pasang-koreksi/BUGS.md)) bila disetujui, [rencana Fase 32](phase/phase32-road-direction/PHASE-PLAN.md) (laporan pengguna: rute Unpad ke Sumedang memutar). Verifikasi merek di Google masih ditinjau (dikirim 2026-12-27); file dan tag Search Console di `gh-pages` jangan dihapus.
 - **Pekerjaan alat build:** update Kotlin 2.5, Compose, MapLibre, OkHttp 5, ktlint 15 (D-270).
 - **Perlu HP fisik:** T28.2 uji baterai ride panjang, ride sungguhan di rute buatan sendiri, sensor BLE sungguhan.
 - **Belum dicek pemilik:** T26.1, T26.2, T27.1, T28.0, T28.1, T29.3 (di-merge atas delegasi).
