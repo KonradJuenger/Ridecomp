@@ -67,6 +67,8 @@
     <string name="ride_settings_long_ride">Ride panjang</string>
     <string name="ride_settings_long_ride_description">Perkiraan lama ride. Kalau baterai tidak akan cukup, GPS dibaca tiap 3–5 detik. Jejak di tikungan jadi lebih kasar dan waktu segmen bisa meleset beberapa detik. Berlaku mulai ride berikutnya.</string>
     <string name="ride_settings_hours">%1$d jam</string>
+    <string name="ride_settings_widget_line">Garis rute di widget</string>
+    <string name="ride_settings_widget_line_description">Bentuk rute atau ride terakhir di layar utama, tanpa peta dan nama tempat.</string>
     <string name="ride_settings_volume_buttons">Tombol volume</string>
     <string name="ride_settings_volume_buttons_description">Saat ride: Volume Atas = lap, Volume Bawah = jeda/lanjut.</string>
     <string name="ride_settings_units">Satuan</string>

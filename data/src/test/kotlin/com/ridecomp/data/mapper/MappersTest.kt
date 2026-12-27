@@ -102,6 +102,7 @@ class MappersTest {
             screenMode = ScreenMode.OFF,
             isBatterySaverEnabled = false,
             isVolumeButtonsEnabled = true,
+            isWidgetLineEnabled = false,
             unitSystem = UnitSystem.IMPERIAL,
             isLightReminderEnabled = true,
             lightReminderMinutesBefore = 45,

@@ -5,7 +5,6 @@ import com.ridecomp.core.engine.recording.LiveRide
 import com.ridecomp.core.engine.share.LinePoint
 import com.ridecomp.core.engine.share.ShareCardLine
 import com.ridecomp.core.engine.share.SharePoint
-import com.ridecomp.core.model.PeriodTotals
 import com.ridecomp.core.model.PlanSession
 import com.ridecomp.core.model.RideStatus
 import com.ridecomp.core.model.TrainingPlan
@@ -21,7 +20,6 @@ import kotlinx.coroutines.flow.first
 /** Stored data behind one widget update (T9.2, T33.4). */
 public data class WidgetSummary(
     val plan: ActivePlan?,
-    val weekTotals: PeriodTotals,
     val unitSystem: UnitSystem,
     /** Whole minutes ridden today, over all rides. */
     val riddenMin: Int,
@@ -146,6 +144,7 @@ public class LoadWidgetSummaryUseCase(
 ) {
     public suspend operator fun invoke(live: LiveRide, activityId: Long?): WidgetSummary {
         val plan = observeActivePlan().first()
+        val settings = observeSettings().first()
         val today = calendar.today()
         val week = ridesByDate.finishedBetween(
             calendar.startOfDayMs(calendar.weekStart()),
@@ -160,17 +159,13 @@ public class LoadWidgetSummaryUseCase(
         val routeId = live.routeId?.takeIf { live.status == RideStatus.RECORDING }
         return WidgetSummary(
             plan = plan,
-            weekTotals = PeriodTotals(
-                rides = week.size,
-                distanceM = week.sumOf { it.totals.distanceM },
-                ascentM = week.sumOf { it.totals.ascentM },
-            ),
-            unitSystem = observeSettings().first().unitSystem,
+            unitSystem = settings.unitSystem,
             riddenMin = week.filter { calendar.dateOf(it.startedAtMs) == today }
                 .sumOf { it.totals.movingS }.div(Units.SECONDS_PER_MINUTE).toInt(),
             week = WidgetWeek(today.dayOfWeek, week.map { calendar.dateOf(it.startedAtMs).dayOfWeek }.toSet()),
             lastRideM = lastRide?.totals?.distanceM,
             line = when {
+                !settings.isWidgetLineEnabled -> emptyList()
                 routeId != null -> lines.ofRoute(routeId, live.startedAtMs)
                 lineRideId != null -> lines.ofRide(lineRideId)
                 else -> emptyList()

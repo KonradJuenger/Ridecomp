@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home screen widget as one start button (T33.6): the data could not be read, or before the first update. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_orange"
+    android:gravity="center"
+    android:padding="@dimen/widget_padding">
+
+    <TextView
+        android:id="@+id/widget_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:drawablePadding="@dimen/widget_gap"
+        android:fontFamily="sans-serif-black"
+        android:gravity="center"
+        android:text="@string/widget_start_ride"
+        android:textColor="@color/widget_on_color"
+        android:textSize="20sp" />
+</LinearLayout>

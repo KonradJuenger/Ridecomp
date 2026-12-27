@@ -10,6 +10,7 @@ import com.ridecomp.core.model.BuiltInPlan
 import com.ridecomp.core.model.Intensity
 import com.ridecomp.core.model.PlanRef
 import com.ridecomp.core.model.PlanSession
+import com.ridecomp.core.model.RideSettings
 import com.ridecomp.core.model.RideStatus
 import com.ridecomp.core.model.RideTotals
 import com.ridecomp.core.repository.ActivityRoutePreviewRepository
@@ -37,6 +38,7 @@ class WidgetUseCasesTest {
     private val activities = FakeActivityRepository()
     private val routes = FakeRouteRepository()
     private val previews = mutableMapOf<Long, List<PreviewPoint>>()
+    private val settings = FakeSettingsRepository()
     private val load = LoadWidgetSummaryUseCase(
         ObserveActivePlanUseCase(plans, calendar),
         activities,
@@ -47,7 +49,7 @@ class WidgetUseCasesTest {
                 override suspend fun getRoutePreview(activityId: Long, maxPoints: Int) = previews[activityId].orEmpty()
             },
         ),
-        ObserveRideSettingsUseCase(FakeSettingsRepository()),
+        ObserveRideSettingsUseCase(settings),
         calendar,
     )
 
@@ -141,6 +143,15 @@ class WidgetUseCasesTest {
         assertEquals(first, assertIs<WidgetState.RouteRide>(state(onRoute)).line)
         val nextRide = assertIs<WidgetState.RouteRide>(state(onRoute.copy(startedAtMs = 2))).line
         assertEquals(first.reversed(), nextRide)
+    }
+
+    @Test
+    fun `no line is drawn when the rider switched it off`() = runTest {
+        ride(1, TUESDAY, minutes = 60, distanceM = 32_400.0)
+        previews[1] = listOf(PreviewPoint(-7.0, 110.0), PreviewPoint(-7.1, 110.1))
+        settings.saveRideSettings(RideSettings(isWidgetLineEnabled = false))
+
+        assertEquals(WidgetState.NoPlan(lastRideM = 32_400.0, line = emptyList()), state())
     }
 
     @Test

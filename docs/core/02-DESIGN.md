@@ -149,7 +149,7 @@ Warna zona (HR/power) 1–5/7: abu, biru, hijau, kuning, oranye, merah, ungu.
 
 Token tambahan dari desain canvas (`surfaceAlt`, `surfaceRaised`, `textTertiary`, `disabled`, `indicatorInactive`, `accentTint`, `okTint`, `warnTint`, `dangerDeep`, pita grade) ada di `13-UI-SCREENS.md` §1.2 dan `RideCompColors` (D-54).
 
-Tema terang opsional (untuk layar LCD di bawah matahari terik): data ride ≥ 7:1, teks lain ≥ 4,5:1, garis/batang/ikon ≥ 3:1; dikunci oleh `ThemeContrastTest` (T11.10, D-127). Widget mengikuti mode HP.
+Tema terang opsional (untuk layar LCD di bawah matahari terik): data ride ≥ 7:1, teks lain ≥ 4,5:1, garis/batang/ikon ≥ 3:1; dikunci oleh `ThemeContrastTest` (T11.10, D-127). Widget selalu gelap (D-295).
 
 | Token | Gelap | Terang |
 |---|---|---|

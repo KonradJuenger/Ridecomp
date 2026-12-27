@@ -4,8 +4,16 @@
     <color name="window_background">#FF000000</color>
     <!-- Home screen widget (T9.2): tokens of 02-DESIGN §4.1 (RemoteViews cannot read the Compose theme). -->
     <color name="widget_background">#FF121212</color>
+    <color name="widget_track">#FF2A2A2A</color>
     <color name="widget_text">#FFFFFFFF</color>
     <color name="widget_text_secondary">#FFB3B3B3</color>
     <color name="widget_accent">#FFFC6A1E</color>
-    <color name="widget_on_accent">#FF000000</color>
+    <color name="widget_accent_tint">#FF1F1208</color>
+    <color name="widget_ok">#FF3DDC84</color>
+    <color name="widget_ok_tint">#FF0B1F13</color>
+    <color name="widget_warn">#FFFFC400</color>
+    <color name="widget_warn_tint">#FF1A1500</color>
+    <color name="widget_rest">#FF2FA8FF</color>
+    <color name="widget_rest_tint">#FF0B1A2A</color>
+    <color name="widget_on_color">#FF000000</color>
 </resources>

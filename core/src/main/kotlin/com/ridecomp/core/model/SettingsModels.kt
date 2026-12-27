@@ -96,6 +96,8 @@ public data class RideSettings(
     val longRideHours: Int? = null,
     /** Forecast before a ride, for which the rounded place is sent to the weather service (T26.1); off by default. */
     val isWeatherEnabled: Boolean = false,
+    /** The shape of the route or last ride on the home screen widget (T33.6), where others can see it. */
+    val isWidgetLineEnabled: Boolean = true,
 )
 
 /** Age in whole years at [nowMs] (UTC year difference), or null without a birth year. */
