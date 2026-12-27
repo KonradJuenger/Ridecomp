@@ -2,7 +2,6 @@ package com.ridecomp.core.usecase
 
 import com.ridecomp.core.model.DriveBackupFile
 import com.ridecomp.core.model.DriveError
-import com.ridecomp.core.testing.FakeActivityRepository
 import com.ridecomp.core.testing.FakeBackupFiles
 import com.ridecomp.core.testing.FakeDriveApi
 import com.ridecomp.core.testing.FakeDriveAuthorizer
@@ -32,7 +31,6 @@ class DriveRestoreUseCasesTest {
     private fun TestScope.download() = DownloadDriveBackupUseCase(
         calls,
         files,
-        FakeActivityRepository(),
         TestDispatcherProvider(StandardTestDispatcher(testScheduler)),
     )
 

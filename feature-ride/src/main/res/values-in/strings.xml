@@ -166,6 +166,12 @@
         <item quantity="other">Backup terakhir %1$d hari lalu</item>
     </plurals>
     <string name="home_backup_now">Buat sekarang</string>
+    <string name="home_backup_see">Lihat</string>
+    <string name="home_backup_check">Periksa</string>
+    <string name="home_backup_password">Masih ingat kata sandi backup?</string>
+    <plurals name="home_backup_behind">
+        <item quantity="other">%1$d ride belum di-backup ke Google Drive</item>
+    </plurals>
     <string name="home_backup_later">Nanti</string>
     <string name="home_update_title">Versi %1$s tersedia</string>
     <string name="home_update_body">Pasang di atasnya, data aman.</string>

@@ -42,8 +42,16 @@ class AndroidBackupFiles(private val context: Context) : BackupFiles {
 
     override fun uriOf(file: File): String = file.toUri().toString()
 
-    override fun newWorkDir(): File =
-        File(File(context.cacheDir, WORK_DIRECTORY), UUID.randomUUID().toString()).apply { mkdirs() }
+    /** Folders of an earlier process that was killed halfway; read once, before the first new one. */
+    private val hasClearedLeftovers by lazy {
+        File(context.cacheDir, WORK_DIRECTORY).listFiles { file -> file.isDirectory }.orEmpty()
+            .all { it.deleteRecursively() }
+    }
+
+    override fun newWorkDir(): File {
+        hasClearedLeftovers
+        return File(File(context.cacheDir, WORK_DIRECTORY), UUID.randomUUID().toString()).apply { mkdirs() }
+    }
 
     override fun exportedFitFiles(): List<File> =
         exportDir.listFiles { file -> file.isFile && file.extension.equals(FIT_EXTENSION, ignoreCase = true) }

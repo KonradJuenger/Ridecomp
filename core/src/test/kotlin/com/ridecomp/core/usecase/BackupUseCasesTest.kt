@@ -2,6 +2,7 @@ package com.ridecomp.core.usecase
 
 import com.ridecomp.core.config.DriveConfig
 import com.ridecomp.core.engine.backup.BackupError
+import com.ridecomp.core.engine.backup.BackupKey
 import com.ridecomp.core.engine.recording.LiveRide
 import com.ridecomp.core.model.DriveBackupInfo
 import com.ridecomp.core.model.DriveBackupState
@@ -133,7 +134,7 @@ class BackupUseCasesTest {
 
     @Test
     fun `with Drive the card is about rides that are not there for a week, and the password once`() = runTest {
-        val store = FakeDriveBackupStore(DriveBackupState(account = "a@example.com", passwordSetAtMs = clock.nowMs()))
+        val store = FakeDriveBackupStore(DriveBackupState("a@example.com", BackupKey(ByteArray(1), ByteArray(1), 1), "me", passwordSetAtMs = clock.nowMs()))
         val observe = ObserveBackupReminderUseCase(state, activities, clock, store)
         finishedRides(6)
         assertNull(observe().first())

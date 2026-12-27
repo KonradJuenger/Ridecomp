@@ -414,23 +414,31 @@ private fun rideSummary(ride: Activity, format: UnitFormatter): String = listOf(
 private val START_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM HH:mm")
 private const val SEPARATOR = " · "
 
+@Composable
+private fun BackupReminder.text(): String = when (this) {
+    is BackupReminder.File -> daysSinceBackup?.toInt()?.let { pluralStringResource(R.plurals.home_backup_days, it, it) }
+        ?: pluralStringResource(R.plurals.home_backup_never, newActivities, newActivities)
+    is BackupReminder.DriveBehind -> pluralStringResource(R.plurals.home_backup_behind, rideCount, rideCount)
+    BackupReminder.DrivePassword -> stringResource(R.string.home_backup_password)
+}
+
 /** Shown when opening the app, never by a background job (12-FEATURE-SPECS §12.4, BAT-05). */
 @Composable
 private fun BackupReminderCard(reminder: BackupReminder, onEvent: (HomeUiEvent) -> Unit) {
-    val days = reminder.daysSinceBackup
+    val action = when (reminder) {
+        is BackupReminder.File -> R.string.home_backup_now
+        is BackupReminder.DriveBehind -> R.string.home_backup_see
+        BackupReminder.DrivePassword -> R.string.home_backup_check
+    }
     RideCompCard(tone = CardTone.WARNING) {
         Text(
-            text = if (days == null) {
-                pluralStringResource(R.plurals.home_backup_never, reminder.newActivities, reminder.newActivities)
-            } else {
-                pluralStringResource(R.plurals.home_backup_days, days.toInt(), days.toInt())
-            },
+            text = reminder.text(),
             style = RideCompTheme.typography.cardTitle,
             color = RideCompTheme.colors.warnText,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingS)) {
             BigButton(
-                text = stringResource(R.string.home_backup_now),
+                text = stringResource(action),
                 onClick = { onEvent(HomeUiEvent.OpenBackup) },
                 style = BigButtonStyle.WARN,
                 modifier = Modifier.weight(1f),

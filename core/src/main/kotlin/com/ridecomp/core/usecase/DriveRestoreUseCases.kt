@@ -4,14 +4,12 @@ import com.ridecomp.core.config.DriveConfig
 import com.ridecomp.core.engine.backup.BackupArchiveConfig
 import com.ridecomp.core.model.DriveBackupFile
 import com.ridecomp.core.model.DriveError
-import com.ridecomp.core.repository.ActivityRepository
 import com.ridecomp.core.source.DispatcherProvider
 import com.ridecomp.core.util.Outcome
 import com.ridecomp.core.util.asFailure
 import com.ridecomp.core.util.asSuccess
 import com.ridecomp.core.util.flatMap
 import com.ridecomp.core.util.map
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /** Backups of all phones on the connected account, newest first. */
@@ -27,7 +25,6 @@ public class ListDriveBackupsUseCase(private val calls: DriveCalls) {
 public class DownloadDriveBackupUseCase(
     private val calls: DriveCalls,
     private val files: BackupFiles,
-    private val activities: ActivityRepository,
     private val dispatchers: DispatcherProvider,
 ) {
     public suspend operator fun invoke(file: DriveBackupFile): Outcome<String, DriveError> =
@@ -44,9 +41,6 @@ public class DownloadDriveBackupUseCase(
             if (isDone is Outcome.Failure) target.delete()
             isDone.map { files.uriOf(target) }
         }
-
-    /** Rides on this phone now, shown next to those in the backup. */
-    public suspend fun ridesOnPhone(): Int = activities.observeFinishedCount().first()
 
     /** After the restore, or when the rider went back. */
     public suspend fun clear() {

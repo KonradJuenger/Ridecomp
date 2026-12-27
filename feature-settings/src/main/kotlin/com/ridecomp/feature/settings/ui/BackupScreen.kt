@@ -11,7 +11,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -50,12 +54,15 @@ import org.koin.androidx.compose.koinViewModel
 /** MIME type for the SAF pickers: the archive is a (possibly encrypted) ZIP of our own. */
 private const val BACKUP_MIME = "application/octet-stream"
 
-/** Backup & restore entry point (T2.17): SAF launchers only, the work happens in the ViewModel. */
+/**
+ * Backup to a file and restore (T2.17): SAF launchers only, the work happens in the ViewModel. [driveUri] is a
+ * backup already brought from Google Drive (Phase 30): its restore starts at once.
+ */
 @Composable
 fun BackupRoute(
     modifier: Modifier = Modifier,
     onBack: () -> Unit = {},
-    tipContent: (@Composable () -> Unit)? = null,
+    driveUri: String? = null,
     viewModel: BackupViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -65,14 +72,22 @@ fun BackupRoute(
     val openLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let { viewModel.onEvent(BackupUiEvent.OpenFrom(it.toString())) }
     }
+    // Once: turning the phone must not start again.
+    var isDriveOpened by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(driveUri) {
+        if (driveUri != null && !isDriveOpened) viewModel.onEvent(BackupUiEvent.OpenFrom(driveUri))
+        isDriveOpened = true
+    }
     BackupScreen(
         state = state,
-        onEvent = viewModel::onEvent,
+        onEvent = { event ->
+            viewModel.onEvent(event)
+            if (driveUri != null && event == BackupUiEvent.CancelRestore) onBack()
+        },
         onCreate = { createLauncher.launch(viewModel.suggestedFileName) },
         onOpen = { openLauncher.launch(arrayOf(BACKUP_MIME, ZIP_MIME)) },
         onBack = onBack,
         modifier = modifier,
-        tipContent = tipContent,
     )
 }
 
@@ -86,11 +101,10 @@ fun BackupScreen(
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
     onBack: () -> Unit = {},
-    tipContent: (@Composable () -> Unit)? = null,
 ) {
     ScreenScaffold(
         modifier = modifier,
-        title = stringResource(R.string.backup_title),
+        title = stringResource(R.string.drive_file_header),
         onBack = onBack,
         backLabel = stringResource(R.string.onboarding_back_label),
         banner = { state.message?.let { BackupBanner(it, onEvent) } },
@@ -105,7 +119,6 @@ fun BackupScreen(
                 ),
             verticalArrangement = Arrangement.spacedBy(RideCompDimens.blockGap),
         ) {
-            tipContent?.invoke()
             when (val restore = state.restore) {
                 null -> {
                     LastBackupCard(state.lastBackupAtMs)
@@ -248,6 +261,21 @@ private fun SummarySection(step: RestoreStep.Summary, isWorking: Boolean, onEven
             manifest.appVersion,
         ),
     )
+    val inBackup = manifest.activityCount
+    Hint(
+        stringResource(
+            R.string.backup_compare,
+            pluralStringResource(R.plurals.drive_rides, step.ridesOnPhone, step.ridesOnPhone),
+            pluralStringResource(R.plurals.drive_rides, inBackup, inBackup),
+        ),
+    )
+    val missing = step.ridesOnPhone - inBackup
+    if (missing > 0) {
+        AlertBanner(
+            message = pluralStringResource(R.plurals.backup_compare_loss, missing, missing),
+            severity = AlertSeverity.WARN,
+        )
+    }
     Text(
         text = stringResource(
             if (step.isFinalConfirm) R.string.backup_restore_final else R.string.backup_restore_warning,

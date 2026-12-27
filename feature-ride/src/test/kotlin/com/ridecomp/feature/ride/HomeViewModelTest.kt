@@ -21,6 +21,7 @@ import com.ridecomp.core.testing.FakeBackupStateRepository
 import com.ridecomp.core.testing.FakeBatteryLevelSource
 import com.ridecomp.core.testing.FakeBikeRepository
 import com.ridecomp.core.testing.FakeClock
+import com.ridecomp.core.testing.FakeDriveBackupStore
 import com.ridecomp.core.testing.FakeDailyPlanRepository
 import com.ridecomp.core.testing.FakeLocationSource
 import com.ridecomp.core.testing.FakeReleaseSource
@@ -103,7 +104,7 @@ class HomeViewModelTest {
             ObserveHistoryPageUseCase(repository),
             ObserveLiveRideUseCase(controller),
             ObserveRideSettingsUseCase(settings),
-            ObserveBackupReminderUseCase(backupState, repository, FakeClock()),
+            ObserveBackupReminderUseCase(backupState, repository, FakeClock(), FakeDriveBackupStore()),
             SnoozeBackupReminderUseCase(backupState, FakeClock()),
             HomeDeviceUseCases(
                 ReadBatteryUseCase(FakeBatteryLevelSource()),

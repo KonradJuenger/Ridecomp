@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -46,6 +47,10 @@ fun RideCompApp(modifier: Modifier = Modifier, viewModel: AppViewModel = koinVie
         // Loading the first-launch flag: keep the black window, no flash of the wrong screen.
         Box(modifier = modifier.fillMaxSize().background(RideCompTheme.colors.bg))
         return
+    }
+    LifecycleStartEffect(viewModel) {
+        viewModel.onAppShown()
+        onStopOrDispose { }
     }
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()

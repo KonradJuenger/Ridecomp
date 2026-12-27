@@ -15,6 +15,7 @@ import com.ridecomp.core.model.PendingDriveUpload
 import com.ridecomp.core.repository.ActivityRepository
 import com.ridecomp.core.source.Clock
 import com.ridecomp.core.source.DispatcherProvider
+import com.ridecomp.core.source.DriveAuthorizer
 import com.ridecomp.core.source.DriveBackupStore
 import com.ridecomp.core.source.Logger
 import com.ridecomp.core.source.NetworkStatusSource
@@ -29,15 +30,21 @@ import java.io.IOException
 import java.security.MessageDigest
 import java.time.ZoneId
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -53,7 +60,7 @@ public enum class DriveTrigger {
     MANUAL_MOBILE_DATA,
 }
 
-public enum class DriveSkip { NOT_CONNECTED, AUTOMATIC_OFF, RIDE, NO_RIDES, NO_CHANGE, NO_NETWORK, WAITING_WIFI }
+public enum class DriveSkip { NOT_CONNECTED, NO_PASSWORD, AUTOMATIC_OFF, RIDE, NO_RIDES, NO_CHANGE, NO_NETWORK, WAITING_WIFI }
 
 public sealed interface DriveRunResult {
     public data class Done(val info: DriveBackupInfo) : DriveRunResult
@@ -61,6 +68,74 @@ public sealed interface DriveRunResult {
     public data class Skipped(val reason: DriveSkip) : DriveRunResult
 
     public data class Failed(val error: DriveError) : DriveRunResult
+}
+
+/** One finished run; [number] tells two runs with the same result apart. */
+public data class DriveRun(val number: Int, val trigger: DriveTrigger, val result: DriveRunResult)
+
+/** Asks the app for a backup: it runs there, so leaving the screen does not stop it. Single instance. */
+public class DriveBackupRequests {
+    private val requests =
+        MutableSharedFlow<DriveTrigger>(extraBufferCapacity = WAITING_REQUESTS, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    public val flow: Flow<DriveTrigger> = requests.asSharedFlow()
+
+    public fun request(trigger: DriveTrigger) {
+        requests.tryEmit(trigger)
+    }
+
+    private companion object {
+        /** Room for more than one: opening the app must not push out a press on the button. */
+        const val WAITING_REQUESTS = 8
+    }
+}
+
+/** What the backup screen shows. */
+public data class DriveBackupStatus(
+    val state: DriveBackupState,
+    val rideCount: Int = 0,
+    val isRunning: Boolean = false,
+    val lastRun: DriveRun? = null,
+    /** Time for the one question "do you still know your password?". */
+    val isPasswordDue: Boolean = false,
+) {
+    /** Rides that exist only on this phone. */
+    val unsafeRides: Int get() = maxOf(0, rideCount - (state.last?.rideCount ?: 0))
+
+    val isSafe: Boolean get() = state.last != null && state.unsafeSinceMs == null && unsafeRides == 0
+}
+
+public class ObserveDriveBackupUseCase(
+    private val store: DriveBackupStore,
+    private val authorizer: DriveAuthorizer,
+    private val activities: ActivityRepository,
+    private val run: RunDriveBackupUseCase,
+    private val clock: Clock,
+) {
+    public operator fun invoke(): Flow<DriveBackupStatus> =
+        combine(store.observe(), activities.observeFinishedCount(), run.isRunning, run.lastRun) {
+                state,
+                count,
+                isRunning,
+                last,
+            ->
+            DriveBackupStatus(state, count, isRunning, last, DriveReminders.isPasswordDue(state, clock.nowMs()))
+        }
+
+    /** False on phones without Google Play services. */
+    public suspend fun isAvailable(): Boolean = authorizer.isAvailable()
+}
+
+internal object DriveReminders {
+    fun isOverdue(state: DriveBackupState, nowMs: Long): Boolean =
+        isPast(state.unsafeSinceMs, DriveConfig.OVERDUE_DAYS, nowMs)
+
+    fun isPasswordDue(state: DriveBackupState, nowMs: Long): Boolean =
+        state.isReady && !state.isPasswordChecked &&
+            isPast(state.passwordSetAtMs, DriveConfig.PASSWORD_CHECK_DAYS, nowMs)
+
+    private fun isPast(sinceMs: Long?, days: Long, nowMs: Long): Boolean =
+        sinceMs != null && nowMs - sinceMs >= days * BackupReminderConfig.MS_PER_DAY
 }
 
 /** Archive and safety steps of one upload, grouped to keep the constructor short (KT-05). */
@@ -121,17 +196,23 @@ public class RunDriveBackupUseCase(
 ) {
     private val mutex = Mutex()
     private val running = MutableStateFlow(false)
+    private val latest = MutableStateFlow<DriveRun?>(null)
 
     public val isRunning: StateFlow<Boolean> = running.asStateFlow()
 
+    /** Null until something ran since the app started. */
+    public val lastRun: StateFlow<DriveRun?> = latest.asStateFlow()
+
     public suspend operator fun invoke(trigger: DriveTrigger): DriveRunResult = mutex.withLock {
-        withContext(dispatchers.io) { runOnce(trigger) }
+        withContext(dispatchers.io) { runOnce(trigger) }.also { result ->
+            latest.update { DriveRun((it?.number ?: 0) + 1, trigger, result) }
+        }
     }
 
     private suspend fun runOnce(trigger: DriveTrigger): DriveRunResult {
         val state = store.get()
         val reason = when {
-            !state.isReady -> DriveSkip.NOT_CONNECTED
+            !state.isConnected -> DriveSkip.NOT_CONNECTED
             controller.liveRide.value.isRideInProgress() -> DriveSkip.RIDE
             // An empty phone never pushes good backups out.
             activities.observeFinishedCount().first() == 0 -> DriveSkip.NO_RIDES
@@ -145,13 +226,14 @@ public class RunDriveBackupUseCase(
             state.stamps?.all == stamps.all
         }
         if (isSame && !(trigger != DriveTrigger.AUTOMATIC && isGoneFromDrive(state.lastFileId))) {
-            store.update { it.copy(problem = null, unsafeSinceMs = null) }
+            save(state) { it.copy(problem = null, unsafeSinceMs = null) }
             return DriveRunResult.Skipped(DriveSkip.NO_CHANGE)
         }
-        store.update { it.copy(unsafeSinceMs = it.unsafeSinceMs ?: clock.nowMs()) }
+        save(state) { it.copy(unsafeSinceMs = it.unsafeSinceMs ?: clock.nowMs()) }
         val isMobileAllowed = state.usesMobileData || trigger == DriveTrigger.MANUAL_MOBILE_DATA
         val status = network.observe().first()
         return when {
+            !state.isReady -> DriveRunResult.Skipped(DriveSkip.NO_PASSWORD)
             trigger == DriveTrigger.AUTOMATIC && !state.isAutomatic -> DriveRunResult.Skipped(DriveSkip.AUTOMATIC_OFF)
             !status.isConnected -> DriveRunResult.Skipped(DriveSkip.NO_NETWORK)
             !status.isUnmetered && !isMobileAllowed -> DriveRunResult.Skipped(DriveSkip.WAITING_WIFI)
@@ -174,7 +256,7 @@ public class RunDriveBackupUseCase(
         running.value = true
         try {
             return merge<DriveRunResult>(
-                flow { emit(finish(upload(state, stamps))) },
+                flow { emit(finish(state, upload(state, stamps))) },
                 controller.liveRide.filter { it.isRideInProgress() }.map { DriveRunResult.Skipped(DriveSkip.RIDE) },
                 network.observe().filter { it.isConnected && !it.isUnmetered && !isMobileAllowed }
                     .map { DriveRunResult.Skipped(DriveSkip.WAITING_WIFI) },
@@ -184,18 +266,20 @@ public class RunDriveBackupUseCase(
         }
     }
 
-    private suspend fun finish(outcome: Outcome<DriveBackupInfo, DriveError>): DriveRunResult = when (outcome) {
+    private suspend fun finish(
+        state: DriveBackupState,
+        outcome: Outcome<DriveBackupInfo, DriveError>,
+    ): DriveRunResult = when (outcome) {
         is Outcome.Success -> DriveRunResult.Done(outcome.value)
         is Outcome.Failure -> {
             logger.info(TAG) { "Drive backup failed: ${outcome.error}" }
-            store.update { it.copy(problem = outcome.error) }
+            save(state) { it.copy(problem = outcome.error) }
             DriveRunResult.Failed(outcome.error)
         }
     }
 
     private suspend fun upload(state: DriveBackupState, stamps: DriveStamps): Outcome<DriveBackupInfo, DriveError> {
         val key = state.key ?: return DriveError.ACCESS_LOST.asFailure()
-        val phoneId = state.phoneId ?: return DriveError.ACCESS_LOST.asFailure()
         val earlier = when (val reply = settlePending(state)) {
             is Outcome.Failure -> return reply
             is Outcome.Success -> reply.value
@@ -204,7 +288,7 @@ public class RunDriveBackupUseCase(
         if (!archiver.hasSpace()) return DriveError.PHONE_FULL.asFailure()
         return archiver.withArchive(key) { archive, written ->
             val info = DriveBackupInfo(written.createdAtMs, written.activityCount, archive.length())
-            prepare(earlier.freeId, stamps, info, archive).flatMap { send(it, phoneId, archive) }
+            prepare(state, earlier.freeId, stamps, info, archive).flatMap { send(state, it, archive) }
         }
     }
 
@@ -221,7 +305,7 @@ public class RunDriveBackupUseCase(
         return when {
             found == null -> Earlier(freeId = pending.fileId)
             found.sha256 == pending.sha256 && found.sizeBytes == pending.info.sizeBytes -> {
-                record(pending)
+                record(state, pending)
                 Earlier(done = pending)
             }
             else -> Earlier()
@@ -229,6 +313,7 @@ public class RunDriveBackupUseCase(
     }
 
     private suspend fun prepare(
+        state: DriveBackupState,
         freeId: String?,
         stamps: DriveStamps,
         info: DriveBackupInfo,
@@ -243,16 +328,17 @@ public class RunDriveBackupUseCase(
         return id.flatMap { fileId ->
             val pending = PendingDriveUpload(fileId, stamps, info, sha256(archive))
             // Before sending: a lost reply must not lead to a second file.
-            store.update { it.copy(pending = pending) }
+            save(state) { it.copy(pending = pending) }
             pending.asSuccess()
         }
     }
 
     private suspend fun send(
+        state: DriveBackupState,
         pending: PendingDriveUpload,
-        phoneId: String,
         archive: File,
     ): Outcome<DriveBackupInfo, DriveError> {
+        val phoneId = state.phoneId ?: return DriveError.ACCESS_LOST.asFailure()
         val upload = { folderId: String ->
             DriveUpload(
                 fileId = pending.fileId,
@@ -269,11 +355,11 @@ public class RunDriveBackupUseCase(
             .flatMap { calls.run { token -> find(token, pending.fileId) } }
             .flatMap { file ->
                 if (file?.sha256 == pending.sha256 && file.sizeBytes == pending.info.sizeBytes) {
-                    record(pending)
+                    record(state, pending)
                     deleteOld(phoneId)
                     pending.info.asSuccess()
                 } else {
-                    dropDamaged(pending.fileId)
+                    dropDamaged(state, pending.fileId)
                     DriveError.CHECKSUM_MISMATCH.asFailure()
                 }
             }
@@ -289,8 +375,8 @@ public class RunDriveBackupUseCase(
     }
 
     /** Not cancelled halfway: the file is on Drive, so this phone must know it. */
-    private suspend fun record(pending: PendingDriveUpload) = withContext(NonCancellable) {
-        store.update {
+    private suspend fun record(state: DriveBackupState, pending: PendingDriveUpload) = withContext(NonCancellable) {
+        save(state) {
             it.copy(
                 last = pending.info,
                 lastFileId = pending.fileId,
@@ -302,15 +388,23 @@ public class RunDriveBackupUseCase(
         }
     }
 
+    /**
+     * Nothing is noted when the rider disconnected or changed the password since [started]: this upload then
+     * says nothing about the new account or password.
+     */
+    private suspend fun save(started: DriveBackupState, change: (DriveBackupState) -> DriveBackupState) {
+        store.update { if (it.account == started.account && it.key == started.key) change(it) else it }
+    }
+
     /** A failure here costs only some space; the next backup tidies up. */
     private suspend fun deleteOld(phoneId: String) {
         val files = calls.run { list(it) }.getOrNull().orEmpty()
         DriveRetention.toDelete(files, phoneId).forEach { file -> calls.run { delete(it, file.id) } }
     }
 
-    private suspend fun dropDamaged(fileId: String) {
+    private suspend fun dropDamaged(state: DriveBackupState, fileId: String) {
         calls.run { delete(it, fileId) }
-        store.update { it.copy(pending = null) }
+        save(state) { it.copy(pending = null) }
     }
 
     private fun sha256(file: File): String {

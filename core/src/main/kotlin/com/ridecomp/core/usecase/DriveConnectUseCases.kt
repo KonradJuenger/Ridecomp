@@ -16,7 +16,6 @@ import com.ridecomp.core.source.DriveConsent
 import com.ridecomp.core.source.IdGenerator
 import com.ridecomp.core.util.Outcome
 import com.ridecomp.core.util.asFailure
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 
 /** Runs Drive calls with a valid token. */
@@ -155,12 +154,6 @@ public class SetDriveOptionsUseCase(private val store: DriveBackupStore) {
     public suspend fun setMobileData(isOn: Boolean) {
         store.update { it.copy(usesMobileData = isOn) }
     }
-}
-
-public class ObserveDriveBackupUseCase(private val store: DriveBackupStore, private val authorizer: DriveAuthorizer) {
-    public operator fun invoke(): Flow<DriveBackupState> = store.observe()
-
-    public suspend fun isAvailable(): Boolean = authorizer.isAvailable()
 }
 
 private const val WIPED = '\u0000'

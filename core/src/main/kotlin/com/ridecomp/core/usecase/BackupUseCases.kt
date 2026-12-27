@@ -1,6 +1,5 @@
 package com.ridecomp.core.usecase
 
-import com.ridecomp.core.config.DriveConfig
 import com.ridecomp.core.config.Units
 import com.ridecomp.core.engine.backup.BackupArchiveConfig
 import com.ridecomp.core.engine.backup.BackupArchiveException
@@ -320,16 +319,12 @@ public class ObserveBackupReminderUseCase(
     }
 
     private fun drive(drive: DriveBackupState, count: Int): BackupReminder? = when {
-        isPast(drive.unsafeSinceMs, DriveConfig.OVERDUE_DAYS) ->
+        DriveReminders.isOverdue(drive, clock.nowMs()) ->
             // An edited or deleted ride counts as one.
             BackupReminder.DriveBehind(maxOf(1, count - (drive.last?.rideCount ?: 0)))
-        !drive.isPasswordChecked && isPast(drive.passwordSetAtMs, DriveConfig.PASSWORD_CHECK_DAYS) ->
-            BackupReminder.DrivePassword
+        DriveReminders.isPasswordDue(drive, clock.nowMs()) -> BackupReminder.DrivePassword
         else -> null
     }
-
-    private fun isPast(sinceMs: Long?, days: Long): Boolean =
-        sinceMs != null && clock.nowMs() - sinceMs >= days * BackupReminderConfig.MS_PER_DAY
 
     private fun file(): Flow<BackupReminder?> = combine(
         state.observeLastBackupAtMs(),

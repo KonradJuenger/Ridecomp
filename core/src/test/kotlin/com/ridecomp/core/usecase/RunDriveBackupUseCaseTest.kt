@@ -34,6 +34,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -142,6 +143,10 @@ class RunDriveBackupUseCaseTest {
 
         controller.live.value = LiveRide()
         store.update { it.copy(key = null) }
+        assertEquals(skipped(DriveSkip.NO_PASSWORD), run(DriveTrigger.MANUAL))
+        // The home card must still come after a week.
+        assertNotNull(store.state.value.unsafeSinceMs)
+        store.update { DriveBackupState() }
         assertEquals(skipped(DriveSkip.NOT_CONNECTED), run(DriveTrigger.MANUAL))
         assertTrue(api.files.isEmpty())
     }
@@ -310,6 +315,48 @@ class RunDriveBackupUseCaseTest {
         assertIs<DriveRunResult.Done>(results.first())
         assertEquals(skipped(DriveSkip.NO_CHANGE), results.last())
         assertEquals(1, api.files.size)
+    }
+
+    @Test
+    fun `a password changed during the upload still gets its own backup`() = runTest {
+        ride()
+        val changed = BackupCrypto.newKey("kopi tanpa gula".toCharArray())
+        api.onSend = { store.update { it.copy(key = changed, stamps = null, pending = null) } }
+        val run = useCase()
+        run(DriveTrigger.AUTOMATIC)
+        api.onSend = {}
+
+        assertIs<DriveRunResult.Done>(run(DriveTrigger.MANUAL))
+        assertTrue(BackupCrypto.decrypt(api.contents.getValue("file2").inputStream(), "kopi tanpa gula".toCharArray())
+            .use { it.readBytes() }.isNotEmpty())
+    }
+
+    @Test
+    fun `disconnecting during the upload leaves nothing behind on the phone`() = runTest {
+        ride()
+        api.onSend = { store.update { DriveBackupState() } }
+
+        useCase()(DriveTrigger.AUTOMATIC)
+
+        assertEquals(DriveBackupState(), store.state.value)
+    }
+
+    @Test
+    fun `the status counts rides that are only on this phone`() = runTest {
+        ride()
+        val run = useCase()
+        val observe = ObserveDriveBackupUseCase(store, authorizer, activities, run, clock)
+        assertFalse(observe().first().isSafe)
+        assertEquals(1, observe().first().unsafeRides)
+
+        run(DriveTrigger.AUTOMATIC)
+
+        with(observe().first()) {
+            assertTrue(isSafe)
+            assertEquals(DriveRun(1, DriveTrigger.AUTOMATIC, DriveRunResult.Done(checkNotNull(state.last))), lastRun)
+        }
+        ride(2)
+        assertEquals(1, observe().first().unsafeRides)
     }
 
     private companion object {

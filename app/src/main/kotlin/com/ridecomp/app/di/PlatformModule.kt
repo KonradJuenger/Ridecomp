@@ -27,6 +27,9 @@ import com.ridecomp.core.source.BatteryLevelSource
 import com.ridecomp.core.source.Clock
 import com.ridecomp.core.source.DeviceCapabilitySource
 import com.ridecomp.core.source.DispatcherProvider
+import com.ridecomp.core.source.DriveApi
+import com.ridecomp.core.source.DriveAuthorizer
+import com.ridecomp.core.source.DriveBackupStore
 import com.ridecomp.core.source.GpxDocumentSource
 import com.ridecomp.core.source.IdGenerator
 import com.ridecomp.core.source.LocationSource
@@ -77,6 +80,9 @@ import com.ridecomp.platform.device.AndroidBatteryLevelSource
 import com.ridecomp.platform.device.AndroidDeviceCapabilitySource
 import com.ridecomp.platform.device.AndroidRideNameProvider
 import com.ridecomp.platform.device.UuidIdGenerator
+import com.ridecomp.platform.drive.AndroidDriveBackupStore
+import com.ridecomp.platform.drive.GoogleDriveAuthorizer
+import com.ridecomp.platform.drive.HttpDriveApi
 import com.ridecomp.platform.locale.AndroidAppLanguageStore
 import com.ridecomp.platform.location.AndroidLocationSource
 import com.ridecomp.platform.location.AndroidPressureSource
@@ -160,6 +166,9 @@ val platformModule = module {
     single<AccelerometerSource> { AndroidAccelerometerSource(androidContext(), get()) }
     single { IncidentManager(get(), get(), get(), get(), get(), get()) }
     single<BackupFiles> { AndroidBackupFiles(androidContext()) }
+    single<DriveAuthorizer> { GoogleDriveAuthorizer(androidContext(), get(), get()) }
+    single<DriveApi> { HttpDriveApi(get(), get()) }
+    single<DriveBackupStore> { AndroidDriveBackupStore(androidContext(), get(), get()) }
     single<BackupManifestCodec> { JsonBackupManifestCodec() }
     single<AppRestarter> { AndroidAppRestarter(androidContext()) }
     single<GpxDocumentSource> { AndroidGpxDocumentSource(androidContext()) }
