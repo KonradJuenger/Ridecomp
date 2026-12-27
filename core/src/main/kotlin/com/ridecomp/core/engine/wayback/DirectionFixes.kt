@@ -42,12 +42,8 @@ public class DirectionFixes private constructor(private val byTile: Map<Int, Lis
         /** [NONE] when the file is damaged. */
         public fun parse(file: ByteArray): DirectionFixes = try {
             val bytes = GZIPInputStream(ByteArrayInputStream(file)).use { it.readBytes() }
-            if (!bytes.take(
-                    MAGIC.size,
-                ).toByteArray().contentEquals(MAGIC)
-            ) {
-                throw TileFormatException("Not a list of fixes")
-            }
+            val isFormat = bytes.size >= MAGIC.size && bytes.copyOf(MAGIC.size).contentEquals(MAGIC)
+            if (!isFormat) throw TileFormatException("Not a list of fixes")
             DirectionFixes(tiles(ProtoReader(bytes, position = MAGIC.size)))
         } catch (_: IOException) {
             NONE

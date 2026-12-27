@@ -90,6 +90,18 @@ class DirectionFixesTest {
     }
 
     @Test
+    fun `of two fixes for the same part the first one counts`() {
+        val road = TestRoad(200 to 500, 1000 to 500, 1000 to 900, tags = oneWay)
+        val (a, b, c) = corners(road)
+        val seam = Corner(a.x + 100, a.y)
+
+        val lines = roads(road, fixes(DirectionFix(a, 1, b, last = seam), DirectionFix(a, 1, b)))
+
+        assertEquals(listOf(RoadDirection.BACKWARD, RoadDirection.FORWARD), lines.map { it.direction })
+        assertEquals(listOf(listOf(a, seam), listOf(seam, b, c)), lines.map { it.corners() })
+    }
+
+    @Test
     fun `a map that is already right, a two-way road and other tiles stay as they are`() {
         val road = TestRoad(200 to 500, 500 to 500, 800 to 500, tags = oneWay)
         val c = corners(road)

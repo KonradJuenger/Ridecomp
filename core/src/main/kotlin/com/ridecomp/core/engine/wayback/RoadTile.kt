@@ -144,9 +144,11 @@ internal object RoadTile {
 /** A line as the tile has it. */
 private class TileLine(val corners: List<Corner>, val level: Int, val direction: RoadDirection) {
     /** The line cut where its direction changes; the parts named by [fixes] are turned round. */
-    fun parts(fixes: List<DirectionFix>): List<TileLine> {
-        val usable = if (direction == RoadDirection.FORWARD) fixes else emptyList()
-        val wrong = usable.mapNotNull { fix -> startOf(fix)?.let { it to fix } }.sortedBy { it.first }
+    fun parts(fixes: List<DirectionFix>): List<TileLine> =
+        if (direction == RoadDirection.FORWARD && fixes.isNotEmpty()) cut(fixes) else listOf(this)
+
+    private fun cut(fixes: List<DirectionFix>): List<TileLine> {
+        val wrong = fixes.mapNotNull { fix -> startOf(fix)?.let { it to fix } }.sortedBy { it.first }
         val parts = mutableListOf<TileLine>()
         fun add(corners: List<Corner>, direction: RoadDirection) {
             if (corners.distinct().size > 1) parts += TileLine(corners, level, direction)
@@ -155,8 +157,9 @@ private class TileLine(val corners: List<Corner>, val level: Int, val direction:
         var next = 1
         for ((start, fix) in wrong) {
             val end = start + fix.steps
-            // Two fixes for the same part: the first one counts.
-            if (start < next - 1) continue
+            // Two fixes for the same part: the first one counts. After a seam only another seam can start a part.
+            val isBehind = start == next - 1 && fix.first == null && from != fix.start
+            if (start < next - 1 || isBehind) continue
             val first = fix.first ?: fix.start
             val last = fix.last ?: fix.end
             val untilFirst = if (fix.first == null) start else start + 1
