@@ -118,6 +118,9 @@ fun <T> ChoiceChips(
     }
 }
 
+/** A second line for a large font on a small screen; one line would cut the label. */
+private const val CHIP_MAX_LINES = 2
+
 @Composable
 private fun <T> OptionChip(
     choice: Choice<T>,
@@ -149,7 +152,7 @@ private fun <T> OptionChip(
             style = if (isCompact) RideCompTheme.typography.chipCompact else RideCompTheme.typography.buttonSmall,
             color = if (isSelected) colors.textPrimary else colors.textTertiary,
             textAlign = TextAlign.Center,
-            maxLines = 1,
+            maxLines = CHIP_MAX_LINES,
         )
     }
 }

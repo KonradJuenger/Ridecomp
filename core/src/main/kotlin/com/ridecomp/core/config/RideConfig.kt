@@ -69,6 +69,13 @@ public object GpsConfig {
      */
     public const val JITTER_FLOOR_M: Double = 5.0
 
+    /** A reported speed of 0 is wrong when the position moved clearly and steadily for this long (D-278). */
+    public const val ZERO_SPEED_WINDOW_MS: Long = 10_000L
+
+    /** Clearly: at least this far, and this many times the accuracy of the fix. */
+    public const val ZERO_SPEED_MIN_MOVE_M: Double = 15.0
+    public const val ZERO_SPEED_ACCURACY_FACTOR: Double = 1.5
+
     /**
      * Following a route, a fix that comes back after at least this long without one is joined along the
      * route instead of in a straight line (D-150), if that is at most [ROUTE_GAP_MAX_FACTOR] times longer.

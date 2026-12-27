@@ -3,6 +3,8 @@ package com.ridecomp.feature.settings.viewmodel
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import com.ridecomp.core.engine.map.MapCacheLimit
+import com.ridecomp.core.engine.map.MapDetailAdvice
+import com.ridecomp.core.engine.map.MapDetailChoice
 import com.ridecomp.core.engine.map.MapDownload
 import com.ridecomp.core.engine.map.MapImportError
 import com.ridecomp.core.engine.map.MapPack
@@ -19,6 +21,7 @@ import com.ridecomp.core.usecase.DeleteMapRegionUseCase
 import com.ridecomp.core.usecase.DeleteOfflineMapUseCase
 import com.ridecomp.core.usecase.GetFreeStorageUseCase
 import com.ridecomp.core.usecase.GetMapCacheInfoUseCase
+import com.ridecomp.core.usecase.GetMapDetailAdviceUseCase
 import com.ridecomp.core.usecase.HasBarometerUseCase
 import com.ridecomp.core.usecase.ImportOfflineMapUseCase
 import com.ridecomp.core.usecase.MapPackDownloads
@@ -58,11 +61,17 @@ data class OfflineMapsUiState(
     val isClearCacheAsked: Boolean = false,
     val isClearingCache: Boolean = false,
     val isMobileDataAllowed: Boolean = false,
-    /** Map and climb data per province (T27.4). */
+    /** How much the maps name (T27.7). */
+    val mapDetail: MapDetailChoice = MapDetailChoice.DEFAULT,
+    /** What this phone can handle; null until read. */
+    val mapDetailAdvice: MapDetailAdvice? = null,
+    /** Map, climb data and place names per province (T27.4, T27.7). */
     val provinces: ProvincesUiState = ProvincesUiState(),
 ) {
-    /** Maps and climb data share one limit. */
-    val usedBytes: Long get() = maps.sumOf { it.sizeBytes } + provinces.all.sumOf { it.climbs?.storedBytes ?: 0L }
+    /** Maps, climb data and place names share one limit. */
+    val usedBytes: Long
+        get() = maps.sumOf { it.sizeBytes } +
+            provinces.all.sumOf { (it.climbs?.storedBytes ?: 0L) + (it.places?.storedBytes ?: 0L) }
 
     /** Imported files only: downloaded province maps are listed with their province. */
     val importedMaps: List<OfflineMap>
@@ -116,6 +125,9 @@ sealed interface OfflineMapsUiEvent {
 
     data class OfflineLimit(val limit: OfflineMapLimit) : OfflineMapsUiEvent
 
+    /** The screen is in front again: battery saver may have changed. */
+    data object Resumed : OfflineMapsUiEvent
+
     data object AskClearCache : OfflineMapsUiEvent
 
     data object ConfirmClearCache : OfflineMapsUiEvent
@@ -161,10 +173,11 @@ data class OfflineMapsUseCases(
     val cacheInfo: GetMapCacheInfoUseCase,
     val setCacheLimit: SetMapCacheLimitUseCase,
     val clearCache: ClearMapCacheUseCase,
+    val detailAdvice: GetMapDetailAdviceUseCase,
     val regions: OfflineMapRegionUseCases,
 )
 
-/** Province maps (T11.12) and climb data (T27.3b), one item per province (T27.4). */
+/** Province maps (T11.12), climb data (T27.3b) and place names (T27.7), one item per province (T27.4). */
 data class OfflineMapRegionUseCases(
     val observe: ObserveProvincesUseCase,
     val downloads: MapPackDownloads,
@@ -189,10 +202,12 @@ class OfflineMapsViewModel(private val useCases: OfflineMapsUseCases) :
                         onlineMapMode = settings.onlineMapMode,
                         cacheLimit = settings.mapCacheLimit,
                         offlineMapLimit = settings.offlineMapLimit,
+                        mapDetail = settings.mapDetail,
                     )
                 }
             }
         }
+        refreshDetailAdvice()
         refreshCache()
         viewModelScope.launch {
             useCases.observe().collect { maps ->
@@ -215,11 +230,7 @@ class OfflineMapsViewModel(private val useCases: OfflineMapsUseCases) :
         when (event) {
             is OfflineMapsUiEvent.Import -> import(event)
             is OfflineMapsUiEvent.AskDelete -> updateState { copy(deleteCandidate = event.map) }
-            OfflineMapsUiEvent.ConfirmDelete -> {
-                val map = currentState.deleteCandidate ?: return
-                updateState { copy(deleteCandidate = null) }
-                viewModelScope.launch { useCases.delete(map.name) }
-            }
+            OfflineMapsUiEvent.ConfirmDelete -> deleteImported()
             OfflineMapsUiEvent.DismissDelete -> updateState { copy(deleteCandidate = null) }
             OfflineMapsUiEvent.ErrorShown -> updateState { copy(error = null) }
             is OfflineMapsUiEvent.OnlineMode -> viewModelScope.launch {
@@ -229,11 +240,18 @@ class OfflineMapsViewModel(private val useCases: OfflineMapsUseCases) :
             is OfflineMapsUiEvent.OfflineLimit -> viewModelScope.launch {
                 useCases.saveSettings(useCases.observeSettings().first().copy(offlineMapLimit = event.limit))
             }
+            OfflineMapsUiEvent.Resumed -> refreshDetailAdvice()
             OfflineMapsUiEvent.AskClearCache -> updateState { copy(isClearCacheAsked = true) }
             OfflineMapsUiEvent.DismissClearCache -> updateState { copy(isClearCacheAsked = false) }
             OfflineMapsUiEvent.ConfirmClearCache -> clearCache()
             is ProvinceEvent -> onProvinceEvent(event)
         }
+    }
+
+    private fun deleteImported() {
+        val map = currentState.deleteCandidate ?: return
+        updateState { copy(deleteCandidate = null) }
+        viewModelScope.launch { useCases.delete(map.name) }
     }
 
     private fun onProvinceEvent(event: ProvinceEvent) {
@@ -267,12 +285,12 @@ class OfflineMapsViewModel(private val useCases: OfflineMapsUseCases) :
         download(parts)
     }
 
-    /** Both parts, and what a stopped download left behind. */
+    /** All its parts, also files too damaged to be listed as stored, and what a stopped download left behind. */
     private fun deleteCandidate() {
         val province = currentState.provinces.deleteCandidate?.let(::latest) ?: return
         updateProvinces { copy(deleteCandidate = null) }
         cancel(province)
-        viewModelScope.launch { province.stored.forEach { useCases.regions.delete(it.region) } }
+        viewModelScope.launch { province.parts.forEach { useCases.regions.delete(it.region) } }
     }
 
     /** The province as it is now: a download may have finished while a question was open. */
@@ -297,6 +315,13 @@ class OfflineMapsViewModel(private val useCases: OfflineMapsUseCases) :
             useCases.clearCache()
             updateState { copy(isClearingCache = false) }
             refreshCache()
+        }
+    }
+
+    private fun refreshDetailAdvice() {
+        viewModelScope.launch {
+            val advice = useCases.detailAdvice()
+            updateState { copy(mapDetailAdvice = advice) }
         }
     }
 

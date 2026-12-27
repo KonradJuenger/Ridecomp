@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -50,7 +51,7 @@ enum class TopBarIcon(@param:DrawableRes val iconRes: Int) {
     CLOSE(R.drawable.ic_close),
 }
 
-/** TopBarBack (13-UI-SCREENS §2): square back button on `surface` + title (and optional subtitle). */
+/** TopBarBack (13-UI-SCREENS §2): square back button on `surface` + title (optional subtitle), [note] at the end. */
 @Composable
 fun TopBarBack(
     title: String,
@@ -59,6 +60,7 @@ fun TopBarBack(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     icon: TopBarIcon = TopBarIcon.BACK,
+    note: String? = null,
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -71,7 +73,7 @@ fun TopBarBack(
             onClick = onBack,
             tint = RideCompTheme.colors.textPrimary,
         )
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(TITLE_TO_NOTE)) {
             Text(
                 text = title,
                 style = RideCompTheme.typography.title,
@@ -86,8 +88,19 @@ fun TopBarBack(
                 )
             }
         }
+        if (note != null) {
+            Text(
+                text = note,
+                style = RideCompTheme.typography.caption,
+                color = RideCompTheme.colors.textSecondary,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+        }
     }
 }
+
+/** Room for the title of a [TopBarBack] for each part its note gets. */
+private const val TITLE_TO_NOTE = 1.5f
 
 /** One destination of [RideCompBottomNav]. */
 @Immutable
@@ -110,24 +123,32 @@ fun RideCompBottomNav(
     val colors = RideCompTheme.colors
     Column(modifier = modifier.fillMaxWidth().background(colors.surfaceAlt)) {
         HorizontalDivider(thickness = RideCompDimens.dividerThickness, color = colors.divider)
-        Row(
-            modifier = Modifier.fillMaxWidth().navigationBarsPadding().selectableGroup(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val half = items.size / 2
-            items.subList(0, half).forEachIndexed { index, item ->
-                NavTab(item, modifier = Modifier.weight(1f)) { onSelect(index) }
-            }
-            NavFabButton(centerItem, modifier = Modifier.weight(1f), onClick = onCenterClick)
-            items.subList(half, items.size).forEachIndexed { offset, item ->
-                NavTab(item, modifier = Modifier.weight(1f)) { onSelect(half + offset) }
+        FittingLabels(
+            labels = items.map { it.label },
+            // Bold is the widest: the size stays when another tab is chosen.
+            style = RideCompTheme.typography.navLabel.copy(fontWeight = FontWeight.Bold),
+            labelWidth = { it / (items.size + 1) - RideCompDimens.spacingXs },
+            modifier = Modifier.navigationBarsPadding(),
+        ) { labelStyle ->
+            Row(
+                modifier = Modifier.fillMaxWidth().selectableGroup(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val half = items.size / 2
+                items.subList(0, half).forEachIndexed { index, item ->
+                    NavTab(item, labelStyle, modifier = Modifier.weight(1f)) { onSelect(index) }
+                }
+                NavFabButton(centerItem, modifier = Modifier.weight(1f), onClick = onCenterClick)
+                items.subList(half, items.size).forEachIndexed { offset, item ->
+                    NavTab(item, labelStyle, modifier = Modifier.weight(1f)) { onSelect(half + offset) }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun NavTab(item: BottomNavItem, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun NavTab(item: BottomNavItem, labelStyle: TextStyle, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val colors = RideCompTheme.colors
     val tint = if (item.isSelected) colors.accent else colors.textSecondary
     Column(
@@ -142,9 +163,7 @@ private fun NavTab(item: BottomNavItem, modifier: Modifier = Modifier, onClick: 
         Icon(painterResource(item.iconRes), contentDescription = null, tint = tint)
         Text(
             text = item.label,
-            style = RideCompTheme.typography.navLabel.copy(
-                fontWeight = if (item.isSelected) FontWeight.Bold else FontWeight.SemiBold,
-            ),
+            style = labelStyle.copy(fontWeight = if (item.isSelected) FontWeight.Bold else FontWeight.SemiBold),
             color = tint,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -189,33 +208,42 @@ fun SegmentedTabs(
 ) {
     val colors = RideCompTheme.colors
     val shape = RoundedCornerShape(RideCompDimens.cornerRadiusSmall)
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(colors.surface)
-            .padding(RideCompDimens.spacingXs)
-            .selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingXs),
-    ) {
-        tabs.forEachIndexed { index, label ->
-            val isSelected = index == selectedIndex
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = RideCompDimens.chipHeight)
-                    .clip(shape)
-                    .background(if (isSelected) colors.textPrimary else colors.surface)
-                    .selectable(selected = isSelected, role = Role.Tab) { onSelect(index) },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = label,
-                    style = RideCompTheme.typography.buttonSmall,
-                    color = if (isSelected) colors.bg else colors.textTertiary,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                )
+    val gap = RideCompDimens.spacingXs
+    FittingLabels(
+        labels = tabs,
+        style = RideCompTheme.typography.buttonSmall,
+        // One gap before, between and after the tabs, and one more beside each label.
+        labelWidth = { (it - gap * (tabs.size + 1)) / tabs.size - gap },
+        modifier = modifier,
+    ) { labelStyle ->
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .background(colors.surface)
+                .padding(RideCompDimens.spacingXs)
+                .selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingXs),
+        ) {
+            tabs.forEachIndexed { index, label ->
+                val isSelected = index == selectedIndex
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = RideCompDimens.chipHeight)
+                        .clip(shape)
+                        .background(if (isSelected) colors.textPrimary else colors.surface)
+                        .selectable(selected = isSelected, role = Role.Tab) { onSelect(index) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = label,
+                        style = labelStyle,
+                        color = if (isSelected) colors.bg else colors.textTertiary,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                    )
+                }
             }
         }
     }

@@ -1,6 +1,8 @@
 package com.ridecomp.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import com.ridecomp.ui.component.BadgeTone
+import com.ridecomp.ui.component.look
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -56,6 +58,11 @@ class ThemeContrastTest {
     }
 
     @Test
+    fun `text on every badge is readable`() = check(TEXT) { colors ->
+        BadgeTone.entries.map { tone -> "badge $tone" to tone.look(colors).let { (back, text) -> text to back } }
+    }
+
+    @Test
     fun `large bold button text on danger is readable`() = check(LARGE_TEXT) { colors ->
         // Danger buttons use 20–24 sp extra bold (large text, WCAG 1.4.3).
         listOf("onDanger on danger" to (colors.onDanger to colors.danger))
@@ -85,6 +92,42 @@ class ThemeContrastTest {
             "small road on building" to (map.roadMinor to map.building),
             "large road on land" to ((map.roadMajorEdge ?: map.roadMajor) to map.land),
         )
+    }
+
+    @Test
+    fun `names on the map are readable`() = check(TEXT) { colors ->
+        val map = colors.map
+        // Roads are covered by the halo only: letters on a road are read against their own edge.
+        val backs = mapOf(
+            "halo" to map.labelHalo,
+            "land" to map.land,
+            "water" to map.water,
+            "park" to map.park,
+            "building" to map.building,
+        )
+        backs.flatMap { (on, back) ->
+            listOf("area name on $on" to (map.labelArea to back), "name on $on" to (map.label to back))
+        }
+    }
+
+    @Test
+    fun `the drawings of place icons are visible`() = check(GRAPHIC) { colors ->
+        val icons = colors.map.placeIcons
+        mapOf(
+            "bike" to icons.bike,
+            "repair" to icons.repair,
+            "shop" to icons.shop,
+            "worship" to icons.worship,
+            "fuel" to icons.fuel,
+            "health" to icons.health,
+            "carRepair" to icons.carRepair,
+            "food" to icons.food,
+            "school" to icons.school,
+            "lodging" to icons.lodging,
+            "money" to icons.money,
+            "park" to icons.park,
+            "other" to icons.other,
+        ).map { (name, fill) -> "line on $name" to (icons.line to fill) }
     }
 
     private fun check(minimum: Double, pairs: (RideCompColors) -> List<Pair<String, Pair<Color, Color>>>) {
