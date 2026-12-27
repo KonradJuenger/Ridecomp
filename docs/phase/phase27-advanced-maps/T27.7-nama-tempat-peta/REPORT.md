@@ -150,7 +150,7 @@ sama seperti paket peta.
 - Sedang dan Lengkap tersendat di emulator, jadi hanya aktif bila dipilih pengguna. Angkanya di [EVALUATION](EVALUATION.md#pengukuran-akhir-data-dan-build-akhir).
 - File tempat yang isinya rusak tetapi headernya utuh menyembunyikan nama tempat di daerah itu, juga saat online. Peta, nama jalan, dan nama daerah tetap tampil.
   Unduhan diperiksa SHA-256, jadi ini hanya terjadi bila file rusak setelah tersimpan. Hapus dan unduh lagi provinsinya untuk memperbaiki.
-- Menunggu keputusan pemilik: ride 0,00 km bila GPS melaporkan kecepatan 0 (no. 6), dan peta semua ride tanpa ride terbuka di laut dekat Afrika (no. 11).
+- Diperbaiki di [T27.8](../T27.8-jarak-dan-peta-kosong/REPORT.md): ride 0,00 km bila GPS melaporkan kecepatan 0 (no. 6), dan peta semua ride tanpa ride terbuka di laut dekat Afrika (no. 11).
   Semua temuan ada di [BUGS.md](BUGS.md).
 
 ### Review

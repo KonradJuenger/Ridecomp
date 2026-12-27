@@ -19,11 +19,11 @@ class RideMetricsAccumulatorTest {
         val accurate = RideMetricsAccumulator()
         val marginal = RideMetricsAccumulator()
 
-        accurate.onFix(fix(0L, speedMps = 0.0, accuracyM = 3.0), CountingMode.COUNT)
-        accurate.onFix(fix(1_000L, speedMps = 10.0, accuracyM = 3.0), CountingMode.COUNT)
+        accurate.onFix(fix(0L, speedMps = 0.0, accuracyM = 3.0)) { CountingMode.COUNT }
+        accurate.onFix(fix(1_000L, speedMps = 10.0, accuracyM = 3.0)) { CountingMode.COUNT }
 
-        marginal.onFix(fix(0L, speedMps = 0.0, accuracyM = 29.0), CountingMode.COUNT)
-        marginal.onFix(fix(1_000L, speedMps = 10.0, accuracyM = 29.0), CountingMode.COUNT)
+        marginal.onFix(fix(0L, speedMps = 0.0, accuracyM = 29.0)) { CountingMode.COUNT }
+        marginal.onFix(fix(1_000L, speedMps = 10.0, accuracyM = 29.0)) { CountingMode.COUNT }
 
         val accurateSpeed = requireNotNull(accurate.currentSpeedMps(1_000L))
         val marginalSpeed = requireNotNull(marginal.currentSpeedMps(1_000L))

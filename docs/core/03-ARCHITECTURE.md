@@ -148,7 +148,7 @@ Setiap transisi dicatat sebagai event (untuk FIT timer start/stop).
 
 - `LocationManager.requestLocationUpdates(GPS_PROVIDER, 1000 ms, 0 m)` di looper/thread milik service.
 - Buang titik dengan akurasi > 30 m (konfigurasi) atau lonjakan > 120 km/h antar titik.
-- Jarak: akumulasi haversine antar titik valid yang bergerak; abaikan jitter saat diam.
+- Jarak: akumulasi haversine antar titik valid yang bergerak; abaikan jitter saat diam. Kecepatan 0 dari GPS diabaikan bila posisi terus menjauh (D-278).
 - Speed GPS: `Location.speed` bila `hasSpeed()`, dihaluskan EMA (α ≈ 0.3).
 - Barometer: `Sensor.TYPE_PRESSURE` bila tersedia.
 - Detail rumus: `05-DATA-MODEL.md`.
