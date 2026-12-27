@@ -3,11 +3,11 @@
 **Diperbarui:** 2026-12-27 · Perbarui file ini setiap task selesai ([core/10-FEATURE-CHECKLIST.md](core/10-FEATURE-CHECKLIST.md)).
 
 ## Lanjut dari sini
-- **Branch kerja:** `development`. `main` khusus rilis stabil, sekarang di 0.13.0 (D-200, lihat `CLAUDE.md` §"Strategi branch").
-- **Rilis terakhir:** 0.13.0 (beta), 2026-12-27, skema DB v18 · [GitHub Releases](https://github.com/wahyurama-creator/Ridecomp/releases) · [Release notes](releases/RELEASE-NOTES-0.13.0.md).
-- **Task sebelumnya:** T27.7 nama tempat di peta dan T27.8 jarak saat GPS melaporkan kecepatan 0 dan peta kosong di Indonesia, selesai dan diterima pemilik 2026-12-27 ([Report](phase/phase27-advanced-maps/T27.8-jarak-dan-peta-kosong/REPORT.md)).
-- **Task terakhir:** Fase 30 backup Google Drive, T30.0 sampai T30.4 selesai 2026-12-27 ([Status](phase/phase30-gdrive-backup/STATUS.md)).
-- **Task berikutnya:** rilis perbaikan arah jalan menunggu aba-aba pemilik, lalu T32.5 sambungan jalan yang putus ([Bugs](phase/phase32-road-direction/T32.3-pasang-koreksi/BUGS.md)) bila disetujui, [rencana Fase 32](phase/phase32-road-direction/PHASE-PLAN.md) (laporan pengguna: rute Unpad ke Sumedang memutar). Verifikasi merek di Google masih ditinjau (dikirim 2026-12-27); file dan tag Search Console di `gh-pages` jangan dihapus.
+- **Branch kerja:** `development`. `main` khusus rilis stabil, sekarang di 0.13.1 (D-200, lihat `CLAUDE.md` §"Strategi branch").
+- **Rilis terakhir:** 0.13.1 (beta), 2026-12-27, skema DB v18 · [GitHub Releases](https://github.com/wahyurama-creator/Ridecomp/releases) · [Release notes](releases/RELEASE-NOTES-0.13.1.md).
+- **Task sebelumnya:** Fase 30 backup Google Drive, selesai 2026-12-27 ([Status](phase/phase30-gdrive-backup/STATUS.md)).
+- **Task terakhir:** Fase 32 arah jalan satu arah, T32.1 sampai T32.4 selesai 2026-12-27 ([Status](phase/phase32-road-direction/STATUS.md)).
+- **Task berikutnya:** belum dipilih, tanya pemilik. Usulan: sambungan jalan pendek yang hilang dari paket peta, rute di Bandung masih memutar ([Bugs](phase/phase32-road-direction/T32.3-pasang-koreksi/BUGS.md) nomor 2)., [rencana Fase 32](phase/phase32-road-direction/PHASE-PLAN.md) (laporan pengguna: rute Unpad ke Sumedang memutar). Verifikasi merek di Google masih ditinjau (dikirim 2026-12-27); file dan tag Search Console di `gh-pages` jangan dihapus.
 - **Pekerjaan alat build:** update Kotlin 2.5, Compose, MapLibre, OkHttp 5, ktlint 15 (D-270).
 - **Perlu HP fisik:** T28.2 uji baterai ride panjang, ride sungguhan di rute buatan sendiri, sensor BLE sungguhan.
 - **Belum dicek pemilik:** T26.1, T26.2, T27.1, T28.0, T28.1, T29.3 (di-merge atas delegasi).
@@ -58,7 +58,7 @@ Peta lengkap: [INDEX.md](INDEX.md).
 | 29 | Analisis lanjutan | Selesai (5/5, Phase Gate belum) | [PHASE-PLAN](phase/phase29-advanced-analysis/PHASE-PLAN.md) · [STATUS](phase/phase29-advanced-analysis/STATUS.md) |
 | 30 | Backup otomatis Google Drive | Selesai (5/5) | [PHASE-PLAN](phase/phase30-gdrive-backup/PHASE-PLAN.md) · [STATUS](phase/phase30-gdrive-backup/STATUS.md) |
 | 31 | Buat rute sendiri | Selesai (6/6), di `development` | [PHASE-PLAN](phase/phase31-route-builder/PHASE-PLAN.md) · [STATUS](phase/phase31-route-builder/STATUS.md) |
-| 32 | Perbaikan arah jalan satu arah | Berjalan (3/4) | [PHASE-PLAN](phase/phase32-road-direction/PHASE-PLAN.md) · [STATUS](phase/phase32-road-direction/STATUS.md) |
+| 32 | Perbaikan arah jalan satu arah | Selesai (4/4) | [PHASE-PLAN](phase/phase32-road-direction/PHASE-PLAN.md) · [STATUS](phase/phase32-road-direction/STATUS.md) |
 
 ## Setup di device baru
 1. `git clone https://github.com/wahyurama-creator/Ridecomp.git` (atau `git pull`), lalu `git switch development`.

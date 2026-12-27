@@ -20,6 +20,7 @@ Status & checklist: [STATUS.md](STATUS.md) · Indeks: [../../MEMORY.md](../../ME
 - [x] T10.18 Lisensi lengkap di aplikasi dan README bergambar.
 - [x] T10.19 Persiapan rilis 0.12.0 (Phase Gate gabungan, D-270).
 - [x] T10.20 Persiapan rilis 0.13.0 (T27.7, T27.8, Fase 30).
+- [x] T10.21 Persiapan rilis 0.13.1 (T27.7, T27.8, Fase 30).
 
 ## DoD
 (Roadmap tidak mencantumkan DoD untuk fase ini.)
