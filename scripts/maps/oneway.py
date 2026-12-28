@@ -1,7 +1,8 @@
-"""Rules of build-oneway-fixes (T32.2): which parts of the map packs' one-way lines run the wrong way.
+"""Rules of build-oneway-fixes: which parts of the map packs' lines may be ridden another way than they say.
 
 The Protomaps build joins roads end to end without looking at their direction, so a joined line can hold a part that
-OpenStreetMap has the other way round. Positions are tile units: 4096 to a side at zoom 14, about 0.6 m each.
+OpenStreetMap has the other way round (T32.2). A roundabout is one-way in OpenStreetMap also without a tag that says so;
+the packs then have a road for both ways (T32.7). Positions are tile units: 4096 to a side at zoom 14, about 0.6 m each.
 """
 
 import gzip
@@ -28,11 +29,13 @@ SEAM = 3.0  # roads are joined at their ends
 NOISE = 8.0  # a change of direction shorter than this, not at the ends of roads, is not real
 AT_CORNER = 1.0
 
-SAME, REVERSED, UNKNOWN = 1, -1, 0
+SAME, REVERSED, UNKNOWN, TWO_WAY = 1, -1, 0, 2
 
 
 class Fix(NamedTuple):
-    """The part of a line from corner `start`, `steps` corners on to `end`, must be turned round.
+    """The part of a one-way line from corner `start`, `steps` corners on to `end`, must be turned round.
+
+    With `way` it is a part of a two-way line that is one-way: SAME = as the line is drawn, or REVERSED.
 
     The tiles leave out corners on straight stretches, also where two roads were joined. `first` and `last` put those
     back: the wrong part then starts at `first`, after `start`, or stops at `last`, before `end`.
@@ -43,6 +46,7 @@ class Fix(NamedTuple):
     end: tuple
     first: Optional[tuple] = None
     last: Optional[tuple] = None
+    way: Optional[int] = None
 
 
 # --- reading the packs ---
@@ -151,11 +155,6 @@ def tiles_of_pack(path):
         yield from walk(root, root_size)
 
 
-def one_way_lines(tile):
-    """The one-way lines of a tile that the app may use, as lists of corners in riding order."""
-    return [line for tags, line in rideable_lines(tile) if tags.get("oneway") == "yes"]
-
-
 def rideable_lines(tile):
     """The lines of a tile that the app may use: (tags, corners)."""
     lines = []
@@ -216,14 +215,27 @@ def world(lat, lon):
 
 
 class Roads:
-    """OpenStreetMap's one-way roads around one tile, each a list of positions in riding order."""
+    """OpenStreetMap's one-way roads around one tile, each a list of positions in riding order.
 
-    def __init__(self, ways):
-        self._cells = defaultdict(list)
+    With `two_way`, the roads for both ways that meet them, it judges two-way lines: what is not on a one-way road is
+    TWO_WAY.
+    """
+
+    def __init__(self, ways, two_way=None):
+        self._cells = self._by_cell(ways)
+        self._two_way = self._by_cell(two_way or ())
+        # Where a line can be cut: at the ends of one-way roads, and where a road for both ways meets one.
+        met = {spot for way in ways for spot in way}
+        cuts = [end for way in ways for end in (way[0], way[-1])]
+        cuts += [spot for way in two_way or () for spot in way if spot in met]
         self._ends = defaultdict(list)
+        for spot in cuts:
+            self._ends[self._cell(spot)].append(spot)
+        self.right = SAME if two_way is None else TWO_WAY  # what a line is that needs no fix
+
+    def _by_cell(self, ways):
+        cells = defaultdict(list)
         for way in ways:
-            for end in (way[0], way[-1]):
-                self._ends[self._cell(end)].append(end)
             for a, b in zip(way, way[1:]):
                 length = math.dist(a, b)
                 if length < 0.01:
@@ -233,14 +245,15 @@ class Roads:
                 top, bottom = sorted((a[1], b[1]))
                 for cx in range(int((left - NEAR) // CELL), int((right + NEAR) // CELL) + 1):
                     for cy in range(int((top - NEAR) // CELL), int((bottom + NEAR) // CELL) + 1):
-                        self._cells[cx, cy].append(road)
+                        cells[cx, cy].append(road)
+        return cells
 
     @staticmethod
     def _cell(spot):
         return int(spot[0] // CELL), int(spot[1] // CELL)
 
     def ends_near(self, a, b):
-        """Ends of roads around the stretch from a to b."""
+        """Places to cut around the stretch from a to b."""
         left, right = sorted((a[0], b[0]))
         top, bottom = sorted((a[1], b[1]))
         for cx in range(int((left - SEAM) // CELL), int((right + SEAM) // CELL) + 1):
@@ -260,20 +273,31 @@ class Roads:
 
     def _sample(self, a, b, part, ux, uy, straight):
         x, y = a[0] + part * (b[0] - a[0]), a[1] + part * (b[1] - a[1])
-        same = against = math.inf
-        for rx, ry, dx, dy, length in self._cells.get(self._cell((x, y)), ()):
-            along = min(max((x - rx) * dx + (y - ry) * dy, 0), length)
-            away = math.hypot(rx + along * dx - x, ry + along * dy - y)
-            turn = dx * ux + dy * uy
-            if away > NEAR or abs(turn) < straight:
-                continue
-            if turn > 0:
-                same = min(same, away)
-            else:
-                against = min(against, away)
-        if same + CLEARER <= against:
-            return SAME if same < math.inf else UNKNOWN
-        return REVERSED if against + CLEARER <= same else UNKNOWN
+
+        def nearest(cells):
+            """How far the nearest roads that go the same way and the other way are."""
+            same = against = math.inf
+            for rx, ry, dx, dy, length in cells.get(self._cell((x, y)), ()):
+                along = min(max((x - rx) * dx + (y - ry) * dy, 0), length)
+                away = math.hypot(rx + along * dx - x, ry + along * dy - y)
+                turn = dx * ux + dy * uy
+                if away > NEAR or abs(turn) < straight:
+                    continue
+                if turn > 0:
+                    same = min(same, away)
+                else:
+                    against = min(against, away)
+            return same, against
+
+        same, against = nearest(self._cells)
+        both = min(nearest(self._two_way)) if self._two_way else math.inf
+        if min(same, against) == math.inf:
+            return TWO_WAY if self.right == TWO_WAY else UNKNOWN
+        if both + CLEARER <= min(same, against):
+            return TWO_WAY
+        if same + CLEARER <= min(against, both):
+            return SAME
+        return REVERSED if against + CLEARER <= min(same, both) else UNKNOWN
 
 
 class _Cut(NamedTuple):
@@ -309,8 +333,25 @@ def _cut_between(line, starts, roads, low, high):
     return best
 
 
-def fixes(line, roads, doubts=None):
-    """The parts of a line to turn round. A change of direction where no road ends goes to `doubts`."""
+def _spans(line, start, end, others):
+    """The part from corner `start` to `end`, split until it fits no other part of `others`: the app finds a part by its
+    first and last corner and the number of steps, and the two sides of a small ring can have those in common."""
+    part, steps = line[start : end + 1], end - start
+    looks_like = (
+        other[i : i + steps + 1]
+        for other in others
+        for i in range(len(other) - steps)
+        if other[i] == part[0] and other[i + steps] == part[-1]
+    )
+    if steps == 1 or all(found == part for found in looks_like):
+        return [(start, end)]
+    middle = (start + end) // 2
+    return _spans(line, start, middle, others) + _spans(line, middle, end, others)
+
+
+def fixes(line, roads, doubts=None, others=()):
+    """The parts of a line to change. A change of direction where no road ends goes to `doubts`. `others` are the lines
+    of the tile that the app would try the same fixes on."""
     starts = [0.0]
     for a, b in zip(line, line[1:]):
         starts.append(starts[-1] + math.dist(a, b))
@@ -321,7 +362,7 @@ def fixes(line, roads, doubts=None):
                 runs[-1][2] = starts[i] + at
             else:
                 runs.append([verdict, starts[i] + at, starts[i] + at])
-    if all(verdict == SAME for verdict, _, _ in runs):
+    if all(verdict == roads.right for verdict, _, _ in runs):
         return []
 
     # Drop short changes that are not at the ends of roads, then look at what is left again.
@@ -345,14 +386,17 @@ def fixes(line, roads, doubts=None):
     edges = [_Cut(0.0, 0, None), *cuts, _Cut(starts[-1], last, None)]
     result = []
     for (verdict, _, _), start, stop in zip(runs, edges, edges[1:]):
-        if verdict != REVERSED:
+        if verdict == roads.right:
             continue
         if start is None or stop is None or start.at >= stop.at:
             if doubts is not None:
                 doubts.append(line)
             continue
         end = stop.corner + (stop.seam is not None)
-        result.append(Fix(line[start.corner], end - start.corner, line[end], start.seam, stop.seam))
+        way = verdict if roads.right == TWO_WAY else None
+        for a, b in _spans(line, start.corner, end, others):
+            first = start.seam if a == start.corner else None
+            result.append(Fix(line[a], b - a, line[b], first, stop.seam if b == end else None, way))
     return result
 
 
@@ -373,7 +417,7 @@ def _write_zigzag(out, value):
 
 
 def _order(fix):
-    return fix.start, fix.steps, fix.end, fix.first or (), fix.last or ()
+    return fix.start, fix.steps, fix.end, fix.first or (), fix.last or (), fix.way or 0
 
 
 def encode(by_tile):
@@ -386,13 +430,14 @@ def encode(by_tile):
         _write_varint(out, number - last)
         last = number
         _write_varint(out, len(items))
-        for start, steps, end, first, last_seam in items:
+        for start, steps, end, first, last_seam, way in items:
             _write_zigzag(out, start[0])
             _write_zigzag(out, start[1])
             _write_varint(out, steps)
             _write_zigzag(out, end[0] - start[0])
             _write_zigzag(out, end[1] - start[1])
-            _write_varint(out, (first is not None) + 2 * (last_seam is not None))
+            flags = (first is not None) + 2 * (last_seam is not None) + 4 * (way is not None) + 8 * (way == SAME)
+            _write_varint(out, flags)
             for seam in (first, last_seam):
                 if seam is not None:
                     _write_zigzag(out, seam[0] - start[0])

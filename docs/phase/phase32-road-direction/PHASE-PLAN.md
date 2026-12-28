@@ -50,7 +50,7 @@ Setiap catatan berisi petak, titik awal, jumlah ruas, dan titik akhir **menurut 
 - [x] T32.4 Uji menyeluruh: ulangi semua pengukuran, cek di emulator dengan build release, laporan, dan catatan rilis.
 - [x] T32.5 Jalan putus di batas petak (laporan pengguna 2026-12-28), beserta pemeriksa otomatis 38 provinsi.
 - [x] T32.6 Sambungan jalan pendek yang hilang dari paket peta.
-- [ ] T32.7 Arah bundaran yang tidak ditandai satu arah di paket peta. Rencana disetujui pemilik 2026-12-28.
+- [x] T32.7 Arah bundaran yang tidak ditandai satu arah di paket peta.
 
 ## Kasus yang harus benar
 | # | Kasus | Yang terjadi |

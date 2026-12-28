@@ -143,9 +143,11 @@ internal object RoadTile {
 
 /** A line as the tile has it. */
 private class TileLine(val corners: List<Corner>, val level: Int, val direction: RoadDirection) {
-    /** The line cut where its direction changes; the parts named by [fixes] are turned round. */
-    fun parts(fixes: List<DirectionFix>): List<TileLine> =
-        if (direction == RoadDirection.FORWARD && fixes.isNotEmpty()) cut(fixes) else listOf(this)
+    /** The line cut where its direction changes; the parts named by [fixes] get their real direction. */
+    fun parts(fixes: List<DirectionFix>): List<TileLine> {
+        val mine = fixes.filter { it.drawn == direction }
+        return if (mine.isEmpty()) listOf(this) else cut(mine)
+    }
 
     private fun cut(fixes: List<DirectionFix>): List<TileLine> {
         val wrong = fixes.mapNotNull { fix -> startOf(fix)?.let { it to fix } }.sortedBy { it.first }
@@ -164,7 +166,7 @@ private class TileLine(val corners: List<Corner>, val level: Int, val direction:
             val last = fix.last ?: fix.end
             val untilFirst = if (fix.first == null) start else start + 1
             add(listOf(from) + corners.subList(next, max(next, untilFirst)) + first, direction)
-            add(listOf(first) + corners.subList(start + 1, end) + last, RoadDirection.BACKWARD)
+            add(listOf(first) + corners.subList(start + 1, end) + last, fix.real)
             from = last
             next = if (fix.last == null) end + 1 else end
         }

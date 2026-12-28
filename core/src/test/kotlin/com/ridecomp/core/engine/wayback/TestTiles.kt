@@ -163,7 +163,9 @@ internal fun directionFixes(tileX: Int, tileY: Int, vararg fixes: DirectionFix):
             zigzag(fix.start.y)
             varint(fix.steps.toLong())
             corner(fix.end)
-            varint((if (fix.first != null) 1L else 0L) + if (fix.last != null) 2L else 0L)
+            val isTwoWay = fix.drawn == RoadDirection.BOTH
+            val marks = listOf(fix.first != null, fix.last != null, isTwoWay, fix.real == RoadDirection.FORWARD)
+            varint(marks.withIndex().sumOf { (bit, isSet) -> if (isSet) 1L shl bit else 0L })
             fix.first?.let(::corner)
             fix.last?.let(::corner)
         }
