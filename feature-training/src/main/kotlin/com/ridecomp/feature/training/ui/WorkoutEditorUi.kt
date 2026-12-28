@@ -6,13 +6,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -226,8 +227,9 @@ private fun EditorTopBar(state: WorkoutEditorUiState, onEvent: (WorkoutEditorUiE
             text = stringResource(R.string.workout_save),
             onClick = { onEvent(WorkoutEditorUiEvent.Save) },
             isEnabled = state.isLoaded && !state.isBusy,
-            size = BigButtonSize.TERTIARY,
-            modifier = Modifier.widthIn(max = RideCompDimens.actionButtonMinWidth),
+            // As wide as its word, so it never breaks and the title keeps the rest.
+            size = BigButtonSize.COMPACT,
+            modifier = Modifier.width(IntrinsicSize.Max).heightIn(min = RideCompDimens.touchTargetMin),
         )
     }
 }

@@ -44,6 +44,7 @@ import com.ridecomp.ui.preview.ThemePreviews
 import com.ridecomp.ui.theme.RideCompColors
 import com.ridecomp.ui.theme.RideCompDimens
 import com.ridecomp.ui.theme.RideCompTheme
+import com.ridecomp.ui.util.isNarrow
 import com.ridecomp.ui.util.thenIf
 import kotlinx.collections.immutable.ImmutableList
 
@@ -168,6 +169,8 @@ fun ListCardRow(
     titleNote: String? = null,
 ) {
     val colors = RideCompTheme.colors
+    // Beside a value the title would break letter by letter: the value goes under it.
+    val isNarrow = isNarrow()
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -196,30 +199,37 @@ fun ListCardRow(
                 if (subtitle != null) {
                     Text(text = subtitle, style = RideCompTheme.typography.caption, color = colors.textSecondary)
                 }
+                if (value != null && isNarrow) RowValue(value, valueTone)
                 footer?.invoke()
             }
-            if (value != null) {
+            if (value != null && !isNarrow) {
                 // A long value wraps instead of squeezing the title to nothing (Setelan "Peta", 360 dp).
                 val widthPx = LocalWindowInfo.current.containerSize.width
                 val maxValueWidth = with(LocalDensity.current) { (widthPx * VALUE_MAX_WIDTH_FRACTION).toDp() }
-                Text(
-                    text = value,
-                    textAlign = TextAlign.End,
-                    modifier = Modifier.widthIn(max = maxValueWidth),
-                    style = RideCompTheme.typography.caption,
-                    color = when (valueTone) {
-                        ValueTone.NORMAL -> colors.textSecondary
-                        ValueTone.OK -> colors.ok
-                        ValueTone.WARN -> colors.warnText
-                        ValueTone.DANGER -> colors.danger
-                    },
-                )
+                RowValue(value, valueTone, Modifier.widthIn(max = maxValueWidth), TextAlign.End)
             }
             trailing?.invoke()
             if (onClick != null && hasChevron) ChevronIcon()
         }
         if (hasDivider) HorizontalDivider(thickness = RideCompDimens.dividerThickness, color = colors.divider)
     }
+}
+
+@Composable
+private fun RowValue(value: String, tone: ValueTone, modifier: Modifier = Modifier, align: TextAlign? = null) {
+    val colors = RideCompTheme.colors
+    Text(
+        text = value,
+        textAlign = align,
+        modifier = modifier,
+        style = RideCompTheme.typography.caption,
+        color = when (tone) {
+            ValueTone.NORMAL -> colors.textSecondary
+            ValueTone.OK -> colors.ok
+            ValueTone.WARN -> colors.warnText
+            ValueTone.DANGER -> colors.danger
+        },
+    )
 }
 
 /** Small statistic card (pause screen, summary): uppercase label, big value with its unit. */
@@ -302,16 +312,8 @@ fun StatGrid(items: ImmutableList<StatItem>, modifier: Modifier = Modifier, colu
 private const val STAT_GRID_COLUMNS = 3
 private const val STAT_GRID_NARROW_COLUMNS = 2
 
-/** Below this width, measured in normal-size text, three columns break words ("BERGERA K"). */
-private const val THREE_COLUMNS_MIN_WIDTH_DP = 300
-
 @Composable
-private fun statColumns(): Int {
-    val density = LocalDensity.current
-    val width = LocalWindowInfo.current.containerSize.width / (density.density * density.fontScale)
-    val isNarrow = width < THREE_COLUMNS_MIN_WIDTH_DP
-    return if (isNarrow) STAT_GRID_NARROW_COLUMNS else STAT_GRID_COLUMNS
-}
+private fun statColumns(): Int = if (isNarrow()) STAT_GRID_NARROW_COLUMNS else STAT_GRID_COLUMNS
 
 /** A big number with its unit small after it. */
 @Composable

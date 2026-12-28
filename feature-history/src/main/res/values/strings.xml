@@ -5,7 +5,7 @@
     <string name="history_tab_segments">Segments</string>
     <string name="history_title">History</string>
     <string name="history_empty">Your first ride will show up here, with its stats and FIT file.</string>
-    <string name="history_empty_action">START FIRST RIDE</string>
+    <string name="history_empty_action">Start first ride</string>
     <string name="history_item_subtitle">%1$s · %2$s · %3$s</string>
     <string name="history_fit_exported">FIT exported</string>
 

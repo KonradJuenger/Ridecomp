@@ -295,8 +295,8 @@
     <string name="summary_avg_speed">Rata-rata</string>
     <string name="summary_max_speed">Maks</string>
     <string name="summary_track">Jalur ride</string>
-    <string name="summary_max">max %1$s %2$s</string>
-    <string name="summary_hr">Avg HR</string>
+    <string name="summary_max">maks %1$s %2$s</string>
+    <string name="summary_hr">HR rata-rata</string>
     <string name="summary_cadence">Cadence</string>
     <string name="summary_power">Power</string>
     <string name="summary_power_estimate">Power EST</string>
