@@ -2,14 +2,11 @@
 <resources>
     <string name="settings_title">Settings</string>
     <string name="settings_profile">Rider profile</string>
-    <string name="settings_profile_subtitle">Weight, HR max, FTP</string>
     <string name="settings_data_pages">Data pages</string>
     <string name="settings_activity_profiles">Activity profiles</string>
-    <string name="settings_activity_profiles_subtitle">Road, Gravel, MTB, Indoor, Commute</string>
     <string name="settings_screen_battery">Screen &amp; battery</string>
     <string name="settings_safety">Safety &amp; emergency contacts</string>
     <string name="settings_offline_maps">Maps</string>
-    <string name="settings_units">Units</string>
     <string name="settings_display">Display</string>
     <string name="settings_language">Language</string>
     <string name="settings_backup">Backup &amp; export data</string>
@@ -148,8 +145,6 @@
     <string name="safety_error_too_many">At most 3 contacts.</string>
     <string name="safety_error_too_soon">Wait one minute before the next test SMS.</string>
     <string name="safety_error_send_failed">SMS could not be sent. Check signal and credit.</string>
-    <string name="settings_safety_subtitle">Incident detection, emergency contacts</string>
-    <string name="settings_backup_subtitle">Keep your rides safe outside this phone</string>
     <string name="backup_title">Backup &amp; restore</string>
     <string name="backup_last">Last backup: %1$s</string>
     <string name="backup_never">No backup yet. All rides exist only on this phone.</string>
@@ -166,7 +161,6 @@
         <item quantity="one">Backup created with %1$d ride.</item>
         <item quantity="other">Backup created with %1$d rides.</item>
     </plurals>
-    <string name="backup_restore_header">RESTORE</string>
     <string name="backup_restore_hint">Restoring replaces all data on this phone. Emergency contacts must be added again afterwards.</string>
     <string name="backup_undo_restore">Undo the last restore</string>
     <string name="backup_undo_restore_text">Back to the data from before it, kept %1$s</string>
@@ -229,8 +223,6 @@
     <string name="settings_auto_pause_on">On · still %1$d s</string>
     <string name="settings_off">Off</string>
     <string name="settings_reminders_value">%1$s / %2$s</string>
-    <string name="settings_units_metric">Metric</string>
-    <string name="settings_units_imperial">Imperial</string>
     <string name="settings_backup_value">Google Drive or a file</string>
     <string name="settings_screen_off">Off</string>
     <plurals name="settings_activity_profiles_value">
@@ -271,7 +263,6 @@
     <string name="offline_maps_error_too_large">The map file is larger than 2 GB.</string>
     <string name="offline_maps_error_no_space">Not enough storage on this phone.</string>
     <string name="offline_maps_error_read">The map file cannot be read.</string>
-    <string name="settings_offline_maps_none">None yet</string>
     <plurals name="settings_offline_maps_value">
         <item quantity="one">%1$d area · %2$s</item>
         <item quantity="other">%1$d areas · %2$s</item>

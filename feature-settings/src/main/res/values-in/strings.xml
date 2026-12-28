@@ -2,14 +2,11 @@
 <resources>
     <string name="settings_title">Setelan</string>
     <string name="settings_profile">Profil pengendara</string>
-    <string name="settings_profile_subtitle">Berat badan, HR max, FTP</string>
     <string name="settings_data_pages">Halaman data</string>
     <string name="settings_activity_profiles">Profil aktivitas</string>
-    <string name="settings_activity_profiles_subtitle">Road, Gravel, MTB, Indoor, Commute</string>
     <string name="settings_screen_battery">Layar &amp; baterai</string>
     <string name="settings_safety">Keselamatan &amp; kontak darurat</string>
     <string name="settings_offline_maps">Peta</string>
-    <string name="settings_units">Satuan</string>
     <string name="settings_display">Tampilan</string>
     <string name="settings_language">Bahasa</string>
     <string name="settings_backup">Backup &amp; export data</string>
@@ -146,8 +143,6 @@
     <string name="safety_error_too_many">Maksimal 3 kontak.</string>
     <string name="safety_error_too_soon">Tunggu satu menit sebelum SMS uji berikutnya.</string>
     <string name="safety_error_send_failed">SMS gagal dikirim. Periksa sinyal dan pulsa.</string>
-    <string name="settings_safety_subtitle">Deteksi insiden, kontak darurat</string>
-    <string name="settings_backup_subtitle">Simpan ride kamu di luar HP ini</string>
     <string name="backup_title">Backup &amp; restore</string>
     <string name="backup_last">Backup terakhir: %1$s</string>
     <string name="backup_never">Belum ada backup. Semua ride hanya ada di HP ini.</string>
@@ -162,7 +157,6 @@
     <plurals name="backup_created">
         <item quantity="other">Backup dibuat berisi %1$d ride.</item>
     </plurals>
-    <string name="backup_restore_header">RESTORE</string>
     <string name="backup_restore_hint">Restore mengganti semua data di HP ini. Kontak darurat perlu diisi ulang sesudahnya.</string>
     <string name="backup_undo_restore">Batalkan restore terakhir</string>
     <string name="backup_undo_restore_text">Kembali ke data sebelum restore, disimpan %1$s</string>
@@ -224,8 +218,6 @@
     <string name="settings_auto_pause_on">Aktif · diam %1$d dtk</string>
     <string name="settings_off">Nonaktif</string>
     <string name="settings_reminders_value">%1$s / %2$s</string>
-    <string name="settings_units_metric">Metrik</string>
-    <string name="settings_units_imperial">Imperial</string>
     <string name="settings_backup_value">Google Drive atau file</string>
     <string name="settings_screen_off">Mati</string>
     <plurals name="settings_activity_profiles_value">
@@ -264,7 +256,6 @@
     <string name="offline_maps_error_too_large">File peta lebih besar dari 2 GB.</string>
     <string name="offline_maps_error_no_space">Ruang penyimpanan HP tidak cukup.</string>
     <string name="offline_maps_error_read">File peta tidak bisa dibaca.</string>
-    <string name="settings_offline_maps_none">Belum ada</string>
     <plurals name="settings_offline_maps_value">
         <item quantity="other">%1$d area · %2$s</item>
     </plurals>
