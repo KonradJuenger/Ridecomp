@@ -5,12 +5,16 @@ import androidx.lifecycle.viewModelScope
 import com.ridecomp.core.engine.recording.LiveRide
 import com.ridecomp.core.engine.recording.RideAction
 import com.ridecomp.core.model.UnitSystem
+import com.ridecomp.core.usecase.LoadRoutePreviewUseCase
 import com.ridecomp.core.usecase.ObserveActivityUseCase
 import com.ridecomp.core.usecase.ObserveLiveRideUseCase
 import com.ridecomp.core.usecase.ObserveRideSettingsUseCase
 import com.ridecomp.core.usecase.PerformRideActionUseCase
 import com.ridecomp.core.usecase.RenameActivityUseCase
+import com.ridecomp.ui.map.MapPoint
 import com.ridecomp.ui.udf.UdfViewModel
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -22,6 +26,8 @@ data class SummaryUiState(
     val name: String = "",
     val unitSystem: UnitSystem = UnitSystem.METRIC,
     val isWorking: Boolean = false,
+    /** The line of the ride: null while it loads, empty without GPS. */
+    val points: ImmutableList<MapPoint>? = null,
 )
 
 sealed interface SummaryUiEvent {
@@ -46,6 +52,7 @@ class SummaryViewModel(
     observeSettings: ObserveRideSettingsUseCase,
     private val rename: RenameActivityUseCase,
     private val performAction: PerformRideActionUseCase,
+    private val loadPreview: LoadRoutePreviewUseCase,
 ) : UdfViewModel<SummaryUiState, SummaryUiEvent, SummaryEffect>(SummaryUiState()) {
     init {
         viewModelScope.launch {
@@ -55,6 +62,9 @@ class SummaryViewModel(
             val id = observeLive.activeActivityId().filterNotNull().first()
             val name = observeActivity(id).filterNotNull().first().name
             updateState { copy(activityId = id, name = name) }
+            // FINISH has written the last points before this page opens.
+            val points = loadPreview(id).map { MapPoint(it.latDeg, it.lonDeg) }.toImmutableList()
+            updateState { copy(points = points) }
         }
         viewModelScope.launch {
             observeSettings().collect { settings -> updateState { copy(unitSystem = settings.unitSystem) } }

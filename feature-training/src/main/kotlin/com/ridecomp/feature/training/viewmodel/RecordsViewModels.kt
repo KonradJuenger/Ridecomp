@@ -6,6 +6,8 @@ import com.ridecomp.core.model.ActivityKind
 import com.ridecomp.core.model.UnitSystem
 import com.ridecomp.core.repository.PersonalRecord
 import com.ridecomp.core.repository.RideEffort
+import com.ridecomp.core.source.Clock
+import com.ridecomp.core.usecase.ObserveHistoryPageUseCase
 import com.ridecomp.core.usecase.ObservePersonalRecordsUseCase
 import com.ridecomp.core.usecase.ObserveRecordKindsUseCase
 import com.ridecomp.core.usecase.ObserveRideSettingsUseCase
@@ -28,6 +30,10 @@ data class RecordsUiState(
     val records: ImmutableList<PersonalRecord> = persistentListOf(),
     val unitSystem: UnitSystem = UnitSystem.METRIC,
     val isLoaded: Boolean = false,
+    /** Records of this ride are marked as new (T36.6). */
+    val lastRideId: Long? = null,
+    /** Decides whether a date needs its year. */
+    val nowMs: Long = 0,
 )
 
 sealed interface RecordsUiEvent {
@@ -40,7 +46,9 @@ class RecordsViewModel(
     observeRecords: ObservePersonalRecordsUseCase,
     observeKinds: ObserveRecordKindsUseCase,
     observeSettings: ObserveRideSettingsUseCase,
-) : UdfViewModel<RecordsUiState, RecordsUiEvent, NoEffect>(RecordsUiState()) {
+    observeHistory: ObserveHistoryPageUseCase,
+    clock: Clock,
+) : UdfViewModel<RecordsUiState, RecordsUiEvent, NoEffect>(RecordsUiState(nowMs = clock.nowMs())) {
     private val selected = MutableStateFlow<ActivityKind?>(null)
 
     init {
@@ -66,6 +74,11 @@ class RecordsViewModel(
         }
         viewModelScope.launch {
             observeSettings().collect { settings -> updateState { copy(unitSystem = settings.unitSystem) } }
+        }
+        viewModelScope.launch {
+            observeHistory(page = 0, pageSize = 1).collect { last ->
+                updateState { copy(lastRideId = last.firstOrNull()?.id) }
+            }
         }
     }
 

@@ -47,7 +47,7 @@ val rideFeatureModule = module {
     factory { RideMapUseCases(get(), get(), get()) }
     factory { RideTrainerUseCases(get(), get(), get()) }
     viewModel { RideViewModel(get(), get(), get(), get()) }
-    viewModel { SummaryViewModel(get(), get(), get(), get(), get()) }
+    viewModel { SummaryViewModel(get(), get(), get(), get(), get(), get()) }
     viewModel { params -> DataPagesEditorViewModel(params.getOrNull(), get(), get(), get()) }
     viewModel { ActivityProfilesViewModel(get(), get(), get()) }
     viewModel { params -> ActivityProfileEditorViewModel(params.get(), get(), get()) }

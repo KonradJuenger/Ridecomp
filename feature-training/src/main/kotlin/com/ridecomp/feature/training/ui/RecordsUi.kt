@@ -1,8 +1,13 @@
 package com.ridecomp.feature.training.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Icon
@@ -26,7 +31,9 @@ import com.ridecomp.core.util.UnitFormatter
 import com.ridecomp.feature.training.R
 import com.ridecomp.feature.training.model.label
 import com.ridecomp.feature.training.model.labelRes
+import com.ridecomp.feature.training.model.shortLabel
 import com.ridecomp.feature.training.model.titleRes
+import com.ridecomp.feature.training.model.valueParts
 import com.ridecomp.feature.training.model.valueText
 import com.ridecomp.feature.training.viewmodel.NewRecordsUiState
 import com.ridecomp.feature.training.viewmodel.NewRecordsViewModel
@@ -34,8 +41,6 @@ import com.ridecomp.feature.training.viewmodel.RecordsUiEvent
 import com.ridecomp.feature.training.viewmodel.RecordsUiState
 import com.ridecomp.feature.training.viewmodel.RecordsViewModel
 import com.ridecomp.ui.R as UiR
-import com.ridecomp.ui.component.Badge
-import com.ridecomp.ui.component.BadgeTone
 import com.ridecomp.ui.component.CardTone
 import com.ridecomp.ui.component.Choice
 import com.ridecomp.ui.component.ChoiceChips
@@ -44,12 +49,12 @@ import com.ridecomp.ui.component.ListCard
 import com.ridecomp.ui.component.ListCardRow
 import com.ridecomp.ui.component.RideCompCard
 import com.ridecomp.ui.component.SectionHeader
+import com.ridecomp.ui.component.ValueWithUnit
+import com.ridecomp.ui.component.shortDate
 import com.ridecomp.ui.preview.RideCompPreview
 import com.ridecomp.ui.preview.ThemePreviews
 import com.ridecomp.ui.theme.RideCompDimens
 import com.ridecomp.ui.theme.RideCompTheme
-import java.text.DateFormat
-import java.util.Date
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import org.koin.androidx.compose.koinViewModel
@@ -107,10 +112,14 @@ fun RecordsContent(
             if (records.isEmpty()) return@forEach
             item(key = type.name) {
                 SectionHeader(stringResource(type.titleRes()), horizontalPadding = RideCompDimens.none)
-                ListCard {
-                    records.forEachIndexed { index, record ->
-                        RecordRow(record, formatter, hasDivider = index < records.lastIndex) {
-                            onOpenActivity(record.activityId)
+                if (type == BestEffortType.DISTANCE) {
+                    RecordTiles(records, state, formatter, onOpenActivity)
+                } else {
+                    ListCard {
+                        records.forEachIndexed { index, record ->
+                            RecordRow(record, state, formatter, hasDivider = index < records.lastIndex) {
+                                onOpenActivity(record.activityId)
+                            }
                         }
                     }
                 }
@@ -119,19 +128,93 @@ fun RecordsContent(
     }
 }
 
+/** Best times over a distance, two beside each other. */
 @Composable
-private fun RecordRow(record: PersonalRecord, formatter: UnitFormatter, hasDivider: Boolean, onClick: () -> Unit) {
-    val date = remember(record.startedAtMs) {
-        DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(record.startedAtMs))
+private fun RecordTiles(
+    records: List<PersonalRecord>,
+    state: RecordsUiState,
+    formatter: UnitFormatter,
+    onOpenActivity: (Long) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingS)) {
+        records.chunked(TILE_COLUMNS).forEach { pair ->
+            Row(
+                modifier = Modifier.height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingS),
+            ) {
+                pair.forEach { record ->
+                    RecordTile(record, state, formatter, Modifier.weight(1f).fillMaxHeight()) {
+                        onOpenActivity(record.activityId)
+                    }
+                }
+                repeat(TILE_COLUMNS - pair.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
     }
+}
+
+@Composable
+private fun RecordTile(
+    record: PersonalRecord,
+    state: RecordsUiState,
+    formatter: UnitFormatter,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    val colors = RideCompTheme.colors
+    val (value, unit) = record.key.valueParts(record.value, formatter)
+    RideCompCard(modifier = modifier, onClick = onClick) {
+        Column {
+            Row {
+                Text(
+                    text = record.key.shortLabel(),
+                    style = RideCompTheme.typography.bodyStrong,
+                    color = colors.textSecondary,
+                    modifier = Modifier.weight(1f),
+                )
+                if (record.isNew(state)) {
+                    Text(
+                        text = stringResource(R.string.record_new),
+                        style = RideCompTheme.typography.caption,
+                        color = colors.ok,
+                    )
+                }
+            }
+            ValueWithUnit(value, unit)
+            Text(
+                text = record.setOn(state),
+                style = RideCompTheme.typography.caption,
+                color = colors.textSecondary,
+            )
+        }
+    }
+}
+
+@Composable
+private fun RecordRow(
+    record: PersonalRecord,
+    state: RecordsUiState,
+    formatter: UnitFormatter,
+    hasDivider: Boolean,
+    onClick: () -> Unit,
+) {
+    val (value, unit) = record.key.valueParts(record.value, formatter)
     ListCardRow(
-        title = record.key.label(),
-        subtitle = stringResource(R.string.records_set_on, record.activityName, date),
+        title = record.key.shortLabel(),
+        titleNote = if (record.isNew(state)) stringResource(R.string.record_new) else null,
+        subtitle = record.setOn(state),
         hasDivider = hasDivider,
         onClick = onClick,
-        trailing = { Badge(text = record.key.valueText(record.value, formatter), tone = BadgeTone.ACCENT) },
+        trailing = { ValueWithUnit(value, unit, style = RideCompTheme.typography.cardTitle) },
     )
 }
+
+private fun PersonalRecord.isNew(state: RecordsUiState): Boolean = activityId == state.lastRideId
+
+/** "Gowes Pagi · 19 Des". */
+@Composable
+private fun PersonalRecord.setOn(state: RecordsUiState): String =
+    stringResource(R.string.records_set_on, activityName, shortDate(startedAtMs, state.nowMs))
 
 /** Summary card "2 PR baru" (13-UI-SCREENS #10); hidden when the ride sets no record. */
 @Composable
@@ -182,6 +265,7 @@ fun NewRecordsCardContent(state: NewRecordsUiState, modifier: Modifier = Modifie
 }
 
 private const val KINDS_KEY = "kinds"
+private const val TILE_COLUMNS = 2
 
 @ThemePreviews
 @Composable
@@ -197,6 +281,7 @@ private fun RecordsPreview() {
                     PersonalRecord(BestEffortKey.LONGEST_RIDE, 82_400.0, 3, "Borobudur", 0),
                 ),
                 isLoaded = true,
+                lastRideId = 1,
             ),
             onEvent = {},
             onOpenActivity = {},

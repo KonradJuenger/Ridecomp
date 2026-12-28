@@ -34,6 +34,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
@@ -163,6 +164,8 @@ fun ListCardRow(
     isDestructive: Boolean = false,
     /** Under the subtitle: a progress bar or a [LinkText]. */
     footer: (@Composable () -> Unit)? = null,
+    /** Small green word after the title ("Baru"). */
+    titleNote: String? = null,
 ) {
     val colors = RideCompTheme.colors
     Column(modifier = modifier.fillMaxWidth()) {
@@ -178,7 +181,15 @@ fun ListCardRow(
             leading?.invoke()
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = title,
+                    text = buildAnnotatedString {
+                        append(title)
+                        if (titleNote != null) {
+                            append("  ")
+                            withStyle(SpanStyle(fontSize = RideCompDimens.captionSize, color = colors.ok)) {
+                                append(titleNote)
+                            }
+                        }
+                    },
                     style = RideCompTheme.typography.bodyStrong,
                     color = if (isDestructive) colors.danger else colors.textPrimary,
                 )
@@ -246,7 +257,7 @@ data class StatItem(
 
 /** Statistics grid with 1 dp dividers inside a rounded `surface` card (13-UI-SCREENS #10). */
 @Composable
-fun StatGrid(items: ImmutableList<StatItem>, modifier: Modifier = Modifier, columns: Int = STAT_GRID_COLUMNS) {
+fun StatGrid(items: ImmutableList<StatItem>, modifier: Modifier = Modifier, columns: Int = statColumns()) {
     val colors = RideCompTheme.colors
     Column(
         modifier = modifier
@@ -274,21 +285,7 @@ fun StatGrid(items: ImmutableList<StatItem>, modifier: Modifier = Modifier, colu
                             style = RideCompTheme.typography.navLabel,
                             color = if (item.isLabelWarn) colors.warnText else colors.textSecondary,
                         )
-                        Text(
-                            text = buildAnnotatedString {
-                                append(item.value)
-                                item.unit?.let { unit ->
-                                    withStyle(
-                                        SpanStyle(fontSize = RideCompDimens.captionSize, color = colors.textSecondary),
-                                    ) {
-                                        append(" ")
-                                        append(unit)
-                                    }
-                                }
-                            },
-                            style = RideCompTheme.typography.statValue,
-                            color = colors.textPrimary,
-                        )
+                        ValueWithUnit(item.value, item.unit)
                         item.caption?.let {
                             Text(text = it, style = RideCompTheme.typography.navLabel, color = colors.textSecondary)
                         }
@@ -303,6 +300,43 @@ fun StatGrid(items: ImmutableList<StatItem>, modifier: Modifier = Modifier, colu
 }
 
 private const val STAT_GRID_COLUMNS = 3
+private const val STAT_GRID_NARROW_COLUMNS = 2
+
+/** Below this width, measured in normal-size text, three columns break words ("BERGERA K"). */
+private const val THREE_COLUMNS_MIN_WIDTH_DP = 300
+
+@Composable
+private fun statColumns(): Int {
+    val density = LocalDensity.current
+    val width = LocalWindowInfo.current.containerSize.width / (density.density * density.fontScale)
+    val isNarrow = width < THREE_COLUMNS_MIN_WIDTH_DP
+    return if (isNarrow) STAT_GRID_NARROW_COLUMNS else STAT_GRID_COLUMNS
+}
+
+/** A big number with its unit small after it. */
+@Composable
+fun ValueWithUnit(
+    value: String,
+    unit: String?,
+    modifier: Modifier = Modifier,
+    style: TextStyle = RideCompTheme.typography.statValue,
+) {
+    val colors = RideCompTheme.colors
+    Text(
+        text = buildAnnotatedString {
+            append(value)
+            if (unit != null) {
+                withStyle(SpanStyle(fontSize = RideCompDimens.captionSize, color = colors.textSecondary)) {
+                    append(" ")
+                    append(unit)
+                }
+            }
+        },
+        style = style,
+        color = colors.textPrimary,
+        modifier = modifier,
+    )
+}
 
 /** Decorative chevron of a clickable row or card (its text is the label). */
 @Composable
