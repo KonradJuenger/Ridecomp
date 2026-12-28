@@ -28,6 +28,12 @@ class PlanUseCasesTest {
     private val week = PlanWeek(listOf(PlanSession(Intensity.ENDURANCE, 60), null, null, null, null, null, null))
 
     @Test
+    fun `a week adds up its rides and skips rest days`() {
+        val base = BuiltInPlans.ALL.first { it.ref == PlanRef.BuiltIn(BuiltInPlan.ZONE2_BASE) }
+        assertEquals(listOf(180, 225, 255, 135), base.weeks.map { it.totalMin })
+    }
+
+    @Test
     fun `built-in plans have whole weeks and get harder then easier`() {
         BuiltInPlans.ALL.forEach { plan ->
             assertTrue(plan.weeks.all { it.days.size == TrainingPlanLimits.DAYS_PER_WEEK })

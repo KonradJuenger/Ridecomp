@@ -184,6 +184,7 @@ fun SwitchRow(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     description: String? = null,
+    leading: (@Composable () -> Unit)? = null,
 ) {
     Row(
         modifier = modifier
@@ -194,6 +195,7 @@ fun SwitchRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm),
     ) {
+        leading?.invoke()
         Column(modifier = Modifier.weight(1f)) {
             Text(text = label, style = RideCompTheme.typography.bodyStrong, color = RideCompTheme.colors.textPrimary)
             if (description != null) {

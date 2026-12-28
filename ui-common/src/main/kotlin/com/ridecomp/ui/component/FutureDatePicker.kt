@@ -23,7 +23,8 @@ import java.time.ZoneOffset
 fun FutureDatePicker(initialMs: Long?, confirmLabel: String, onPick: (Long) -> Unit, onDismiss: () -> Unit) {
     val todayStartMs = remember { LocalDate.now().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli() }
     val state = rememberDatePickerState(
-        initialSelectedDateMillis = initialMs,
+        // A date that has passed is not offered again.
+        initialSelectedDateMillis = initialMs?.takeIf { it >= todayStartMs },
         selectableDates = remember(todayStartMs) {
             object : SelectableDates {
                 override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis >= todayStartMs

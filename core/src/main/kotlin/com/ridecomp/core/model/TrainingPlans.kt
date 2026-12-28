@@ -20,6 +20,9 @@ public data class PlanWeek(val days: List<PlanSession?>) {
     init {
         require(days.size == TrainingPlanLimits.DAYS_PER_WEEK) { "A week has 7 days" }
     }
+
+    /** Riding time of the whole week. */
+    val totalMin: Int get() = days.sumOf { it?.durationMin ?: 0 }
 }
 
 /** The ready-made plans; names and descriptions are localized in the UI. */
