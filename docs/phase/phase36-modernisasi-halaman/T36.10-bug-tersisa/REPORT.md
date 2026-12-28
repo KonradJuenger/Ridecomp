@@ -1,6 +1,6 @@
 ---
 Phase: phase36-modernisasi-halaman
-Status: in-progress
+Status: done
 Depends on: T36.7-keselamatan-sensor
 Related: phase16-training-coach/T16.5-bottomnav-redesign, phase23-structured-workout/T23.4-hasil-workout, phase30-gdrive-backup/T30.1-4-backup-drive
 ---
@@ -9,7 +9,7 @@ Related: phase16-training-coach/T16.5-bottomnav-redesign, phase23-structured-wor
 
 **Tanggal:** 2026-12-28
 **Branch:** `feature/T36.10-bug-tersisa`
-**Status:** Menunggu diterima pemilik
+**Status:** Diterima (2026-12-28)
 
 ## 1. Ringkasan
 | Bug | Hasil |
