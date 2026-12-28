@@ -1,6 +1,7 @@
 package com.ridecomp.feature.routes.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -16,28 +16,43 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ridecomp.core.engine.route.Route
 import com.ridecomp.core.engine.route.RouteClimb
+import com.ridecomp.core.engine.route.RouteConfig
 import com.ridecomp.core.util.UnitFormatter
 import com.ridecomp.feature.routes.R
 import com.ridecomp.feature.routes.viewmodel.RouteDetailEffect
 import com.ridecomp.feature.routes.viewmodel.RouteDetailUiEvent
 import com.ridecomp.feature.routes.viewmodel.RouteDetailUiState
 import com.ridecomp.feature.routes.viewmodel.RouteDetailViewModel
+import com.ridecomp.ui.R as UiR
 import com.ridecomp.ui.component.BigButton
-import com.ridecomp.ui.component.BigButtonStyle
 import com.ridecomp.ui.component.CardTone
 import com.ridecomp.ui.component.ConfirmDialog
 import com.ridecomp.ui.component.EmptyState
-import com.ridecomp.ui.component.LineChart
+import com.ridecomp.ui.component.IconSquareButton
+import com.ridecomp.ui.component.IconTile
 import com.ridecomp.ui.component.LinkText
+import com.ridecomp.ui.component.ListCard
+import com.ridecomp.ui.component.ListCardRow
+import com.ridecomp.ui.component.MenuAction
+import com.ridecomp.ui.component.OverflowMenu
+import com.ridecomp.ui.component.RideChart
+import com.ridecomp.ui.component.RideChartLabels
 import com.ridecomp.ui.component.RideCompCard
+import com.ridecomp.ui.component.RideCompDialog
+import com.ridecomp.ui.component.RideCompTextField
 import com.ridecomp.ui.component.ScreenScaffold
-import com.ridecomp.ui.component.StatRow
+import com.ridecomp.ui.component.SectionHeader
+import com.ridecomp.ui.component.StatGrid
+import com.ridecomp.ui.component.StatItem
+import com.ridecomp.ui.component.TrackSketch
 import com.ridecomp.ui.component.WarningCard
 import com.ridecomp.ui.map.MapSource
 import com.ridecomp.ui.map.RouteMap
@@ -45,7 +60,10 @@ import com.ridecomp.ui.preview.RideCompPreview
 import com.ridecomp.ui.preview.ThemePreviews
 import com.ridecomp.ui.theme.RideCompDimens
 import com.ridecomp.ui.theme.RideCompTheme
+import com.ridecomp.ui.theme.WindowWidthClass
 import com.ridecomp.ui.udf.ObserveEffects
+import com.ridecomp.ui.util.isLandscape
+import kotlinx.collections.immutable.toImmutableList
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -97,26 +115,103 @@ fun RouteDetailScreen(
     mapSource: MapSource = MapSource(),
 ) {
     val route = state.route
+    var isRenaming by rememberSaveable { mutableStateOf(false) }
+    var isDeleting by rememberSaveable { mutableStateOf(false) }
     ScreenScaffold(
         modifier = modifier,
         title = route?.name ?: stringResource(R.string.routes_title),
         subtitle = route?.sourceLabel,
         onBack = onBack,
         backLabel = stringResource(R.string.route_cancel),
+        action = route?.let {
+            { DetailMenu(it, state.canEdit, onEvent, onEdit, { isRenaming = true }, { isDeleting = true }) }
+        },
     ) {
         when {
             state.isMissing -> EmptyState(message = stringResource(R.string.route_missing))
-            route != null -> RouteContent(
-                route,
-                state,
-                onEvent,
-                onRide,
-                onEdit,
-                onOpenMap,
-                onOpenOfflineMaps,
-                mapSource,
-            )
+            route != null -> {
+                // On its side the phone is too low for a button that stays.
+                val isLow = isLandscape()
+                RouteContent(route, state, onEvent, Modifier.weight(1f)) {
+                    RouteMapSection(state, mapSource, onOpenMap, onOpenOfflineMaps)
+                    if (isLow) RideButton(onRide)
+                }
+                if (!isLow) {
+                    RideButton(
+                        onRide,
+                        Modifier.padding(
+                            start = RideCompDimens.screenPaddingHorizontal,
+                            top = RideCompDimens.spacingSm,
+                            end = RideCompDimens.screenPaddingHorizontal,
+                            bottom = RideCompDimens.screenPaddingBottom,
+                        ),
+                    )
+                }
+            }
         }
+    }
+    if (route != null && isRenaming) {
+        RenameDialog(route.name, onDismiss = { isRenaming = false }) { name ->
+            isRenaming = false
+            onEvent(RouteDetailUiEvent.Rename(name))
+        }
+    }
+    if (route != null && isDeleting) {
+        ConfirmDialog(
+            title = stringResource(R.string.route_delete_title, route.name),
+            message = stringResource(R.string.route_delete_message),
+            confirmLabel = stringResource(R.string.route_delete),
+            dismissLabel = stringResource(R.string.route_cancel),
+            onConfirm = {
+                isDeleting = false
+                onEvent(RouteDetailUiEvent.Delete)
+            },
+            onDismiss = { isDeleting = false },
+        )
+    }
+}
+
+@Composable
+private fun RideButton(onRide: () -> Unit, modifier: Modifier = Modifier) {
+    BigButton(text = stringResource(R.string.route_ride), onClick = onRide, modifier = modifier)
+}
+
+@Composable
+private fun DetailMenu(
+    route: Route,
+    canEdit: Boolean,
+    onEvent: (RouteDetailUiEvent) -> Unit,
+    onEdit: () -> Unit,
+    onRename: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    val reversedName = stringResource(R.string.route_reversed_name, route.name)
+    OverflowMenu(
+        listOfNotNull(
+            MenuAction(stringResource(R.string.route_rename), onClick = onRename),
+            MenuAction(stringResource(R.string.planner_edit_title), onClick = onEdit).takeIf { canEdit },
+            MenuAction(stringResource(R.string.route_reverse)) { onEvent(RouteDetailUiEvent.Reverse(reversedName)) },
+            MenuAction(stringResource(R.string.route_delete), isDestructive = true, onClick = onDelete),
+        ).toImmutableList(),
+    )
+}
+
+@Composable
+private fun RenameDialog(current: String, onDismiss: () -> Unit, onRename: (String) -> Unit) {
+    var name by rememberSaveable { mutableStateOf(current) }
+    RideCompDialog(
+        onDismissRequest = onDismiss,
+        title = stringResource(R.string.route_rename),
+        confirmLabel = stringResource(R.string.route_rename_save),
+        onConfirm = { if (name.isNotBlank()) onRename(name) },
+        dismissLabel = stringResource(R.string.route_cancel),
+    ) {
+        RideCompTextField(
+            label = stringResource(R.string.route_name),
+            value = name,
+            onValueChange = { name = it.take(RouteConfig.MAX_NAME_LENGTH) },
+            error = if (name.isBlank()) stringResource(R.string.route_name_empty) else null,
+        )
     }
 }
 
@@ -125,182 +220,206 @@ fun RouteDetailScreen(
  * an offline file that covers the area, else a note that the map shows with internet.
  */
 @Composable
-private fun RouteMapSection(state: RouteDetailUiState, mapSource: MapSource, onOpenOfflineMaps: () -> Unit) {
-    if (mapSource.hasTiles || state.isAreaOffline) {
-        RouteMap(
-            isOnline = mapSource.isOnline,
-            isCached = mapSource.isCached,
-            regionPaths = state.mapRegions,
-            route = state.mapLine,
-            description = stringResource(R.string.route_map_description),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(RideCompDimens.routeMapHeight)
-                .clip(RoundedCornerShape(RideCompDimens.cornerRadiusCard)),
-        )
-        if (!mapSource.isOnline && state.isAreaOffline) {
-            RideCompCard(tone = CardTone.OK) {
-                Text(
-                    text = stringResource(R.string.route_map_offline),
-                    style = RideCompTheme.typography.bodyStrong,
-                    color = RideCompTheme.colors.ok,
-                )
-            }
+private fun RouteMapSection(
+    state: RouteDetailUiState,
+    mapSource: MapSource,
+    onOpenMap: () -> Unit,
+    onOpenOfflineMaps: () -> Unit,
+) {
+    val hasMap = mapSource.hasTiles || state.isAreaOffline
+    // The line alone still shows the shape, here and full screen.
+    if (hasMap || state.mapLine.size > 1) {
+        Box {
+            RouteLine(state, mapSource, hasMap)
+            IconSquareButton(
+                iconRes = UiR.drawable.ic_expand,
+                contentDescription = stringResource(R.string.route_open_map),
+                onClick = onOpenMap,
+                modifier = Modifier.align(Alignment.TopEnd).padding(RideCompDimens.spacingS),
+                tint = RideCompTheme.colors.textPrimary,
+            )
         }
-    } else {
+    }
+    if (!hasMap) {
         WarningCard(
             title = stringResource(R.string.route_map_missing_title),
             message = stringResource(R.string.route_map_missing),
             actionLabel = stringResource(R.string.route_map_import),
             onAction = onOpenOfflineMaps,
         )
+    } else if (!mapSource.isOnline && state.isAreaOffline) {
+        RideCompCard(tone = CardTone.OK) {
+            Text(
+                text = stringResource(R.string.route_map_offline),
+                style = RideCompTheme.typography.bodyStrong,
+                color = RideCompTheme.colors.ok,
+            )
+        }
     }
 }
 
+@Composable
+private fun RouteLine(state: RouteDetailUiState, mapSource: MapSource, hasMap: Boolean) {
+    val description = stringResource(R.string.route_map_description)
+    if (hasMap) {
+        RouteMap(
+            isOnline = mapSource.isOnline,
+            isCached = mapSource.isCached,
+            regionPaths = state.mapRegions,
+            route = state.mapLine,
+            description = description,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(RideCompDimens.routeMapHeight)
+                .clip(RoundedCornerShape(RideCompDimens.cornerRadiusCard)),
+        )
+    } else {
+        TrackSketch(
+            points = state.mapLine,
+            description = description,
+            lineColor = RideCompTheme.colors.accent,
+            hasEndpoints = true,
+        )
+    }
+}
+
+/** [top] is the map, and the ride button where it cannot stay at the bottom. */
 @Composable
 private fun RouteContent(
     route: Route,
     state: RouteDetailUiState,
     onEvent: (RouteDetailUiEvent) -> Unit,
-    onRide: () -> Unit,
-    onEdit: () -> Unit,
-    onOpenMap: () -> Unit,
-    onOpenOfflineMaps: () -> Unit,
-    mapSource: MapSource,
+    modifier: Modifier,
+    top: @Composable () -> Unit,
 ) {
     val format = remember(state.unitSystem) { UnitFormatter(state.unitSystem) }
-    var name by rememberSaveable(route.id) { mutableStateOf(route.name) }
-    var isDeleteDialogShown by remember { mutableStateOf(false) }
-    val reversedName = stringResource(R.string.route_reversed_name, route.name)
     Column(
-        modifier = Modifier.verticalScroll(rememberScrollState()).padding(bottom = RideCompDimens.spacingL),
-        verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingM),
+        modifier = modifier
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = RideCompDimens.screenPaddingHorizontal)
+            .padding(bottom = if (isLandscape()) RideCompDimens.screenPaddingBottom else RideCompDimens.none),
+        verticalArrangement = Arrangement.spacedBy(RideCompDimens.blockGap),
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = RideCompDimens.screenPaddingHorizontal),
-            verticalArrangement = Arrangement.spacedBy(RideCompDimens.blockGap),
-        ) {
-            RouteMapSection(state, mapSource, onOpenOfflineMaps)
-            LinkText(stringResource(R.string.route_open_map), onClick = onOpenMap)
-        }
-        BigButton(
-            text = stringResource(R.string.route_ride),
-            onClick = onRide,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = RideCompDimens.spacingM),
-        )
-        if (state.canEdit) {
-            BigButton(
-                text = stringResource(R.string.planner_edit_title),
-                onClick = onEdit,
-                style = BigButtonStyle.SECONDARY,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = RideCompDimens.spacingM),
-            )
-        }
-        StatRow(stringResource(R.string.route_distance), "${format.distance(route.distanceM)} ${format.distanceUnit}")
-        if (state.elevation.isNotEmpty() || route.ascentM > 0) {
-            StatRow(
-                stringResource(R.string.route_ascent),
-                "${format.elevation(route.ascentM)} ${format.elevationUnit}",
-            )
-        }
-        route.sourceLabel?.let { StatRow(stringResource(R.string.route_source), it) }
+        top()
+        RouteStats(route, state, format)
         if (state.elevation.isEmpty()) {
             Text(
                 text = stringResource(R.string.route_no_elevation),
                 style = RideCompTheme.typography.body,
                 color = RideCompTheme.colors.textSecondary,
-                modifier = Modifier.padding(horizontal = RideCompDimens.spacingM),
             )
         } else {
-            LineChart(
-                title = stringResource(R.string.route_elevation_profile),
-                values = state.elevation,
-                color = RideCompTheme.colors.track,
-                modifier = Modifier.padding(horizontal = RideCompDimens.spacingM),
-            )
+            ElevationCard(state, format)
             ClimbList(state, format) { climb, name -> onEvent(RouteDetailUiEvent.MakeSegment(climb, name)) }
         }
-        OutlinedTextField(
-            value = name,
-            onValueChange = { name = it },
-            label = { Text(stringResource(R.string.route_name)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = RideCompDimens.spacingM),
-        )
-        BigButton(
-            text = stringResource(R.string.route_rename),
-            onClick = { onEvent(RouteDetailUiEvent.Rename(name)) },
-            style = BigButtonStyle.SECONDARY,
-            isEnabled = name.isNotBlank() && name != route.name,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = RideCompDimens.spacingM),
-        )
-        BigButton(
-            text = stringResource(R.string.route_reverse),
-            onClick = { onEvent(RouteDetailUiEvent.Reverse(reversedName)) },
-            style = BigButtonStyle.SECONDARY,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = RideCompDimens.spacingM),
-        )
-        BigButton(
-            text = stringResource(R.string.route_delete),
-            onClick = { isDeleteDialogShown = true },
-            style = BigButtonStyle.DANGER,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = RideCompDimens.spacingM),
-        )
     }
-    if (isDeleteDialogShown) {
-        ConfirmDialog(
-            title = stringResource(R.string.route_delete_title, route.name),
-            message = stringResource(R.string.route_delete_message),
-            confirmLabel = stringResource(R.string.route_delete),
-            dismissLabel = stringResource(R.string.route_cancel),
-            onConfirm = {
-                isDeleteDialogShown = false
-                onEvent(RouteDetailUiEvent.Delete)
-            },
-            onDismiss = { isDeleteDialogShown = false },
+}
+
+@Composable
+private fun RouteStats(route: Route, state: RouteDetailUiState, format: UnitFormatter) {
+    val distance = StatItem(
+        stringResource(R.string.route_distance),
+        format.distance(route.distanceM),
+        unit = format.distanceUnit,
+    )
+    val ascent = StatItem(
+        stringResource(R.string.route_ascent),
+        format.elevation(route.ascentM),
+        unit = format.elevationUnit,
+    ).takeIf { state.elevation.isNotEmpty() || route.ascentM > 0 }
+    val items = listOfNotNull(distance, ascent).toImmutableList()
+    StatGrid(items, columns = items.size)
+}
+
+@Composable
+private fun ElevationCard(state: RouteDetailUiState, format: UnitFormatter) {
+    val title = stringResource(R.string.route_elevation_profile)
+    val locale = LocalConfiguration.current.locales[0]
+    RideCompCard {
+        Text(text = title, style = RideCompTheme.typography.dataLabel, color = RideCompTheme.colors.textSecondary)
+        RideChart(
+            values = state.elevation,
+            labels = RideChartLabels(yUnit = format.elevationUnit, xUnit = format.distanceUnit, description = title),
+            formatX = { String.format(locale, DISTANCE_FORMAT, it, format.distanceUnit) },
+            formatY = { String.format(locale, ELEVATION_FORMAT, it, format.elevationUnit) },
+            isFilled = true,
         )
     }
 }
 
-/** "Climb 2 of 4 · 2.1 km · 6.3% · ↑ 132 m" (12-FEATURE-SPECS §6.2). */
+/** Each climb with its numbers and "make it a segment" (12-FEATURE-SPECS §6.2, T4.2). */
 @Composable
 private fun ClimbList(state: RouteDetailUiState, format: UnitFormatter, onMakeSegment: (RouteClimb, String) -> Unit) {
     val climbs = state.climbs
-    Text(
-        text = if (climbs.isEmpty()) {
-            stringResource(R.string.route_no_climbs)
-        } else {
-            stringResource(R.string.route_climbs_title, climbs.size)
-        },
-        style = RideCompTheme.typography.dataLabel,
-        color = RideCompTheme.colors.textSecondary,
-        modifier = Modifier.padding(horizontal = RideCompDimens.spacingM),
-    )
-    climbs.forEachIndexed { index, climb ->
-        StatRow(
-            stringResource(R.string.route_climb_label, index + 1, climbs.size),
-            stringResource(
-                R.string.route_climb_stats,
-                format.distance(climb.lengthM),
-                format.distanceUnit,
-                format.grade(climb.avgGradePercent),
-                format.elevation(climb.gainM),
-                format.elevationUnit,
-            ),
+    if (climbs.isEmpty()) {
+        Text(
+            text = stringResource(R.string.route_no_climbs),
+            style = RideCompTheme.typography.body,
+            color = RideCompTheme.colors.textSecondary,
         )
-        if (climb.index in state.segmentClimbs) {
-            Text(
-                text = stringResource(R.string.route_climb_segment_made),
-                style = RideCompTheme.typography.caption,
-                color = RideCompTheme.colors.ok,
-                modifier = Modifier.padding(horizontal = RideCompDimens.spacingM),
-            )
-        } else {
-            val name = stringResource(R.string.route_climb_segment_name, state.route?.name.orEmpty(), index + 1)
-            LinkText(stringResource(R.string.route_climb_make_segment), onClick = { onMakeSegment(climb, name) })
+        return
+    }
+    Column {
+        SectionHeader(stringResource(R.string.route_climbs_title), horizontalPadding = RideCompDimens.none)
+        ListCard {
+            climbs.forEachIndexed { index, climb ->
+                val name = stringResource(R.string.route_climb_segment_name, state.route?.name.orEmpty(), index + 1)
+                ClimbRow(
+                    number = index + 1,
+                    climb = climb,
+                    format = format,
+                    isSegment = climb.index in state.segmentClimbs,
+                    hasDivider = index < climbs.lastIndex,
+                    onMakeSegment = { onMakeSegment(climb, name) },
+                )
+            }
         }
     }
 }
+
+@Composable
+private fun ClimbRow(
+    number: Int,
+    climb: RouteClimb,
+    format: UnitFormatter,
+    isSegment: Boolean,
+    hasDivider: Boolean,
+    onMakeSegment: () -> Unit,
+) {
+    // The link needs a line of its own at 320 dp.
+    val isNarrow = RideCompTheme.widthClass == WindowWidthClass.COMPACT
+    val link: @Composable () -> Unit = {
+        LinkText(stringResource(R.string.route_climb_make_segment), onClick = onMakeSegment)
+    }
+    ListCardRow(
+        title = stringResource(R.string.route_climb_label, number),
+        subtitle = stringResource(
+            R.string.route_climb_stats,
+            format.distance(climb.lengthM),
+            format.distanceUnit,
+            format.grade(climb.avgGradePercent),
+            format.elevation(climb.gainM),
+            format.elevationUnit,
+        ),
+        leading = { IconTile(UiR.drawable.ic_mountain, tint = RideCompTheme.colors.textSecondary) },
+        trailing = link.takeIf { !isSegment && !isNarrow },
+        footer = if (isSegment) {
+            {
+                Text(
+                    text = stringResource(R.string.route_climb_segment_made),
+                    style = RideCompTheme.typography.caption,
+                    color = RideCompTheme.colors.ok,
+                )
+            }
+        } else {
+            link.takeIf { isNarrow }
+        },
+        hasDivider = hasDivider,
+    )
+}
+
+private const val DISTANCE_FORMAT = "%.1f %s"
+private const val ELEVATION_FORMAT = "%.0f %s"
 
 @ThemePreviews
 @Composable
