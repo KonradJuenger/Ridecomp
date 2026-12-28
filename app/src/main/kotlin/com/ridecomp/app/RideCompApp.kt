@@ -116,7 +116,12 @@ private fun MapStutterHost(
                     modifier = Modifier
                         .align(if (isPlanner) Alignment.TopCenter else Alignment.BottomCenter)
                         .fillMaxHeight(if (isPlanner) PLANNER_CARD_MAX_PART else 1f)
-                        .padding(RideCompDimens.spacingM),
+                        .padding(horizontal = RideCompDimens.spacingM)
+                        .padding(
+                            top = RideCompDimens.spacingM,
+                            // The planner has no bottom bar whose raised button must stay clear.
+                            bottom = if (isPlanner) RideCompDimens.spacingM else RideCompDimens.screenPaddingBottom,
+                        ),
                     contentAlignment = if (isPlanner) Alignment.TopCenter else Alignment.BottomCenter,
                 ) {
                     MapStutterCard(
@@ -160,7 +165,12 @@ private fun RideCompBottomBar(navController: NavHostController, route: String?) 
     val current = TopLevelDestination.fromRoute(route)
     val tabs = TopLevelDestination.TABS
     val items = tabs.map { destination ->
-        BottomNavItem(stringResource(destination.labelRes), destination.iconRes, isSelected = destination == current)
+        BottomNavItem(
+            label = stringResource(destination.labelRes),
+            iconRes = destination.iconRes,
+            isSelected = destination == current,
+            selectedIconRes = destination.selectedIconRes,
+        )
     }.toImmutableList()
     RideCompBottomNav(
         items = items,

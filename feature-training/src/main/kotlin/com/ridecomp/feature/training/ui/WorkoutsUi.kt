@@ -134,8 +134,10 @@ fun WorkoutsScreen(
             size = BigButtonSize.TERTIARY,
             iconRes = UiR.drawable.ic_plus,
             modifier = Modifier.padding(
-                horizontal = RideCompDimens.screenPaddingHorizontal,
-                vertical = RideCompDimens.spacingSm,
+                start = RideCompDimens.screenPaddingHorizontal,
+                top = RideCompDimens.spacingSm,
+                end = RideCompDimens.screenPaddingHorizontal,
+                bottom = RideCompDimens.screenPaddingBottom,
             ),
         )
     }

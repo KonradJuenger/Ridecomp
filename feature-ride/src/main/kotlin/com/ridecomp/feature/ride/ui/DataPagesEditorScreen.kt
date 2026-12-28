@@ -145,7 +145,12 @@ fun DataPagesEditorScreen(
             text = stringResource(R.string.data_pages_save),
             onClick = { onEvent(DataPagesEditorUiEvent.Save) },
             size = BigButtonSize.SECONDARY,
-            modifier = Modifier.padding(RideCompDimens.screenPaddingHorizontal),
+            modifier = Modifier.padding(
+                start = RideCompDimens.screenPaddingHorizontal,
+                top = RideCompDimens.screenPaddingHorizontal,
+                end = RideCompDimens.screenPaddingHorizontal,
+                bottom = RideCompDimens.screenPaddingBottom,
+            ),
         )
     }
     state.pickingField?.let { field -> MetricSheet(field, state.page?.fields?.getOrNull(field), onEvent) }
