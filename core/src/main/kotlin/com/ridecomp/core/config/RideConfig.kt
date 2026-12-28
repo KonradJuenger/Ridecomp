@@ -17,7 +17,6 @@ public object Units {
     public const val MPH_PER_MPS: Double = 2.236_936_292_054_402
     public const val MM_PER_METER: Double = 1_000.0
     public const val PERCENT: Double = 100.0
-    public const val DEGREES_PER_HALF_TURN: Double = 180.0
 
     /** Converts km/h to m/s. */
     public fun kmhToMps(kmh: Double): Double = kmh / KMH_PER_MPS

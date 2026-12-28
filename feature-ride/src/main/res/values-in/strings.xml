@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ride_home_title">RideComp</string>
     <string name="ride_start_button">MULAI RIDE</string>
-    <string name="ride_home_no_last_ride">Belum ada ride. Ringkasan ride terakhir akan tampil di sini.</string>
-    <string name="ride_home_last_ride">Ride terakhir: %1$s</string>
     <string name="ride_home_in_progress">Ride sedang berjalan</string>
     <string name="ride_home_open_ride">BUKA RIDE</string>
     <string name="ride_recovery_message">Ride belum tersimpan ditemukan.</string>
@@ -19,7 +16,6 @@
     <string name="pre_ride_gps_ready_unknown">Siap</string>
     <string name="pre_ride_gps_no_permission">Belum diizinkan</string>
     <string name="pre_ride_gps_disabled">Lokasi mati</string>
-    <string name="pre_ride_battery">Baterai HP: %1$d %%</string>
     <string name="pre_ride_start">MULAI</string>
     <string name="pre_ride_start_without_fix">Mulai tanpa menunggu</string>
 
@@ -31,7 +27,6 @@
     <string name="ride_discard_title">Buang ride ini?</string>
     <string name="ride_discard_message">Semua yang terekam di ride ini akan dihapus.</string>
     <string name="ride_cancel">Batal</string>
-    <string name="ride_paused_title">Dijeda</string>
     <string name="ride_auto_paused">JEDA OTOMATIS</string>
     <string name="ride_status_rec">REC</string>
     <string name="ride_status_pause">JEDA</string>
@@ -117,8 +112,6 @@
     <string name="data_pages_choose_metric">Pilih metrik</string>
     <string name="data_pages_cancel">Batal</string>
     <string name="pre_ride_gps_not_used">Tidak dipakai (Indoor)</string>
-    <string name="pre_ride_route">Rute: %1$s</string>
-    <string name="pre_ride_route_hint">Peringatan keluar jalur, sisa jarak, dan halaman rute aktif.</string>
     <string name="pre_ride_route_clear">Tanpa rute</string>
     <string name="profile_kind_road">Road</string>
     <string name="profile_kind_gravel">Gravel</string>

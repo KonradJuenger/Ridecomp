@@ -27,7 +27,6 @@ object RideCompDimens {
 
     // Touch targets (UI-07): usable with gloves. UI-07 (56 dp) wins over the design's 44 dp icon buttons (D-54).
     val touchTargetMin = 56.dp
-    val touchTargetPrimary = 72.dp
     val touchTargetIncident = 96.dp
 
     // Button heights (13-UI-SCREENS §1.4)
@@ -72,7 +71,6 @@ object RideCompDimens {
     val recDotSize = 8.dp
     val pageDotSize = 6.dp
     val pageDotActiveWidth = 20.dp
-    val rideBottomBarHeight = 64.dp
 
     val dividerThickness = 1.dp
     val dividerThicknessLight = 2.dp
@@ -90,9 +88,8 @@ object RideCompDimens {
     /** Bar of a zone in ZoneBars (T11.5). */
     val zoneBarHeight = 10.dp
 
-    /** Number columns of ZoneBars: "100%" and "1:23:45" fit at the largest font scale the app supports. */
+    /** Number column of ZoneBars: "100%" fits at the largest font scale the app supports. */
     val zonePercentWidth = 44.dp
-    val zoneDurationWidth = 60.dp
     val chartLabelGap = 6.dp
     val chartBarRadius = 3.dp
     val iconTileSize = 40.dp

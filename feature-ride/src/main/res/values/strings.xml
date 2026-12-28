@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ride_home_title">RideComp</string>
     <string name="ride_start_button">START RIDE</string>
-    <string name="ride_home_no_last_ride">No rides yet. Your last ride summary will appear here.</string>
-    <string name="ride_home_last_ride">Last ride: %1$s</string>
     <string name="ride_home_in_progress">Ride in progress</string>
     <string name="ride_home_open_ride">OPEN RIDE</string>
     <string name="ride_recovery_message">An unsaved ride was found.</string>
@@ -19,7 +16,6 @@
     <string name="pre_ride_gps_ready_unknown">Ready</string>
     <string name="pre_ride_gps_no_permission">Not allowed</string>
     <string name="pre_ride_gps_disabled">Location off</string>
-    <string name="pre_ride_battery">Phone battery: %1$d %%</string>
     <string name="pre_ride_start">START</string>
     <string name="pre_ride_start_without_fix">Start without waiting</string>
 
@@ -31,7 +27,6 @@
     <string name="ride_discard_title">Discard this ride?</string>
     <string name="ride_discard_message">Everything recorded in this ride will be deleted.</string>
     <string name="ride_cancel">Cancel</string>
-    <string name="ride_paused_title">Paused</string>
     <string name="ride_auto_paused">AUTO PAUSE</string>
     <string name="ride_status_rec">REC</string>
     <string name="ride_status_pause">PAUSE</string>
@@ -118,8 +113,6 @@
     <string name="data_pages_choose_metric">Choose metric</string>
     <string name="data_pages_cancel">Cancel</string>
     <string name="pre_ride_gps_not_used">Not used (Indoor)</string>
-    <string name="pre_ride_route">Route: %1$s</string>
-    <string name="pre_ride_route_hint">Off-route alerts, distance to go and the route page are on.</string>
     <string name="pre_ride_route_clear">Ride free</string>
     <string name="profile_kind_road">Road</string>
     <string name="profile_kind_gravel">Gravel</string>
