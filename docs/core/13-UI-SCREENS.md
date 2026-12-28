@@ -295,7 +295,7 @@ Hal-hal di bawah ditemukan saat membaca desain; agent mengikuti kolom "Tindakan"
 | 1 | #24 memilih **6 kotak**, tetapi pratinjau hanya menampilkan **5 kotak** (Speed lebar penuh + 4), sementara sheet menyebut "kotak 6". | Implementasi layout 6 = 1 hero + 5? atau 6 kotak setara? **Tanyakan pemilik**; usulan: hero + 5 kotak di layout 6 (konsisten dengan #6 yang menampilkan hero + 6 field = layout "7"). Samakan definisi jumlah kotak di 02 §3.4. |
 | 2 | #6 menampilkan hero + 6 field (7 nilai), sedangkan konfigurasi default di 05 §2 menyebut halaman Utama `layout: 6`. | Selaraskan saat T1.8: definisikan apakah hero dihitung sebagai kotak. |
 | 3 | Label tab bawah **"Setelan"** sedangkan judul layar **"Pengaturan"**. | Pakai satu istilah (usulan: "Setelan" di tab karena pendek, judul layar juga "Setelan"), atau biarkan bila disetujui. |
-| 4 | Tab Rekor & Segmen (Riwayat), layar daftar rute, panduan baterai per merek, state setelah SMS insiden terkirim, konfirmasi kata sandi backup, dialog konfirmasi Buang/Hapus/Restore **belum digambar**. | Ikuti pola komponen di §2 dan spesifikasi 02/12; tampilkan screenshot di Feature Report untuk review. |
+| 4 | Tab Rekor & Segmen (Riwayat), layar daftar rute, panduan baterai per merek, state setelah SMS insiden terkirim, konfirmasi kata sandi backup, dialog konfirmasi Buang/Hapus/Restore **belum digambar** (dialog: selesai di T36.9, lembar bawah, D-310). | Ikuti pola komponen di §2 dan spesifikasi 02/12; tampilkan screenshot di Feature Report untuk review. |
 | 5 | #14 menampilkan jeda otomatis dan mode hemat sekaligus. | Keduanya independen; uji masing-masing sendiri dan gabungan. |
 | 6 | Desain memakai Inter dari Google Fonts. | Di app: font sistem atau Inter dibundel (cek ukuran APK & lisensi OFL, DEP-02). |
 

@@ -404,6 +404,7 @@ private fun EditorDialog(dialog: WorkoutDialog, onEvent: (WorkoutEditorUiEvent) 
         dismissLabel = stringResource(R.string.workout_keep),
         onConfirm = { onEvent(WorkoutEditorUiEvent.ConfirmDialog) },
         onDismiss = { onEvent(WorkoutEditorUiEvent.DismissDialog) },
+        iconRes = if (isDelete) UiR.drawable.ic_trash else UiR.drawable.ic_warning,
     )
 }
 

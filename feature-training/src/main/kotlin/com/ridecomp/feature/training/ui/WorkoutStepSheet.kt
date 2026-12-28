@@ -6,9 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -46,7 +44,6 @@ import com.ridecomp.ui.theme.RideCompTheme
 import kotlinx.collections.immutable.toImmutableList
 
 /** One step: its kind, when it ends and what to aim for (mockup 8.3). Buttons stay visible while scrolling. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun StepSheet(
     editing: StepEditing,
@@ -60,9 +57,6 @@ internal fun StepSheet(
     RideCompBottomSheet(
         onDismissRequest = { onEvent(StepSheetUiEvent.Dismiss) },
         title = stringResource(R.string.workout_step_title, stringResource(draft.kind.titleRes())),
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        // The page's background keeps unselected chips and fields visible, as they are `surface` themselves.
-        containerColor = RideCompTheme.colors.bg,
     ) {
         Column(
             modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),

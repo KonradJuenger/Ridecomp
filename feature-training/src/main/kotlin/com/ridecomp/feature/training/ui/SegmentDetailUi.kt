@@ -37,6 +37,7 @@ import com.ridecomp.feature.training.viewmodel.SegmentDetailEffect
 import com.ridecomp.feature.training.viewmodel.SegmentDetailUiEvent
 import com.ridecomp.feature.training.viewmodel.SegmentDetailUiState
 import com.ridecomp.feature.training.viewmodel.SegmentDetailViewModel
+import com.ridecomp.ui.R as UiR
 import com.ridecomp.ui.component.ConfirmDialog
 import com.ridecomp.ui.component.EmptyState
 import com.ridecomp.ui.component.ListCard
@@ -117,7 +118,14 @@ fun SegmentDetailScreen(
 @Composable
 private fun DetailMenu(onDelete: () -> Unit) {
     OverflowMenu(
-        persistentListOf(MenuAction(stringResource(R.string.segment_delete), isDestructive = true, onClick = onDelete)),
+        persistentListOf(
+            MenuAction(
+                stringResource(R.string.segment_delete),
+                UiR.drawable.ic_trash,
+                isDestructive = true,
+                onClick = onDelete,
+            ),
+        ),
     )
 }
 

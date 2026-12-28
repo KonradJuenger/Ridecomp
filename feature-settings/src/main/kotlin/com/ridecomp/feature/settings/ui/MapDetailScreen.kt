@@ -23,9 +23,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -51,12 +49,13 @@ import com.ridecomp.feature.settings.viewmodel.MapDetailSign
 import com.ridecomp.feature.settings.viewmodel.MapDetailUiEvent
 import com.ridecomp.feature.settings.viewmodel.MapDetailUiState
 import com.ridecomp.feature.settings.viewmodel.MapDetailViewModel
+import com.ridecomp.ui.R as UiR
 import com.ridecomp.ui.component.Badge
 import com.ridecomp.ui.component.BadgeTone
 import com.ridecomp.ui.component.ListCard
 import com.ridecomp.ui.component.ListCardRow
-import com.ridecomp.ui.component.RideCompBottomSheet
 import com.ridecomp.ui.component.RideCompCard
+import com.ridecomp.ui.component.RideCompDialog
 import com.ridecomp.ui.component.ScreenScaffold
 import com.ridecomp.ui.component.SectionHeader
 import com.ridecomp.ui.component.SegmentedTabs
@@ -398,36 +397,22 @@ private fun Note(text: String) {
 private fun isLargeFont(): Boolean = LocalDensity.current.fontScale > MAX_ONE_ROW_FONT_SCALE
 
 /** Asked before a level that is heavy for this phone, or stuttered on it, is saved. The page behind shows it. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HeavyDetailSheet(detail: MapDetail, state: MapDetailUiState, onEvent: (MapDetailUiEvent) -> Unit) {
-    RideCompBottomSheet(
-        onDismissRequest = { onEvent(MapDetailUiEvent.DismissPick) },
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-    ) {
-        HeavyDetailQuestion(detail, state.advice?.ramGb, detail in state.stutter.seen, onEvent)
-    }
-}
-
-@Composable
-private fun ColumnScope.HeavyDetailQuestion(
-    detail: MapDetail,
-    ramGb: Int?,
-    hasStuttered: Boolean,
-    onEvent: (MapDetailUiEvent) -> Unit,
-) {
     val name = stringResource(detail.nameRes())
-    MapQuestion(
+    val ramGb = state.advice?.ramGb
+    RideCompDialog(
         title = stringResource(R.string.map_detail_ask_title, name),
-        text = if (hasStuttered || ramGb == null) {
+        subtitle = if (detail in state.stutter.seen || ramGb == null) {
             stringResource(R.string.map_detail_ask_stuttered, name)
         } else {
             stringResource(R.string.map_detail_ask_text, ramGb, name, MapDetailRule.minimumRamGb(detail))
         },
-        confirm = stringResource(R.string.map_detail_ask_confirm, name),
+        confirmLabel = stringResource(R.string.map_detail_ask_confirm, name),
         onConfirm = { onEvent(MapDetailUiEvent.ConfirmPick) },
-        cancel = stringResource(R.string.backup_cancel),
-        onCancel = { onEvent(MapDetailUiEvent.DismissPick) },
+        onDismiss = { onEvent(MapDetailUiEvent.DismissPick) },
+        dismissLabel = stringResource(R.string.backup_cancel),
+        iconRes = UiR.drawable.ic_map,
     )
 }
 
@@ -441,14 +426,6 @@ private fun MapDetailPreview() {
             onEvent = {},
             onBack = {},
         )
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun HeavyDetailPreview() {
-    RideCompPreview {
-        Column { HeavyDetailQuestion(MapDetail.FULL, ramGb = 4, hasStuttered = false, onEvent = {}) }
     }
 }
 

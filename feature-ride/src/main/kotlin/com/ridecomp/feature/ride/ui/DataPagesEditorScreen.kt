@@ -16,10 +16,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -237,7 +235,6 @@ private fun PagePreview(page: DataPageLayout, selected: Int?, onPick: (Int) -> U
 }
 
 /** "Ganti metrik kotak n": category chips, then the metrics of that category (13-UI-SCREENS #24). */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MetricSheet(field: Int, currentKey: String?, onEvent: (DataPagesEditorUiEvent) -> Unit) {
     val current = currentKey?.let(RideMetricKeys::metricOf)
@@ -245,14 +242,9 @@ private fun MetricSheet(field: Int, currentKey: String?, onEvent: (DataPagesEdit
     RideCompBottomSheet(
         onDismissRequest = { onEvent(DataPagesEditorUiEvent.DismissPicker) },
         title = stringResource(R.string.data_pages_change_field, field + 1),
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        // Raised above the chips' `surface` so unselected chips stay visible (13-UI-SCREENS #24).
-        containerColor = RideCompTheme.colors.surfaceRaised,
     ) {
         Column(
-            modifier = Modifier
-                .padding(bottom = RideCompDimens.screenPaddingBottom)
-                .verticalScroll(rememberScrollState()),
+            modifier = Modifier.verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm),
         ) {
             ChoiceChips(

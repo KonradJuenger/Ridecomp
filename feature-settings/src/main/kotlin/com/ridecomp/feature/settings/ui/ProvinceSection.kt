@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
@@ -324,15 +322,12 @@ private fun ElevationSource() {
     }
     if (isOpen) {
         RideCompDialog(
-            onDismissRequest = { isOpen = false },
             title = label,
+            subtitle = stringResource(R.string.elevation_source),
             confirmLabel = stringResource(R.string.safety_ok),
             onConfirm = { isOpen = false },
-        ) {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                Caption(stringResource(R.string.elevation_source))
-            }
-        }
+            onDismiss = { isOpen = false },
+        )
     }
 }
 

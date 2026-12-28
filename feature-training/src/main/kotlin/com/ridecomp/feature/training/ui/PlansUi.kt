@@ -542,7 +542,6 @@ private fun DayDialog(day: Int, current: PlanSession?, onEvent: (PlanBuilderUiEv
     var intensity by rememberSaveable(day) { mutableStateOf(current?.intensity) }
     var minutes by rememberSaveable(day) { mutableIntStateOf(current?.durationMin ?: DEFAULT_MINUTES) }
     RideCompDialog(
-        onDismissRequest = { onEvent(PlanBuilderUiEvent.DismissDay) },
         title = stringResource(R.string.plan_day, day + 1),
         confirmLabel = stringResource(R.string.plan_ok),
         onConfirm = { onEvent(PlanBuilderUiEvent.DaySet(intensity?.let { PlanSession(it, minutes) })) },
