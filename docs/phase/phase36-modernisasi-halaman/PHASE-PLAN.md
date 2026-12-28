@@ -39,6 +39,7 @@ Status & checklist: [STATUS.md](STATUS.md) · Indeks: [../../MEMORY.md](../../ME
 | T36.7 | Keselamatan dan Sensor |
 | T36.8 | Periksa halaman yang belum dinilai audit, seragamkan tulisan tombol, uji menyeluruh |
 | T36.9 | Satu gaya dialog untuk seluruh aplikasi: konfirmasi, pilih jam, pilih tanggal, pilihan, menu. Diminta pemilik 2026-12-28, dikerjakan sebelum T36.3 |
+| T36.10 | Bug yang tersisa dari fase lama. Diminta pemilik 2026-12-28 sebelum Fase 37 |
 
 ## Perubahan perilaku yang ikut
 - Beranda: pemberitahuan tampil satu per waktu. Berikutnya muncul setelah yang pertama ditutup atau selesai. Pemulihan ride tetap paling utama.
