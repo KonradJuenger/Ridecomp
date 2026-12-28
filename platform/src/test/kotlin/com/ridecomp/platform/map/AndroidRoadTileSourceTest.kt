@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 
-/** The list of wrong directions reaches whoever reads the roads (T32.3). */
+/** The lists of what is wrong and missing in the maps reach whoever reads the roads (T32.3, T32.6). */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AndroidRoadTileSourceTest {
     private val bounds = MapBounds(107.0, -7.0, 108.0, -6.0)
@@ -34,35 +34,35 @@ class AndroidRoadTileSourceTest {
         file.delete()
     }
 
-    private fun source(openFixes: () -> InputStream): AndroidRoadTileSource {
+    private fun source(openAsset: (String) -> InputStream): AndroidRoadTileSource {
         val map = OfflineMap("map", file.length(), PmTilesInfo(bounds, 0, ZOOM), importedAtMs = 0, path = file.path)
         return AndroidRoadTileSource(
             object : OfflineMapRepository by FakeOfflineMapRepository() {
                 override fun observeAll() = flowOf(listOf(map))
             },
-            openFixes,
+            openAsset,
             TestDispatcherProvider(UnconfinedTestDispatcher()),
             logger,
         )
     }
 
     @Test
-    fun `the roads come with the list, which is read once`() = runTest {
-        var opened = 0
-        val source = source {
-            opened++
-            File("../app/src/main/assets/${AndroidRoadTileSource.FIXES_ASSET}").inputStream()
+    fun `the roads come with the lists, which are read once`() = runTest {
+        val opened = mutableListOf<String>()
+        val source = source { name ->
+            opened += name
+            File("../app/src/main/assets/$name").inputStream()
         }
 
-        repeat(2) { assertEquals(false, source.read(bounds) { it.fixes.isEmpty }) }
-        assertEquals(1, opened)
+        repeat(2) { assertEquals(false, source.read(bounds) { it.fixes.isEmpty || it.links.isEmpty }) }
+        assertEquals(listOf(AndroidRoadTileSource.FIXES_ASSET, AndroidRoadTileSource.LINKS_ASSET), opened)
     }
 
     @Test
-    fun `without the list the roads can still be read`() = runTest {
+    fun `without the lists the roads can still be read`() = runTest {
         val source = source { throw FileNotFoundException() }
 
-        assertEquals(true, source.read(bounds) { it.fixes.isEmpty })
+        assertEquals(true, source.read(bounds) { it.fixes.isEmpty && it.links.isEmpty })
         assertTrue(logger.entries.any { it.level == RecordingLogger.Level.WARN })
         assertFalse(logger.entries.any { it.level == RecordingLogger.Level.ERROR })
     }

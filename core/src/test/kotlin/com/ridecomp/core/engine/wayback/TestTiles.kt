@@ -9,6 +9,9 @@ import java.util.zip.GZIPOutputStream
 /** A road for [townTile]: corners in meters east and south of the tile's corner. */
 internal class TestRoad(vararg val corners: Pair<Int, Int>, val tags: Map<String, String> = emptyMap())
 
+/** A connection the map leaves out. */
+internal class TestLink(val from: Pair<Double, Double>, val to: Pair<Double, Double>, val isOneWay: Boolean = false)
+
 /** One map tile, in the middle of nowhere, that holds [roads]. */
 internal object Town {
     const val TILE_X = 13_209
@@ -31,6 +34,20 @@ internal object Town {
         val tiles = (neighbours.toMap() + ((0 to 0) to roads)).mapValues { (_, lines) -> tile(*lines.toTypedArray()) }
         return RoadTiles { x, y -> tiles[x - TILE_X to y - TILE_Y] }
     }
+
+    /** [tiles] with [links], from and to in meters from the tile's corner. */
+    fun tiles(roads: List<TestRoad>, links: List<TestLink>): RoadTiles {
+        val inner = tiles(*roads.toTypedArray())
+        fun corner(at: Pair<Double, Double>) = Corner(units(at.first), units(at.second))
+        val file = roadLinks(
+            mapOf((TILE_X to TILE_Y) to links.map { RoadLink(corner(it.from), corner(it.to), it.isOneWay) }),
+        )
+        return object : RoadTiles by inner {
+            override val links = RoadLinks.parse(file)
+        }
+    }
+
+    private fun units(meters: Double) = Math.round(meters / sideM * EXTENT).toInt()
 
     fun tile(vararg roads: TestRoad): ByteArray {
         val keys = roads.flatMap { it.tags.keys }.distinct()
@@ -149,6 +166,29 @@ internal fun directionFixes(tileX: Int, tileY: Int, vararg fixes: DirectionFix):
             varint((if (fix.first != null) 1L else 0L) + if (fix.last != null) 2L else 0L)
             fix.first?.let(::corner)
             fix.last?.let(::corner)
+        }
+    }.bytes(),
+)
+
+/** The file of `scripts/maps/build-road-links`. */
+internal fun roadLinks(tiles: Map<Pair<Int, Int>, List<RoadLink>>): ByteArray = gzip(
+    "RCRL".toByteArray() + 1 + Proto().apply {
+        varint(tiles.size.toLong())
+        var last = 0L
+        tiles.entries.sortedBy { (tile, _) -> tile.first * 16_384L + tile.second }.forEach { (tile, links) ->
+            val number = tile.first * 16_384L + tile.second
+            varint(number - last)
+            last = number
+            varint(links.size.toLong())
+            var at = Corner(0, 0)
+            links.forEach { link ->
+                zigzag(link.from.x - at.x)
+                zigzag(link.from.y - at.y)
+                val eastwards = link.to.x - link.from.x
+                varint((((eastwards shl 1) xor (eastwards shr 31)).toLong() shl 1) + if (link.isOneWay) 1 else 0)
+                zigzag(link.to.y - link.from.y)
+                at = link.from
+            }
         }
     }.bytes(),
 )

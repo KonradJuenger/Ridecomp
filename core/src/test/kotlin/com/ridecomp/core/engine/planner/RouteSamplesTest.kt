@@ -6,6 +6,7 @@ import com.ridecomp.core.engine.map.TrailPoint
 import com.ridecomp.core.engine.wayback.DirectionFixes
 import com.ridecomp.core.engine.wayback.FileBytes
 import com.ridecomp.core.engine.wayback.PmTilesReader
+import com.ridecomp.core.engine.wayback.RoadLinks
 import com.ridecomp.core.engine.wayback.RoadTiles
 import com.ridecomp.core.source.RoadTileSource
 import com.ridecomp.core.testing.TestDispatcherProvider
@@ -39,11 +40,13 @@ class RouteSamplesTest {
             }
             Sample(parts.first(), parts[parts.lastIndex - 1].toDouble(), road)
         }
-        val fixes = DirectionFixes.parse(File("../app/src/main/assets/maps/oneway-fixes.bin").readBytes())
+        fun asset(name: String) = File("../app/src/main/assets/maps/$name").readBytes()
+        val fixes = DirectionFixes.parse(asset("oneway-fixes.bin"))
+        val links = RoadLinks.parse(asset("road-links.bin"))
         File(folder, "result.tsv").printWriter().use { out ->
             samples.groupBy { it.place }.forEach { (place, routes) ->
                 val pack = File(folder, "${CITY_PACKS[place] ?: place}.pmtiles")
-                RandomAccessFile(pack, "r").use { file -> ride(routes, tiles(file, fixes), out::println) }
+                RandomAccessFile(pack, "r").use { file -> ride(routes, tiles(file, fixes, links), out::println) }
             }
         }
     }
@@ -90,7 +93,7 @@ class RouteSamplesTest {
         return LegFinder(source, TestDispatcherProvider(UnconfinedTestDispatcher(testScheduler)))
     }
 
-    private fun tiles(file: RandomAccessFile, directionFixes: DirectionFixes): RoadTiles {
+    private fun tiles(file: RandomAccessFile, directionFixes: DirectionFixes, roadLinks: RoadLinks): RoadTiles {
         val reader = requireNotNull(
             PmTilesReader.open(
                 FileBytes { offset, length ->
@@ -107,6 +110,7 @@ class RouteSamplesTest {
         )
         return object : RoadTiles {
             override val fixes = directionFixes
+            override val links = roadLinks
 
             override fun tile(x: Int, y: Int) = reader.tile(x, y)
         }

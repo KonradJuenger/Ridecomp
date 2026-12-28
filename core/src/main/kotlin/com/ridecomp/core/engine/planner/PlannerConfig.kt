@@ -48,6 +48,9 @@ public object PlannerConfig {
     internal const val MIN_MARGIN_M = 1_000.0
     internal const val MARGIN_PART = 0.2
 
+    /** The second try, when the roads within the margin lead there with a detour or not at all (T32.6). */
+    internal const val FAR_MARGIN_M = 3_000.0
+
     /** Jakarta at 10 km has 80,000. Fits in 48 MB of memory (T31.1); caps damaged or hostile files (SEC-IN-01). */
     internal const val MAX_PIECES = 100_000
 }

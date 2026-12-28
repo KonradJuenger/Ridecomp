@@ -94,9 +94,14 @@ internal class RoadNetwork private constructor(
 
     fun isOnRoad(place: Spot): Boolean = edgesAt(place).isNotEmpty()
 
-    private fun edgesAt(place: Spot): List<Edge> = edges.filter { edge ->
-        val part = partOf(edge, place.x, place.y)
-        hypot(xAt(edge, part) - place.x, yAt(edge, part) - place.y) <= SAME_ROAD_M
+    /** Junctions shift the ends of roads a little, not the same in every network: the nearest road counts then. */
+    private fun edgesAt(place: Spot): List<Edge> {
+        val awayM = DoubleArray(edges.size) { i ->
+            val part = partOf(edges[i], place.x, place.y)
+            hypot(xAt(edges[i], part) - place.x, yAt(edges[i], part) - place.y)
+        }
+        val nearestM = awayM.minOrNull()?.takeIf { it <= WayBackConfig.JOIN_END_M } ?: return emptyList()
+        return edges.filterIndexed { i, _ -> awayM[i] <= nearestM + SAME_ROAD_M }
     }
 
     /** Which nodes are connected at all: a number per node. */
@@ -194,7 +199,9 @@ internal class RoadNetwork private constructor(
 
     private companion object {
         const val NONE = -1
-        const val SAME_ROAD_M = 0.5
+
+        /** Roads this much farther than the nearest one count too: both directions, and all that meet at a junction. */
+        const val SAME_ROAD_M = 1.5
 
         /** Shorter bits of road, not connected to others, are no use for a route. */
         const val MIN_GROUP_M = 1_000.0
