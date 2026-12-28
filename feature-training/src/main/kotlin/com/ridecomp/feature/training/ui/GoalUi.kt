@@ -14,9 +14,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -104,11 +106,13 @@ private fun GoalTile(option: GoalOption, modifier: Modifier, onClick: () -> Unit
 private const val TILE_COLUMNS = 2
 
 /** Changes the goal; the page asks for the date of an event. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun GoalSheet(current: TrainingGoalType, onPick: (TrainingGoalType) -> Unit, onDismiss: () -> Unit) {
     RideCompBottomSheet(onDismissRequest = onDismiss, title = stringResource(R.string.training_goal_change)) {
-        Column(verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingXs)) {
+        Column(
+            modifier = Modifier.verticalScroll(rememberScrollState()).selectableGroup(),
+            verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingS),
+        ) {
             GOAL_OPTIONS.forEach { GoalOptionRow(it, isSelected = it.goal == current, onSelect = onPick) }
         }
     }
@@ -124,18 +128,14 @@ private fun GoalOptionRow(option: GoalOption, isSelected: Boolean, onSelect: (Tr
             .heightIn(min = RideCompDimens.touchTargetMin)
             .clip(shape)
             .background(if (isSelected) colors.accentTint else colors.surface)
-            .border(
-                width = if (isSelected) RideCompDimens.borderSelected else RideCompDimens.borderThin,
-                color = if (isSelected) colors.accent else colors.divider,
-                shape = shape,
-            )
+            .border(RideCompDimens.borderSelected, if (isSelected) colors.accent else colors.surface, shape)
             .selectable(selected = isSelected, role = Role.RadioButton) { onSelect(option.goal) }
-            .padding(horizontal = RideCompDimens.spacingSm, vertical = RideCompDimens.spacingXs),
+            .padding(RideCompDimens.spacingSm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm),
     ) {
         IconTile(option.iconRes, tint = if (isSelected) colors.accent else colors.textSecondary)
-        Column {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(goalTitleRes(option.goal)),
                 style = RideCompTheme.typography.bodyStrong,
@@ -146,6 +146,9 @@ private fun GoalOptionRow(option: GoalOption, isSelected: Boolean, onSelect: (Tr
                 style = RideCompTheme.typography.caption,
                 color = colors.textSecondary,
             )
+        }
+        if (isSelected) {
+            Icon(painterResource(UiR.drawable.ic_check), contentDescription = null, tint = colors.accent)
         }
     }
 }

@@ -2,8 +2,8 @@ package com.ridecomp.data.db.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import androidx.room.Update
 import com.ridecomp.data.db.DbNames
 import com.ridecomp.data.db.entity.DailyPlanEntity
 
@@ -16,9 +16,7 @@ interface DailyPlanDao {
     )
     suspend fun get(activityProfileId: Long, dateEpochDay: Int): DailyPlanEntity?
 
-    @Insert
-    suspend fun insert(plan: DailyPlanEntity): Long
-
-    @Update
-    suspend fun update(plan: DailyPlanEntity)
+    /** One statement, so two writers at the same time cannot both add a row for the same key. */
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun save(plan: DailyPlanEntity)
 }

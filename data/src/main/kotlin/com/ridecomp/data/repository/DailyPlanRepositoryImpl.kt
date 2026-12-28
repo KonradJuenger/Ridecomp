@@ -13,12 +13,7 @@ class DailyPlanRepositoryImpl(private val dao: DailyPlanDao) : DailyPlanReposito
     override suspend fun get(activityProfileId: Long, date: LocalDate): DailyPlan? =
         dao.get(activityProfileId, date.toEpochDay().toInt())?.toDomain()
 
-    override suspend fun save(plan: DailyPlan) {
-        val dateEpochDay = plan.date.toEpochDay().toInt()
-        val existing = dao.get(plan.activityProfileId, dateEpochDay)
-        val entity = plan.toEntity(id = existing?.id ?: 0, dateEpochDay = dateEpochDay)
-        if (existing == null) dao.insert(entity) else dao.update(entity)
-    }
+    override suspend fun save(plan: DailyPlan) = dao.save(plan.toEntity())
 
     private fun DailyPlanEntity.toDomain() = DailyPlan(
         activityProfileId = activityProfileId,
@@ -29,10 +24,9 @@ class DailyPlanRepositoryImpl(private val dao: DailyPlanDao) : DailyPlanReposito
         generatedAtMs = generatedAt,
     )
 
-    private fun DailyPlan.toEntity(id: Long, dateEpochDay: Int) = DailyPlanEntity(
-        id = id,
+    private fun DailyPlan.toEntity() = DailyPlanEntity(
         activityProfileId = activityProfileId,
-        dateEpochDay = dateEpochDay,
+        dateEpochDay = date.toEpochDay().toInt(),
         dayType = dayType.name.lowercase(),
         targetDurationS = targetDurationS,
         reason = reason?.storageValue,

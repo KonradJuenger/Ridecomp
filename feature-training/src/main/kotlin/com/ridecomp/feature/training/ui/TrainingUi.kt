@@ -15,11 +15,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -67,11 +64,11 @@ import com.ridecomp.ui.component.LineStyle
 import com.ridecomp.ui.component.ListCard
 import com.ridecomp.ui.component.ListCardRow
 import com.ridecomp.ui.component.RideCompCard
-import com.ridecomp.ui.component.RideCompDialog
 import com.ridecomp.ui.component.SectionHeader
 import com.ridecomp.ui.component.StatGrid
 import com.ridecomp.ui.component.StatItem
 import com.ridecomp.ui.component.SwitchRow
+import com.ridecomp.ui.component.TimePickerSheet
 import com.ridecomp.ui.component.TrendChart
 import com.ridecomp.ui.component.ValueTone
 import com.ridecomp.ui.component.WeatherRow
@@ -418,7 +415,10 @@ private fun ReminderRows(
         )
     }
     if (isTimePickerOpen) {
-        ReminderTimePickerDialog(
+        TimePickerSheet(
+            title = stringResource(R.string.training_reminder_title),
+            subtitle = stringResource(R.string.training_reminder_ask),
+            confirmLabel = stringResource(R.string.training_goal_save),
             initialHour = reminder.hour,
             initialMinute = reminder.minute,
             onPick = { hour, minute ->
@@ -428,26 +428,6 @@ private fun ReminderRows(
             onDismiss = { isTimePickerOpen = false },
         )
     }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ReminderTimePickerDialog(
-    initialHour: Int,
-    initialMinute: Int,
-    onPick: (Int, Int) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val state = rememberTimePickerState(initialHour = initialHour, initialMinute = initialMinute, is24Hour = true)
-    RideCompDialog(
-        onDismissRequest = onDismiss,
-        title = stringResource(R.string.training_reminder_title),
-        confirmLabel = stringResource(android.R.string.ok),
-        onConfirm = { onPick(state.hour, state.minute) },
-        dismissLabel = stringResource(android.R.string.cancel),
-        onDismiss = onDismiss,
-        content = { TimePicker(state = state) },
-    )
 }
 
 @StringRes

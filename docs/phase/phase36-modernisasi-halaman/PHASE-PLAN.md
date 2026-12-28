@@ -25,7 +25,7 @@ Semua halaman sekaligus: buka [index.html](mockup/index.html) di browser. "Sebel
 | 11 | Keselamatan | [11-keselamatan.png](mockup/11-keselamatan.png) | T36.7 |
 | 12 | Sensor | [12-sensor.png](mockup/12-sensor.png) | T36.7 |
 | 13 | Rencana latihan | [13-rencana-latihan.png](mockup/13-rencana-latihan.png) | T36.2 |
-| 14 | Dialog seluruh aplikasi | [14-dialog.png](mockup/14-dialog.png) · [dialog.html](mockup/dialog.html), **menunggu pilihan A atau B** | T36.9 |
+| 14 | Dialog seluruh aplikasi | [14-dialog.png](mockup/14-dialog.png) · [dialog.html](mockup/dialog.html), **pemilik memilih A (lembar bawah), 2026-12-28** | T36.9 |
 
 ## Task
 | Task | Isi |

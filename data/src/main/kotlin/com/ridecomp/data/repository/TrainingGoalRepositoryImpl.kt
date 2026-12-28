@@ -16,11 +16,7 @@ class TrainingGoalRepositoryImpl(private val dao: TrainingGoalDao) : TrainingGoa
     override fun observe(activityProfileId: Long): Flow<TrainingGoal?> =
         dao.observe(activityProfileId).map { it?.toDomain() }
 
-    override suspend fun set(goal: TrainingGoal) {
-        val existing = dao.get(goal.activityProfileId)
-        val entity = goal.toEntity(id = existing?.id ?: 0)
-        if (existing == null) dao.insert(entity) else dao.update(entity)
-    }
+    override suspend fun set(goal: TrainingGoal) = dao.save(goal.toEntity())
 
     private fun TrainingGoalEntity.toDomain() = TrainingGoal(
         activityProfileId = activityProfileId,
@@ -29,8 +25,7 @@ class TrainingGoalRepositoryImpl(private val dao: TrainingGoalDao) : TrainingGoa
         updatedAtMs = updatedAt,
     )
 
-    private fun TrainingGoal.toEntity(id: Long) = TrainingGoalEntity(
-        id = id,
+    private fun TrainingGoal.toEntity() = TrainingGoalEntity(
         activityProfileId = activityProfileId,
         goal = goal.name.lowercase(),
         eventDate = eventDateEpochMs,

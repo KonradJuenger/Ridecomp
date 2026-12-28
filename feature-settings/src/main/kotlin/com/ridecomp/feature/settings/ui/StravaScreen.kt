@@ -382,6 +382,7 @@ private fun ConnectedCard(status: StravaStatus.Connected, onEvent: (StravaUiEven
                 onEvent(StravaUiEvent.Disconnect)
             },
             onDismiss = { isConfirmShown = false },
+            iconRes = UiR.drawable.ic_warning,
         )
     }
 }

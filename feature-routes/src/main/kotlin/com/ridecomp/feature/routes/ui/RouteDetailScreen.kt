@@ -188,10 +188,18 @@ private fun DetailMenu(
     val reversedName = stringResource(R.string.route_reversed_name, route.name)
     OverflowMenu(
         listOfNotNull(
-            MenuAction(stringResource(R.string.route_rename), onClick = onRename),
-            MenuAction(stringResource(R.string.planner_edit_title), onClick = onEdit).takeIf { canEdit },
-            MenuAction(stringResource(R.string.route_reverse)) { onEvent(RouteDetailUiEvent.Reverse(reversedName)) },
-            MenuAction(stringResource(R.string.route_delete), isDestructive = true, onClick = onDelete),
+            MenuAction(stringResource(R.string.route_rename), UiR.drawable.ic_edit, onClick = onRename),
+            MenuAction(stringResource(R.string.planner_edit_title), UiR.drawable.ic_nav_routes, onClick = onEdit)
+                .takeIf { canEdit },
+            MenuAction(stringResource(R.string.route_reverse), UiR.drawable.ic_swap) {
+                onEvent(RouteDetailUiEvent.Reverse(reversedName))
+            },
+            MenuAction(
+                stringResource(R.string.route_delete),
+                UiR.drawable.ic_trash,
+                isDestructive = true,
+                onClick = onDelete,
+            ),
         ).toImmutableList(),
     )
 }
@@ -200,10 +208,12 @@ private fun DetailMenu(
 private fun RenameDialog(current: String, onDismiss: () -> Unit, onRename: (String) -> Unit) {
     var name by rememberSaveable { mutableStateOf(current) }
     RideCompDialog(
-        onDismissRequest = onDismiss,
         title = stringResource(R.string.route_rename),
         confirmLabel = stringResource(R.string.route_rename_save),
-        onConfirm = { if (name.isNotBlank()) onRename(name) },
+        onConfirm = { onRename(name) },
+        onDismiss = onDismiss,
+        isConfirmEnabled = name.isNotBlank(),
+        iconRes = UiR.drawable.ic_edit,
         dismissLabel = stringResource(R.string.route_cancel),
     ) {
         RideCompTextField(

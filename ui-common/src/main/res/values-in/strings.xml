@@ -32,4 +32,10 @@
 
     <!-- Three-dot menu button -->
     <string name="menu_more">Opsi lainnya</string>
+    <string name="sheet_cancel">Batal</string>
+    <string name="date_picker_title">Tanggal target</string>
+    <string name="date_picker_previous">Bulan sebelumnya</string>
+    <string name="date_picker_next">Bulan berikutnya</string>
+    <string name="time_picker_hour">Jam</string>
+    <string name="time_picker_minute">Menit</string>
 </resources>

@@ -1,10 +1,10 @@
 package com.ridecomp.ui.component
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,9 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
@@ -25,10 +22,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -46,6 +41,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import com.ridecomp.ui.R
 import com.ridecomp.ui.preview.RideCompPreview
 import com.ridecomp.ui.preview.ThemePreviews
 import com.ridecomp.ui.theme.RideCompDimens
@@ -311,7 +307,7 @@ fun StatRow(label: String, value: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * Confirmation dialog for destructive actions (discard ride, delete, restore): the user must confirm
+ * Asks before something that cannot be undone (discard ride, delete, restore): the user must confirm
  * explicitly (2-step, 02-DESIGN §3.5).
  */
 @Composable
@@ -322,62 +318,17 @@ fun ConfirmDialog(
     dismissLabel: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
+    @DrawableRes iconRes: Int = R.drawable.ic_trash,
 ) {
     RideCompDialog(
-        onDismissRequest = onDismiss,
         title = title,
+        subtitle = message,
         confirmLabel = confirmLabel,
         onConfirm = onConfirm,
-        dismissLabel = dismissLabel,
         onDismiss = onDismiss,
+        dismissLabel = dismissLabel,
         isConfirmDestructive = true,
-        content = { Text(message, style = RideCompTheme.typography.body, color = RideCompTheme.colors.textSecondary) },
-    )
-}
-
-/** Pick one value from a longer list (metric for a data field, …); the current value is highlighted. */
-@Composable
-fun <T> PickerDialog(
-    title: String,
-    choices: ImmutableList<Choice<T>>,
-    selected: T?,
-    dismissLabel: String,
-    onPick: (T) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(RideCompDimens.cornerRadiusCard),
-        title = { Text(title, style = RideCompTheme.typography.cardTitle, color = RideCompTheme.colors.textPrimary) },
-        text = {
-            LazyColumn {
-                items(choices, key = { it.label }) { choice ->
-                    Text(
-                        text = choice.label,
-                        style = RideCompTheme.typography.body,
-                        color = if (choice.value ==
-                            selected
-                        ) {
-                            RideCompTheme.colors.accent
-                        } else {
-                            RideCompTheme.colors.textPrimary
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = RideCompDimens.touchTargetMin)
-                            .clickable(role = Role.Button) { onPick(choice.value) }
-                            .wrapContentHeight(Alignment.CenterVertically),
-                    )
-                }
-            }
-        },
-        confirmButton = {},
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = RideCompDimens.touchTargetMin)) {
-                Text(dismissLabel)
-            }
-        },
-        containerColor = RideCompTheme.colors.surface,
+        iconRes = iconRes,
     )
 }
 

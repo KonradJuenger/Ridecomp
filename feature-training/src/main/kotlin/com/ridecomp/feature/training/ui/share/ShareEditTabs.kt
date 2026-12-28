@@ -350,11 +350,12 @@ private fun SaveTile(onClick: () -> Unit) {
 private fun NameDialog(taken: List<String>, onSave: (String) -> Unit, onDismiss: () -> Unit) {
     var name by rememberSaveable { mutableStateOf("") }
     RideCompDialog(
-        onDismissRequest = onDismiss,
         title = stringResource(R.string.share_saved_add),
         subtitle = stringResource(R.string.share_saved_note),
         confirmLabel = stringResource(R.string.share_save_short),
-        onConfirm = { if (name.isNotBlank()) onSave(name) },
+        onConfirm = { onSave(name) },
+        onDismiss = onDismiss,
+        isConfirmEnabled = name.isNotBlank(),
         dismissLabel = stringResource(R.string.share_cancel),
         content = {
             Column(Modifier.heightIn(min = RideCompDimens.touchTargetMin)) {

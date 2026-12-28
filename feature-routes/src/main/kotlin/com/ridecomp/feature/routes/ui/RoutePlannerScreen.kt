@@ -60,8 +60,9 @@ import com.ridecomp.feature.routes.viewmodel.RoutePlannerEffect
 import com.ridecomp.feature.routes.viewmodel.RoutePlannerUiEvent
 import com.ridecomp.feature.routes.viewmodel.RoutePlannerUiState
 import com.ridecomp.feature.routes.viewmodel.RoutePlannerViewModel
+import com.ridecomp.ui.R as UiR
+import com.ridecomp.ui.component.ConfirmDialog
 import com.ridecomp.ui.component.FittingLabels
-import com.ridecomp.ui.component.RideCompDialog
 import com.ridecomp.ui.map.LocalMapMotionWatch
 import com.ridecomp.ui.map.MapPoint
 import com.ridecomp.ui.map.MapSource
@@ -186,19 +187,15 @@ fun RoutePlannerScreen(
     }
     if (state.isLeaving) {
         val isEdit = state.editedName != null
-        RideCompDialog(
-            onDismissRequest = { onEvent(RoutePlannerUiEvent.Stay) },
+        ConfirmDialog(
             title = stringResource(if (isEdit) R.string.planner_leave_edit_title else R.string.planner_leave_title),
+            message = stringResource(if (isEdit) R.string.planner_leave_edit_text else R.string.planner_leave_text),
             confirmLabel = stringResource(R.string.planner_discard),
-            onConfirm = { onEvent(RoutePlannerUiEvent.Discard) },
             dismissLabel = stringResource(R.string.planner_stay),
-            isConfirmDestructive = true,
-        ) {
-            Text(
-                text = stringResource(if (isEdit) R.string.planner_leave_edit_text else R.string.planner_leave_text),
-                style = RideCompTheme.typography.body,
-            )
-        }
+            onConfirm = { onEvent(RoutePlannerUiEvent.Discard) },
+            onDismiss = { onEvent(RoutePlannerUiEvent.Stay) },
+            iconRes = UiR.drawable.ic_warning,
+        )
     }
 }
 

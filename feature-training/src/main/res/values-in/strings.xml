@@ -128,6 +128,7 @@
     <!-- Pengingat harian (T16.8, Fase 16 §7) -->
     <string name="training_reminder_title">Pengingat harian</string>
     <string name="training_reminder_description">Notifikasi rekomendasi hari ini</string>
+    <string name="training_reminder_ask">Jam berapa kamu mau diingatkan?</string>
     <string name="training_reminder_time">Jam: %1$02d:%2$02d</string>
     <string name="training_goal_save">Simpan</string>
     <string name="training_today">Hari ini</string>
