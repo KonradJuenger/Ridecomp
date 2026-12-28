@@ -1,6 +1,6 @@
 ---
 Phase: phase32-road-direction
-Status: review
+Status: done
 Depends on: T32.5, T32.2
 Related: T27.0-jalur-balik, T31.1, D-316, D-317
 ---
@@ -9,7 +9,7 @@ Related: T27.0-jalur-balik, T31.1, D-316, D-317
 
 **Tanggal:** 2026-12-28
 **Branch:** `feature/T32.6-sambungan-pendek`
-**Status:** Menunggu diterima pemilik
+**Status:** Diterima pemilik 2026-12-28
 
 ## 1. Ringkasan
 Rute di Buat rute sering memutar atau jatuh ke garis lurus walau jalannya ada. Pemeriksaan T32.5 menemukan 949 dari 11.850 rute gagal (8%). Sesudah task ini tinggal 7 (0,06%), dan tidak ada lagi rute yang putus. Target di rencana adalah di bawah 2%.
