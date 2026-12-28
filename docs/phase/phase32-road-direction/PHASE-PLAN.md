@@ -48,6 +48,8 @@ Setiap catatan berisi petak, titik awal, jumlah ruas, dan titik akhir **menurut 
 - [x] T32.2 Skrip pembuat daftar koreksi (`scripts/maps`), dijalankan untuk 38 provinsi.
 - [x] T32.3 Pasang daftar koreksi di aplikasi, tes ditulis lebih dulu.
 - [x] T32.4 Uji menyeluruh: ulangi semua pengukuran, cek di emulator dengan build release, laporan, dan catatan rilis.
+- [x] T32.5 Jalan putus di batas petak (laporan pengguna 2026-12-28), beserta pemeriksa otomatis 38 provinsi.
+- [ ] T32.6 Sambungan jalan pendek yang hilang dari paket peta. Rencana disetujui pemilik 2026-12-28.
 
 ## Kasus yang harus benar
 | # | Kasus | Yang terjadi |

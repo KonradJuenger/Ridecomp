@@ -17,13 +17,19 @@ internal object Town {
     private val corner = TilePlane(-7.79, 110.37)
     private val originX = corner.xInTile(TILE_X, 0.0)
     private val originY = corner.yInTile(TILE_Y, 0.0)
-    private val sideM = corner.xInTile(TILE_X, 1.0) - originX
+    val sideM = corner.xInTile(TILE_X, 1.0) - originX
 
     fun at(eastM: Double, southM: Double): TrailPoint = corner.point(originX + eastM, originY + southM)
 
     fun tiles(vararg roads: TestRoad): RoadTiles {
         val tile = tile(*roads)
         return RoadTiles { x, y -> tile.takeIf { x == TILE_X && y == TILE_Y } }
+    }
+
+    /** The tile and [neighbours], so many tiles to the east and south; their roads count from their own corner. */
+    fun tiles(roads: List<TestRoad>, vararg neighbours: Pair<Pair<Int, Int>, List<TestRoad>>): RoadTiles {
+        val tiles = (neighbours.toMap() + ((0 to 0) to roads)).mapValues { (_, lines) -> tile(*lines.toTypedArray()) }
+        return RoadTiles { x, y -> tiles[x - TILE_X to y - TILE_Y] }
     }
 
     fun tile(vararg roads: TestRoad): ByteArray {

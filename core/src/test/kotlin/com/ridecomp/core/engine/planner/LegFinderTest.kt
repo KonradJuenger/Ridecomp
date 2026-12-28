@@ -115,4 +115,73 @@ class LegFinderTest {
         finder.legBetween(700.0 to 500.0, 1100.0 to 500.0)
         assertEquals(2, source.reads)
     }
+
+    private val edgeM = Town.sideM.toInt()
+
+    private suspend fun TestScope.legOverEdge(west: List<TestRoad>, east: List<TestRoad>, fromSouthM: Double) =
+        finder(FakeRoadTileSource(Town.tiles(west, (1 to 0) to east)))
+            .legBetween(edgeM - 700.0 to fromSouthM, edgeM + 700.0 to fromSouthM)
+
+    @Test
+    fun `a road goes on in the next tile, also when the two parts do not quite meet`() = runTest {
+        for (offM in listOf(0, 2, 5, 9)) {
+            val leg = legOverEdge(
+                west = listOf(TestRoad(500 to 1000, edgeM + 40 to 1000)),
+                east = listOf(TestRoad(-40 to 1000 + offM, 1500 to 1000 + offM)),
+                fromSouthM = 1000.0,
+            )
+
+            assertEquals(LegKind.ROAD, leg.kind, "$offM m apart")
+            assertEquals(1400.0, leg.distanceM, 12.0)
+        }
+    }
+
+    @Test
+    fun `a road also goes on in the tile to the south and past the corner of a tile`() = runTest {
+        val south = FakeRoadTileSource(
+            Town.tiles(
+                listOf(TestRoad(1000 to 500, 1000 to edgeM + 40)),
+                (0 to 1) to listOf(TestRoad(1003 to -40, 1003 to 1500)),
+            ),
+        )
+        assertEquals(1400.0, finder(south).legBetween(1000.0 to edgeM - 700.0, 1000.0 to edgeM + 700.0).distanceM, 12.0)
+
+        // One tile has the road just left of the corner, the other just right of it; the tiles beside them miss it.
+        val corner = FakeRoadTileSource(
+            Town.tiles(
+                listOf(TestRoad(edgeM - 1003 to edgeM - 1000, edgeM + 37 to edgeM + 40)),
+                (1 to 1) to listOf(TestRoad(-37 to -40, 1003 to 1000)),
+            ),
+        )
+        val leg = finder(corner).legBetween(edgeM - 700.0 to edgeM - 700.0, edgeM + 700.0 to edgeM + 700.0)
+        assertEquals(LegKind.ROAD, leg.kind)
+        assertEquals(1980.0, leg.distanceM, 12.0)
+    }
+
+    @Test
+    fun `roads that end far apart at the edge of a tile stay apart`() = runTest {
+        val leg = legOverEdge(
+            west = listOf(TestRoad(500 to 1000, edgeM + 40 to 1000)),
+            east = listOf(TestRoad(-40 to 1014, 1500 to 1014)),
+            fromSouthM = 1000.0,
+        )
+
+        assertEquals(LegKind.NO_WAY, leg.kind)
+    }
+
+    @Test
+    fun `the two lanes of a divided road are not joined at the edge of a tile`() = runTest {
+        val oneWay = mapOf("oneway" to "yes")
+        val leg = legOverEdge(
+            west = listOf(
+                TestRoad(500 to 1000, edgeM + 40 to 1000, tags = oneWay),
+                TestRoad(edgeM + 40 to 1004, 500 to 1004, tags = oneWay),
+            ),
+            // Only the lane that comes back goes on.
+            east = listOf(TestRoad(1500 to 1002, -40 to 1002, tags = oneWay)),
+            fromSouthM = 1000.0,
+        )
+
+        assertEquals(LegKind.NO_WAY, leg.kind)
+    }
 }

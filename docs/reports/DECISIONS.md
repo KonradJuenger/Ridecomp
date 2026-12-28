@@ -37,7 +37,7 @@ Dipecah per fase (164 keputusan, D-01–D-164) agar tiap file tetap ringkas. **T
 | 29 — Analisis lanjutan | [decisions/phase29-advanced-analysis.md](decisions/phase29-advanced-analysis.md) | D-220–D-234 |
 | 30 — Backup Google Drive | [decisions/phase30-gdrive-backup.md](decisions/phase30-gdrive-backup.md) | D-279–D-287 |
 | 31 — Buat rute sendiri | [decisions/phase31-route-builder.md](decisions/phase31-route-builder.md) | D-266–D-268 |
-| 32 — Arah jalan satu arah | [decisions/phase32-road-direction.md](decisions/phase32-road-direction.md) | D-288 |
+| 32 — Arah jalan satu arah | [decisions/phase32-road-direction.md](decisions/phase32-road-direction.md) | D-288, D-315 |
 | 33 — Tampilan pembaruan, widget, notifikasi | [decisions/phase33-tampilan.md](decisions/phase33-tampilan.md) | D-289–D-295 |
 | 34 — Redesign kartu share | [decisions/phase34-kartu-share.md](decisions/phase34-kartu-share.md) | D-296–D-303 |
 | 35 — Redesign segmen dan bottom nav | [decisions/phase35-segmen-nav.md](decisions/phase35-segmen-nav.md) | D-304–D-306 |
