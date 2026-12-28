@@ -1,6 +1,6 @@
 ---
 Phase: phase32-road-direction
-Status: in-progress
+Status: done
 Depends on: T32.3, T31.1
 Related: T27.0-jalur-balik, D-315
 ---
@@ -9,7 +9,7 @@ Related: T27.0-jalur-balik, D-315
 
 **Tanggal:** 2026-12-28
 **Branch:** `feature/T32.5-batas-petak`
-**Status:** Menunggu review pemilik
+**Status:** Diterima pemilik 2026-12-28
 
 ## 1. Ringkasan
 Pengguna melaporkan rute di Gresik yang memutar dari titik 9 ke titik 10, padahal jalannya lurus (Jl Sitarda, Ruas Jalan Bolo - Pangkah Kulon).
