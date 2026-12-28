@@ -19,7 +19,7 @@ public object WayBackConfig {
 
     /**
      * Each tile simplifies its roads by itself, so the two parts of a road may miss each other at the edge (T32.5).
-     * Measured in all provinces: up to here every pair is one road.
+     * Measured in all 38 provinces: up to here both parts are the same road, or meet in OpenStreetMap.
      */
     internal const val JOIN_EDGE_M = 10.0
 

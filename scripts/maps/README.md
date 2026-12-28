@@ -45,6 +45,17 @@ python3 -m unittest scripts/maps/test_oneway.py
 Jalankan sebelum salinan paket di Mac dihapus. Geofabrik hanya menyimpan data harian beberapa waktu. `--doubts` mencatat garis yang
 arahnya tidak bisa dipastikan dan dibiarkan. Hasil 2026-12-27 untuk `maps-2026-12`: 1.907 koreksi, 15.776 byte, 13 garis dibiarkan, ±1,5 menit.
 
+## Pemeriksa rute semua provinsi (T32.5)
+`route-samples` membuat rute acak di setiap provinsi beserta panjangnya menurut OpenStreetMap. `RouteSamplesTest` menghitung rute yang sama dengan mesin aplikasi. Jalankan setelah paket peta dibuat ulang atau mesin rute diubah, dengan data yang sama seperti di atas. ±20 menit.
+
+```sh
+curl -fL -o ~/RideComp-maps/indonesia.poly https://download.geofabrik.de/asia/indonesia.poly
+~/RideComp-maps/venv/bin/python scripts/maps/route-samples --packs ~/RideComp-maps --osm ~/RideComp-maps/indonesia.osm.pbf --area ~/RideComp-maps/indonesia.poly --out ~/RideComp-maps/samples.tsv
+RIDECOMP_ROUTE_SAMPLES=~/RideComp-maps ./gradlew :core:test --rerun --tests '*RouteSamplesTest*'    # menulis result.tsv
+```
+
+Kolom `result.tsv`: daerah, titik awal, tujuan, panjang OSM, panjang aplikasi, jenis (`ROAD`, `NO_WAY`, `OFF_ROAD`), titik gagal dan nomor jalan OSM-nya, lalu garis rute aplikasi. Tanpa `--rerun` Gradle memakai hasil lama. Hasil 2026-12-28 untuk `maps-2026-12`, dari 11.850 rute: 849 lebih panjang dari OSM (>50 m), 100 tidak menemukan jalan, 106 lebih pendek.
+
 ## Catatan
 - Zoom 0–14, sama dengan detail peta online (OpenFreeMap); MapLibre memperbesar dengan halus di atas zoom 14.
 - Provinsi lebih dari 300 MB ditandai ⚠ dan perlu dipecah per kota/kabupaten. Format indeks sudah mendukung

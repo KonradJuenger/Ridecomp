@@ -1,5 +1,6 @@
 package com.ridecomp.core.engine.planner
 
+import com.ridecomp.core.engine.geo.GeoMath
 import com.ridecomp.core.engine.map.MapBounds
 import com.ridecomp.core.engine.map.TrailPoint
 import com.ridecomp.core.engine.wayback.DirectionFixes
@@ -23,16 +24,20 @@ import org.junit.Assume.assumeTrue
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RouteSamplesTest {
-    private class Sample(val place: String, val from: TrailPoint, val to: TrailPoint, val osmM: Double)
+    /** [road] = the way over the roads of OpenStreetMap, each point with the number of the road that leads to it. */
+    private class Sample(val place: String, val osmM: Double, val road: List<Pair<TrailPoint, String>>)
 
     @Test
     fun `routes in every province are as long as in OpenStreetMap`() {
         val folder = System.getenv("RIDECOMP_ROUTE_SAMPLES")?.let(::File)
         assumeTrue(folder != null)
         val samples = File(folder, "samples.tsv").readLines().map { line ->
-            val numbers = line.split('\t').drop(1).map { it.toDouble() }
-            fun point(at: Int) = TrailPoint(numbers[at], numbers[at + 1])
-            Sample(line.substringBefore('\t'), point(0), point(2), numbers.last())
+            val parts = line.split('\t')
+            val road = parts.last().split(';').map { step ->
+                val (lat, lon, way) = step.split(',')
+                TrailPoint(lat.toDouble(), lon.toDouble()) to way
+            }
+            Sample(parts.first(), parts[parts.lastIndex - 1].toDouble(), road)
         }
         val fixes = DirectionFixes.parse(File("../app/src/main/assets/maps/oneway-fixes.bin").readBytes())
         File(folder, "result.tsv").printWriter().use { out ->
@@ -46,12 +51,36 @@ class RouteSamplesTest {
     private fun ride(routes: List<Sample>, tiles: RoadTiles, write: (String) -> Unit) = runTest(timeout = TIMEOUT) {
         val finder = finder(tiles)
         routes.forEach { route ->
-            val from = finder.place(route.from, PlannerConfig.MIN_TO_ROAD_M)
-            val to = finder.place(route.to, PlannerConfig.MIN_TO_ROAD_M)
-            val leg = finder.leg(from, to)
-            val places = with(route) { "${from.latDeg}\t${from.lonDeg}\t${to.latDeg}\t${to.lonDeg}" }
-            write("${route.place}\t$places\t${route.osmM.toInt()}\t${leg.distanceM.toInt()}\t${leg.kind}")
+            val leg = finder.legTo(route, route.road.lastIndex)
+            val wrong = if (leg.isAsShortAs(route.osmM)) null else finder.firstWrong(route)
+            val ends = listOf(route.road.first(), route.road.last()).joinToString("\t") { (at, _) ->
+                "${at.latDeg}\t${at.lonDeg}"
+            }
+            val where = wrong?.let { (at, way) -> "${at.latDeg}\t${at.lonDeg}\t$way" } ?: "\t\t"
+            val line = leg.points.joinToString(";") { "${it.latDeg},${it.lonDeg}" }
+            write("${route.place}\t$ends\t${route.osmM.toInt()}\t${leg.distanceM.toInt()}\t${leg.kind}\t$where\t$line")
         }
+    }
+
+    private suspend fun LegFinder.legTo(route: Sample, index: Int): RouteLeg = leg(
+        place(route.road.first().first, PlannerConfig.MIN_TO_ROAD_M),
+        place(route.road[index].first, PlannerConfig.MIN_TO_ROAD_M),
+    )
+
+    private fun RouteLeg.isAsShortAs(osmM: Double) = kind == LegKind.ROAD && distanceM <= osmM + SLACK_M
+
+    /** The first place on the road the app only reaches by a detour, or not at all: what is wrong is there. */
+    private suspend fun LegFinder.firstWrong(route: Sample): Pair<TrailPoint, String> {
+        val lengths = route.road.zipWithNext { (a, _), (b, _) ->
+            GeoMath.distanceM(a.latDeg, a.lonDeg, b.latDeg, b.lonDeg)
+        }.runningFold(0.0, Double::plus)
+        var good = 0
+        var wrong = route.road.lastIndex
+        while (wrong - good > 1) {
+            val middle = (good + wrong) / 2
+            if (legTo(route, middle).isAsShortAs(lengths[middle])) good = middle else wrong = middle
+        }
+        return route.road[wrong]
     }
 
     private fun TestScope.finder(tiles: RoadTiles): LegFinder {
@@ -84,6 +113,7 @@ class RouteSamplesTest {
     }
 
     private companion object {
+        const val SLACK_M = 50.0
         val TIMEOUT = kotlin.time.Duration.INFINITE
         val CITY_PACKS = mapOf(
             "unpad" to "jawa-barat",

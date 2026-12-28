@@ -4,7 +4,9 @@
 RouteSamplesTest rides the same routes with the app's own route search and compares the lengths, so a road that is
 broken, missing or turned round in a map pack shows up before a rider finds it. Runs on the owner's Mac.
 
-  route-samples --packs DIR --osm FILE --out samples.tsv
+  route-samples --packs DIR --osm FILE --area FILE --out samples.tsv
+
+Each line: place, start, goal, length in metres and the road itself as "lat,lon,way" joined with ";".
 
 Needs pyosmium (in a venv). See scripts/maps/README.md.
 """
@@ -28,8 +30,15 @@ REACH = 2  # a place is 5 x 5 cells; routes start and end in the 3 x 3 in the mi
 PLACES = 12
 PAIRS = 25
 MIN_M, MAX_M = 400, 3000
+PACK_MARGIN = (REACH + 1) * CELL + 0.022  # the whole place and a tile around it, so no road leaves the pack
+TIMOR_LESTE = (124.95, -9.6, 127.4, -8.1)  # in the outline and in Maluku's box, but another country
 MIN_ROADS = 20_000  # bytes of the unpacked tile: enough roads to ride around in
-CITIES = {"unpad": (-6.93, 107.775), "bandung": (-6.915, 107.61), "jakarta": (-6.19, 106.83), "yogyakarta": (-7.79, 110.37)}
+CITIES = {
+    "unpad": (-6.93, 107.775),
+    "bandung": (-6.915, 107.61),
+    "jakarta": (-6.19, 106.83),
+    "yogyakarta": (-7.79, 110.37),
+}
 CLOSED = {
     "motorway", "motorway_link", "steps", "corridor", "raceway", "construction", "proposed", "platform", "abandoned",
     "razed", "elevator", "bus_stop", "rest_area", "services", "planned", "disused", "bridleway", "busway", "bus_guideway",
@@ -50,12 +59,55 @@ def distance(a, b):
     return math.hypot((a[0] - b[0]) * 110_574, (a[1] - b[1]) * 111_320 * math.cos(math.radians(a[0])))
 
 
-def pick_places(packs, dice):
+def outline(path):
+    """The first ring of a Geofabrik .poly file, as (lat, lon)."""
+    ring = []
+    for line in path.read_text().splitlines()[2:]:
+        if line.strip() == "END":
+            return ring
+        lon, lat = map(float, line.split())
+        ring.append((lat, lon))
+    return ring
+
+
+def is_inside(spot, ring):
+    lat, lon = spot
+    crossings = 0
+    for (lat_a, lon_a), (lat_b, lon_b) in zip(ring, ring[1:] + ring[:1]):
+        if (lat_a > lat) != (lat_b > lat) and lon < lon_a + (lat - lat_a) / (lat_b - lat_a) * (lon_b - lon_a):
+            crossings += 1
+    return crossings % 2 == 1
+
+
+def is_in_box(spot, box, margin=0.0):
+    lat, lon = spot
+    west, south, east, north = box
+    return west + margin <= lon <= east - margin and south + margin <= lat <= north - margin
+
+
+def pick_places(packs, ring, dice):
     places = [(name, *cell(*spot)) for name, spot in CITIES.items()]
-    for province in json.loads(PROVINCES.read_text())["provinces"]:
+    provinces = json.loads(PROVINCES.read_text())["provinces"]
+
+    def owners(spot):
+        """In how many packs: they are boxes, so Lampung's holds Jakarta and Kepulauan Riau's Singapore."""
+        return sum(is_in_box(spot, box) for box in boxes)
+
+    boxes = [province["bbox"] for province in provinces]
+    for province in provinces:
         name = province["id"]
-        tiles = [(x, y) for x, y, tile in tiles_of_pack(packs / f"{name}.pmtiles") if len(tile) >= MIN_ROADS]
-        places += [(name, *cell(*middle_of_tile(*spot))) for spot in dice.sample(tiles, min(PLACES, len(tiles)))]
+        pack = tiles_of_pack(packs / f"{name}.pmtiles")
+        crowded = (middle_of_tile(x, y) for x, y, tile in pack if len(tile) >= MIN_ROADS)
+        tiles = [
+            spot
+            for spot in crowded
+            if is_inside(spot, ring)
+            and is_in_box(spot, province["bbox"], PACK_MARGIN)
+            and not is_in_box(spot, TIMOR_LESTE)
+        ]
+        dice.shuffle(tiles)
+        # First the tiles no other pack has: those are surely in this province.
+        places += [(name, *cell(*spot)) for spot in sorted(tiles, key=owners)[:PLACES]]
         print(f"{name}: {len(tiles):,} tiles to choose from", flush=True)
     return places
 
@@ -89,34 +141,46 @@ def read_roads(path, cells):
             if a in spots and b in spots:
                 metres = distance(spots[a], spots[b])
                 if ridden[0]:
-                    roads[a].append((b, metres))
+                    roads[a].append((b, metres, way.id))
                 if ridden[1]:
-                    roads[b].append((a, metres))
+                    roads[b].append((a, metres, way.id))
     return spots, roads
 
 
 def lengths(roads, start, inside, limit):
-    done, queue = {}, [(0.0, start)]
+    """{node: (metres, node before it, way between them)}"""
+    done, queue = {}, [(0.0, start, start, 0)]
     while queue:
-        metres, node = heapq.heappop(queue)
+        metres, node, before, way = heapq.heappop(queue)
         if node in done or metres > limit:
             continue
-        done[node] = metres
-        for other, step in roads.get(node, ()):
+        done[node] = (metres, before, way)
+        for other, step, over in roads.get(node, ()):
             if other not in done and other in inside:
-                heapq.heappush(queue, (metres + step, other))
+                heapq.heappush(queue, (metres + step, other, node, over))
     return done
+
+
+def road_to(goal, start, reached, spots):
+    steps = []
+    while True:
+        _, before, way = reached[goal]
+        steps.append("%.7f,%.7f,%d" % (*spots[goal], way))
+        if goal == start:
+            return ";".join(reversed(steps))
+        goal = before
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--packs", type=Path, required=True, help="folder with <province>.pmtiles")
     parser.add_argument("--osm", type=Path, required=True, help="Geofabrik extract of the day the packs were built")
+    parser.add_argument("--area", type=Path, required=True, help="Geofabrik's outline of that extract (.poly)")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=1)
     args = parser.parse_args()
     dice = random.Random(args.seed)
-    places = pick_places(args.packs, dice)
+    places = pick_places(args.packs, outline(args.area), dice)
     around = range(-REACH, REACH + 1)
     cells = {(row + i, column + j) for _, row, column in places for i in around for j in around}
     spots, roads = read_roads(str(args.osm), cells)
@@ -138,7 +202,9 @@ def main():
                 if not goals:
                     continue
                 goal = dice.choice(goals)
-                out.write("\t".join(map(str, (name, *spots[start], *spots[goal], round(reached[goal])))) + "\n")
+                road = road_to(goal, start, reached, spots)
+                line = (name, *spots[start], *spots[goal], round(reached[goal][0]), road)
+                out.write("\t".join(map(str, line)) + "\n")
                 wanted -= 1
                 rows += 1
     print(f"{rows:,} routes in {args.out}")
