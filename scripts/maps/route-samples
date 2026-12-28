@@ -21,7 +21,8 @@ from pathlib import Path
 
 import osmium
 
-from oneway import CLOSED_ACCESS, EXTENT, SIDE, ZOOM, tiles_of_pack
+from links import ways_of
+from oneway import SIDE, tiles_of_pack
 
 ROOT = Path(__file__).resolve().parents[2]
 PROVINCES = ROOT / "scripts" / "maps" / "provinces.json"
@@ -39,11 +40,6 @@ CITIES = {
     "jakarta": (-6.19, 106.83),
     "yogyakarta": (-7.79, 110.37),
 }
-CLOSED = {
-    "motorway", "motorway_link", "steps", "corridor", "raceway", "construction", "proposed", "platform", "abandoned",
-    "razed", "elevator", "bus_stop", "rest_area", "services", "planned", "disused", "bridleway", "busway", "bus_guideway",
-}  # fmt: skip
-CLOSED_FOOTWAYS = {"sidewalk", "crossing"}
 
 
 def cell(lat, lon):
@@ -112,16 +108,6 @@ def pick_places(packs, ring, dice):
     return places
 
 
-def ways_of(tags):
-    """(with the line, against the line); None when the app does not ride it."""
-    kind = tags.get("highway")
-    if kind in CLOSED or tags.get("footway") in CLOSED_FOOTWAYS or tags.get("access") in CLOSED_ACCESS:
-        return None
-    circle = tags.get("junction") in ("roundabout", "circular")
-    one_way = tags.get("oneway", "yes" if circle else "no")
-    return one_way not in ("-1", "reverse"), one_way not in ("yes", "true", "1")
-
-
 def read_roads(path, cells):
     spots = {}
     for node in osmium.FileProcessor(path, osmium.osm.NODE):
@@ -135,7 +121,7 @@ def read_roads(path, cells):
         if not any(node in spots for node in ids):
             continue
         ridden = ways_of(way.tags)
-        if ridden is None or way.tags.get("area") == "yes":
+        if ridden is None:
             continue
         for a, b in zip(ids, ids[1:]):
             if a in spots and b in spots:
