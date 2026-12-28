@@ -264,12 +264,9 @@ private fun MonthCard(month: PeriodTotals, format: UnitFormatter) {
                     unit = format.elevationUnit,
                 ),
             ),
-            columns = MONTH_STAT_COLUMNS,
         )
     }
 }
-
-private const val MONTH_STAT_COLUMNS = 3
 
 /**
  * Progress toward this month's fixed distance/elevation/ride-count targets, badge once each is reached

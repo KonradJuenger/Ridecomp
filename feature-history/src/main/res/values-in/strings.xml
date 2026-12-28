@@ -5,7 +5,7 @@
     <string name="history_tab_segments">Segmen</string>
     <string name="history_title">Riwayat</string>
     <string name="history_empty">Ride pertamamu akan muncul di sini, lengkap dengan statistik dan file FIT.</string>
-    <string name="history_empty_action">MULAI RIDE PERTAMA</string>
+    <string name="history_empty_action">Mulai ride pertama</string>
     <string name="history_item_subtitle">%1$s · %2$s · %3$s</string>
     <string name="history_fit_exported">FIT diekspor</string>
 

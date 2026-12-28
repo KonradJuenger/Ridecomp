@@ -86,6 +86,7 @@ import com.ridecomp.ui.preview.ThemePreviews
 import com.ridecomp.ui.theme.RideCompDimens
 import com.ridecomp.ui.theme.RideCompTheme
 import com.ridecomp.ui.udf.ObserveEffects
+import com.ridecomp.ui.util.isNarrow
 import com.ridecomp.ui.util.rememberLinkOpener
 import com.ridecomp.ui.util.thenIf
 import java.time.Instant
@@ -547,6 +548,10 @@ private fun NoticeCard(
 ) {
     val colors = RideCompTheme.colors
     val closeLabel = stringResource(R.string.home_backup_later)
+    val isNarrow = isNarrow()
+    val actionText: @Composable () -> Unit = {
+        Text(text = action, style = RideCompTheme.typography.buttonSmall, color = colors.accent)
+    }
     RideCompCard(contentPadding = false) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Row(
@@ -562,8 +567,9 @@ private fun NoticeCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(text = title, style = RideCompTheme.typography.cardTitle, color = colors.textPrimary)
                     Text(text = body, style = RideCompTheme.typography.caption, color = colors.textSecondary)
+                    if (isNarrow) actionText()
                 }
-                Text(text = action, style = RideCompTheme.typography.buttonSmall, color = colors.accent)
+                if (!isNarrow) actionText()
             }
             Box(
                 modifier = Modifier

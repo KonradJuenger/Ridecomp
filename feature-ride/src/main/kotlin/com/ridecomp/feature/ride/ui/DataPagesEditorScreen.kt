@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -53,6 +54,7 @@ import com.ridecomp.ui.component.Choice
 import com.ridecomp.ui.component.ChoiceChips
 import com.ridecomp.ui.component.DataGrid
 import com.ridecomp.ui.component.LinkText
+import com.ridecomp.ui.component.ListCard
 import com.ridecomp.ui.component.ListCardRow
 import com.ridecomp.ui.component.RideCompBottomSheet
 import com.ridecomp.ui.component.ScreenScaffold
@@ -119,11 +121,13 @@ fun DataPagesEditorScreen(
                 horizontalPadding = RideCompDimens.none,
                 columns = FIELD_COUNT_COLUMNS,
             )
-            SwitchRow(
-                label = stringResource(R.string.data_pages_first_full_width),
-                isChecked = page.isFirstFullWidth,
-                onCheckedChange = { onEvent(DataPagesEditorUiEvent.SetFirstFullWidth(it)) },
-            )
+            ListCard {
+                SwitchRow(
+                    label = stringResource(R.string.data_pages_first_full_width),
+                    isChecked = page.isFirstFullWidth,
+                    onCheckedChange = { onEvent(DataPagesEditorUiEvent.SetFirstFullWidth(it)) },
+                )
+            }
             Text(
                 text = stringResource(R.string.data_pages_tap_hint),
                 style = RideCompTheme.typography.body,
@@ -198,6 +202,7 @@ private const val PLUS = "+"
 @Composable
 private fun PagePreview(page: DataPageLayout, selected: Int?, onPick: (Int) -> Unit) {
     val colors = RideCompTheme.colors
+    val shape = RoundedCornerShape(RideCompDimens.cornerRadiusCard)
     DataGrid(
         count = page.fields.size,
         isFirstFullWidth = page.isFirstFullWidth,
@@ -209,8 +214,14 @@ private fun PagePreview(page: DataPageLayout, selected: Int?, onPick: (Int) -> U
         val isSelected = index == selected
         Box(
             modifier = cellModifier
-                .background(if (isSelected) colors.accentTint else colors.bg)
-                .then(if (isSelected) Modifier.border(RideCompDimens.borderSelected, colors.accent) else Modifier)
+                .then(
+                    if (isSelected) {
+                        Modifier.background(colors.accentTint)
+                            .border(RideCompDimens.borderSelected, colors.accent, shape)
+                    } else {
+                        Modifier
+                    },
+                )
                 .clickable(role = Role.Button) { onPick(index) },
             contentAlignment = Alignment.Center,
         ) {

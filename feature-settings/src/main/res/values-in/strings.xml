@@ -29,7 +29,7 @@
     <string name="profile_estimate_hr_max">Isi HR max dari umur (220 − umur)</string>
     <string name="profile_estimate_hr_max_needs_year">Isi tahun lahir untuk memperkirakan HR max dari umur (220 − umur).</string>
     <string name="profile_hr_max_estimated">Hanya perkiraan — uji lapangan lebih akurat.</string>
-    <string name="profile_save">SIMPAN</string>
+    <string name="profile_save">Simpan</string>
     <string name="profile_error_invalid">Periksa nilai ini</string>
     <string name="unit_kg">kg</string>
     <string name="unit_bpm">bpm</string>
@@ -514,7 +514,7 @@
     <string name="update_checked_at">%1$s, %2$s</string>
     <string name="update_latest_at">%1$s · dicek %2$s</string>
     <string name="update_check_again">Cek lagi</string>
-    <string name="update_download">UNDUH</string>
+    <string name="update_download">Unduh</string>
     <string name="update_how">Pasang APK baru di atas aplikasi ini: ride, sepeda, dan pengaturan tetap ada. Jangan uninstall dulu.</string>
     <string name="settings_update">Pembaruan aplikasi</string>
     <string name="welcome_sample_speed_unit">km/j</string>

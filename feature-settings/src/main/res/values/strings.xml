@@ -30,7 +30,7 @@
     <string name="profile_estimate_hr_max">Fill HR max from age (220 − age)</string>
     <string name="profile_estimate_hr_max_needs_year">Enter your birth year to estimate HR max from age (220 − age).</string>
     <string name="profile_hr_max_estimated">Estimate only — a field test is more accurate.</string>
-    <string name="profile_save">SAVE</string>
+    <string name="profile_save">Save</string>
     <string name="profile_error_invalid">Check this value</string>
     <string name="unit_kg">kg</string>
     <string name="unit_bpm">bpm</string>
@@ -537,7 +537,7 @@
     <string name="update_checked_at">%1$s, %2$s</string>
     <string name="update_latest_at">%1$s · checked %2$s</string>
     <string name="update_check_again">Check again</string>
-    <string name="update_download">DOWNLOAD</string>
+    <string name="update_download">Download</string>
     <string name="update_how">Install the new APK over this app: rides, bikes and settings stay. Never uninstall first.</string>
     <string name="settings_update">App updates</string>
     <string name="welcome_app_name" translatable="false">RideComp</string>

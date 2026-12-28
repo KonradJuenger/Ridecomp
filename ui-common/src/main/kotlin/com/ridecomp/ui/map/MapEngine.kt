@@ -17,6 +17,7 @@ import org.maplibre.android.LibraryLoader
 import org.maplibre.android.MapLibre
 import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.Style
+import org.maplibre.android.storage.FileSource
 
 /**
  * Where maps are prepared off the main thread (CO-03): the app provides its IO dispatcher. The default runs
@@ -40,6 +41,8 @@ internal object MapEngine {
      */
     suspend fun prepareView(context: Context, io: CoroutineContext): MapLibreMapOptions {
         loadLibrary(io)
+        // MapLibre reads this path from its preferences once and keeps it: done here, not on the main thread (T36.8).
+        withContext(io) { FileSource.getResourcesCachePath(context.applicationContext) }
         MapLibre.getInstance(context.applicationContext)
         MapHttp.install()
         return withContext(io) { MapLibreMapOptions.createFromAttributes(context) }
