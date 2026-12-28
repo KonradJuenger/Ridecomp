@@ -45,7 +45,10 @@ Tanpa magic number, `!!`, atau teks di luar `strings.xml`.
 - Emulator Android 17: 20 halaman di tema terang, 320 dp, huruf 130%. Halaman yang diubah dilihat lagi di 360 dp gelap. Tidak ada crash.
 - StrictMode: membuka Beranda lalu detail rute dari keadaan mati dulu memunculkan dua pelanggaran baca disk, sekarang nol.
 - Code review: 5 temuan, tanpa perubahan kode. Yang ditandai penting keliru: `DataGrid` sudah memotong dan mewarnai tiap kotak. Empat lainnya catatan kecil tentang gaya atau kasus yang memang disengaja (susunan bertumpuk juga berlaku di HP biasa kalau hurufnya sangat besar).
-- Belum dilihat di layar: Bandingkan ride, Hasil workout, topik bantuan satu per satu, HP fisik.
+- HP fisik realme RMX3830 (Android 15, 720x1600), build debug, data contoh: 20 halaman, Bandingkan ride, tema terang, huruf 130%, posisi mendatar, keyboard di isian kontak. Tidak ada crash.
+- Ride 1:43 di HP itu dengan GPS dan sensor HR simulasi: sensor putus tidak menghentikan rekaman, ride tersimpan, service berhenti setelahnya.
+- LeakCanary di HP itu menemukan satu kebocoran 0,8 MB setelah layar diputar. Penahannya `UniGestureDetector` milik ROM realme/Unisoc, bukan kode RideComp.
+- Belum dicoba: GPS dan sensor Bluetooth asli, SMS uji, Hasil workout, topik bantuan satu per satu, kelancaran di build release.
 
 ## 7. Keamanan
 Tidak ada izin, komponen ter-export, input luar, atau jaringan baru.
