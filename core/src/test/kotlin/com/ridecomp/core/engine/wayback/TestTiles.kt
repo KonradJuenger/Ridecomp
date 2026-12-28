@@ -26,10 +26,10 @@ internal object Town {
         return RoadTiles { x, y -> tile.takeIf { x == TILE_X && y == TILE_Y } }
     }
 
-    /** The tile and its neighbour to the east, whose roads count from its own corner. */
-    fun tiles(west: List<TestRoad>, east: List<TestRoad>): RoadTiles {
-        val tiles = mapOf(TILE_X to tile(*west.toTypedArray()), TILE_X + 1 to tile(*east.toTypedArray()))
-        return RoadTiles { x, y -> tiles[x].takeIf { y == TILE_Y } }
+    /** The tile and [neighbours], so many tiles to the east and south; their roads count from their own corner. */
+    fun tiles(roads: List<TestRoad>, vararg neighbours: Pair<Pair<Int, Int>, List<TestRoad>>): RoadTiles {
+        val tiles = (neighbours.toMap() + ((0 to 0) to roads)).mapValues { (_, lines) -> tile(*lines.toTypedArray()) }
+        return RoadTiles { x, y -> tiles[x - TILE_X to y - TILE_Y] }
     }
 
     fun tile(vararg roads: TestRoad): ByteArray {

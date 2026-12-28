@@ -71,6 +71,26 @@ class WayBackFinderTest {
     }
 
     @Test
+    fun `the way goes on over the edge of a tile where the road does not quite meet`() {
+        val edge = Town.sideM.toInt()
+        val rider = Town.at(edge - 200.0, 1000.0)
+        val path = (0..10).map {
+            val place = Town.at(edge + 300.0, 500.0 + it * 100)
+            RoutePoint(place.latDeg, place.lonDeg, elevationM = null, cumDistanceM = it * 100.0)
+        }
+        val tiles = Town.tiles(
+            listOf(TestRoad(edge - 600 to 1000, edge + 40 to 1000)),
+            (1 to 0) to listOf(TestRoad(-40 to 1004, 300 to 1004), TestRoad(300 to 500, 300 to 1500)),
+        )
+
+        val way = WayBackFinder.load(rider.latDeg, rider.lonDeg, fromRouteM = 500.0, tiles)
+            .find(rider.latDeg, rider.lonDeg, path, progressM = 200.0)
+            ?.rest(rider.latDeg, rider.lonDeg)?.way
+
+        assertEquals(500.0, assertNotNull(way).distanceM, 12.0)
+    }
+
+    @Test
     fun `no way without roads near the rider, to the route or in the tile`() {
         assertNull(wayWith(route, parallel))
         assertNull(wayWith(route, parallel, link(700), east = 400.0))

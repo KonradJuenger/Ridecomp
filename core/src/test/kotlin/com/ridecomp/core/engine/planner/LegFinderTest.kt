@@ -119,7 +119,7 @@ class LegFinderTest {
     private val edgeM = Town.sideM.toInt()
 
     private suspend fun TestScope.legOverEdge(west: List<TestRoad>, east: List<TestRoad>, fromSouthM: Double) =
-        finder(FakeRoadTileSource(Town.tiles(west, east)))
+        finder(FakeRoadTileSource(Town.tiles(west, (1 to 0) to east)))
             .legBetween(edgeM - 700.0 to fromSouthM, edgeM + 700.0 to fromSouthM)
 
     @Test
@@ -134,6 +134,28 @@ class LegFinderTest {
             assertEquals(LegKind.ROAD, leg.kind, "$offM m apart")
             assertEquals(1400.0, leg.distanceM, 12.0)
         }
+    }
+
+    @Test
+    fun `a road also goes on in the tile to the south and past the corner of a tile`() = runTest {
+        val south = FakeRoadTileSource(
+            Town.tiles(
+                listOf(TestRoad(1000 to 500, 1000 to edgeM + 40)),
+                (0 to 1) to listOf(TestRoad(1003 to -40, 1003 to 1500)),
+            ),
+        )
+        assertEquals(1400.0, finder(south).legBetween(1000.0 to edgeM - 700.0, 1000.0 to edgeM + 700.0).distanceM, 12.0)
+
+        // One tile has the road just left of the corner, the other just right of it; the tiles beside them miss it.
+        val corner = FakeRoadTileSource(
+            Town.tiles(
+                listOf(TestRoad(edgeM - 1003 to edgeM - 1000, edgeM + 37 to edgeM + 40)),
+                (1 to 1) to listOf(TestRoad(-37 to -40, 1003 to 1000)),
+            ),
+        )
+        val leg = finder(corner).legBetween(edgeM - 700.0 to edgeM - 700.0, edgeM + 700.0 to edgeM + 700.0)
+        assertEquals(LegKind.ROAD, leg.kind)
+        assertEquals(1980.0, leg.distanceM, 12.0)
     }
 
     @Test
