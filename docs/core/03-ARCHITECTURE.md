@@ -87,7 +87,7 @@ Proyek mengikuti **Clean Architecture** (aturan lengkap: `08-CODING-RULES.md` §
                    AccelerometerSource, BatteryLevelSource, SmsSender, AlertPlayer (getar/bunyi),
                    ShareCardRenderer (Canvas → PNG)
 :ui-common       ← Android library (Compose): design system — tema & token (warna, dimensi, tipografi),
-                   komponen reusable (DataField, BigButton, AlertBanner, ListRow, state kosong/error,
+                   komponen reusable (DataField, BigButton, AlertBanner, ListCardRow, state kosong/error,
                    ScreenScaffold), UdfViewModel + ObserveEffects, @ThemePreviews. Tidak bergantung
                    pada modul lain (keputusan D-06).
 :feature-ride    ← Compose: layar ride, data field, layar pause, ringkasan

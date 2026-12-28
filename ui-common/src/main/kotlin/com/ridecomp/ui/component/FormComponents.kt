@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -181,6 +182,8 @@ fun SwitchRow(
     modifier: Modifier = Modifier,
     description: String? = null,
     leading: (@Composable () -> Unit)? = null,
+    /** Line under the row, between rows of a [ListCard]. */
+    hasDivider: Boolean = false,
 ) {
     Row(
         modifier = modifier
@@ -204,6 +207,9 @@ fun SwitchRow(
         }
         RideCompToggle(isChecked = isChecked)
     }
+    if (hasDivider) {
+        HorizontalDivider(thickness = RideCompDimens.dividerThickness, color = RideCompTheme.colors.divider)
+    }
 }
 
 /**
@@ -222,6 +228,8 @@ fun RideCompTextField(
     isLarge: Boolean = false,
     /** Hides the characters (backup password). */
     isPassword: Boolean = false,
+    /** Grey text while the field is empty. */
+    placeholder: String? = null,
 ) {
     val colors = RideCompTheme.colors
     val shape = RoundedCornerShape(RideCompDimens.cornerRadiusSmall)
@@ -254,7 +262,12 @@ fun RideCompTextField(
                         .padding(horizontal = RideCompDimens.spacingSm),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(modifier = Modifier.weight(1f)) { inner() }
+                    Box(modifier = Modifier.weight(1f)) {
+                        if (placeholder != null && value.isEmpty()) {
+                            Text(text = placeholder, style = textStyle, color = colors.textSecondary)
+                        }
+                        inner()
+                    }
                     if (suffix != null) {
                         Text(text = suffix, style = RideCompTheme.typography.body, color = colors.textSecondary)
                     }

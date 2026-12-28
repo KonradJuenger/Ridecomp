@@ -156,6 +156,7 @@ fun IconSquareButton(
     modifier: Modifier = Modifier,
     tint: Color = RideCompTheme.colors.textSecondary,
     isEnabled: Boolean = true,
+    containerColor: Color = RideCompTheme.colors.surfaceRaised,
 ) {
     val colors = RideCompTheme.colors
     Button(
@@ -165,9 +166,9 @@ fun IconSquareButton(
         shape = RoundedCornerShape(RideCompDimens.cornerRadiusSmall),
         contentPadding = ButtonDefaults.TextButtonContentPadding,
         colors = ButtonDefaults.buttonColors(
-            containerColor = colors.surfaceRaised,
+            containerColor = containerColor,
             contentColor = tint,
-            disabledContainerColor = colors.surfaceRaised,
+            disabledContainerColor = containerColor,
         ),
     ) {
         Icon(
