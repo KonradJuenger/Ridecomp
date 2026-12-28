@@ -4,7 +4,7 @@ Rencana: [PHASE-PLAN.md](PHASE-PLAN.md) · Indeks: [../../MEMORY.md](../../MEMOR
 
 Format: `- [x]` done · `- [ ]` pending · `- [⏸]` blocked/ditunda.
 
-- [ ] T36.1 Beranda.
+- [ ] T36.1 Beranda. Kode dan uji selesai, menunggu review pemilik. [Report](T36.1-beranda/REPORT.md)
 - [ ] T36.2 Latihan dan Rencana latihan.
 - [ ] T36.3 Profil aktivitas, Ubah profil, dan Ride, layar & baterai.
 - [ ] T36.4 Bantuan: HP mematikan app dan Upload ke Strava.

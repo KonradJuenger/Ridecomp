@@ -159,19 +159,19 @@
     <string name="profile_pages_own">Halaman khusus profil ini</string>
     <string name="profile_pages_general">Sama dengan halaman umum</string>
     <string name="profile_pages_use_general">Pakai halaman umum</string>
-    <plurals name="home_backup_never">
-        <item quantity="other">Belum ada backup · %1$d ride hanya ada di HP ini</item>
+    <plurals name="home_backup_rides">
+        <item quantity="other">%1$d ride belum di-backup</item>
     </plurals>
+    <string name="home_backup_never">Hanya ada di HP ini</string>
     <plurals name="home_backup_days">
         <item quantity="other">Backup terakhir %1$d hari lalu</item>
     </plurals>
-    <string name="home_backup_now">Buat sekarang</string>
+    <string name="home_backup_now">Backup</string>
     <string name="home_backup_see">Lihat</string>
     <string name="home_backup_check">Periksa</string>
     <string name="home_backup_password">Masih ingat kata sandi backup?</string>
-    <plurals name="home_backup_behind">
-        <item quantity="other">%1$d ride belum di-backup ke Google Drive</item>
-    </plurals>
+    <string name="home_backup_password_body">Backup hanya bisa dibuka dengan kata sandi itu</string>
+    <string name="home_backup_behind">Belum terkirim ke Google Drive</string>
     <string name="home_backup_later">Nanti</string>
     <string name="home_update_title">Versi %1$s</string>
     <string name="home_update_new">Baru</string>
@@ -466,7 +466,7 @@
     <string name="home_training_minutes_left">mnt lagi</string>
     <string name="home_training_progress">Sudah %1$d dari %2$d menit.</string>
     <string name="home_training_reached">Target tercapai, %1$d menit.</string>
-    <string name="home_training_empty_body">Dapat rekomendasi harian dan pengingat sesuai objektifmu.</string>
+    <string name="home_training_empty_body">Rekomendasi harian sesuai objektifmu</string>
     <string name="home_training_empty_cta">Atur tujuan latihanmu</string>
     <string name="home_training_day_rest">Istirahat</string>
     <string name="home_training_day_easy">Easy ride</string>
