@@ -30,7 +30,7 @@ Empat hal lain dibetulkan sekalian karena ditemukan saat melacak rute yang masih
 | Domain (`:core`) | `engine/wayback/RoadLinks` (baru) | Membaca daftar sambungan, per petak saat dibutuhkan |
 | Domain (`:core`) | `RoadPieces`, `RoadJoiner`, `RoadNetwork`, `WayBackConfig`, `RoadTiles` | Memasang sambungan, jarak sambung 1,5 m, titik di simpang, belokan di batas petak |
 | Domain (`:core`) | `engine/planner/LegFinder`, `RoadArea`, `PlannerConfig` | Pencarian kedua yang lebih luas |
-| Platform | `AndroidRoadTileSource` | Membuka `maps/road-links.bin`, sekali per proses |
+| Platform | `AndroidRoadTileSource` | Membuka `maps/road-links.bin`, sekali per proses. Ikut membuka peta provinsi sebelah |
 | Aset | `app/src/main/assets/maps/road-links.bin` | 339.370 byte |
 | Skrip | `scripts/maps/build-road-links`, `links.py` (baru), `oneway.py`, `route-samples` | Pembuat daftar dan aturannya |
 
@@ -57,7 +57,7 @@ Mesinnya disetel dengan rute itu, jadi diperiksa lagi dengan 11.850 rute acak ba
 - **Bundaran bisa dilewati melawan arah.** Ini masalah lama yang baru terlihat, belum dibetulkan ([BUGS](BUGS.md) nomor 7).
 
 ## 6. Hasil testing
-- Unit test baru (Kotlin): 16 tes untuk sambungan yang hilang, sambungan satu arah, dua sambungan berurutan, ujung jembatan di tengah jalan, jembatan jauh, jalan memutar, terlalu banyak jalan, titik di simpang, belokan di batas petak, jalur balik, dan daftar yang rusak.
+- Unit test baru (Kotlin): 19 tes untuk sambungan yang hilang, sambungan satu arah, dua sambungan berurutan, ujung jembatan di tengah jalan, jembatan jauh, jalan memutar, terlalu banyak jalan, titik di simpang, belokan di batas petak, jalur balik, dan daftar yang rusak.
 - Unit test baru (Python): 10 tes untuk aturan pembuat daftar.
 - `./gradlew ktlintCheck detekt lint test koverVerify`: BUILD SUCCESSFUL.
 - Waktu memuat jalan (median di Mac, tanpa daftar → dengan daftar): Unpad 15,6 → 15,1 ms, Bandung 38,5 → 37,4 ms, Jakarta 39,7 → 39,9 ms, Yogyakarta 22,6 → 22,8 ms. Pencarian kedua 33 sampai 99 ms. Membaca daftar 6 ms, sekali.
@@ -72,6 +72,7 @@ Mesinnya disetel dengan rute itu, jadi diperiksa lagi dengan 11.850 rute acak ba
 
 - Rute kedua: kembali ke awal 4,45 km, disimpan, lalu dibuka lagi dengan jarak yang sama. Rute ketiga muncul dalam sekitar 1 detik. Tidak ada crash.
 - Daftar koreksi arah (T32.2) dibuat ulang dengan skrip yang berubah, hasilnya sama persis.
+- Code review (level high): 8 catatan. Lima dibetulkan, tiga tidak dengan alasan ([BUGS](BUGS.md) nomor 11 sampai 17). Yang menyangkut perilaku punya tes yang gagal di kode lama. Pemeriksaan 11.850 rute diulang sesudahnya, hasilnya sama. Uji emulator dilakukan sebelum review.
 - Belum diuji: HP fisik, dan jalur balik di emulator (hanya unit test).
 
 ![Tiga rute di Lombok yang dulu gagal](hasil.png)

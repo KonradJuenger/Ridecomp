@@ -3,6 +3,7 @@ package com.ridecomp.core.engine.wayback
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.util.zip.GZIPInputStream
+import kotlin.math.max
 
 /** A very short road between two others, or only the place where they meet ([from] = [to]). */
 internal data class RoadLink(val from: Corner, val to: Corner, val isOneWay: Boolean)
@@ -26,6 +27,10 @@ public class RoadLinks private constructor(
 
     public companion object {
         private const val TILES_PER_SIDE = 1 shl PmTilesReader.ZOOM
+        private const val TILES = TILES_PER_SIDE * TILES_PER_SIDE
+
+        /** Its number and how many links it has. */
+        private const val MIN_BYTES_PER_TILE = 2
 
         /** Name and version of the format. */
         private val MAGIC = "RCRL\u0001".toByteArray()
@@ -46,14 +51,16 @@ public class RoadLinks private constructor(
         private fun index(bytes: ByteArray): RoadLinks {
             val reader = ProtoReader(bytes, position = MAGIC.size)
             val count = reader.varint()
-            // Every tile takes at least two bytes.
-            if (count !in 0..reader.remaining / 2) throw TileFormatException("Too many tiles")
+            if (count !in 0..reader.remaining / MIN_BYTES_PER_TILE) throw TileFormatException("Too many tiles")
             val tiles = IntArray(count.toInt())
             val starts = IntArray(count.toInt())
-            var tile = 0L
+            var last = -1
             for (i in tiles.indices) {
-                tile += reader.varint()
-                tiles[i] = tile.toInt()
+                val tile = max(last, 0) + reader.varint()
+                // In order, or it could not be found again.
+                if (tile <= last || tile >= TILES) throw TileFormatException("Bad tile")
+                last = tile.toInt()
+                tiles[i] = last
                 starts[i] = reader.position
                 links(reader)
             }

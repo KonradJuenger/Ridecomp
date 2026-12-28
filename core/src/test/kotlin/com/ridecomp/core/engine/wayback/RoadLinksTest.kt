@@ -27,6 +27,11 @@ class RoadLinksTest {
         for (size in file.indices) assertTrue(RoadLinks.parse(file.copyOf(size)).isEmpty, "$size")
         for (at in file.indices) RoadLinks.parse(file.copyOf().also { it[at] = -1 })
         assertTrue(RoadLinks.parse(gzip("RCRL".toByteArray() + 9)).isEmpty)
+        // The same tile twice, and a tile outside the world: they could not be found again.
+        val twoTiles = byteArrayOf(1, 2, 5, 0)
+        assertFalse(RoadLinks.parse(gzip("RCRL".toByteArray() + twoTiles + 1 + 0)).isEmpty)
+        assertTrue(RoadLinks.parse(gzip("RCRL".toByteArray() + twoTiles + 0 + 0)).isEmpty)
+        assertTrue(RoadLinks.parse(gzip("RCRL".toByteArray() + twoTiles + byteArrayOf(-1, -1, -1, -1, 1) + 0)).isEmpty)
         // Says it holds more than it does.
         assertTrue(RoadLinks.parse(gzip("RCRL".toByteArray() + 1 + 1 + 1 + 100)).isEmpty)
         assertTrue(RoadLinks.parse(gzip("RCRL".toByteArray() + 1 + ByteArray(9) { -1 } + 1)).isEmpty)

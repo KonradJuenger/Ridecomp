@@ -101,7 +101,7 @@ internal class RoadNetwork private constructor(
             hypot(xAt(edges[i], part) - place.x, yAt(edges[i], part) - place.y)
         }
         val nearestM = awayM.minOrNull()?.takeIf { it <= WayBackConfig.JOIN_END_M } ?: return emptyList()
-        return edges.filterIndexed { i, _ -> awayM[i] <= nearestM + SAME_ROAD_M }
+        return edges.filterIndexed { i, _ -> awayM[i] <= nearestM + SAME_JUNCTION_M }
     }
 
     /** Which nodes are connected at all: a number per node. */
@@ -200,8 +200,11 @@ internal class RoadNetwork private constructor(
     private companion object {
         const val NONE = -1
 
-        /** Roads this much farther than the nearest one count too: both directions, and all that meet at a junction. */
-        const val SAME_ROAD_M = 1.5
+        /** Lines this much farther than the nearest one are the same road: its other direction. */
+        const val SAME_ROAD_M = 0.5
+
+        /** For a place that was put on a road: all roads that meet at a junction there count too (T32.6). */
+        const val SAME_JUNCTION_M = 1.5
 
         /** Shorter bits of road, not connected to others, are no use for a route. */
         const val MIN_GROUP_M = 1_000.0

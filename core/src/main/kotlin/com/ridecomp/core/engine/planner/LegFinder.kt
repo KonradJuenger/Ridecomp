@@ -48,7 +48,8 @@ public class LegFinder(private val roads: RoadTileSource, private val dispatcher
     /** No way at all, or one so long that the roads beside the ones read may lead there sooner. */
     private fun mayBeShorterFarAway(leg: RouteLeg, from: TrailPoint, to: TrailPoint) = when (leg.kind) {
         LegKind.NO_WAY -> true
-        LegKind.ROAD -> leg.distanceM > 2 * (distanceM(from, to) + PlannerConfig.MIN_MARGIN_M)
+        LegKind.ROAD ->
+            leg.distanceM > PlannerConfig.DETOUR_FACTOR * (distanceM(from, to) + PlannerConfig.MIN_MARGIN_M)
         else -> false
     }
 

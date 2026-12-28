@@ -26,24 +26,27 @@ class AndroidRoadTileSource(
     private val dispatchers: DispatcherProvider,
     private val logger: Logger,
 ) : RoadTileSource {
-    private val fixes: DirectionFixes by lazy { asset(FIXES_ASSET)?.let(DirectionFixes::parse) ?: DirectionFixes.NONE }
-    private val links: RoadLinks by lazy { asset(LINKS_ASSET)?.let(RoadLinks::parse) ?: RoadLinks.NONE }
+    private val fixes: DirectionFixes by lazy { list(FIXES_ASSET, DirectionFixes::parse, DirectionFixes.NONE) }
+    private val links: RoadLinks by lazy { list(LINKS_ASSET, RoadLinks::parse, RoadLinks.NONE) }
 
-    /** Without a list the roads are still of use. */
-    private fun asset(name: String): ByteArray? = try {
-        openAsset(name).use { it.readBytes() }
+    /** [none] when the list is missing or damaged: without it the roads are still of use. */
+    private fun <T> list(name: String, parse: (ByteArray) -> T, none: T): T = try {
+        val list = parse(openAsset(name).use { it.readBytes() })
+        if (list === none) logger.warn(TAG) { "$name damaged" }
+        list
     } catch (error: IOException) {
         logger.warn(TAG, error) { "$name missing" }
-        null
+        none
     }
 
     override suspend fun <T : Any> read(bounds: MapBounds, use: (RoadTiles) -> T?): T? {
-        val covering = maps.observeAll().first().filter { it.info.bounds.touches(bounds) }
-        if (covering.isEmpty()) return null
+        val all = maps.observeAll().first()
+        if (all.none { it.info.bounds.touches(bounds) }) return null
+        val nearby = bounds.widerBy(AROUND_DEG)
         return withContext(dispatchers.io) {
             val files = mutableListOf<RandomAccessFile>()
             try {
-                val readers = covering.mapNotNull { map ->
+                val readers = all.filter { it.info.bounds.touches(nearby) }.mapNotNull { map ->
                     PmTilesReader.open(RandomAccessFile(map.path, "r").also(files::add).asFileBytes())
                 }
                 if (readers.isEmpty()) null else use(PackTiles(readers, fixes, links))
@@ -61,6 +64,9 @@ class AndroidRoadTileSource(
         const val FIXES_ASSET = "maps/oneway-fixes.bin"
         const val LINKS_ASSET = "maps/road-links.bin"
         private const val TAG = "RoadTiles"
+
+        /** Roads are read up to about 6 km around the place, so also from the map of the province next to it. */
+        private const val AROUND_DEG = 0.06
     }
 }
 
@@ -72,6 +78,8 @@ private class PackTiles(
 ) : RoadTiles {
     override fun tile(x: Int, y: Int): ByteArray? = maps.firstNotNullOfOrNull { it.tile(x, y) }
 }
+
+private fun MapBounds.widerBy(deg: Double) = MapBounds(minLon - deg, minLat - deg, maxLon + deg, maxLat + deg)
 
 private fun RandomAccessFile.asFileBytes() = FileBytes { offset, length ->
     if (offset + length > length()) {

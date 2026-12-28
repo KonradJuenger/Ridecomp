@@ -75,6 +75,17 @@ class WayBackFinderTest {
     }
 
     @Test
+    fun `the way starts in the nearest lane, not in the one that goes the other way`() {
+        val north = TestRoad(700 to 1800, 700 to 200, tags = mapOf("oneway" to "yes"))
+        val south = TestRoad(702 to 200, 702 to 1800, tags = mapOf("oneway" to "yes"))
+        val ahead = TestRoad(702 to 1300, 1000 to 1300)
+
+        // Rounded to the tile's units the lanes are at 699.9 and 701.7: the other one is 1 m farther.
+        assertEndsAt(700.0, wayWith(route, north, south, link(700), ahead, east = 700.3))
+        assertEndsAt(1300.0, wayWith(route, north, south, link(700), ahead, east = 701.6))
+    }
+
+    @Test
     fun `a short road that is missing in the map is used too`() {
         val roads = listOf(route, parallel, link(700), TestRoad(705 to 1300, 1000 to 1300))
 
