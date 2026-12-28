@@ -97,7 +97,7 @@ object RideCompDimens {
     val chartBarRadius = 3.dp
     val iconTileSize = 40.dp
     val formatBadgeWidth = 44.dp
-    val stepBadgeSize = 24.dp
+    val stepBadgeSize = 28.dp
     val rankBadgeSize = 28.dp
     val rideSketchSize = 72.dp
     val planBarsHeight = 40.dp

@@ -24,13 +24,18 @@
     <string name="detail_export_failed">Could not create the file. Check free storage and try again.</string>
     <string name="detail_saved_copy">File saved.</string>
 
-    <string name="strava_title">Upload to Strava</string>
-    <string name="strava_intro">Strava accepts the FIT file from RideComp. Upload is free and manual:</string>
-    <string name="strava_step_1">1. Open the ride in RideComp and tap EXPORT FIT. Choose Strava if it is offered, or save the file (Drive or Downloads).</string>
-    <string name="strava_step_2">2. In a browser go to strava.com, sign in, and open “Upload activity” (on a phone, switch the browser to “Desktop site” if the page is missing).</string>
-    <string name="strava_step_3">3. Choose “File”, select the .fit file and save. Speed, distance, elevation and (from Phase 2) heart rate, cadence and power appear in Strava.</string>
-    <string name="strava_note">Automatic upload via the Strava API is an optional later feature and needs a Strava subscription.</string>
-    <string name="strava_open">OPEN STRAVA UPLOAD PAGE</string>
+    <string name="strava_help_title">Upload to Strava</string>
+    <string name="strava_help_connect_title">Easiest: link Strava</string>
+    <string name="strava_help_connect_body">Only once. After that an upload is one tap, or automatic.</string>
+    <string name="strava_help_connect">Link Strava</string>
+    <string name="strava_help_manual_or">Or upload the file yourself</string>
+    <string name="strava_help_manual">Upload the file yourself</string>
+    <string name="strava_help_step_1">Tap Save FIT file on the ride page</string>
+    <string name="strava_help_step_1_detail">Save it to Drive or Downloads</string>
+    <string name="strava_help_step_2_detail">Log in to Strava in the browser first. Use Desktop site if the menu is missing</string>
+    <string name="strava_help_step_3">Choose File, then the .fit file</string>
+    <string name="strava_help_step_3_detail">Heart rate, cadence and power show up if they were recorded</string>
+    <string name="strava_help_open">Open Strava upload page</string>
     <string name="history_month_summary_title">This month\'s summary</string>
     <string name="history_month">This month</string>
     <string name="history_month_rides">Rides</string>

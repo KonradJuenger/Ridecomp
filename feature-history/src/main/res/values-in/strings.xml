@@ -24,13 +24,18 @@
     <string name="detail_export_failed">File tidak bisa dibuat. Periksa ruang penyimpanan lalu coba lagi.</string>
     <string name="detail_saved_copy">File tersimpan.</string>
 
-    <string name="strava_title">Upload ke Strava</string>
-    <string name="strava_intro">Strava menerima file FIT dari RideComp. Upload gratis dan manual:</string>
-    <string name="strava_step_1">1. Buka ride di RideComp lalu ketuk EKSPOR FIT. Pilih Strava bila muncul, atau simpan file (Drive atau Download).</string>
-    <string name="strava_step_2">2. Di browser buka strava.com, masuk, lalu buka “Upload aktivitas” (di HP, ubah browser ke “Situs desktop” bila menunya tidak ada).</string>
-    <string name="strava_step_3">3. Pilih “File”, pilih file .fit lalu simpan. Kecepatan, jarak, elevasi, dan (mulai Fase 2) heart rate, cadence, serta power tampil di Strava.</string>
-    <string name="strava_note">Upload otomatis lewat Strava API adalah fitur opsional berikutnya dan memerlukan langganan Strava.</string>
-    <string name="strava_open">BUKA HALAMAN UPLOAD STRAVA</string>
+    <string name="strava_help_title">Upload ke Strava</string>
+    <string name="strava_help_connect_title">Paling mudah: hubungkan Strava</string>
+    <string name="strava_help_connect_body">Sekali saja. Setelah itu upload cukup satu ketukan, atau otomatis.</string>
+    <string name="strava_help_connect">Hubungkan Strava</string>
+    <string name="strava_help_manual_or">Atau upload file sendiri</string>
+    <string name="strava_help_manual">Upload file sendiri</string>
+    <string name="strava_help_step_1">Ketuk Simpan file FIT di halaman ride</string>
+    <string name="strava_help_step_1_detail">Simpan ke Drive atau Download</string>
+    <string name="strava_help_step_2_detail">Masuk dulu di browser. Pakai Situs desktop bila menunya tidak ada</string>
+    <string name="strava_help_step_3">Pilih File, lalu pilih file .fit</string>
+    <string name="strava_help_step_3_detail">Heart rate, cadence, dan power ikut tampil bila terekam</string>
+    <string name="strava_help_open">Buka halaman upload Strava</string>
     <string name="history_month_summary_title">Ringkasan bulan ini</string>
     <string name="history_month">Bulan ini</string>
     <string name="history_month_rides">Ride</string>

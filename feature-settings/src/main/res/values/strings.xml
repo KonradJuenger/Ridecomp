@@ -81,14 +81,50 @@
     <string name="onboarding_notifications_title">Notifications</string>
 
     <string name="battery_help_title">My phone kills the app</string>
-    <string name="battery_help_intro">Your phone: %1$s. Do the steps below once so long rides are not stopped.</string>
+    <string name="battery_help_intro">Only once, so long rides are not stopped</string>
     <string name="battery_help_xiaomi">Settings → Apps → RideComp → Battery saver: No restrictions. Then Autostart: on. Lock RideComp in recent apps.</string>
     <string name="battery_help_oppo">Settings → Battery → App battery management → RideComp: allow background activity and auto launch.</string>
     <string name="battery_help_vivo">Settings → Battery → Background power consumption → RideComp: allow. Also enable Autostart in i Manager.</string>
     <string name="battery_help_transsion">Phone Master → App management → Auto-start: RideComp on. Battery → RideComp: no restriction.</string>
     <string name="battery_help_samsung">Settings → Battery → Background usage limits → remove RideComp from sleeping apps. App battery: Unrestricted.</string>
-    <string name="battery_help_generic">Settings → Apps → RideComp → Battery: Unrestricted / Do not optimise.</string>
-    <string name="battery_help_more">MORE HELP FOR YOUR PHONE</string>
+    <string name="battery_help_more">More help for your phone</string>
+    <string name="battery_help_no_settings">Settings cannot be opened from here. Follow the steps above.</string>
+    <string name="battery_help_phone">Your phone: %1$s</string>
+    <string name="battery_help_steps">Steps</string>
+    <string name="battery_help_open_app">Open RideComp settings</string>
+    <string name="battery_help_open_phone">Open phone settings</string>
+    <!-- One step per item; the text after \n is its detail. Keep in line with battery_help_*. -->
+    <string-array name="battery_steps_xiaomi">
+        <item>Open RideComp settings\nSettings → Apps → RideComp</item>
+        <item>Battery saver: No restrictions</item>
+        <item>Autostart: on</item>
+        <item>Lock RideComp in recent apps</item>
+    </string-array>
+    <string-array name="battery_steps_oppo">
+        <item>Open app battery management\nSettings → Battery → App battery management</item>
+        <item>Choose RideComp</item>
+        <item>Allow background activity and auto launch</item>
+    </string-array>
+    <string-array name="battery_steps_vivo">
+        <item>Open background power consumption\nSettings → Battery → Background power consumption</item>
+        <item>Allow RideComp</item>
+        <item>Turn on Autostart\nIn the i Manager app</item>
+    </string-array>
+    <string-array name="battery_steps_transsion">
+        <item>Open RideComp in battery settings\nBattery → RideComp</item>
+        <item>Choose no restriction</item>
+        <item>Turn on Auto-start for RideComp\nPhone Master → App management → Auto-start</item>
+    </string-array>
+    <string-array name="battery_steps_samsung">
+        <item>Open background usage limits\nSettings → Battery → Background usage limits</item>
+        <item>Remove RideComp from sleeping apps</item>
+        <item>App battery: Unrestricted\nSettings → Apps → RideComp → Battery</item>
+    </string-array>
+    <string-array name="battery_steps_generic">
+        <item>Open RideComp settings\nSettings → Apps → RideComp</item>
+        <item>Tap Battery</item>
+        <item>Choose Unrestricted\nOn some phones: Do not optimise</item>
+    </string-array>
     <string name="safety_title">Safety</string>
     <string name="safety_disclaimer">Incident detection helps but cannot catch every accident and may raise false alarms. SMS needs mobile signal and credit. While riding, a 30 s countdown lets you cancel before anything is sent.</string>
     <string name="safety_enabled">Incident detection</string>
