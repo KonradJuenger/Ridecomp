@@ -51,7 +51,7 @@ Tidak ada.
 
 ## 9. Risiko & bug yang diketahui
 - Posisi mendatar di Rute sempit, lihat [BUGS.md](BUGS.md).
-- Halaman utama yang dibuka lewat pintu debug (`com.ridecomp.debug.SCREEN`) tidak bisa kembali ke Beranda dengan tombol Ride. Sudah begitu sebelum T35.3 dan tidak terjadi pada pemakaian biasa.
+- Koreksi: tombol Ride tidak kembali ke Beranda dari halaman yang dibuka lewat Beranda, misalnya Sensor. Laporan ini semula menyebutnya hanya terjadi lewat pintu debug, dan itu keliru. Bug ini sudah ada sebelum T35.3 dan dibetulkan di T36.1.
 
 ## 10. Cara menguji
 1. Pindah ke setiap tab, lihat ikon dan kotak aktifnya.

@@ -404,6 +404,7 @@ private fun NavGraphBuilder.rideGraph(navController: NavHostController) {
             onOpenTraining = { navController.navigateToTopLevel(TopLevelDestination.TRAINING) },
             onOpenMaps = { navController.navigate(AppRoutes.OFFLINE_MAPS) },
             onOpenUpdate = { navController.navigate(AppRoutes.APP_UPDATE) },
+            onOpenActivity = { navController.navigate(AppRoutes.activityDetail(it)) },
         )
     }
     preRideDestination(navController)
@@ -779,10 +780,13 @@ fun NavHostController.navigateToTopLevel(destination: TopLevelDestination) {
     if (destination != TopLevelDestination.ROUTES) {
         routesEntry()?.savedStateHandle?.remove<Long>(WorkoutRoutes.KEY_WAITING)
     }
+    val isHome = destination == TopLevelDestination.START
+    // Pages opened on Home are saved under Home's own name: restoring them would open them again.
+    if (isHome && popBackStack(destination.route, inclusive = false, saveState = true)) return
     navigate(destination.route) {
         popUpTo(graph.startDestinationId) { saveState = true }
         launchSingleTop = true
-        restoreState = true
+        restoreState = !isHome
     }
 }
 
