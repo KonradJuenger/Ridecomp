@@ -222,20 +222,20 @@ class Roads:
     """
 
     def __init__(self, ways, two_way=None):
-        self._ends = defaultdict(list)
         self._cells = self._by_cell(ways)
         self._two_way = self._by_cell(two_way or ())
-        # A road that runs on past a one-way road can be cut where they meet.
+        # Where a line can be cut: at the ends of one-way roads, and where a road for both ways meets one.
         met = {spot for way in ways for spot in way}
-        for spot in (spot for way in two_way or () for spot in way if spot in met):
+        cuts = [end for way in ways for end in (way[0], way[-1])]
+        cuts += [spot for way in two_way or () for spot in way if spot in met]
+        self._ends = defaultdict(list)
+        for spot in cuts:
             self._ends[self._cell(spot)].append(spot)
         self.right = SAME if two_way is None else TWO_WAY  # what a line is that needs no fix
 
     def _by_cell(self, ways):
         cells = defaultdict(list)
         for way in ways:
-            for end in (way[0], way[-1]):
-                self._ends[self._cell(end)].append(end)
             for a, b in zip(way, way[1:]):
                 length = math.dist(a, b)
                 if length < 0.01:
@@ -253,7 +253,7 @@ class Roads:
         return int(spot[0] // CELL), int(spot[1] // CELL)
 
     def ends_near(self, a, b):
-        """Ends of roads around the stretch from a to b."""
+        """Places to cut around the stretch from a to b."""
         left, right = sorted((a[0], b[0]))
         top, bottom = sorted((a[1], b[1]))
         for cx in range(int((left - SEAM) // CELL), int((right + SEAM) // CELL) + 1):
@@ -333,8 +333,25 @@ def _cut_between(line, starts, roads, low, high):
     return best
 
 
-def fixes(line, roads, doubts=None):
-    """The parts of a line to change. A change of direction where no road ends goes to `doubts`."""
+def _spans(line, start, end, others):
+    """The part from corner `start` to `end`, split until it fits no other part of `others`: the app finds a part by its
+    first and last corner and the number of steps, and the two sides of a small ring can have those in common."""
+    part, steps = line[start : end + 1], end - start
+    looks_like = (
+        other[i : i + steps + 1]
+        for other in others
+        for i in range(len(other) - steps)
+        if other[i] == part[0] and other[i + steps] == part[-1]
+    )
+    if steps == 1 or all(found == part for found in looks_like):
+        return [(start, end)]
+    middle = (start + end) // 2
+    return _spans(line, start, middle, others) + _spans(line, middle, end, others)
+
+
+def fixes(line, roads, doubts=None, others=()):
+    """The parts of a line to change. A change of direction where no road ends goes to `doubts`. `others` are the lines
+    of the tile that the app would try the same fixes on."""
     starts = [0.0]
     for a, b in zip(line, line[1:]):
         starts.append(starts[-1] + math.dist(a, b))
@@ -377,7 +394,9 @@ def fixes(line, roads, doubts=None):
             continue
         end = stop.corner + (stop.seam is not None)
         way = verdict if roads.right == TWO_WAY else None
-        result.append(Fix(line[start.corner], end - start.corner, line[end], start.seam, stop.seam, way))
+        for a, b in _spans(line, start.corner, end, others):
+            first = start.seam if a == start.corner else None
+            result.append(Fix(line[a], b - a, line[b], first, stop.seam if b == end else None, way))
     return result
 
 

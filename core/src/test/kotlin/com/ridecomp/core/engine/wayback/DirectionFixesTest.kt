@@ -55,6 +55,20 @@ class DirectionFixesTest {
     }
 
     @Test
+    fun `of two sides of a ring with the same ends only the wrong one is turned round`() {
+        // The script splits the fix at a corner that the other side does not have.
+        val wrong = TestRoad(200 to 500, 400 to 300, 600 to 300, 800 to 500, tags = oneWay)
+        val right = TestRoad(200 to 500, 400 to 700, 600 to 700, 800 to 500, tags = oneWay)
+        val c = corners(wrong)
+        val fixes = fixes(DirectionFix(c[0], 1, c[1]), DirectionFix(c[1], 2, c[3]))
+
+        assertEquals(listOf(RoadDirection.FORWARD), roads(right, fixes).map { it.direction })
+        val lines = roads(wrong, fixes)
+        assertEquals(listOf(RoadDirection.BACKWARD, RoadDirection.BACKWARD), lines.map { it.direction })
+        assertEquals(listOf(c.subList(0, 2), c.subList(1, 4)), lines.map { it.corners() })
+    }
+
+    @Test
     fun `a line that passes the same corner twice is turned where the fix says`() {
         val road = TestRoad(500 to 500, 800 to 500, 800 to 800, 500 to 500, 200 to 500, tags = oneWay)
         val c = corners(road)

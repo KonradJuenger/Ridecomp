@@ -108,12 +108,12 @@ def main():
             unsure = []
             one_way_lines = [line for tags, line in drawn if tags.get("oneway") == "yes"]
             around = Roads(one_way) if one_way_lines else None
-            items = [fix for line in one_way_lines for fix in fixes(line, around, unsure)]
+            items = [fix for line in one_way_lines for fix in fixes(line, around, unsure, one_way_lines)]
             lines += len(one_way_lines)
             if rings:
                 around = Roads(rings, two_way)
                 both_ways = [line for tags, line in drawn if tags.get("oneway") not in ("yes", "-1")]
-                turned = [fix for line in both_ways for fix in fixes(line, around, unsure)]
+                turned = [fix for line in both_ways for fix in fixes(line, around, unsure, both_ways)]
                 items += turned
                 circles += len(turned)
             doubts += [(x, y, line) for line in unsure]

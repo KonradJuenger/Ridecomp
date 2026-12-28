@@ -72,6 +72,25 @@ class FixesTest(unittest.TestCase):
         self.assertEqual([], fixes([(0, 0), (100, 0)], roads))
         self.assertEqual([Fix((0, 4), 1, (100, 4))], fixes([(0, 4), (100, 4)], roads))
 
+    def test_a_part_that_looks_like_another_line_is_split(self):
+        # Two ways round from (0, 0) to (100, 0) with as many corners; the app only looks at the ends and the number.
+        north, south = [(0, 0), (30, -40), (70, -40), (100, 0)], [(0, 0), (30, 40), (70, 40), (100, 0)]
+        roads = Roads([north[::-1], south])
+        lines = [north, south]
+        self.assertEqual([Fix((0, 0), 1, (30, -40)), Fix((30, -40), 2, (100, 0))], fixes(north, roads, others=lines))
+        self.assertEqual([], fixes(south, roads, others=lines))
+        self.assertEqual([Fix((0, 0), 3, (100, 0))], fixes(north, roads, others=[north, north]))
+
+    def test_a_split_part_keeps_the_seams_at_its_ends(self):
+        line = [(0, 0), (100, 0), (200, 40), (300, 40)]
+        other = [(0, 0), (100, 90), (200, 90), (300, 40)]
+        roads = Roads([[(0, 0), (60, 0)], [(240, 40), (200, 40), (100, 0), (60, 0)], [(240, 40), (300, 40)]])
+        self.assertEqual([Fix((0, 0), 3, (300, 40), (60, 0), (240, 40))], fixes(line, roads))
+        self.assertEqual(
+            [Fix((0, 0), 1, (100, 0), first=(60, 0)), Fix((100, 0), 2, (300, 40), last=(240, 40))],
+            fixes(line, roads, others=[line, other]),
+        )
+
 
 class RoundaboutTest(unittest.TestCase):
     """Roundabouts that the packs draw as roads for both ways."""
@@ -108,6 +127,15 @@ class RoundaboutTest(unittest.TestCase):
         roads = Roads([self.RING], two_way=[leaving])
         self.assertEqual([], fixes(leaving, roads))
         self.assertEqual([Fix((100, 140), 2, (60, 100), way=SAME)], fixes(self.RING[2:5], roads))
+
+    def test_a_path_that_goes_round_outside_the_ring(self):
+        # The path in front of it ends beside the ring, not on it: no place to cut.
+        ahead = [(300, 100), (143, 100)]
+        around = [(round(100 + (x - 100) * 1.075), round(100 + (y - 100) * 1.075)) for x, y in self.RING]
+        doubts = []
+        ring = self.RING[4:] + self.RING[1:5]  # so that its own ends are on the other side
+        self.assertEqual([], fixes(ahead + around[1:], Roads([ring], two_way=[ahead]), doubts))
+        self.assertEqual([ahead + around[1:]], doubts)
 
 
 class FormatTest(unittest.TestCase):

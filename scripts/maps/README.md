@@ -44,7 +44,7 @@ python3 -m unittest scripts/maps/test_oneway.py
 ```
 
 Jalankan sebelum salinan paket di Mac dihapus. Geofabrik hanya menyimpan data harian beberapa waktu. `--doubts` mencatat garis yang
-arahnya tidak bisa dipastikan dan dibiarkan. Hasil 2026-12-28 untuk `maps-2026-12`: 1.907 koreksi jalan satu arah dan 2.641 untuk bundaran, 32.523 byte, 14 garis dibiarkan, ±7 menit.
+arahnya tidak bisa dipastikan dan dibiarkan. Hasil 2026-12-28 untuk `maps-2026-12`: 1.915 koreksi jalan satu arah dan 2.642 untuk bundaran, 32.587 byte, 15 garis dibiarkan, ±7 menit.
 
 ## Daftar sambungan jalan yang hilang (T32.6, wajib setiap paket dibuat ulang)
 Paket peta tidak punya jalan di bawah sekitar 6 m, umumnya jembatan kecil dan ujung jalan di dekat simpang. `build-road-links` mencarinya
