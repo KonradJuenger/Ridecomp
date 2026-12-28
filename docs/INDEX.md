@@ -57,6 +57,10 @@ Mulai dari [MEMORY.md](MEMORY.md) (status & cara baca). Nomor file (`08-CODING-R
 | phase/phase34-redesign-kartu-share | [PHASE-PLAN](phase/phase34-redesign-kartu-share/PHASE-PLAN.md) | [STATUS](phase/phase34-redesign-kartu-share/STATUS.md) |
 | phase/phase35-redesign-segmen | [PHASE-PLAN](phase/phase35-redesign-segmen/PHASE-PLAN.md) | [STATUS](phase/phase35-redesign-segmen/STATUS.md) |
 | phase/phase36-modernisasi-halaman | [PHASE-PLAN](phase/phase36-modernisasi-halaman/PHASE-PLAN.md) | [STATUS](phase/phase36-modernisasi-halaman/STATUS.md) |
+| phase/phase37-lanjutkan-ride | [PHASE-PLAN](phase/phase37-lanjutkan-ride/PHASE-PLAN.md) | [STATUS](phase/phase37-lanjutkan-ride/STATUS.md) |
+| phase/phase38-akurasi-sensor | [PHASE-PLAN](phase/phase38-akurasi-sensor/PHASE-PLAN.md) | [STATUS](phase/phase38-akurasi-sensor/STATUS.md) |
+| phase/phase39-event-aplikasi | [PHASE-PLAN](phase/phase39-event-aplikasi/PHASE-PLAN.md) | [STATUS](phase/phase39-event-aplikasi/STATUS.md) |
+| phase/phase40-live-gps | [PHASE-PLAN](phase/phase40-live-gps/PHASE-PLAN.md) | [STATUS](phase/phase40-live-gps/STATUS.md) |
 
 ## Lainnya
 - [releases/](releases) — catatan rilis & [PRIVACY](releases/PRIVACY.md)
