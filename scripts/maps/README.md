@@ -30,9 +30,10 @@ scripts/maps/build-regions upload --release maps-2026-11
 scripts/maps/build-regions index --release maps-2026-11
 ```
 
-## Daftar koreksi arah jalan (T32.2, wajib setiap paket dibuat ulang)
+## Daftar koreksi arah jalan (T32.2 dan T32.7, wajib setiap paket dibuat ulang)
 Build Protomaps menyambung jalan tanpa melihat arahnya, jadi sebagian jalan satu arah terbalik. `build-oneway-fixes` membandingkan semua
 paket dengan OpenStreetMap dan menulis `app/src/main/assets/maps/oneway-fixes.bin`, yang ikut APK. Aturannya ada di `oneway.py`.
+Bundaran tanpa tanda satu arah di OSM tergambar dua arah di paket, jadi arahnya ikut dicatat di berkas yang sama.
 
 ```sh
 python3 -m venv ~/RideComp-maps/venv && ~/RideComp-maps/venv/bin/pip install osmium    # pyosmium, BSD-2
@@ -43,7 +44,7 @@ python3 -m unittest scripts/maps/test_oneway.py
 ```
 
 Jalankan sebelum salinan paket di Mac dihapus. Geofabrik hanya menyimpan data harian beberapa waktu. `--doubts` mencatat garis yang
-arahnya tidak bisa dipastikan dan dibiarkan. Hasil 2026-12-27 untuk `maps-2026-12`: 1.907 koreksi, 15.776 byte, 13 garis dibiarkan, ±1,5 menit.
+arahnya tidak bisa dipastikan dan dibiarkan. Hasil 2026-12-28 untuk `maps-2026-12`: 1.907 koreksi jalan satu arah dan 2.641 untuk bundaran, 32.523 byte, 14 garis dibiarkan, ±7 menit.
 
 ## Daftar sambungan jalan yang hilang (T32.6, wajib setiap paket dibuat ulang)
 Paket peta tidak punya jalan di bawah sekitar 6 m, umumnya jembatan kecil dan ujung jalan di dekat simpang. `build-road-links` mencarinya
@@ -67,7 +68,7 @@ curl -fL -o ~/RideComp-maps/indonesia.poly https://download.geofabrik.de/asia/in
 RIDECOMP_ROUTE_SAMPLES=~/RideComp-maps ./gradlew :core:test --rerun --tests '*RouteSamplesTest*'    # menulis result.tsv
 ```
 
-Kolom `result.tsv`: daerah, titik awal, tujuan, panjang OSM, panjang aplikasi, jenis (`ROAD`, `NO_WAY`, `OFF_ROAD`), titik gagal dan nomor jalan OSM-nya, lalu garis rute aplikasi. Tanpa `--rerun` Gradle memakai hasil lama. `--seed` memberi rute acak lain. Hasil 2026-12-28 untuk `maps-2026-12`, dari 11.850 rute: 7 lebih panjang dari OSM (>50 m), 0 tidak menemukan jalan, 78 lebih pendek. Dengan `--seed 2`: 4, 0, dan 86.
+Kolom `result.tsv`: daerah, titik awal, tujuan, panjang OSM, panjang aplikasi, jenis (`ROAD`, `NO_WAY`, `OFF_ROAD`), titik gagal dan nomor jalan OSM-nya, lalu garis rute aplikasi. Tanpa `--rerun` Gradle memakai hasil lama. `--seed` memberi rute acak lain. Hasil 2026-12-28 untuk `maps-2026-12`, dari 11.850 rute: 7 lebih panjang dari OSM (>50 m), 0 tidak menemukan jalan, 63 lebih pendek. Dengan `--seed 2`: 4, 0, dan 57. Rute yang lebih pendek belum tentu salah: pembandingnya hanya mencari di kotak sampel 5,5 × 5,5 km, aplikasi bisa mencari lebih jauh.
 
 ## Catatan
 - Zoom 0–14, sama dengan detail peta online (OpenFreeMap); MapLibre memperbesar dengan halus di atas zoom 14.

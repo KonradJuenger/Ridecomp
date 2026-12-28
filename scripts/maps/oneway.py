@@ -290,7 +290,7 @@ class Roads:
             return same, against
 
         same, against = nearest(self._cells)
-        both = min(nearest(self._two_way))
+        both = min(nearest(self._two_way)) if self._two_way else math.inf
         if min(same, against) == math.inf:
             return TWO_WAY if self.right == TWO_WAY else UNKNOWN
         if both + CLEARER <= min(same, against):
