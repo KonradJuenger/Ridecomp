@@ -1,6 +1,7 @@
 package com.ridecomp.core.engine.planner
 
 import com.ridecomp.core.engine.map.TrailPoint
+import com.ridecomp.core.engine.wayback.TestLink
 import com.ridecomp.core.engine.wayback.TestRoad
 import com.ridecomp.core.engine.wayback.Town
 import com.ridecomp.core.testing.FakeRoadTileSource
@@ -159,6 +160,18 @@ class LegFinderTest {
     }
 
     @Test
+    fun `a road also goes on in the next tile when it bends exactly on the edge`() = runTest {
+        val leg = legOverEdge(
+            west = listOf(TestRoad(500 to 1000, edgeM + 40 to 1000)),
+            east = listOf(TestRoad(-40 to 1010, 0 to 1005, 1500 to 1000)),
+            fromSouthM = 1000.0,
+        )
+
+        assertEquals(LegKind.ROAD, leg.kind)
+        assertEquals(1400.0, leg.distanceM, 12.0)
+    }
+
+    @Test
     fun `roads that end far apart at the edge of a tile stay apart`() = runTest {
         val leg = legOverEdge(
             west = listOf(TestRoad(500 to 1000, edgeM + 40 to 1000)),
@@ -183,5 +196,150 @@ class LegFinderTest {
         )
 
         assertEquals(LegKind.NO_WAY, leg.kind)
+    }
+
+    /** Two banks of a river, 400 m apart; the only bridge is 2.6 km to the south, in the next tile. */
+    private fun river(vararg moreRoads: TestRoad) = FakeRoadTileSource(
+        Town.tiles(
+            listOf(TestRoad(500 to 100, 500 to edgeM + 20), TestRoad(900 to 100, 900 to edgeM + 20)) + moreRoads,
+            (0 to 1) to listOf(TestRoad(500 to -20, 500 to 300, 900 to 300, 900 to -20)),
+        ),
+    )
+
+    @Test
+    fun `when no road leads there nearby, a bridge far away is found`() = runTest {
+        val source = river()
+        val finder = finder(source)
+        val leg = finder.legBetween(500.0 to 150.0, 900.0 to 150.0)
+
+        assertEquals(LegKind.ROAD, leg.kind)
+        assertEquals(2 * (edgeM + 150.0) + 400, leg.distanceM, 12.0)
+        // Kept for the next leg.
+        val reads = source.reads
+        finder.legBetween(500.0 to 150.0, 900.0 to 200.0)
+        assertEquals(reads, source.reads)
+    }
+
+    @Test
+    fun `far away is only looked at once, and only when it is needed`() = runTest {
+        val near = river(TestRoad(500 to 600, 900 to 600))
+        val nearFinder = finder(near)
+        assertEquals(1300.0, nearFinder.legBetween(500.0 to 150.0, 900.0 to 150.0).distanceM, 6.0)
+        assertEquals(1, near.reads)
+
+        val banks = FakeRoadTileSource(Town.tiles(TestRoad(500 to 100, 500 to 2000), TestRoad(900 to 100, 900 to 2000)))
+        val finder = finder(banks)
+        repeat(3) { assertEquals(LegKind.NO_WAY, finder.legBetween(500.0 to 150.0, 900.0 to 150.0).kind) }
+        assertEquals(2, banks.reads)
+    }
+
+    @Test
+    fun `after a long detour, a shorter way is looked for farther away`() = runTest {
+        // Up and down between the banks in the first tile: 4.4 km more than over the bridge.
+        val maze = TestRoad(
+            500 to 100, 540 to 100, 540 to 1900, 580 to 1900, 580 to 100, 620 to 100, 620 to 1900, 660 to 1900,
+            660 to 100, 700 to 100, 700 to 1900, 740 to 1900, 740 to 100, 900 to 100,
+        )
+        val source = river(maze)
+        val leg = finder(source).legBetween(500.0 to 150.0, 900.0 to 150.0)
+
+        assertEquals(2 * (edgeM + 150.0) + 400, leg.distanceM, 12.0)
+        assertEquals(2, source.reads)
+    }
+
+    @Test
+    fun `too many roads far away leave the leg without a way`() = runTest {
+        // Below the limit in one tile, above it in two.
+        val corners = Array(PlannerConfig.MAX_PIECES * 2 / 3) { 1000 + it % 2 to 1000 + it % 2 }
+        val crowd = TestRoad(*corners)
+        val source = FakeRoadTileSource(
+            Town.tiles(
+                listOf(TestRoad(500 to 100, 500 to 2000), TestRoad(900 to 100, 900 to 2000)) + crowd,
+                (0 to 1) to listOf(crowd),
+            ),
+        )
+
+        assertEquals(LegKind.NO_WAY, finder(source).legBetween(500.0 to 150.0, 900.0 to 150.0).kind)
+    }
+
+    @Test
+    fun `a place at a junction is on every road that meets there`() = runTest {
+        // Less than a meter into a one-way road that leads nowhere.
+        val stub = TestRoad(700 to 500, 720 to 500, tags = mapOf("oneway" to "yes"))
+        val leg = finder(TestRoad(700 to 100, 700 to 1500), stub).leg(Town.at(700.8, 500.0), Town.at(700.0, 900.0))
+
+        assertEquals(LegKind.ROAD, leg.kind)
+        assertEquals(400.0, leg.distanceM, 3.0)
+    }
+
+    @Test
+    fun `a place just beside its road is on it`() = runTest {
+        // Junctions shift the ends of roads a little, not the same in every set of roads read.
+        val leg = finder(north, west).leg(Town.at(700.0, 501.0), Town.at(1100.0, 500.0))
+
+        assertEquals(LegKind.ROAD, leg.kind)
+        assertEquals(LegKind.OFF_ROAD, finder(north, west).leg(Town.at(700.0, 510.0), Town.at(1100.0, 500.0)).kind)
+    }
+
+    /** Two roads that pass each other at 4 m: the short road between them is not in the map. */
+    private val upper = TestRoad(500 to 1000, 1500 to 1000)
+    private val lower = TestRoad(500 to 1004, 1500 to 1004)
+    private val onUpper = 700.0 to 996.0
+    private val onLower = 1300.0 to 1008.0
+
+    private fun TestScope.finder(roads: List<TestRoad>, vararg links: TestLink) =
+        finder(FakeRoadTileSource(Town.tiles(roads, links.toList())))
+
+    @Test
+    fun `a short road that is missing in the map still leads from one road to the other`() = runTest {
+        val roads = listOf(upper, lower)
+        assertEquals(LegKind.NO_WAY, finder(roads).legBetween(onUpper, onLower).kind)
+
+        val finder = finder(roads, TestLink(1000.0 to 1000.0, 1000.0 to 1004.0))
+        val there = finder.legBetween(onUpper, onLower)
+        assertEquals(LegKind.ROAD, there.kind)
+        assertEquals(604.0, there.distanceM, 3.0)
+        assertEquals(LegKind.ROAD, finder.legBetween(onLower, onUpper).kind)
+    }
+
+    @Test
+    fun `a missing one-way road is only ridden its way`() = runTest {
+        val finder = finder(listOf(upper, lower), TestLink(1000.0 to 1000.0, 1000.0 to 1004.0, isOneWay = true))
+
+        assertEquals(LegKind.ROAD, finder.legBetween(onUpper, onLower).kind)
+        assertEquals(LegKind.NO_WAY, finder.legBetween(onLower, onUpper).kind)
+    }
+
+    @Test
+    fun `two missing roads in a row lead on`() = runTest {
+        val far = TestRoad(500 to 1008, 1500 to 1008)
+        val finder = finder(
+            listOf(upper, far),
+            TestLink(1000.0 to 1000.0, 1000.0 to 1004.0),
+            TestLink(1000.0 to 1004.0, 1000.0 to 1008.0),
+        )
+
+        assertEquals(608.0, finder.legBetween(onUpper, 1300.0 to 1012.0).distanceM, 3.0)
+    }
+
+    @Test
+    fun `a bridge that ends halfway a straight road is joined where the list says so`() = runTest {
+        val bridge = TestRoad(1000 to 500, 1000 to 1000, tags = mapOf("is_bridge" to "true"))
+        val from = 1000.0 to 700.0
+        val to = 1300.0 to 1000.0
+        assertEquals(LegKind.NO_WAY, finder(listOf(upper, bridge)).legBetween(from, to).kind)
+
+        val leg = finder(listOf(upper, bridge), TestLink(1000.0 to 1000.0, 1000.0 to 1000.0)).legBetween(from, to)
+        assertEquals(LegKind.ROAD, leg.kind)
+        assertEquals(600.0, leg.distanceM, 3.0)
+    }
+
+    @Test
+    fun `a missing road does not join a road it only comes near`() = runTest {
+        val near = TestRoad(500 to 1007, 1500 to 1007)
+        val finder = finder(listOf(upper, lower, near), TestLink(1000.0 to 1000.0, 1000.0 to 1004.0))
+
+        assertEquals(LegKind.ROAD, finder.legBetween(onUpper, 1300.0 to 1005.0).kind)
+        assertEquals(LegKind.NO_WAY, finder.legBetween(onUpper, 1300.0 to 1011.0).kind)
     }
 }

@@ -153,6 +153,11 @@ def tiles_of_pack(path):
 
 def one_way_lines(tile):
     """The one-way lines of a tile that the app may use, as lists of corners in riding order."""
+    return [line for tags, line in rideable_lines(tile) if tags.get("oneway") == "yes"]
+
+
+def rideable_lines(tile):
+    """The lines of a tile that the app may use: (tags, corners)."""
     lines = []
     for field, layer in _fields(tile):
         if field != 3:
@@ -169,7 +174,7 @@ def one_way_lines(tile):
                 values.append(next((v.decode() for f, v in _fields(content) if f == 1), ""))
             elif part == 5:
                 extent = content
-        if name != b"roads" or "oneway" not in keys:
+        if name != b"roads":
             continue
         if extent != EXTENT:
             raise ValueError("Unexpected tile size")
@@ -179,12 +184,11 @@ def one_way_lines(tile):
             tags = {keys[k]: values[v] for k, v in zip(numbers[::2], numbers[1::2])}
             if (
                 parts.get(3) == 2
-                and tags.get("oneway") == "yes"
                 and tags.get("kind") not in CLOSED_KINDS
                 and tags.get("kind_detail") not in CLOSED_DETAILS
                 and tags.get("access") not in CLOSED_ACCESS
             ):
-                lines += _geometry(parts[4])
+                lines += [(tags, line) for line in _geometry(parts[4])]
     return lines
 
 

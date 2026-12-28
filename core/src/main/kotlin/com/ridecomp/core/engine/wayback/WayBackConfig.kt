@@ -11,8 +11,11 @@ public object WayBackConfig {
     /** Added to the distance from the route, so there is room for a detour. */
     internal const val RADIUS_MARGIN_M = 700.0
 
-    /** Roads that end this close to another road meet it. */
-    internal const val JOIN_END_M = 3.0
+    /**
+     * Roads that end this close to another road meet it. As much as rounding and simplifying move a line; what is
+     * farther apart and still meets is in [RoadLinks] (T32.6). `scripts/maps/links.py` uses the same distance.
+     */
+    internal const val JOIN_END_M = 1.5
 
     /** Points inside a road line: closer, or the two lanes of a divided road would be joined. */
     internal const val JOIN_MIDDLE_M = 1.2

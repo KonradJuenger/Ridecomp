@@ -35,11 +35,29 @@ public class LegFinder(private val roads: RoadTileSource, private val dispatcher
             straight(from, to, LegKind.TOO_FAR)
         } else {
             when (val roads = roadsFor(from, to)) {
-                is RoadLoad.Loaded -> over(roads.area, from, to)
+                is RoadLoad.Loaded -> {
+                    val leg = over(roads.area, from, to)
+                    if (mayBeShorterFarAway(leg, from, to)) roundFarAway(from, to) ?: leg else leg
+                }
                 RoadLoad.NoRoads -> straight(from, to, LegKind.NO_MAP)
                 RoadLoad.TooMany -> straight(from, to, LegKind.TOO_FAR)
             }
         }
+    }
+
+    /** No way at all, or one so long that the roads beside the ones read may lead there sooner. */
+    private fun mayBeShorterFarAway(leg: RouteLeg, from: TrailPoint, to: TrailPoint) = when (leg.kind) {
+        LegKind.NO_WAY -> true
+        LegKind.ROAD ->
+            leg.distanceM > PlannerConfig.DETOUR_FACTOR * (distanceM(from, to) + PlannerConfig.MIN_MARGIN_M)
+        else -> false
+    }
+
+    /** Round a river or a bay; null when no road leads there either. */
+    private suspend fun roundFarAway(from: TrailPoint, to: TrailPoint): RouteLeg? {
+        if (area?.covers(from, to, PlannerConfig.FAR_MARGIN_M) == true) return null
+        val roads = roadsFor(from, to, PlannerConfig.FAR_MARGIN_M) as? RoadLoad.Loaded
+        return roads?.let { over(it.area, from, to) }?.takeIf { it.kind == LegKind.ROAD }
     }
 
     private fun over(roads: RoadArea, from: TrailPoint, to: TrailPoint): RouteLeg {
@@ -58,11 +76,16 @@ public class LegFinder(private val roads: RoadTileSource, private val dispatcher
     private suspend fun <T> search(block: suspend () -> T): T =
         withContext(dispatchers.default) { mutex.withLock { block() } }
 
-    private suspend fun roadsFor(from: TrailPoint, to: TrailPoint): RoadLoad {
-        area?.takeIf { it.covers(from, to) }?.let { return RoadLoad.Loaded(it) }
+    private suspend fun roadsFor(
+        from: TrailPoint,
+        to: TrailPoint,
+        minMarginM: Double = PlannerConfig.MIN_MARGIN_M,
+    ): RoadLoad {
+        area?.takeIf { it.covers(from, to, minMarginM) }?.let { return RoadLoad.Loaded(it) }
         // Let go first: both at once would take twice the memory.
         area = null
-        val load = roads.read(MapBounds.around(from, to)) { RoadArea.load(from, to, it) } ?: RoadLoad.NoRoads
+        val load = roads.read(MapBounds.around(from, to)) { RoadArea.load(from, to, minMarginM, it) }
+            ?: RoadLoad.NoRoads
         area = (load as? RoadLoad.Loaded)?.area
         return load
     }

@@ -8,7 +8,6 @@ import com.ridecomp.core.engine.wayback.RoadTiles
 import com.ridecomp.core.engine.wayback.Spot
 import com.ridecomp.core.engine.wayback.TilePlane
 import com.ridecomp.core.engine.wayback.pieces
-import com.ridecomp.core.engine.wayback.roads
 import kotlin.math.hypot
 import kotlin.math.max
 
@@ -29,7 +28,8 @@ internal class RoadArea private constructor(
     private val network: RoadNetwork,
 ) {
     /** True when the roads between these places are here. */
-    fun covers(from: TrailPoint, to: TrailPoint): Boolean = tiles.containsAll(plane.tilesFor(from, to))
+    fun covers(from: TrailPoint, to: TrailPoint, minMarginM: Double): Boolean =
+        tiles.containsAll(plane.tilesFor(from, to, minMarginM))
 
     /** The place on the nearest road; null when no road is close. */
     fun placeNear(point: TrailPoint, maxM: Double): TrailPoint? =
@@ -47,12 +47,12 @@ internal class RoadArea private constructor(
 
     companion object {
         /** CPU work and file reads. */
-        fun load(from: TrailPoint, to: TrailPoint, source: RoadTiles): RoadLoad {
+        fun load(from: TrailPoint, to: TrailPoint, minMarginM: Double, source: RoadTiles): RoadLoad {
             val plane = TilePlane(from.latDeg, from.lonDeg)
-            val tiles = plane.tilesFor(from, to)
+            val tiles = plane.tilesFor(from, to, minMarginM)
             val pieces = ArrayList<RoadPiece>()
             for ((x, y) in tiles) {
-                pieces += plane.pieces(x, y, source.roads(x, y))
+                pieces += plane.pieces(x, y, source)
                 if (pieces.size > PlannerConfig.MAX_PIECES) return RoadLoad.TooMany
             }
             return if (pieces.isEmpty()) {
@@ -64,10 +64,10 @@ internal class RoadArea private constructor(
 
         private fun TilePlane.spot(point: TrailPoint) = Spot(x(point.lonDeg), y(point.latDeg))
 
-        private fun TilePlane.tilesFor(from: TrailPoint, to: TrailPoint): List<Pair<Int, Int>> {
+        private fun TilePlane.tilesFor(from: TrailPoint, to: TrailPoint, minMarginM: Double): List<Pair<Int, Int>> {
             val a = spot(from)
             val b = spot(to)
-            val marginM = max(PlannerConfig.MIN_MARGIN_M, hypot(b.x - a.x, b.y - a.y) * PlannerConfig.MARGIN_PART)
+            val marginM = max(minMarginM, hypot(b.x - a.x, b.y - a.y) * PlannerConfig.MARGIN_PART)
             return tilesAlong(a.x, a.y, b.x, b.y, marginM)
         }
     }

@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Writes the short road connections the map packs lack (T32.6): app/src/main/assets/maps/road-links.bin.
+
+Compares every pack with the OpenStreetMap data of the same day; the rules are in links.py. Runs on the owner's Mac.
+
+  build-road-links --packs DIR --osm FILE [--out FILE]
+
+Needs pyosmium and numpy (in a venv) and a few GB of memory. See scripts/maps/README.md.
+"""
+
+import argparse
+import json
+import sys
+from array import array
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+import osmium
+
+from links import encode, level_of_way, missing, ways_of
+from oneway import EXTENT, SIDE, rideable_lines, tiles_of_pack
+
+ROOT = Path(__file__).resolve().parents[2]
+ASSET = ROOT / "app" / "src" / "main" / "assets" / "maps" / "road-links.bin"
+PROVINCES = ROOT / "scripts" / "maps" / "provinces.json"
+LONGEST = 100.0  # tile units, about 60 m; nearly all that is missing is shorter than 6 m
+
+
+def read_ways(path):
+    """All rideable ways in one row: the nodes, where each way ends, its direction (1, 0, -1) and its level."""
+    nodes, ends, directions, levels = array("q"), array("q"), array("b"), array("b")
+    for way in osmium.FileProcessor(path, osmium.osm.WAY).with_filter(osmium.filter.KeyFilter("highway")):
+        ridden = ways_of(way.tags)
+        if ridden is None or len(way.nodes) < 2:
+            continue
+        nodes.extend(node.ref for node in way.nodes)
+        ends.append(len(nodes))
+        directions.append(ridden[0] - ridden[1])
+        levels.append(level_of_way(way.tags))
+    return (np.frombuffer(row, dtype=kind) for row, kind in zip((nodes, ends, directions, levels), "qqbb"))
+
+
+def positions(path, wanted):
+    """World positions in tile units of the nodes in [wanted], which is sorted."""
+    lat, lon = np.full(len(wanted), np.nan), np.full(len(wanted), np.nan)
+    at = 0
+    ids = osmium.filter.IdFilter(int(node) for node in wanted)
+    for node in osmium.FileProcessor(path, osmium.osm.NODE).with_filter(ids):
+        while wanted[at] < node.id:
+            at += 1
+        lat[at], lon[at] = node.location.lat, node.location.lon
+    size = SIDE * EXTENT
+    return (lon + 180) / 360 * size, (1 - np.arcsinh(np.tan(np.radians(lat))) / np.pi) / 2 * size
+
+
+def candidates(path):
+    """Short roads between two others and places where levels change: {(x, y): (roads, meetings)}, in the tile's units."""
+    nodes, ends, directions, levels = read_ways(path)
+    print(f"{len(ends):,} roads", flush=True)
+    wanted, index, uses = np.unique(nodes, return_inverse=True, return_counts=True)
+    x, y = positions(path, wanted)
+    way = np.searchsorted(ends, np.arange(len(nodes)), side="right")
+
+    # Nodes where a road starts, stops or meets another cut the ways in stretches.
+    is_cut = uses[index] > 1
+    is_cut[ends - 1] = True
+    is_cut[np.concatenate(([0], ends[:-1]))] = True
+    steps = np.hypot(np.diff(x[index]), np.diff(y[index]))
+    along = np.concatenate(([0.0], np.cumsum(np.nan_to_num(steps))))
+    cuts = np.flatnonzero(is_cut)
+    first, last = cuts[:-1], cuts[1:]
+    # Both ends on another road: a dead end leads nowhere.
+    wanted_pairs = (
+        (way[first] == way[last])
+        & (along[last] - along[first] < LONGEST)
+        & (uses[index[first]] > 1)
+        & (uses[index[last]] > 1)
+        & (index[first] != index[last])
+    )
+    first, last = first[wanted_pairs], last[wanted_pairs]
+    print(f"{len(first):,} short roads", flush=True)
+
+    tiles = defaultdict(lambda: ([], []))
+    for a, b, direction in zip(index[first], index[last], directions[way[first]]):
+        if direction < 0:
+            a, b = b, a
+        left, top = int((x[a] + x[b]) / 2 // EXTENT), int((y[a] + y[b]) / 2 // EXTENT)
+        dx, dy = left * EXTENT, top * EXTENT
+        ends_of_road = (float(x[a]) - dx, float(y[a]) - dy), (float(x[b]) - dx, float(y[b]) - dy)
+        tiles[left, top][0].append((*ends_of_road, bool(direction)))
+
+    lowest, highest = np.full(len(wanted), 9, np.int8), np.full(len(wanted), -9, np.int8)
+    np.minimum.at(lowest, index, levels[way])
+    np.maximum.at(highest, index, levels[way])
+    meetings = np.flatnonzero((lowest != highest) & ~np.isnan(x))
+    print(f"{len(meetings):,} ends of bridges and tunnels", flush=True)
+    for node in meetings:
+        left, top = int(x[node] // EXTENT), int(y[node] // EXTENT)
+        tiles[left, top][1].append((float(x[node]) - left * EXTENT, float(y[node]) - top * EXTENT))
+    return tiles
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--packs", type=Path, required=True, help="folder with <province>.pmtiles")
+    parser.add_argument("--osm", type=Path, required=True, help="Geofabrik extract of the day the packs were built")
+    parser.add_argument("--out", type=Path, default=ASSET)
+    args = parser.parse_args()
+
+    provinces = [province["id"] for province in json.loads(PROVINCES.read_text())["provinces"]]
+    absent = [name for name in provinces if not (args.packs / f"{name}.pmtiles").is_file()]
+    if absent:
+        sys.exit(f"Missing packs: {', '.join(absent)}")
+
+    wanted = candidates(str(args.osm))
+    found = {}
+    for name in provinces:
+        before = sum(map(len, found.values()))
+        for x, y, tile in tiles_of_pack(args.packs / f"{name}.pmtiles"):
+            if (x, y) in found or (x, y) not in wanted:
+                continue
+            found[x, y] = missing(rideable_lines(tile), *wanted[x, y])
+        print(f"{name}: {sum(map(len, found.values())) - before:,}", flush=True)
+    content = encode(found)
+    args.out.write_bytes(content)
+    links = [link for tile in found.values() for link in tile]
+    places = sum(link.start == link.end for link in links)
+    print(f"{len(links):,} links, {places:,} of them only a meeting place, in {sum(map(bool, found.values())):,} tiles")
+    print(f"{args.out}: {len(content):,} bytes")
+
+
+if __name__ == "__main__":
+    main()
