@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Random routes in every province with their length according to OpenStreetMap (T32.5).
+
+RouteSamplesTest rides the same routes with the app's own route search and compares the lengths, so a road that is
+broken, missing or turned round in a map pack shows up before a rider finds it. Runs on the owner's Mac.
+
+  route-samples --packs DIR --osm FILE --out samples.tsv
+
+Needs pyosmium (in a venv). See scripts/maps/README.md.
+"""
+
+import argparse
+import heapq
+import json
+import math
+import random
+from collections import defaultdict
+from pathlib import Path
+
+import osmium
+
+from oneway import CLOSED_ACCESS, EXTENT, SIDE, ZOOM, tiles_of_pack
+
+ROOT = Path(__file__).resolve().parents[2]
+PROVINCES = ROOT / "scripts" / "maps" / "provinces.json"
+CELL = 0.01  # degrees, about 1.1 km
+REACH = 2  # a place is 5 x 5 cells; routes start and end in the 3 x 3 in the middle
+PLACES = 12
+PAIRS = 25
+MIN_M, MAX_M = 400, 3000
+MIN_ROADS = 20_000  # bytes of the unpacked tile: enough roads to ride around in
+CITIES = {"unpad": (-6.93, 107.775), "bandung": (-6.915, 107.61), "jakarta": (-6.19, 106.83), "yogyakarta": (-7.79, 110.37)}
+CLOSED = {
+    "motorway", "motorway_link", "steps", "corridor", "raceway", "construction", "proposed", "platform", "abandoned",
+    "razed", "elevator", "bus_stop", "rest_area", "services", "planned", "disused", "bridleway", "busway", "bus_guideway",
+}  # fmt: skip
+CLOSED_FOOTWAYS = {"sidewalk", "crossing"}
+
+
+def cell(lat, lon):
+    return math.floor(lat / CELL), math.floor(lon / CELL)
+
+
+def middle_of_tile(x, y):
+    turn = math.pi * (1 - 2 * (y + 0.5) / SIDE)
+    return math.degrees(math.atan(math.sinh(turn))), (x + 0.5) / SIDE * 360 - 180
+
+
+def distance(a, b):
+    return math.hypot((a[0] - b[0]) * 110_574, (a[1] - b[1]) * 111_320 * math.cos(math.radians(a[0])))
+
+
+def pick_places(packs, dice):
+    places = [(name, *cell(*spot)) for name, spot in CITIES.items()]
+    for province in json.loads(PROVINCES.read_text())["provinces"]:
+        name = province["id"]
+        tiles = [(x, y) for x, y, tile in tiles_of_pack(packs / f"{name}.pmtiles") if len(tile) >= MIN_ROADS]
+        places += [(name, *cell(*middle_of_tile(*spot))) for spot in dice.sample(tiles, min(PLACES, len(tiles)))]
+        print(f"{name}: {len(tiles):,} tiles to choose from", flush=True)
+    return places
+
+
+def ways_of(tags):
+    """(with the line, against the line); None when the app does not ride it."""
+    kind = tags.get("highway")
+    if kind in CLOSED or tags.get("footway") in CLOSED_FOOTWAYS or tags.get("access") in CLOSED_ACCESS:
+        return None
+    circle = tags.get("junction") in ("roundabout", "circular")
+    one_way = tags.get("oneway", "yes" if circle else "no")
+    return one_way not in ("-1", "reverse"), one_way not in ("yes", "true", "1")
+
+
+def read_roads(path, cells):
+    spots = {}
+    for node in osmium.FileProcessor(path, osmium.osm.NODE):
+        lat, lon = node.location.lat, node.location.lon
+        if (math.floor(lat / CELL), math.floor(lon / CELL)) in cells:
+            spots[node.id] = (lat, lon)
+    print(f"{len(spots):,} positions", flush=True)
+    roads = defaultdict(list)
+    for way in osmium.FileProcessor(path, osmium.osm.WAY).with_filter(osmium.filter.KeyFilter("highway")):
+        ids = [node.ref for node in way.nodes]
+        if not any(node in spots for node in ids):
+            continue
+        ridden = ways_of(way.tags)
+        if ridden is None or way.tags.get("area") == "yes":
+            continue
+        for a, b in zip(ids, ids[1:]):
+            if a in spots and b in spots:
+                metres = distance(spots[a], spots[b])
+                if ridden[0]:
+                    roads[a].append((b, metres))
+                if ridden[1]:
+                    roads[b].append((a, metres))
+    return spots, roads
+
+
+def lengths(roads, start, inside, limit):
+    done, queue = {}, [(0.0, start)]
+    while queue:
+        metres, node = heapq.heappop(queue)
+        if node in done or metres > limit:
+            continue
+        done[node] = metres
+        for other, step in roads.get(node, ()):
+            if other not in done and other in inside:
+                heapq.heappush(queue, (metres + step, other))
+    return done
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--packs", type=Path, required=True, help="folder with <province>.pmtiles")
+    parser.add_argument("--osm", type=Path, required=True, help="Geofabrik extract of the day the packs were built")
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--seed", type=int, default=1)
+    args = parser.parse_args()
+    dice = random.Random(args.seed)
+    places = pick_places(args.packs, dice)
+    around = range(-REACH, REACH + 1)
+    cells = {(row + i, column + j) for _, row, column in places for i in around for j in around}
+    spots, roads = read_roads(str(args.osm), cells)
+    by_cell = defaultdict(list)
+    for node in roads:
+        by_cell[cell(*spots[node])].append(node)
+    rows = 0
+    with open(args.out, "w") as out:
+        for name, row, column in places:
+            inside = {node for i in around for j in around for node in by_cell[row + i, column + j]}
+            middle = [node for i in (-1, 0, 1) for j in (-1, 0, 1) for node in by_cell[row + i, column + j]]
+            wanted = PAIRS * 20 if name in CITIES else PAIRS
+            for _ in range(wanted * 4):
+                if wanted == 0 or len(middle) < 50:
+                    break
+                start = dice.choice(middle)
+                reached = lengths(roads, start, inside, 4 * MAX_M)
+                goals = [n for n in middle if n in reached and MIN_M <= distance(spots[start], spots[n]) <= MAX_M]
+                if not goals:
+                    continue
+                goal = dice.choice(goals)
+                out.write("\t".join(map(str, (name, *spots[start], *spots[goal], round(reached[goal])))) + "\n")
+                wanted -= 1
+                rows += 1
+    print(f"{rows:,} routes in {args.out}")
+
+
+if __name__ == "__main__":
+    main()

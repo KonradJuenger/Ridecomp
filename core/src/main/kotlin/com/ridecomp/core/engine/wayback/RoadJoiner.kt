@@ -7,6 +7,7 @@ import kotlin.math.min
 /**
  * Finds where roads meet. Tiles hold lines only, no junctions: lines on the same level that cross are joined, ends
  * within [WayBackConfig.JOIN_END_M] of a road are joined to it, and bridges and tunnels only meet others at their ends.
+ * A road cut off by the edge of a tile goes on in the next one ([TileEdges]).
  */
 internal class RoadJoiner(private val pieces: List<RoadPiece>) {
     /** Points along each piece, with their place on it (0..1): a junction may lie between its ends. */
@@ -25,6 +26,7 @@ internal class RoadJoiner(private val pieces: List<RoadPiece>) {
             addNode(piece.to.x, piece.to.y)
         }
         PieceGrid(pieces).forEachPair(::meet)
+        TileEdges(pieces).forEachPair(::unite)
         val edges = RoadNetwork.Builder(xs.toArray(), ys.toArray())
         pieces.forEachIndexed { i, piece ->
             var last = root(2 * i)
