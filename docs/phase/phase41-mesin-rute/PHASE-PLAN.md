@@ -5,7 +5,7 @@ Status & checklist: [STATUS.md](STATUS.md) · Indeks: [../../MEMORY.md](../../ME
 **Judul di roadmap:** Fase 41 — Mesin rute lebih pintar
 
 **Hasil/tujuan:** Garis di Buat rute lewat jalan yang wajar untuk sepeda, tidak sekadar yang terpendek. Pengguna bisa memilih dari 2–3 rute.
-**Status saat dokumen ini dibuat:** ⬜ Belum mulai (0/5). Arah disetujui pemilik 2026-12-29 (D-319): rute utama seimbang, dikerjakan sebelum Fase 37. Rencana ini menunggu persetujuan pemilik.
+**Status saat dokumen ini dibuat:** ⬜ Belum mulai (0/5). Arah disetujui pemilik 2026-12-29 (D-319): rute utama seimbang, dikerjakan sebelum Fase 37. Rencana ini disetujui pemilik 2026-12-29.
 
 **Terkait:** [Buat rute](../phase31-route-builder/PHASE-PLAN.md), [arah jalan](../phase32-road-direction/PHASE-PLAN.md), paket tanjakan (D-252).
 
