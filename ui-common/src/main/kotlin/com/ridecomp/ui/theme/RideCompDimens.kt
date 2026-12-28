@@ -17,7 +17,9 @@ object RideCompDimens {
     // Screen layout (13-UI-SCREENS §1.1)
     val screenPaddingHorizontal = 20.dp
     val screenPaddingTop = 24.dp
-    val screenPaddingBottom = 24.dp
+
+    /** Also keeps the end of a page clear of the raised Ride button. */
+    val screenPaddingBottom = 32.dp
     val blockGap = 16.dp
     val cardGap = 10.dp
     val cardPaddingHorizontal = 16.dp
@@ -62,6 +64,9 @@ object RideCompDimens {
     val borderPreview = 3.dp
 
     // Ride screen chrome (02-DESIGN §3.4, 13-UI-SCREENS §2)
+    val navBarHeight = 68.dp
+    val navRideSize = 64.dp
+    val navRideIconSize = 36.dp
     val rideTopBarHeight = 40.dp
     val statusIconSize = 16.dp
     val recDotSize = 8.dp

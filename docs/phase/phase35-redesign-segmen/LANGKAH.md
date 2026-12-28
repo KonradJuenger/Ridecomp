@@ -21,8 +21,8 @@ Rencana: [PHASE-PLAN.md](PHASE-PLAN.md). Dikerjakan langsung di satu sesi, satu 
 - [x] Menu titik tiga berisi "Hapus segmen".
 
 ## T35.3 Bottom nav (`feature/T35.3-bottom-nav`)
-- [ ] Ikon baru: kalender, batang, pin, slider (garis dan penuh), speedometer.
-- [ ] `RideCompBottomNav` jadi kartu dengan tombol Ride menonjol.
-- [ ] Ruang bawah di lima halaman utama. Uji di 320 dp dan font besar.
+- [x] Ikon baru: kalender, batang, pin, slider (garis dan penuh), speedometer.
+- [x] `RideCompBottomNav` jadi kartu dengan tombol Ride menonjol.
+- [x] Ruang bawah di lima halaman utama. Uji di 320 dp dan font besar.
 
 Setiap task: `./gradlew ktlintCheck detekt lint test koverVerify assembleDebug`, uji emulator, `REPORT.md`, `STATUS.md`, `MEMORY.md`.

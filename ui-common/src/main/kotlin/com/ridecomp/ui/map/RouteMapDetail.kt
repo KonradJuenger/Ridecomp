@@ -247,8 +247,10 @@ private fun PreparedDetailMap(
             mapSource,
             regionPaths.isNotEmpty(),
             labels,
-            // Beside the buttons (a row in landscape, else a column), also when a large font needs more lines.
+            // Beside the buttons (a row in landscape, else a column), also when a large font needs more lines;
+            // above the raised Ride button, which would hide the names.
             Modifier.align(Alignment.BottomStart).padding(
+                bottom = RideCompDimens.screenPaddingBottom,
                 end = (RideCompDimens.touchTargetMin + RideCompDimens.spacingSm) * if (isCompact) CONTROLS else 1,
             ),
         )

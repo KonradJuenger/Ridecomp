@@ -160,7 +160,12 @@ fun RoutesScreen(
 @Composable
 private fun RouteActions(state: RoutesUiState, onImport: () -> Unit, onCreateRoute: () -> Unit) {
     Column(
-        modifier = Modifier.padding(RideCompDimens.spacingM),
+        modifier = Modifier.padding(
+            start = RideCompDimens.spacingM,
+            top = RideCompDimens.spacingM,
+            end = RideCompDimens.spacingM,
+            bottom = RideCompDimens.screenPaddingBottom,
+        ),
         verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingS),
     ) {
         if (state.isRiding) {

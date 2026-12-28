@@ -162,7 +162,12 @@ fun SensorsScreen(
             },
             style = BigButtonStyle.SECONDARY,
             size = BigButtonSize.TERTIARY,
-            modifier = Modifier.padding(RideCompDimens.screenPaddingHorizontal),
+            modifier = Modifier.padding(
+                start = RideCompDimens.screenPaddingHorizontal,
+                top = RideCompDimens.screenPaddingHorizontal,
+                end = RideCompDimens.screenPaddingHorizontal,
+                bottom = RideCompDimens.screenPaddingBottom,
+            ),
         )
     }
     state.forgetCandidate?.let { sensor ->
