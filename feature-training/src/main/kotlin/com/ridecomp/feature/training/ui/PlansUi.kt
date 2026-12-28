@@ -1,26 +1,35 @@
 package com.ridecomp.feature.training.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,6 +47,7 @@ import com.ridecomp.feature.training.model.descriptionRes
 import com.ridecomp.feature.training.model.displayName
 import com.ridecomp.feature.training.model.dotColor
 import com.ridecomp.feature.training.model.howToRes
+import com.ridecomp.feature.training.model.shortDescriptionRes
 import com.ridecomp.feature.training.model.summary
 import com.ridecomp.feature.training.model.titleRes
 import com.ridecomp.feature.training.viewmodel.PlanBuilderEffect
@@ -50,6 +60,7 @@ import com.ridecomp.feature.training.viewmodel.PlanDetailUiState
 import com.ridecomp.feature.training.viewmodel.PlanDetailViewModel
 import com.ridecomp.feature.training.viewmodel.PlansUiState
 import com.ridecomp.feature.training.viewmodel.PlansViewModel
+import com.ridecomp.ui.R as UiR
 import com.ridecomp.ui.component.Badge
 import com.ridecomp.ui.component.BigButton
 import com.ridecomp.ui.component.BigButtonSize
@@ -76,23 +87,8 @@ import org.koin.core.parameter.parametersOf
 
 /** The plan being followed and today's ride in it, at the top of the Training tab (T7.4). */
 @Composable
-fun PlanCard(active: ActivePlan?, onOpenPlans: () -> Unit, onOpenPlan: (PlanRef) -> Unit) {
+fun PlanCard(active: ActivePlan, onOpenPlan: (PlanRef) -> Unit) {
     val colors = RideCompTheme.colors
-    if (active == null) {
-        RideCompCard(onClick = onOpenPlans) {
-            Text(
-                text = stringResource(R.string.plan_card_title),
-                style = RideCompTheme.typography.cardTitle,
-                color = colors.textPrimary,
-            )
-            Text(
-                text = stringResource(R.string.plan_card_none),
-                style = RideCompTheme.typography.body,
-                color = colors.textSecondary,
-            )
-        }
-        return
-    }
     val today = active.today
     RideCompCard(onClick = { onOpenPlan(active.plan.ref) }, tone = CardTone.OK) {
         Text(
@@ -162,15 +158,13 @@ fun PlansScreen(
                 ),
             verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm),
         ) {
-            Text(
-                text = stringResource(R.string.plans_intro),
-                style = RideCompTheme.typography.body,
-                color = RideCompTheme.colors.textSecondary,
-            )
+            // One scale for all plans, so they can be compared.
+            val maxWeekMin = remember(state.plans) { state.plans.maxOfOrNull { it.maxWeekMin() } ?: 0 }
             state.plans.forEach { plan ->
                 val isFollowed = state.active?.plan?.ref == plan.ref
                 PlanRow(
                     plan = plan,
+                    maxWeekMin = maxWeekMin,
                     isFollowed = isFollowed,
                     activeWeek = state.active?.today?.weekIndex?.takeIf { isFollowed },
                     onClick = { onOpenPlan(plan.ref) },
@@ -181,24 +175,36 @@ fun PlansScreen(
                     text = stringResource(R.string.plans_build),
                     onClick = onBuild,
                     style = BigButtonStyle.SECONDARY,
-                    size = BigButtonSize.SECONDARY,
+                    size = BigButtonSize.TERTIARY,
+                    iconRes = UiR.drawable.ic_plus,
                 )
             }
         }
     }
 }
 
+private fun TrainingPlan.maxWeekMin(): Int = weeks.maxOfOrNull { it.totalMin } ?: 0
+
 @Composable
-private fun PlanRow(plan: TrainingPlan, isFollowed: Boolean, activeWeek: Int?, onClick: () -> Unit) {
+private fun PlanRow(plan: TrainingPlan, maxWeekMin: Int, isFollowed: Boolean, activeWeek: Int?, onClick: () -> Unit) {
     val colors = RideCompTheme.colors
     RideCompCard(onClick = onClick, tone = if (isFollowed) CardTone.OK else CardTone.NORMAL) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = plan.displayName(),
-                style = RideCompTheme.typography.cardTitle,
-                color = colors.textPrimary,
-                modifier = Modifier.weight(1f),
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = plan.displayName(),
+                    style = RideCompTheme.typography.cardTitle,
+                    color = colors.textPrimary,
+                )
+                val ref = plan.ref
+                if (ref is PlanRef.BuiltIn) {
+                    Text(
+                        text = stringResource(ref.plan.shortDescriptionRes()),
+                        style = RideCompTheme.typography.caption,
+                        color = colors.textSecondary,
+                    )
+                }
+            }
             if (isFollowed) {
                 Text(
                     text = stringResource(R.string.plans_followed),
@@ -206,55 +212,50 @@ private fun PlanRow(plan: TrainingPlan, isFollowed: Boolean, activeWeek: Int?, o
                     color = colors.ok,
                 )
             }
-        }
-        val ref = plan.ref
-        if (ref is PlanRef.BuiltIn) {
-            Text(
-                text = stringResource(ref.plan.descriptionRes()),
-                style = RideCompTheme.typography.caption,
-                color = colors.textSecondary,
+            Icon(
+                painter = painterResource(UiR.drawable.ic_chevron_right),
+                contentDescription = null,
+                tint = colors.textSecondary,
+                modifier = Modifier.size(RideCompDimens.iconSize),
             )
         }
-        if (activeWeek != null) {
-            PlanProgressDots(current = activeWeek + 1, total = plan.weeks.size)
-        } else {
-            Text(
-                text = pluralStringResource(
+        PlanWeekBars(plan, maxWeekMin, activeWeek)
+        Text(
+            text = if (activeWeek != null) {
+                stringResource(R.string.plan_progress, activeWeek + 1, plan.weeks.size)
+            } else {
+                pluralStringResource(
                     R.plurals.plans_size,
                     plan.sessionCount,
                     pluralStringResource(R.plurals.plans_weeks, plan.weeks.size, plan.weeks.size),
                     plan.sessionCount,
-                ),
-                style = RideCompTheme.typography.caption,
-                color = colors.textTertiary,
-            )
-        }
+                )
+            },
+            style = RideCompTheme.typography.caption,
+            color = colors.textTertiary,
+        )
     }
 }
 
-/** "● ● ● ○ ○ ○ ○ ○ · minggu 4/8" progress of a followed plan (T18.2 lanjutan), instead of plain static size text. */
+/** Riding time of each week; of the followed plan the weeks up to [activeWeek] are green, the rest still to come. */
 @Composable
-private fun PlanProgressDots(current: Int, total: Int) {
+private fun PlanWeekBars(plan: TrainingPlan, maxWeekMin: Int, activeWeek: Int?) {
     val colors = RideCompTheme.colors
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingXs),
-    ) {
-        repeat(total) { index ->
-            val dotColor = if (index < current) colors.ok else colors.divider
-            Box(
-                modifier = Modifier
-                    .size(RideCompDimens.pageDotSize)
-                    .clip(CircleShape)
-                    .background(dotColor),
-            )
+    val minutes = remember(plan) { plan.weeks.map { it.totalMin } }
+    Canvas(modifier = Modifier.fillMaxWidth().height(RideCompDimens.planBarsHeight)) {
+        if (maxWeekMin <= 0) return@Canvas
+        val gap = RideCompDimens.spacingXs.toPx()
+        val width = (size.width - gap * (minutes.size - 1)) / minutes.size
+        val radius = CornerRadius(RideCompDimens.chartBarRadius.toPx())
+        minutes.forEachIndexed { index, min ->
+            val height = size.height * min / maxWeekMin
+            val color = when {
+                activeWeek == null -> colors.accent
+                index <= activeWeek -> colors.ok
+                else -> colors.divider
+            }
+            drawRoundRect(color, Offset(index * (width + gap), size.height - height), Size(width, height), radius)
         }
-        Text(
-            text = stringResource(R.string.plan_progress, current, total),
-            style = RideCompTheme.typography.caption,
-            color = colors.textTertiary,
-            modifier = Modifier.padding(start = RideCompDimens.spacingXs),
-        )
     }
 }
 

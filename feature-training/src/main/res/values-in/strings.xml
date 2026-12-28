@@ -86,7 +86,8 @@
     <string name="segment_value_none">–</string>
     <string name="segment_how_it_works">Setelah disimpan, ride lama dan ride berikutnya yang melewati bagian ini searah dicatat otomatis, lengkap dengan peringkat dan rekormu. Saat merekam, kartu segmen muncul begitu kamu masuk titik mulai.</string>
     <!-- Beban latihan (T4.4) -->
-    <string name="training_empty">Belum ada beban latihan. Butuh sensor detak jantung (dan HR maks atau tahun lahir di profil) atau power meter dengan FTP.</string>
+    <string name="training_empty">Butuh sensor detak jantung (dan HR maks atau tahun lahir di profil) atau power meter dengan FTP</string>
+    <string name="training_empty_title">Beban latihan belum ada</string>
     <string name="training_analysis_section">Analisis beban latihan</string>
     <string name="training_disclaimer">Estimasi untuk melihat tren latihan, bukan nilai medis.</string>
     <string name="training_fitness">Fitness</string>
@@ -112,24 +113,20 @@
     <string name="training_zones">Zona detak jantung minggu ini</string>
     <string name="training_zone">Z%1$d</string>
     <!-- Coach latihan (T16.6, Fase 16 §5) -->
-    <string name="training_goal_empty_title">Atur tujuan latihanmu</string>
-    <string name="training_goal_empty_body">Dapat rekomendasi harian dan pengingat sesuai objektifmu.</string>
-    <string name="training_goal_empty_cta">Atur tujuan latihanmu</string>
     <string name="training_goal_change">Ganti tujuan</string>
-    <string name="training_goal_pick_title">Pilih tujuan latihanmu</string>
+    <string name="training_goal_question">Apa tujuanmu?</string>
+    <string name="training_goal_question_body">Untuk rekomendasi harian. Bisa diganti kapan saja.</string>
     <string name="training_goal_endurance">Bangun ketahanan</string>
     <string name="training_goal_performance">Naikin performa</string>
     <string name="training_goal_weight_loss">Turun berat badan</string>
     <string name="training_goal_event_prep">Persiapan event</string>
-    <string name="training_goal_endurance_hint">Base zona 2, fondasi semua tujuan</string>
-    <string name="training_goal_performance_hint">Latihan ambang dan VO2max</string>
-    <string name="training_goal_weight_loss_hint">Volume lebih banyak, intensitas sedang</string>
-    <string name="training_goal_event_prep_hint">Base dulu, lalu taper jelang hari H</string>
-    <string name="training_goal_event_date">Tanggal target</string>
-    <string name="training_goal_event_date_pick">Pilih tanggal</string>
+    <string name="training_goal_endurance_hint">Base zona 2</string>
+    <string name="training_goal_performance_hint">Ambang dan VO2max</string>
+    <string name="training_goal_weight_loss_hint">Volume lebih banyak</string>
+    <string name="training_goal_event_prep_hint">Pilih tanggal target</string>
     <!-- Pengingat harian (T16.8, Fase 16 §7) -->
     <string name="training_reminder_title">Pengingat harian</string>
-    <string name="training_reminder_description">Notifikasi rekomendasi hari ini, pada jam di bawah.</string>
+    <string name="training_reminder_description">Notifikasi rekomendasi hari ini</string>
     <string name="training_reminder_time">Jam: %1$02d:%2$02d</string>
     <string name="training_goal_save">Simpan</string>
     <string name="training_today">Hari ini</string>
@@ -151,7 +148,8 @@
     <string name="training_reason_interval_fresh">Kamu lagi segar — saatnya gas interval!</string>
     <string name="training_reason_event_taper">Taper menuju event — beban dikurangi, tenaga tetap terjaga.</string>
     <string name="training_reason_event_build">Lagi membangun menuju target event kamu.</string>
-    <string name="training_settings_section">Pengaturan</string>
+    <string name="training_settings_section">Lainnya</string>
+    <string name="training_program_section">Program</string>
     <string name="training_review_title">Review</string>
     <string name="training_review_on_target">Sesuai target</string>
     <string name="training_review_lighter">Lebih ringan dari rencana</string>
@@ -192,15 +190,13 @@
     <string name="training_trend_later">Garis tren muncul setelah Anda ride di beberapa hari berbeda.</string>
 
     <!-- Rencana latihan (T7.4) -->
-    <string name="plan_card_title">Rencana latihan</string>
-    <string name="plan_card_none">Pilih tujuan (base zona 2, persiapan lomba, Gran Fondo) atau buat sendiri; latihan hari ini tampil di sini.</string>
     <string name="plan_card_week">%1$s · minggu %2$d/%3$d</string>
     <string name="plan_progress">Minggu %1$d/%2$d</string>
     <string name="plan_card_today">Hari ini: %1$s</string>
     <string name="plan_card_finished">Rencana selesai. Mantap!</string>
     <string name="plans_title">Rencana latihan</string>
+    <string name="plans_entry_body">Rencana siap pakai, atau buat sendiri</string>
     <string name="plans_back">Kembali</string>
-    <string name="plans_intro">Rencana memberi tahu apa yang dikayuh tiap hari. Latihan memakai zona: detak jantung, power bila punya power meter, atau cukup dengan rasa.</string>
     <string name="plans_build">Buat rencana sendiri</string>
     <string name="plans_followed">✓ Diikuti</string>
     <plurals name="plans_size">
@@ -211,10 +207,13 @@
     </plurals>
     <string name="plan_zone2_base">Base Zona 2</string>
     <string name="plan_zone2_base_description">Membangun daya tahan dengan ride santai di zona 2; dasar untuk semua tujuan. Minggu keempat lebih ringan.</string>
+    <string name="plan_zone2_base_short">Daya tahan dengan ride santai</string>
     <string name="plan_race_prep">Persiapan lomba</string>
     <string name="plan_race_prep_description">Base dulu, lalu latihan ambang dan VO2max; minggu terakhir lebih ringan agar segar di hari lomba.</string>
+    <string name="plan_race_prep_short">Ambang dan VO2max, ringan di akhir</string>
     <string name="plan_gran_fondo">Gran Fondo 100 km</string>
     <string name="plan_gran_fondo_description">Ride panjang akhir pekan naik sampai ±4 jam, dengan tempo di hari biasa; siap untuk 100 km.</string>
+    <string name="plan_gran_fondo_short">Ride panjang akhir pekan sampai ±4 jam</string>
     <string name="plan_custom_default_name">Rencanaku</string>
     <string name="plan_rest_day">Istirahat</string>
     <string name="plan_session_summary">%1$s · %2$d mnt</string>
@@ -268,7 +267,7 @@
 
     <!-- Workout terstruktur (T23.2b) -->
     <string name="workouts_title">Workout</string>
-    <string name="workouts_entry_body">Ride interval langkah demi langkah: pakai template atau susun sendiri.</string>
+    <string name="workouts_entry_body">Interval langkah demi langkah</string>
     <string name="workouts_mine">Workout saya</string>
     <string name="workouts_templates">Template bawaan</string>
     <string name="workouts_empty">Belum ada. Ketuk template untuk membuat salinannya, atau buat sendiri.</string>

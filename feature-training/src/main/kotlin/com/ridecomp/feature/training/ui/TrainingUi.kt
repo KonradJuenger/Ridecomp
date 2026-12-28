@@ -3,7 +3,6 @@ package com.ridecomp.feature.training.ui
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,11 +10,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -35,7 +32,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ridecomp.core.config.Units
 import com.ridecomp.core.config.WeatherConfig
@@ -54,6 +50,7 @@ import com.ridecomp.core.model.TrainingGoal
 import com.ridecomp.core.model.TrainingGoalType
 import com.ridecomp.core.model.TrainingReminderSettings
 import com.ridecomp.core.repository.TrainingTotals
+import com.ridecomp.core.usecase.ActivePlan
 import com.ridecomp.core.usecase.TrainingOverview
 import com.ridecomp.core.util.UnitFormatter
 import com.ridecomp.feature.training.R
@@ -64,13 +61,11 @@ import com.ridecomp.ui.R as UiR
 import com.ridecomp.ui.component.Badge
 import com.ridecomp.ui.component.BadgeTone
 import com.ridecomp.ui.component.ChartSeries
-import com.ridecomp.ui.component.EmptyState
 import com.ridecomp.ui.component.FutureDatePicker
 import com.ridecomp.ui.component.IconTile
 import com.ridecomp.ui.component.LineStyle
 import com.ridecomp.ui.component.ListCard
 import com.ridecomp.ui.component.ListCardRow
-import com.ridecomp.ui.component.RideCompBottomSheet
 import com.ridecomp.ui.component.RideCompCard
 import com.ridecomp.ui.component.RideCompDialog
 import com.ridecomp.ui.component.SectionHeader
@@ -131,6 +126,15 @@ fun TrainingContent(
     onSetReminder: (Boolean, Int, Int) -> Unit = { _, _, _ -> },
 ) {
     var isGoalSheetOpen by rememberSaveable { mutableStateOf(false) }
+    var isEventDateOpen by rememberSaveable { mutableStateOf(false) }
+    val pickGoal = { goal: TrainingGoalType ->
+        if (goal == TrainingGoalType.EVENT_PREP) {
+            isEventDateOpen = true
+        } else {
+            onSetGoal(goal, null)
+            isGoalSheetOpen = false
+        }
+    }
     val formatter = remember(state.unitSystem) { UnitFormatter(state.unitSystem) }
     Column(
         modifier = modifier
@@ -143,11 +147,7 @@ fun TrainingContent(
         verticalArrangement = Arrangement.spacedBy(RideCompDimens.blockGap),
     ) {
         if (state.goal == null) {
-            EmptyState(
-                message = stringResource(R.string.training_goal_empty_body),
-                actionLabel = stringResource(R.string.training_goal_empty_cta),
-                onAction = { isGoalSheetOpen = true },
-            )
+            GoalTiles(pickGoal)
         } else {
             TodayHeroCard(state.todayPlan)
             rainAdvice?.let { RainAdviceCard(it) }
@@ -158,6 +158,8 @@ fun TrainingContent(
                 }
             }
         }
+        ProgramSection(state.activePlan, onOpenPlans, onOpenPlan, onOpenWorkouts)
+        val overview = state.overview.takeIf { state.hasLoad }
         SectionHeader(
             text = stringResource(R.string.training_settings_section),
             horizontalPadding = RideCompDimens.none,
@@ -166,17 +168,14 @@ fun TrainingContent(
             if (state.goal != null) {
                 ListCardRow(
                     title = stringResource(R.string.training_goal_change),
+                    leading = { RowIcon(UiR.drawable.ic_target) },
                     onClick = { isGoalSheetOpen = true },
                 )
             }
-            ReminderRows(state.reminder, onSetReminder)
+            ReminderRows(state.reminder, hasDivider = overview == null, onSetReminder)
+            if (overview == null) NoLoadRow()
         }
-        PlanCard(state.activePlan, onOpenPlans, onOpenPlan)
-        WorkoutsEntryCard(onOpenWorkouts)
-        val overview = state.overview
-        if (overview == null || !state.hasLoad) {
-            TrainingLoadEmptyNotice(stringResource(R.string.training_empty))
-        } else {
+        if (overview != null) {
             SectionHeader(
                 text = stringResource(R.string.training_analysis_section),
                 horizontalPadding = RideCompDimens.none,
@@ -192,17 +191,58 @@ fun TrainingContent(
             ZonesCard(state.zonesS, formatter)
         }
     }
-    if (isGoalSheetOpen) {
-        GoalSheet(
-            current = state.goal?.goal,
-            onPick = { goal, eventDateEpochMs ->
-                onSetGoal(goal, eventDateEpochMs)
+    val goal = state.goal
+    if (isGoalSheetOpen && goal != null) {
+        GoalSheet(current = goal.goal, onPick = pickGoal, onDismiss = { isGoalSheetOpen = false })
+    }
+    if (isEventDateOpen) {
+        FutureDatePicker(
+            initialMs = goal?.eventDateEpochMs,
+            confirmLabel = stringResource(R.string.training_goal_save),
+            onPick = {
+                onSetGoal(TrainingGoalType.EVENT_PREP, it)
+                isEventDateOpen = false
                 isGoalSheetOpen = false
             },
-            onDismiss = { isGoalSheetOpen = false },
+            onDismiss = { isEventDateOpen = false },
         )
     }
 }
+
+/** The plan being followed, or the way to one, and the workouts. */
+@Composable
+private fun ProgramSection(
+    activePlan: ActivePlan?,
+    onOpenPlans: () -> Unit,
+    onOpenPlan: (PlanRef) -> Unit,
+    onOpenWorkouts: () -> Unit,
+) {
+    SectionHeader(
+        text = stringResource(R.string.training_program_section),
+        horizontalPadding = RideCompDimens.none,
+    )
+    activePlan?.let { PlanCard(it, onOpenPlan) }
+    ListCard {
+        if (activePlan == null) {
+            ListCardRow(
+                title = stringResource(R.string.plans_title),
+                subtitle = stringResource(R.string.plans_entry_body),
+                leading = { RowIcon(UiR.drawable.ic_list) },
+                onClick = onOpenPlans,
+            )
+        }
+        ListCardRow(
+            title = stringResource(R.string.workouts_title),
+            subtitle = stringResource(R.string.workouts_entry_body),
+            leading = { RowIcon(UiR.drawable.ic_interval) },
+            onClick = onOpenWorkouts,
+            hasDivider = false,
+        )
+    }
+}
+
+@Composable
+private fun RowIcon(@DrawableRes iconRes: Int) = IconTile(iconRes, tint = RideCompTheme.colors.textSecondary)
 
 /**
  * Today's recommendation (§5 "kartu Hari ini", redesigned T16.11/D-169, duration-forward layout T18.2
@@ -341,43 +381,42 @@ private fun toneForCompliance(status: ComplianceStatus): ValueTone = when (statu
     ComplianceStatus.HEAVIER -> ValueTone.WARN
 }
 
-/**
- * Why the stats below (FitnessCards/TrendCard/WeekCard/ZonesCard) are missing (§10.2 12-FEATURE-SPECS,
- * redesigned T16.11/D-170): a small left-aligned notice, not [EmptyState] — that component is meant for a
- * whole empty screen (big, bold, centered), which read as jarring squeezed between populated cards above.
- */
+/** Why the training load analysis is missing (§10.2 12-FEATURE-SPECS). */
 @Composable
-private fun TrainingLoadEmptyNotice(message: String) {
-    RideCompCard {
-        Row(horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm)) {
-            IconTile(UiR.drawable.ic_info, tint = RideCompTheme.colors.textSecondary)
-            Text(
-                text = message,
-                style = RideCompTheme.typography.body,
-                color = RideCompTheme.colors.textSecondary,
-                modifier = Modifier.weight(1f),
-            )
-        }
-    }
+private fun NoLoadRow() {
+    ListCardRow(
+        title = stringResource(R.string.training_empty_title),
+        subtitle = stringResource(R.string.training_empty),
+        leading = { RowIcon(UiR.drawable.ic_heart) },
+        hasDivider = false,
+    )
 }
 
-/** Toggle + time of the daily reminder (§7, T16.8, redesigned T16.11): grouped into the settings [ListCard]
- * with "Ganti tujuan" instead of its own card — it's configuration, not a coach recommendation. */
+/** The daily reminder (§7, T16.8); its time shows once it is on (T36.2). */
 @Composable
-private fun ReminderRows(reminder: TrainingReminderSettings, onSetReminder: (Boolean, Int, Int) -> Unit) {
+private fun ReminderRows(
+    reminder: TrainingReminderSettings,
+    hasDivider: Boolean,
+    onSetReminder: (Boolean, Int, Int) -> Unit,
+) {
     var isTimePickerOpen by rememberSaveable { mutableStateOf(false) }
     SwitchRow(
         label = stringResource(R.string.training_reminder_title),
         description = stringResource(R.string.training_reminder_description),
         isChecked = reminder.isEnabled,
         onCheckedChange = { isEnabled -> onSetReminder(isEnabled, reminder.hour, reminder.minute) },
+        leading = { RowIcon(UiR.drawable.ic_bell) },
     )
-    HorizontalDivider(thickness = RideCompDimens.dividerThickness, color = RideCompTheme.colors.divider)
-    ListCardRow(
-        title = stringResource(R.string.training_reminder_time, reminder.hour, reminder.minute),
-        onClick = { isTimePickerOpen = true },
-        hasDivider = false,
-    )
+    if (reminder.isEnabled || hasDivider) {
+        HorizontalDivider(thickness = RideCompDimens.dividerThickness, color = RideCompTheme.colors.divider)
+    }
+    if (reminder.isEnabled) {
+        ListCardRow(
+            title = stringResource(R.string.training_reminder_time, reminder.hour, reminder.minute),
+            onClick = { isTimePickerOpen = true },
+            hasDivider = hasDivider,
+        )
+    }
     if (isTimePickerOpen) {
         ReminderTimePickerDialog(
             initialHour = reminder.hour,
@@ -409,107 +448,6 @@ private fun ReminderTimePickerDialog(
         onDismiss = onDismiss,
         content = { TimePicker(state = state) },
     )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun GoalSheet(current: TrainingGoalType?, onPick: (TrainingGoalType, Long?) -> Unit, onDismiss: () -> Unit) {
-    var pendingEventDateMs by rememberSaveable { mutableStateOf<Long?>(null) }
-    var isDatePickerOpen by rememberSaveable { mutableStateOf(false) }
-    val selectedGoal = current ?: TrainingGoalType.ENDURANCE
-    RideCompBottomSheet(
-        onDismissRequest = onDismiss,
-        title = stringResource(
-            if (current == null) R.string.training_goal_pick_title else R.string.training_goal_change,
-        ),
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingXs)) {
-            GOAL_OPTIONS.forEach { option ->
-                GoalOptionRow(option, isSelected = option.goal == selectedGoal) { goal ->
-                    if (goal == TrainingGoalType.EVENT_PREP) {
-                        isDatePickerOpen = true
-                    } else {
-                        onPick(goal, null)
-                    }
-                }
-            }
-        }
-    }
-    if (isDatePickerOpen) {
-        FutureDatePicker(
-            initialMs = pendingEventDateMs,
-            confirmLabel = stringResource(R.string.training_goal_save),
-            onPick = {
-                pendingEventDateMs = it
-                isDatePickerOpen = false
-                onPick(TrainingGoalType.EVENT_PREP, it)
-            },
-            onDismiss = { isDatePickerOpen = false },
-        )
-    }
-}
-
-/** One row of [GOAL_OPTIONS]: icon, name and intensity hint, so the goal is a row to read rather
- * than a bare chip (T18.2 lanjutan — feedback that the plain [ChoiceChips] version still looked bare). */
-private data class GoalOption(val goal: TrainingGoalType, @DrawableRes val iconRes: Int)
-
-private val GOAL_OPTIONS = listOf(
-    GoalOption(TrainingGoalType.ENDURANCE, UiR.drawable.ic_heart),
-    GoalOption(TrainingGoalType.PERFORMANCE, UiR.drawable.ic_power),
-    GoalOption(TrainingGoalType.WEIGHT_LOSS, UiR.drawable.ic_tune),
-    GoalOption(TrainingGoalType.EVENT_PREP, UiR.drawable.ic_flag),
-)
-
-@Composable
-private fun GoalOptionRow(option: GoalOption, isSelected: Boolean, onSelect: (TrainingGoalType) -> Unit) {
-    val colors = RideCompTheme.colors
-    val shape = RoundedCornerShape(RideCompDimens.cornerRadiusCard)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = RideCompDimens.touchTargetMin)
-            .clip(shape)
-            .background(if (isSelected) colors.accentTint else colors.surface)
-            .border(
-                width = if (isSelected) RideCompDimens.borderSelected else RideCompDimens.borderThin,
-                color = if (isSelected) colors.accent else colors.divider,
-                shape = shape,
-            )
-            .selectable(selected = isSelected, role = Role.RadioButton) { onSelect(option.goal) }
-            .padding(horizontal = RideCompDimens.spacingSm, vertical = RideCompDimens.spacingXs),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm),
-    ) {
-        IconTile(option.iconRes, tint = if (isSelected) colors.accent else colors.textSecondary)
-        Column {
-            Text(
-                text = stringResource(goalTitleRes(option.goal)),
-                style = RideCompTheme.typography.bodyStrong,
-                color = colors.textPrimary,
-            )
-            Text(
-                text = stringResource(goalHintRes(option.goal)),
-                style = RideCompTheme.typography.caption,
-                color = colors.textSecondary,
-            )
-        }
-    }
-}
-
-@StringRes
-private fun goalTitleRes(goal: TrainingGoalType): Int = when (goal) {
-    TrainingGoalType.ENDURANCE -> R.string.training_goal_endurance
-    TrainingGoalType.PERFORMANCE -> R.string.training_goal_performance
-    TrainingGoalType.WEIGHT_LOSS -> R.string.training_goal_weight_loss
-    TrainingGoalType.EVENT_PREP -> R.string.training_goal_event_prep
-}
-
-@StringRes
-private fun goalHintRes(goal: TrainingGoalType): Int = when (goal) {
-    TrainingGoalType.ENDURANCE -> R.string.training_goal_endurance_hint
-    TrainingGoalType.PERFORMANCE -> R.string.training_goal_performance_hint
-    TrainingGoalType.WEIGHT_LOSS -> R.string.training_goal_weight_loss_hint
-    TrainingGoalType.EVENT_PREP -> R.string.training_goal_event_prep_hint
 }
 
 @StringRes
@@ -773,3 +711,9 @@ private fun TrainingContentPreview() {
 }
 
 private const val PREVIEW_TODAY_MINUTES = 50
+
+@ThemePreviews
+@Composable
+private fun TrainingWithoutGoalPreview() {
+    RideCompPreview { TrainingContent(state = TrainingUiState()) }
+}
