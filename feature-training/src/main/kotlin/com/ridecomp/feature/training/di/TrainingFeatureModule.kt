@@ -29,7 +29,7 @@ import org.koin.dsl.module
 
 /** ViewModels of the training feature (records, later segments and training load); use cases from the app graph. */
 val trainingFeatureModule = module {
-    viewModel { RecordsViewModel(get(), get(), get()) }
+    viewModel { RecordsViewModel(get(), get(), get(), get(), get()) }
     viewModel { params -> NewRecordsViewModel(params.get(), get(), get()) }
     viewModel { params -> RideResultsViewModel(params.get(), get(), get()) }
     viewModel { SegmentsViewModel(get(), get(), get()) }

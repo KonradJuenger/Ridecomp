@@ -29,15 +29,32 @@ fun BestEffortKey.label(resources: Resources): String = when (type) {
     BestEffortType.OTHER -> resources.getString(otherLabelRes())
 }
 
+/** Short name under the title of its group: "10 km", "1 mnt", "Ride terjauh" (T36.6). */
+@Composable
+fun BestEffortKey.shortLabel(): String {
+    val resources = LocalResources.current
+    return when (type) {
+        BestEffortType.DISTANCE -> "${(target / Units.METERS_PER_KM).roundToInt()} $KM"
+        BestEffortType.SPEED, BestEffortType.POWER -> window(resources)
+        BestEffortType.OTHER -> resources.getString(otherLabelRes())
+    }
+}
+
 /** The record value with its unit: a time over a distance, speed, watts, distance or elevation. */
-fun BestEffortKey.valueText(value: Double, formatter: UnitFormatter): String = when (type) {
-    BestEffortType.DISTANCE -> formatter.duration((value * Units.MS_PER_SECOND).roundToLong())
-    BestEffortType.SPEED -> "${formatter.speed(value)} ${formatter.speedUnit}"
-    BestEffortType.POWER -> "${value.roundToInt()} $WATT"
+fun BestEffortKey.valueText(value: Double, formatter: UnitFormatter): String {
+    val (number, unit) = valueParts(value, formatter)
+    return if (unit == null) number else "$number $unit"
+}
+
+/** Number and unit apart, for a big number with a small unit; a time has no unit. */
+fun BestEffortKey.valueParts(value: Double, formatter: UnitFormatter): Pair<String, String?> = when (type) {
+    BestEffortType.DISTANCE -> formatter.duration((value * Units.MS_PER_SECOND).roundToLong()) to null
+    BestEffortType.SPEED -> formatter.speed(value) to formatter.speedUnit
+    BestEffortType.POWER -> "${value.roundToInt()}" to WATT
     BestEffortType.OTHER -> when (this) {
-        BestEffortKey.LONGEST_RIDE -> "${formatter.distance(value)} ${formatter.distanceUnit}"
-        BestEffortKey.MOST_ASCENT -> "${formatter.elevation(value)} ${formatter.elevationUnit}"
-        else -> "${formatter.speed(value)} ${formatter.speedUnit}"
+        BestEffortKey.LONGEST_RIDE -> formatter.distance(value) to formatter.distanceUnit
+        BestEffortKey.MOST_ASCENT -> formatter.elevation(value) to formatter.elevationUnit
+        else -> formatter.speed(value) to formatter.speedUnit
     }
 }
 
@@ -79,3 +96,4 @@ fun ActivityKind.labelRes(): Int = when (this) {
 }
 
 internal const val WATT = "W"
+private const val KM = "km"
