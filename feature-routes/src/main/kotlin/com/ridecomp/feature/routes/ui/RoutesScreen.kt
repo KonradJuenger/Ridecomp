@@ -51,6 +51,7 @@ import com.ridecomp.ui.preview.ThemePreviews
 import com.ridecomp.ui.theme.RideCompDimens
 import com.ridecomp.ui.theme.RideCompTheme
 import com.ridecomp.ui.udf.ObserveEffects
+import com.ridecomp.ui.util.isLandscape
 import kotlinx.collections.immutable.persistentListOf
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -135,6 +136,8 @@ fun RoutesScreen(
         tipContent?.let {
             Box(modifier = Modifier.padding(horizontal = RideCompDimens.screenPaddingHorizontal)) { it() }
         }
+        // On its side the phone has no room for a list above buttons that stay (T36.5).
+        val isLow = isLandscape()
         Box(modifier = Modifier.weight(1f)) {
             if (state.isLoaded && state.routes.isEmpty()) {
                 EmptyState(message = stringResource(R.string.routes_empty))
@@ -150,10 +153,11 @@ fun RoutesScreen(
                     items(state.routes, key = { it.id }) { route ->
                         RouteRow(route, format) { onOpenRoute(route.id) }
                     }
+                    if (isLow) item { RouteActions(state, onImport, onCreateRoute) }
                 }
             }
         }
-        RouteActions(state, onImport, onCreateRoute)
+        if (!isLow || state.routes.isEmpty()) RouteActions(state, onImport, onCreateRoute)
     }
 }
 

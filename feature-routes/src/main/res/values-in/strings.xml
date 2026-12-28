@@ -14,11 +14,12 @@
     <string name="route_missing">Rute ini sudah tidak ada.</string>
     <string name="route_distance">Jarak</string>
     <string name="route_ascent">Total tanjakan</string>
-    <string name="route_source">File</string>
     <string name="route_no_elevation">Rute ini tidak punya data elevasi, jadi info tanjakan tidak tersedia.</string>
     <string name="route_elevation_profile">ELEVASI</string>
     <string name="route_name">Nama rute</string>
-    <string name="route_rename">Simpan nama</string>
+    <string name="route_rename">Ubah nama</string>
+    <string name="route_rename_save">Simpan</string>
+    <string name="route_name_empty">Isi nama rute</string>
     <string name="route_reverse">Balik arah</string>
     <string name="route_ride">Ride rute ini</string>
     <string name="route_reversed_name">%1$s (balik arah)</string>
@@ -26,9 +27,9 @@
     <string name="route_delete_title">Hapus %1$s?</string>
     <string name="route_delete_message">Ride yang direkam di rute ini tetap tersimpan.</string>
     <string name="route_cancel">Batal</string>
-    <string name="route_climbs_title">TANJAKAN (%1$d)</string>
+    <string name="route_climbs_title">Tanjakan</string>
     <string name="route_no_climbs">Tidak ada tanjakan di rute ini.</string>
-    <string name="route_climb_label">Tanjakan %1$d dari %2$d</string>
+    <string name="route_climb_label">Tanjakan %1$d</string>
     <string name="route_climb_stats">%1$s %2$s · %3$s%% · ↑ %4$s %5$s</string>
     <string name="route_map_description">Peta rute</string>
     <string name="route_map_offline">Peta area rute tersedia offline</string>
@@ -38,7 +39,7 @@
     <string name="route_climb_make_segment">Jadikan segmen</string>
     <string name="route_climb_segment_made">Segmen dibuat · lihat Riwayat → Segmen</string>
     <string name="route_climb_segment_name">%1$s · tanjakan %2$d</string>
-    <string name="route_open_map">Buka peta interaktif</string>
+    <string name="route_open_map">Buka peta layar penuh</string>
     <string name="routes_create">Buat rute</string>
     <string name="routes_create_riding">Buat rute tersedia setelah ride selesai.</string>
     <string name="planner_title">Buat rute</string>

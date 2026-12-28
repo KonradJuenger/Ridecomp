@@ -8,7 +8,7 @@ Format: `- [x]` done · `- [ ]` pending · `- [⏸]` blocked/ditunda.
 - [ ] T36.2 Latihan dan Rencana latihan. Kode dan uji selesai, menunggu review pemilik. [Report](T36.2-latihan/REPORT.md)
 - [ ] T36.3 Profil aktivitas, Ubah profil, dan Ride, layar & baterai.
 - [ ] T36.4 Bantuan: HP mematikan app dan Upload ke Strava. Kode dan uji selesai, menunggu review pemilik. [Report](T36.4-bantuan/REPORT.md)
-- [ ] T36.5 Detail rute.
+- [ ] T36.5 Detail rute. Kode dan uji selesai, menunggu review pemilik. [Report](T36.5-detail-rute/REPORT.md)
 - [ ] T36.6 Ringkasan ride dan Rekor.
 - [ ] T36.7 Keselamatan dan Sensor.
 - [ ] T36.8 Periksa halaman yang belum dinilai audit, seragamkan tulisan tombol, uji menyeluruh.

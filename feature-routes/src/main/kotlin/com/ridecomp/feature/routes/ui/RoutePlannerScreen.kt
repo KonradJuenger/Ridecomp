@@ -1,7 +1,6 @@
 package com.ridecomp.feature.routes.ui
 
 import android.Manifest
-import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -35,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
@@ -76,6 +74,7 @@ import com.ridecomp.ui.theme.RideCompDimens
 import com.ridecomp.ui.theme.RideCompTheme
 import com.ridecomp.ui.theme.WindowWidthClass
 import com.ridecomp.ui.udf.ObserveEffects
+import com.ridecomp.ui.util.isLandscape
 import kotlinx.collections.immutable.persistentListOf
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -170,7 +169,7 @@ fun RoutePlannerScreen(
         }
     }
     val background = modifier.fillMaxSize().background(RideCompTheme.colors.bg)
-    if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+    if (isLandscape()) {
         Row(modifier = background) {
             map(Modifier.weight(1f).fillMaxHeight())
             panel(Modifier.weight(1f).fillMaxHeight())
