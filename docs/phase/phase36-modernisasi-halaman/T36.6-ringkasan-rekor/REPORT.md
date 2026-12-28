@@ -1,6 +1,6 @@
 ---
 Phase: phase36-modernisasi-halaman
-Status: in-progress
+Status: done
 Depends on: T36.5-detail-rute
 Related: -
 ---
@@ -9,7 +9,7 @@ Related: -
 
 **Tanggal:** 2026-12-28
 **Branch:** `feature/T36.6-ringkasan-rekor`
-**Status:** Menunggu review pemilik
+**Status:** Diterima (2026-12-28)
 
 ## 1. Ringkasan
 Ringkasan ride dibuka dengan gambar jalur dan jarak besar. Angka lain ada di petak dengan satuan di sampingnya. Tombol Simpan ride dan Buang ride selalu terlihat. Di Rekor, jarak tercepat jadi kartu dua kolom, dan rekor lain jadi baris dengan nama pendek. Rekor dari ride terakhir ditandai "Baru".

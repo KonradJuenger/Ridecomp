@@ -1,6 +1,6 @@
 ---
 Phase: phase36-modernisasi-halaman
-Status: in-progress
+Status: done
 Depends on: T36.9-dialog
 Related: -
 ---
@@ -9,7 +9,7 @@ Related: -
 
 **Tanggal:** 2026-12-28
 **Branch:** `feature/T36.3-profil`
-**Status:** Menunggu review pemilik
+**Status:** Diterima (2026-12-28)
 
 ## 1. Ringkasan
 - Ketiga halaman punya tombol kembali dan kartu dengan jarak tepi yang sama dengan halaman lain.

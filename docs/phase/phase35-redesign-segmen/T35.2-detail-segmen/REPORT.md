@@ -1,6 +1,6 @@
 ---
 Phase: phase35-redesign-segmen
-Status: in-progress
+Status: done
 Depends on: T35.1-daftar-segmen
 Related: -
 ---
@@ -9,7 +9,7 @@ Related: -
 
 **Tanggal:** 2026-12-28
 **Branch:** `feature/T35.2-detail-segmen`
-**Status:** Menunggu review pemilik
+**Status:** Diterima (2026-12-28)
 
 ## 1. Ringkasan
 Halaman detail segmen dibuka dengan peta, lalu rekor, tiga angka, grafik waktu per ride, dan lima waktu tercepat. "Hapus segmen" pindah ke tombol titik tiga.

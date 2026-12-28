@@ -1,6 +1,6 @@
 ---
 Phase: phase35-redesign-segmen
-Status: in-progress
+Status: done
 Depends on: T35.2-detail-segmen
 Related: -
 ---
@@ -9,7 +9,7 @@ Related: -
 
 **Tanggal:** 2026-12-28
 **Branch:** `feature/T35.3-bottom-nav`
-**Status:** Menunggu review pemilik
+**Status:** Diterima (2026-12-28)
 
 ## 1. Ringkasan
 Bar bawah menjadi kartu membulat. Tombol Ride bulat menonjol di tengah, memakai speedometer, dan punya label. Ikon tab berupa garis dan terisi saat halamannya terbuka. Riwayat memakai kalender.
