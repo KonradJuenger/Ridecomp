@@ -204,9 +204,9 @@ internal fun SetupRow(
 @Composable
 private fun BrandNote() {
     val brand = remember { PhoneBrand.of(Build.MANUFACTURER) }
-    if (brand == PhoneBrand.OTHER) return
+    val summaryRes = brand.summaryRes ?: return
     Text(
-        text = stringResource(R.string.onboarding_battery_detected, Build.MANUFACTURER, stringResource(brand.stepsRes)),
+        text = stringResource(R.string.onboarding_battery_detected, Build.MANUFACTURER, stringResource(summaryRes)),
         style = RideCompTheme.typography.caption,
         color = RideCompTheme.colors.textSecondary,
     )
@@ -322,7 +322,7 @@ private fun Context.isBatteryExempt(): Boolean =
 private fun Context.batteryExemptionIntent(): Intent =
     Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, (PACKAGE_SCHEME + packageName).toUri())
 
-private fun Context.appSettingsIntent(): Intent =
+internal fun Context.appSettingsIntent(): Intent =
     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, (PACKAGE_SCHEME + packageName).toUri())
 
 @ThemePreviews

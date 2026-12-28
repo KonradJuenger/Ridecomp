@@ -80,14 +80,50 @@
     <string name="onboarding_notifications_title">Notifikasi</string>
 
     <string name="battery_help_title">HP saya mematikan app</string>
-    <string name="battery_help_intro">HP kamu: %1$s. Lakukan langkah di bawah sekali saja agar ride panjang tidak terhenti.</string>
+    <string name="battery_help_intro">Cukup sekali, supaya ride panjang tidak terhenti</string>
     <string name="battery_help_xiaomi">Setelan → Aplikasi → RideComp → Penghemat baterai: Tanpa batasan. Lalu Mulai otomatis: aktif. Kunci RideComp di aplikasi terbaru.</string>
     <string name="battery_help_oppo">Setelan → Baterai → Manajemen baterai aplikasi → RideComp: izinkan aktivitas latar dan peluncuran otomatis.</string>
     <string name="battery_help_vivo">Setelan → Baterai → Konsumsi daya latar belakang → RideComp: izinkan. Aktifkan juga Mulai otomatis di i Manager.</string>
     <string name="battery_help_transsion">Phone Master → Manajemen aplikasi → Mulai otomatis: RideComp aktif. Baterai → RideComp: tanpa batasan.</string>
     <string name="battery_help_samsung">Setelan → Baterai → Batas penggunaan latar → keluarkan RideComp dari aplikasi tidur. Baterai aplikasi: Tidak dibatasi.</string>
-    <string name="battery_help_generic">Setelan → Aplikasi → RideComp → Baterai: Tidak dibatasi / Jangan optimalkan.</string>
-    <string name="battery_help_more">BANTUAN LAIN UNTUK HP KAMU</string>
+    <string name="battery_help_more">Bantuan lain untuk HP kamu</string>
+    <string name="battery_help_no_settings">Setelan tidak bisa dibuka dari sini. Ikuti langkah di atas.</string>
+    <string name="battery_help_phone">HP kamu: %1$s</string>
+    <string name="battery_help_steps">Langkah</string>
+    <string name="battery_help_open_app">Buka setelan RideComp</string>
+    <string name="battery_help_open_phone">Buka setelan HP</string>
+    <!-- One step per item; the text after \n is its detail. Keep in line with battery_help_*. -->
+    <string-array name="battery_steps_xiaomi">
+        <item>Buka setelan RideComp\nSetelan → Aplikasi → RideComp</item>
+        <item>Penghemat baterai: Tanpa batasan</item>
+        <item>Mulai otomatis: aktif</item>
+        <item>Kunci RideComp di aplikasi terbaru</item>
+    </string-array>
+    <string-array name="battery_steps_oppo">
+        <item>Buka manajemen baterai aplikasi\nSetelan → Baterai → Manajemen baterai aplikasi</item>
+        <item>Pilih RideComp</item>
+        <item>Izinkan aktivitas latar dan peluncuran otomatis</item>
+    </string-array>
+    <string-array name="battery_steps_vivo">
+        <item>Buka konsumsi daya latar belakang\nSetelan → Baterai → Konsumsi daya latar belakang</item>
+        <item>Izinkan RideComp</item>
+        <item>Aktifkan Mulai otomatis\nDi aplikasi i Manager</item>
+    </string-array>
+    <string-array name="battery_steps_transsion">
+        <item>Buka RideComp di setelan baterai\nBaterai → RideComp</item>
+        <item>Pilih tanpa batasan</item>
+        <item>Aktifkan Mulai otomatis untuk RideComp\nPhone Master → Manajemen aplikasi → Mulai otomatis</item>
+    </string-array>
+    <string-array name="battery_steps_samsung">
+        <item>Buka batas penggunaan latar\nSetelan → Baterai → Batas penggunaan latar</item>
+        <item>Keluarkan RideComp dari aplikasi tidur</item>
+        <item>Baterai aplikasi: Tidak dibatasi\nSetelan → Aplikasi → RideComp → Baterai</item>
+    </string-array>
+    <string-array name="battery_steps_generic">
+        <item>Buka setelan RideComp\nSetelan → Aplikasi → RideComp</item>
+        <item>Ketuk Baterai</item>
+        <item>Pilih Tidak dibatasi\nDi sebagian HP: Jangan optimalkan</item>
+    </string-array>
     <string name="safety_title">Keselamatan</string>
     <string name="safety_disclaimer">Deteksi insiden membantu, tetapi tidak menjamin semua kecelakaan terdeteksi dan bisa memberi alarm palsu. SMS butuh sinyal seluler dan pulsa. Saat ride, hitung mundur 30 detik memberi kesempatan membatalkan sebelum SMS dikirim.</string>
     <string name="safety_enabled">Deteksi insiden</string>

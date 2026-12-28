@@ -303,7 +303,7 @@ fun RideCompNavHost(navController: NavHostController, startDestination: String, 
         }
         composable(AppRoutes.PROFILE) { ProfileRoute(onSaved = { navController.popBackStack() }) }
         composable(AppRoutes.RIDE_SETTINGS) { RideSettingsRoute() }
-        composable(AppRoutes.BATTERY_HELP) { BatteryHelpRoute() }
+        composable(AppRoutes.BATTERY_HELP) { BatteryHelpRoute(onBack = { navController.popBackStack() }) }
         composable(
             AppRoutes.DATA_PAGES,
             arguments = listOf(optionalIdArgument(AppRoutes.ARG_PROFILE_ID)),
@@ -903,5 +903,10 @@ private fun NavGraphBuilder.segmentGraph(navController: NavHostController) {
         )
     }
     newSegmentGraph(navController)
-    composable(AppRoutes.STRAVA_HELP) { StravaHelpRoute() }
+    composable(AppRoutes.STRAVA_HELP) {
+        StravaHelpRoute(
+            onBack = { navController.popBackStack() },
+            onConnect = { navController.navigate(AppRoutes.STRAVA) },
+        )
+    }
 }
