@@ -3,7 +3,7 @@
 **Diperbarui:** 2026-12-28 · Perbarui file ini setiap task selesai ([core/10-FEATURE-CHECKLIST.md](core/10-FEATURE-CHECKLIST.md)).
 
 ## Lanjut dari sini
-- **Branch kerja:** `development`. `main` khusus rilis stabil, sekarang di 0.13.1 (D-200, lihat `CLAUDE.md` §"Strategi branch").
+- **Branch kerja:** `development`. `main` khusus rilis stabil, sekarang di 0.13.1 (D-200, lihat `CLAUDE.md` §"Strategi branch"). `main` diproteksi di GitHub, rilis lewat PR `development` → `main` (D-313).
 - **Rilis terakhir:** 0.13.1 (beta), 2026-12-27, skema DB v18 · [GitHub Releases](https://github.com/wahyurama-creator/Ridecomp/releases) · [Release notes](releases/RELEASE-NOTES-0.13.1.md).
 - **Task sebelumnya:** Fase 34 redesign kartu share, T34.1 sampai T34.9 selesai 2026-12-28 ([Status](phase/phase34-redesign-kartu-share/STATUS.md)).
 - **Task terakhir:** Fase 35 redesign segmen dan bottom nav ([Status](phase/phase35-redesign-segmen/STATUS.md)) serta Fase 36 modernisasi halaman ([Status](phase/phase36-modernisasi-halaman/STATUS.md)), selesai 2026-12-28.
