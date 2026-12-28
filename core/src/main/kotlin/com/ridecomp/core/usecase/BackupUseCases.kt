@@ -28,6 +28,8 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -303,7 +305,7 @@ public class RestoreBackupUseCase(
     private fun File.replace(target: File) {
         val next = File(target.path + NEXT_SUFFIX)
         copyTo(next, overwrite = true)
-        if (!next.renameTo(target)) throw IOException("Cannot keep the safety copy")
+        Files.move(next.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
     }
 
     private companion object {
