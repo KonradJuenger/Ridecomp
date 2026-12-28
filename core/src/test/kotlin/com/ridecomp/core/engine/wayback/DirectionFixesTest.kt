@@ -115,6 +115,25 @@ class DirectionFixesTest {
     }
 
     @Test
+    fun `the part of a two-way road that is a roundabout becomes one-way`() {
+        val road = TestRoad(200 to 500, 500 to 500, 800 to 500, 1100 to 900)
+        val c = corners(road)
+        fun part(real: RoadDirection) = DirectionFix(c[1], 1, c[2], drawn = RoadDirection.BOTH, real = real)
+
+        for (real in listOf(RoadDirection.FORWARD, RoadDirection.BACKWARD)) {
+            val lines = roads(road, fixes(part(real)))
+
+            assertEquals(listOf(RoadDirection.BOTH, real, RoadDirection.BOTH), lines.map { it.direction })
+            assertEquals(listOf(c.subList(0, 2), c.subList(1, 3), c.subList(2, 4)), lines.map { it.corners() })
+        }
+
+        // A map that has it as a one-way road is left alone.
+        val oneWayRoad = TestRoad(*road.corners, tags = oneWay)
+        val lines = roads(oneWayRoad, fixes(part(RoadDirection.BACKWARD)))
+        assertEquals(listOf(RoadDirection.FORWARD), lines.map { it.direction })
+    }
+
+    @Test
     fun `a damaged list changes nothing`() {
         val whole =
             directionFixes(Town.TILE_X, Town.TILE_Y, DirectionFix(Corner(1, 2), 3, Corner(4, 5), first = Corner(2, 2)))
@@ -136,5 +155,13 @@ class DirectionFixesTest {
 
         val expected = DirectionFix(Corner(200, -3), 2, Corner(100, 100), Corner(199, -2), Corner(202, 0))
         assertEquals(expected, fix)
+
+        for ((marks, real) in listOf(12 to RoadDirection.FORWARD, 4 to RoadDirection.BACKWARD)) {
+            val roundabout = bytes.copyOf(bytes.size - 5) + marks.toByte()
+            assertEquals(
+                DirectionFix(Corner(200, -3), 2, Corner(100, 100), drawn = RoadDirection.BOTH, real = real),
+                DirectionFixes.parse(gzip(roundabout)).at(1, 65).single(),
+            )
+        }
     }
 }
