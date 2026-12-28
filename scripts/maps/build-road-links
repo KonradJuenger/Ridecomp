@@ -5,7 +5,7 @@ Compares every pack with the OpenStreetMap data of the same day; the rules are i
 
   build-road-links --packs DIR --osm FILE [--out FILE]
 
-Needs pyosmium and numpy (in a venv) and about 3 GB of memory. See scripts/maps/README.md.
+Needs pyosmium and numpy (in a venv) and a few GB of memory. See scripts/maps/README.md.
 """
 
 import argparse
