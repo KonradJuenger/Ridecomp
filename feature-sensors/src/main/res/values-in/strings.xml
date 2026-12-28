@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sensors_title">Sensor</string>
-    <string name="sensors_empty">Belum ada sensor tersimpan. Pindai sensor heart rate, speed/cadence, atau power.</string>
     <string name="sensors_scan_action">Cari sensor</string>
     <string name="sensors_stop_scan">Hentikan pindai</string>
-    <string name="sensors_saved">Tersimpan</string>
+    <string name="sensors_saved">Sensormu</string>
+    <string name="sensors_no_sensor">Belum ada</string>
+    <string name="sensors_no_power">Belum ada, dihitung dari kecepatan</string>
+    <string name="sensors_help">Bantuan</string>
     <string name="sensors_found">Ditemukan di sekitar</string>
     <string name="sensors_scanning">Mencari…</string>
     <string name="sensors_pair">Pasangkan</string>
@@ -31,12 +33,12 @@
     <string name="sensors_signal_weak">sinyal lemah</string>
     <string name="sensors_ble_info">Hanya sensor Bluetooth (BLE). Sensor ANT+ saja tidak didukung oleh kebanyakan HP. Kalibrasi power meter dilakukan lewat app pabrikannya.</string>
     <string name="sensors_hr_guide">Cara menyambungkan detak jantung</string>
-    <string name="sensors_hr_guide_hint">Sensor HR, jam tangan dengan broadcast HR, atau jam tangan tertentu</string>
+    <string name="sensors_hr_guide_hint">Sensor HR atau jam tangan</string>
     <string name="sensors_kind_trainer">Smart trainer (ERG)</string>
     <string name="sensors_kind_gloryfit_watch">Detak jantung · Jam tangan (eksperimental) · tutup GloryFit sebelum ride</string>
     <string name="sensors_none_found">Tidak ada sensor baru. Bangunkan sensornya (putar pedal/roda, basahi strap detak jantung), dekatkan ke HP, lalu cari lagi.</string>
     <string name="sensors_wide_scan">Tampilkan semua perangkat Bluetooth</string>
-    <string name="sensors_wide_scan_hint">Untuk jam tangan dan perangkat yang tidak menyebut sensornya. Setiap perangkat diperiksa dulu sebelum disimpan.</string>
+    <string name="sensors_wide_scan_hint">Untuk jam tangan yang tidak muncul</string>
     <string name="sensors_check">Periksa</string>
     <string name="sensors_unnamed_device">Perangkat tanpa nama (sangat dekat)</string>
     <string name="sensors_kind_unchecked">Belum diperiksa</string>
