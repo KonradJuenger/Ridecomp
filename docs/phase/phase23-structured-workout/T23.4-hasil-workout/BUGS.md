@@ -24,5 +24,6 @@ Semua ditemukan sebelum merge (2026-12-23).
 
 ## Di luar task ini
 
-7. **[open]** LeakCanary di emulator menampilkan satu kebocoran `TextToSpeech$Connection` dari sesi sebelum task ini. Asalnya belum
-   ditelusuri; `VoiceAnnouncer.shutdown()` memanggil `TextToSpeech.shutdown()`.
+7. **[fixed]** LeakCanary di emulator menampilkan satu kebocoran `TextToSpeech$Connection` dari sesi sebelum task ini.
+   Penyebab: `VoiceAnnouncer` menyimpan `RecordingService`, dan layanan suara Android masih memegangnya setelah ditutup.
+   Diperbaiki di [T36.10](../../phase36-modernisasi-halaman/T36.10-bug-tersisa/REPORT.md): yang disimpan context aplikasi.
