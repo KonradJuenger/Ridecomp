@@ -1,0 +1,109 @@
+# Rencana Fase 41 — Mesin rute lebih pintar
+
+Status & checklist: [STATUS.md](STATUS.md) · Indeks: [../../MEMORY.md](../../MEMORY.md)
+
+**Judul di roadmap:** Fase 41 — Mesin rute lebih pintar
+
+**Hasil/tujuan:** Garis di Buat rute lewat jalan yang wajar untuk sepeda, tidak sekadar yang terpendek. Pengguna bisa memilih dari 2–3 rute.
+**Status saat dokumen ini dibuat:** ⬜ Belum mulai (0/5). Arah disetujui pemilik 2026-12-29 (D-319): rute utama seimbang, dikerjakan sebelum Fase 37. Rencana ini menunggu persetujuan pemilik.
+
+**Terkait:** [Buat rute](../phase31-route-builder/PHASE-PLAN.md), [arah jalan](../phase32-road-direction/PHASE-PLAN.md), paket tanjakan (D-252).
+
+## Keadaan sekarang
+Mesin mencari jarak terpendek dan tidak melihat apa pun selain itu. Diukur di 2.330 rute sampel (5.778 km, 38 provinsi, 2026-12-29):
+
+| Jenis jalan | Bagian jarak | Rute yang melewatinya (lebih dari 100 m) |
+|---|---|---|
+| Perumahan (`residential`) | 36,2% | 90,2% |
+| Kelas menengah (`tertiary`, `secondary`, `unclassified`) | 34,8% | |
+| Jalan nasional (`trunk`) | 12,3% | 33,3% |
+| Jalan provinsi (`primary`) | 6,7% | 18,5% |
+| Gang (`living_street`, `service`) | 7,1% | |
+| Setapak (`path`) | 1,0% | 7,5% |
+| Jalan ladang (`track`) | 1,0% | 4,2% |
+| Trotoar dan jalan pejalan kaki (`footway`, `pedestrian`) | 0,8% | 3,3% (trotoar saja) |
+
+Belokan dan tanjakan tidak dihitung.
+
+## Pilihan cara membangun
+| Pilihan | Kelebihan | Kekurangan |
+|---|---|---|
+| **A. Beri bobot di mesin yang ada (dipakai)** | Tetap offline, tanpa dependency, paket peta tidak perlu diunduh ulang | Bobotnya harus disetel sendiri |
+| B. Layanan rute online | Paling mirip Google Maps, tahu kemacetan | Butuh internet dan mengirim lokasi pengguna keluar, bertentangan dengan D-266 |
+| C. Mesin rute sumber terbuka dengan data sendiri | Sudah matang | Dependency baru dan paket data kedua yang harus dibuat, disimpan, dan diunduh |
+
+## Cara kerja
+**Biaya satu ruas** = panjang × bobot jenis jalan + biaya belok + biaya nanjak. Mesin mencari biaya terkecil. Angka awal di bawah disetel lagi dari pengukuran di T41.1 dan T41.2.
+
+| Jenis jalan | Bobot awal (seimbang) |
+|---|---|
+| `tertiary`, `secondary`, jalur sepeda | 1,0 |
+| `unclassified` | 1,05 |
+| `primary` | 1,1 |
+| `residential` | 1,15 |
+| `living_street` | 1,25 |
+| `trunk` | 1,3 |
+| `service` | 1,4 |
+| `path`, `pedestrian`, `footway`, `track` | 2,5 |
+
+- **Belokan:** hanya di simpang, saat arahnya berubah lebih dari 45°. Awal: setara 60 m tambahan. Jalan yang berkelok tanpa simpang tidak dihitung.
+- **Tanjakan:** setiap meter naik setara tambahan jarak, awal 10 m. Tinggi diambil dari paket tanjakan yang sudah diunduh.
+- **Batas:** satu potongan paling jauh 20% ditambah 100 m lebih panjang dari yang terpendek. Kalau lewat, bobotnya dikurangi setengah, lalu jatuh ke yang terpendek. Batas ini berlaku untuk semua pilihan rute.
+- Setapak dan gang tetap dipakai kalau itu satu-satunya jalan. Arah jalan dan larangan yang sudah ada tidak berubah.
+
+**Pilihan rute** berlaku untuk seluruh rute, tidak per potongan. Selain Seimbang, dihitung juga Terpendek, Landai, Jalan besar, dan Jalan kecil. Yang ditampilkan paling banyak tiga: Seimbang dan dua yang paling berbeda. Rute yang hampir sama tidak ditampilkan. Pilihannya ikut disimpan bersama rute (`plan_json`, tanpa mengubah skema DB).
+
+## Di luar lingkup
+- Kemacetan, larangan belok, dan jalan rusak. Datanya tidak ada di paket peta, dan 94% jalan perumahan di OSM tidak punya data permukaan.
+- Jalur balik saat ride tetap mencari yang terpendek.
+- Unduhan baru, layanan luar, izin baru, dependency baru.
+
+## Daftar task
+- [ ] T41.1 Jenis jalan dan belokan di mesin, disetel dengan rute sampel 38 provinsi.
+- [ ] T41.2 Tanjakan ikut dihitung kalau paketnya ada.
+- [ ] T41.3 Mockup pilihan rute. Butuh persetujuan pemilik.
+- [ ] T41.4 Pilihan rute di Buat rute, ikut tersimpan, bisa diurungkan.
+- [ ] T41.5 Uji menyeluruh di emulator dengan build release, panduan pengguna, dan laporan.
+
+## Sasaran
+Diukur dengan 2 × 11.850 rute sampel, sebelum dan sesudah.
+
+| Ukuran | Sasaran |
+|---|---|
+| Jarak lewat setapak, jalan ladang, dan trotoar | Turun paling sedikit setengah |
+| Belokan per km | Turun |
+| Jarak lewat jalan nasional | Tidak naik |
+| Rute yang putus atau melawan arah | Tetap 0 |
+| Potongan yang melewati batas 20% + 100 m | 0 |
+| Waktu satu potongan 5 km | Paling lama 2 kali sekarang di emulator, supaya tetap di bawah 1 detik di HP kecil |
+| Memori | Tetap muat 48 MB dengan 100.000 ruas |
+
+Kalau ada sasaran yang tidak tercapai, lapor pemilik sebelum lanjut.
+
+## Kasus yang harus benar
+| # | Kasus | Yang terjadi |
+|---|---|---|
+| 1 | Titik ada di gang atau setapak | Rute keluar ke jalan yang layak, lalu lanjut. |
+| 2 | Satu-satunya jalan adalah setapak atau jembatan kecil | Tetap dipakai. |
+| 3 | Jalan pintas lewat setapak menghemat sedikit | Tidak dipakai. |
+| 4 | Jalan pintas menghemat jauh | Dipakai, karena batas 20%. |
+| 5 | Jalan nasional satu-satunya penghubung antarkota | Dipakai. |
+| 6 | Dua rute sama panjang, satu lurus dan satu zigzag | Yang lurus. |
+| 7 | Bundaran | Tidak dihitung sebagai banyak belokan, arahnya tetap benar. |
+| 8 | Paket tanjakan belum ada atau hanya sebagian | Bagian tanpa data dianggap datar, tanpa pesan gagal. |
+| 9 | Pilihan lain hampir sama dengan Seimbang | Hanya satu rute yang tampil. |
+| 10 | Titik digeser setelah memilih Terpendek | Pilihannya tetap Terpendek. |
+| 11 | Rute lama dibuka lagi | Garisnya tidak berubah. Rute lama dianggap Terpendek sampai pengguna memilih yang lain. |
+| 12 | Aplikasi dimatikan Android, atau backup dipulihkan | Pilihan rute ikut kembali. |
+| 13 | Rute memakai garis lurus karena petanya belum ada | Tidak ada pilihan rute. |
+
+## Rencana T41.1
+1. Tes dulu: kasus 1–7 dengan peta buatan, ditambah satu tes bahwa jalur balik hasilnya sama persis.
+2. `RoadTile` membaca jenis jalan, diteruskan lewat `RoadPiece` ke ruas di `RoadNetwork`.
+3. `RoadNetwork.wayBetween` menerima bobot. Pencariannya per ruas, karena biaya belok bergantung pada jalan sebelumnya.
+4. `LegFinder` menerapkan batas 20% + 100 m.
+5. Pemeriksa rute 38 provinsi ditambah jenis jalan, jumlah belokan, dan waktu. Bobot disetel dengan set pertama, lalu diperiksa dengan set kedua.
+
+Belum ada perubahan tampilan di task ini, tapi garis di Buat rute langsung memakai mesin baru.
+
+**Risiko:** ruas pendek di simpang arahnya tidak pasti karena pembulatan peta, jadi bisa terhitung belok. Arah diukur sepanjang belasan meter, tidak dari ruas terdekat saja.
