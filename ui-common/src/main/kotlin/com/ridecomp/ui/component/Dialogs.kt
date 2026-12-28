@@ -98,7 +98,7 @@ fun RideCompDialog(
 /** Slides the sheet away, then runs the action; a second tap or a swipe meanwhile does nothing. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun rememberSheetClose(sheetState: SheetState): (action: () -> Unit) -> Unit {
+internal fun rememberSheetClose(sheetState: SheetState): (action: () -> Unit) -> Unit {
     val scope = rememberCoroutineScope()
     var isClosing by remember { mutableStateOf(false) }
     return { action ->
@@ -134,7 +134,7 @@ private fun DialogButtons(confirm: @Composable (Modifier) -> Unit, dismiss: (@Co
 }
 
 @Composable
-private fun SheetTitle(text: String, modifier: Modifier = Modifier) {
+internal fun SheetTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = RideCompTheme.typography.title,
@@ -162,10 +162,10 @@ fun RideCompBottomSheet(
 /** RideComp's surface and corners, and room for the keyboard. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SheetShell(
+internal fun SheetShell(
     sheetState: SheetState,
     onDismissRequest: () -> Unit,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = RideCompTheme.colors

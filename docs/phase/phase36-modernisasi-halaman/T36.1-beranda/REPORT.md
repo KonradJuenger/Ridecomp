@@ -1,6 +1,6 @@
 ---
 Phase: phase36-modernisasi-halaman
-Status: in-progress
+Status: done
 Depends on: -
 Related: ../../phase35-redesign-segmen/T35.3-bottom-nav
 ---
@@ -9,7 +9,7 @@ Related: ../../phase35-redesign-segmen/T35.3-bottom-nav
 
 **Tanggal:** 2026-12-28
 **Branch:** `feature/T36.1-beranda`
-**Status:** Menunggu review pemilik
+**Status:** Diterima (2026-12-28)
 
 ## 1. Ringkasan
 MULAI RIDE sekarang terlihat tanpa menggulir. Hanya satu pemberitahuan tampil per waktu. Tujuan latihan jadi satu baris. Ride terakhir punya gambar jalur dan bisa diketuk.

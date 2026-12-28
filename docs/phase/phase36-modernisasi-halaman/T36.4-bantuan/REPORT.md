@@ -1,6 +1,6 @@
 ---
 Phase: phase36-modernisasi-halaman
-Status: in-progress
+Status: done
 Depends on: T36.2-latihan
 Related: -
 ---
@@ -9,7 +9,7 @@ Related: -
 
 **Tanggal:** 2026-12-28
 **Branch:** `feature/T36.4-bantuan`
-**Status:** Menunggu review pemilik
+**Status:** Diterima (2026-12-28)
 
 ## 1. Ringkasan
 Dua halaman bantuan jadi langkah bernomor dengan tombol kembali. Halaman baterai punya tombol yang membuka setelan HP. Halaman Strava menawarkan hubungkan akun dulu, lalu cara manual. Teks usang soal upload otomatis dihapus.

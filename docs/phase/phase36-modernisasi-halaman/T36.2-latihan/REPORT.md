@@ -1,6 +1,6 @@
 ---
 Phase: phase36-modernisasi-halaman
-Status: in-progress
+Status: done
 Depends on: T36.1-beranda
 Related: -
 ---
@@ -9,7 +9,7 @@ Related: -
 
 **Tanggal:** 2026-12-28
 **Branch:** `feature/T36.2-latihan`
-**Status:** Menunggu review pemilik
+**Status:** Diterima (2026-12-28)
 
 ## 1. Ringkasan
 Tab Latihan langsung menampilkan empat tujuan yang bisa diketuk. Rencana latihan dan workout jadi baris berikon. Jam pengingat muncul hanya saat pengingat menyala. Tiap rencana punya grafik waktu latihan per minggu.

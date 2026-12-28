@@ -1,6 +1,6 @@
 ---
 Phase: phase36-modernisasi-halaman
-Status: in-progress
+Status: done
 Depends on: T36.6-ringkasan-rekor
 Related: -
 ---
@@ -9,7 +9,7 @@ Related: -
 
 **Tanggal:** 2026-12-28
 **Branch:** `feature/T36.7-keselamatan-sensor`
-**Status:** Menunggu review pemilik
+**Status:** Diterima (2026-12-28)
 
 ## 1. Ringkasan
 Keselamatan: kontak jadi daftar dengan hitungan "1 dari 3". Isian nomor baru muncul setelah Tambah kontak diketuk, dan tertutup sendiri setelah kontak masuk. Contoh SMS tampil seperti pesan, di bawah nama pengendara.

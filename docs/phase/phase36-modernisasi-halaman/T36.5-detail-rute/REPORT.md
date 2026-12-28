@@ -1,6 +1,6 @@
 ---
 Phase: phase36-modernisasi-halaman
-Status: in-progress
+Status: done
 Depends on: T36.4-bantuan
 Related: -
 ---
@@ -9,7 +9,7 @@ Related: -
 
 **Tanggal:** 2026-12-28
 **Branch:** `feature/T36.5-detail-rute`
-**Status:** Menunggu review pemilik
+**Status:** Diterima (2026-12-28)
 
 ## 1. Ringkasan
 Tombol layar penuh ada di peta. Jarak dan total tanjakan jadi petak. Elevasi memakai grafik yang sama dengan detail ride. Tiap tanjakan jadi baris dengan tombol Jadikan segmen. Tombol Ride rute ini selalu terlihat. Ubah nama, ubah rute, balik arah, dan hapus pindah ke titik tiga.

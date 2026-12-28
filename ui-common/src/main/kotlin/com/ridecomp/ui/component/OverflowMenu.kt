@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.ridecomp.ui.R
@@ -34,9 +35,9 @@ data class MenuAction(
     val onClick: () -> Unit,
 )
 
-/** Three-dot button with the rarely used actions of a page (T35.2). */
+/** Three-dot button with the rarely used actions of a page (T35.2), or without a box at the end of a row. */
 @Composable
-fun OverflowMenu(actions: ImmutableList<MenuAction>, modifier: Modifier = Modifier) {
+fun OverflowMenu(actions: ImmutableList<MenuAction>, modifier: Modifier = Modifier, isInRow: Boolean = false) {
     val colors = RideCompTheme.colors
     var isOpen by rememberSaveable { mutableStateOf(false) }
     Box(modifier = modifier) {
@@ -44,7 +45,8 @@ fun OverflowMenu(actions: ImmutableList<MenuAction>, modifier: Modifier = Modifi
             iconRes = R.drawable.ic_more,
             contentDescription = stringResource(R.string.menu_more),
             onClick = { isOpen = true },
-            tint = colors.textPrimary,
+            tint = if (isInRow) colors.textSecondary else colors.textPrimary,
+            containerColor = if (isInRow) Color.Transparent else colors.surfaceRaised,
         )
         DropdownMenu(
             expanded = isOpen,

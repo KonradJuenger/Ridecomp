@@ -302,7 +302,7 @@ fun RideCompNavHost(navController: NavHostController, startDestination: String, 
             )
         }
         composable(AppRoutes.PROFILE) { ProfileRoute(onSaved = { navController.popBackStack() }) }
-        composable(AppRoutes.RIDE_SETTINGS) { RideSettingsRoute() }
+        composable(AppRoutes.RIDE_SETTINGS) { RideSettingsRoute(onBack = { navController.popBackStack() }) }
         composable(AppRoutes.BATTERY_HELP) { BatteryHelpRoute(onBack = { navController.popBackStack() }) }
         composable(
             AppRoutes.DATA_PAGES,
@@ -375,7 +375,10 @@ fun RideCompNavHost(navController: NavHostController, startDestination: String, 
             if (topic != null) HelpTopicScreen(topic, onBack = { navController.popBackStack() })
         }
         composable(AppRoutes.ACTIVITY_PROFILES) {
-            ActivityProfilesRoute(onOpen = { navController.navigate(AppRoutes.activityProfile(it)) })
+            ActivityProfilesRoute(
+                onOpen = { navController.navigate(AppRoutes.activityProfile(it)) },
+                onBack = { navController.popBackStack() },
+            )
         }
         composable(
             AppRoutes.ACTIVITY_PROFILE,
@@ -385,6 +388,7 @@ fun RideCompNavHost(navController: NavHostController, startDestination: String, 
             ActivityProfileEditorRoute(
                 profileId = profileId,
                 onEditPages = { navController.navigate(AppRoutes.dataPages(it)) },
+                onBack = { navController.popBackStack() },
             )
         }
         composable(AppRoutes.DEVELOPER) { DevTools.DeveloperScreen() }
