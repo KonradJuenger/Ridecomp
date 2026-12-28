@@ -93,6 +93,7 @@ object RideCompDimens {
     val iconTileSize = 40.dp
     val formatBadgeWidth = 44.dp
     val stepBadgeSize = 24.dp
+    val rankBadgeSize = 28.dp
     val linkBadgeSize = 64.dp
     val linkDotSize = 6.dp
     val avatarSizeLarge = 56.dp

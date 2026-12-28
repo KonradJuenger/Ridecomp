@@ -16,9 +16,9 @@ Rencana: [PHASE-PLAN.md](PHASE-PLAN.md). Dikerjakan langsung di satu sesi, satu 
 - [x] `:feature-training` `SegmentShapeViewModel` dan kartu segmen baru, dengan preview terang dan gelap.
 
 ## T35.2 Detail segmen (`feature/T35.2-detail-segmen`)
-- [ ] State detail ditambah sumber peta dan effort terakhir. Test di `SegmentViewModelsTest`.
-- [ ] Peta atau garis jalur, kartu rekor, tiga angka, grafik dengan garis rekor, lima waktu tercepat.
-- [ ] Menu titik tiga berisi "Hapus segmen".
+- [x] State detail ditambah sumber peta dan effort terakhir. Test di `SegmentViewModelsTest`.
+- [x] Peta atau garis jalur, kartu rekor, tiga angka, grafik dengan garis rekor, lima waktu tercepat.
+- [x] Menu titik tiga berisi "Hapus segmen".
 
 ## T35.3 Bottom nav (`feature/T35.3-bottom-nav`)
 - [ ] Ikon baru: kalender, batang, pin, slider (garis dan penuh), speedometer.

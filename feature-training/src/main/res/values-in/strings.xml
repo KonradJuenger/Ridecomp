@@ -39,12 +39,15 @@
     <string name="segment_new_record">Rekor baru</string>
     <string name="segment_length">Panjang</string>
     <string name="segment_gain">Tanjakan</string>
-    <string name="segment_grade">Grade rata-rata</string>
+    <string name="segment_grade">Kemiringan</string>
     <string name="segment_record">Rekormu</string>
     <string name="segment_no_efforts">Belum ada ride yang melewati segmen ini. Ride dicocokkan otomatis setelah disimpan.</string>
-    <string name="segment_best_efforts">Effort tercepat</string>
+    <string name="segment_best_efforts">Waktu tercepat</string>
     <string name="segment_effort_ride">%1$s · %2$s</string>
-    <string name="segment_trend">Waktu per ride (menit)</string>
+    <string name="segment_trend">Waktu per ride</string>
+    <string name="segment_trend_hint">Makin rendah makin cepat</string>
+    <string name="segment_trend_record">Rekor %1$s</string>
+    <string name="segment_map">Garis segmen di peta</string>
     <plurals name="segment_trend_summary">
         <item quantity="other">%1$d effort, rekor %2$s</item>
     </plurals>

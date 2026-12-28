@@ -61,6 +61,8 @@ fun TopBarBack(
     subtitle: String? = null,
     icon: TopBarIcon = TopBarIcon.BACK,
     note: String? = null,
+    /** A button at the end, e.g. an [OverflowMenu]. */
+    action: (@Composable () -> Unit)? = null,
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -96,6 +98,7 @@ fun TopBarBack(
                 modifier = Modifier.weight(1f, fill = false),
             )
         }
+        action?.invoke()
     }
 }
 

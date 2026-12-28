@@ -12,3 +12,4 @@ Format: `- [x]` done · `- [ ]` pending · `- [⏸]` blocked/ditunda.
 - [ ] T36.6 Ringkasan ride dan Rekor.
 - [ ] T36.7 Keselamatan dan Sensor.
 - [ ] T36.8 Periksa halaman yang belum dinilai audit, seragamkan tulisan tombol, uji menyeluruh.
+- [ ] T36.9 Satu gaya dialog untuk seluruh aplikasi (sebelum T36.3).

@@ -8,6 +8,7 @@ import com.ridecomp.feature.training.viewmodel.PlanDetailViewModel
 import com.ridecomp.feature.training.viewmodel.PlansViewModel
 import com.ridecomp.feature.training.viewmodel.RecordsViewModel
 import com.ridecomp.feature.training.viewmodel.RideResultsViewModel
+import com.ridecomp.feature.training.viewmodel.SegmentDetailUseCases
 import com.ridecomp.feature.training.viewmodel.SegmentDetailViewModel
 import com.ridecomp.feature.training.viewmodel.SegmentEditorUseCases
 import com.ridecomp.feature.training.viewmodel.SegmentEditorViewModel
@@ -46,7 +47,8 @@ val trainingFeatureModule = module {
     factory<SharePhotoLoader> { AndroidSharePhotoLoader(androidContext(), get()) }
     factory { ShareCardUseCases(get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { params -> ShareCardViewModel(params.get(), get(), get(), get()) }
-    viewModel { params -> SegmentDetailViewModel(params.get(), get(), get(), get(), get()) }
+    factory { SegmentDetailUseCases(get(), get(), get(), get(), get()) }
+    viewModel { params -> SegmentDetailViewModel(params.get(), get(), get()) }
     factory { SegmentEditorUseCases(get(), get(), get(), get(), get()) }
     viewModel { params -> SegmentEditorViewModel(params.get(), params.getOrNull(), get()) }
 }

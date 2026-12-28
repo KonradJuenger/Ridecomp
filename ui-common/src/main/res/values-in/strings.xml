@@ -29,4 +29,7 @@
     <!-- Relative day of a ride (Riwayat, Segmen) -->
     <string name="day_today">Hari ini</string>
     <string name="day_yesterday">Kemarin</string>
+
+    <!-- Three-dot menu button -->
+    <string name="menu_more">Opsi lainnya</string>
 </resources>
