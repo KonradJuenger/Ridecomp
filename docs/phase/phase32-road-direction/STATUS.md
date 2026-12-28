@@ -10,4 +10,4 @@ Format: `- [x]` done · `- [ ]` pending · `- [⏸]` blocked/ditunda.
 - [x] T32.4 Uji menyeluruh. · Status: selesai 2026-12-27, dirilis di 0.13.1 ([hasil](T32.3-pasang-koreksi/REPORT.md), [rilis](../phase10-beta-release/T10.21-persiapan-rilis/REPORT.md))
 - [x] T32.5 Jalan putus di batas petak. · Status: selesai 2026-12-28, diterima pemilik ([Report](T32.5-batas-petak/REPORT.md) · [Bugs](T32.5-batas-petak/BUGS.md))
 - [x] T32.6 Sambungan jalan pendek yang hilang. · Status: selesai 2026-12-28, diterima pemilik ([Report](T32.6-sambungan-pendek/REPORT.md) · [Bugs](T32.6-sambungan-pendek/BUGS.md))
-- [ ] T32.7 Arah bundaran. · Status: selesai dikerjakan 2026-12-28, menunggu diterima pemilik ([Report](T32.7-arah-bundaran/REPORT.md) · [Bugs](T32.7-arah-bundaran/BUGS.md))
+- [x] T32.7 Arah bundaran. · Status: selesai 2026-12-29, diterima pemilik ([Report](T32.7-arah-bundaran/REPORT.md) · [Bugs](T32.7-arah-bundaran/BUGS.md))

@@ -1,6 +1,6 @@
 ---
 Phase: phase32-road-direction
-Status: review
+Status: done
 Depends on: T32.6, T32.3
 Related: T32.2-daftar-koreksi, D-288, D-318
 ---
@@ -9,7 +9,7 @@ Related: T32.2-daftar-koreksi, D-288, D-318
 
 **Tanggal:** 2026-12-28
 **Branch:** `feature/T32.7-arah-bundaran`
-**Status:** Menunggu diterima pemilik
+**Status:** Diterima pemilik 2026-12-29
 
 ## 1. Ringkasan
 Rute bisa memotong bundaran melawan arah. Sekarang tidak lagi, di Buat rute maupun jalur balik saat ride.
