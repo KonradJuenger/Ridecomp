@@ -1,0 +1,44 @@
+package com.ridecomp.core.engine.wayback
+
+/** What kind of road it is to a cyclist (T41.1); [details] = the `kind_detail` of the map packs. */
+internal enum class RoadKind(private vararg val details: String) {
+    NATIONAL("trunk", "trunk_link"),
+    PROVINCIAL("primary", "primary_link"),
+    MIDDLE("secondary", "secondary_link", "tertiary", "tertiary_link", "cycleway"),
+    MINOR("unclassified", "road"),
+    RESIDENTIAL("residential"),
+    LANE("living_street", "alley"),
+    PATH("path", "footway", "pedestrian", "track", "bridleway", "pier"),
+
+    /** To a building or through a parking lot, and whatever else the map has. */
+    SERVICE,
+    ;
+
+    companion object {
+        private val byDetail = entries.flatMap { kind -> kind.details.map { it to kind } }.toMap()
+
+        fun of(detail: String?): RoadKind = byDetail[detail] ?: SERVICE
+    }
+}
+
+/**
+ * What makes one way better than another, in meters of a good road: a meter of each kind counts for [perMeter], a turn
+ * at a junction for [turnM].
+ */
+internal class RideCosts(private val perMeter: Map<RoadKind, Double>, val turnM: Double) {
+    private val factors = DoubleArray(RoadKind.entries.size) { perMeter[RoadKind.entries[it]] ?: 1.0 }
+
+    init {
+        // The search counts on it: what is left is never less than the straight distance.
+        require(factors.all { it >= 1 })
+    }
+
+    fun of(edge: RoadNetwork.Edge): Double = edge.lengthM * factors[edge.kind.ordinal]
+
+    /** Closer to the shortest way. */
+    fun halved(): RideCosts = RideCosts(perMeter.mapValues { (_, factor) -> 1 + (factor - 1) / 2 }, turnM / 2)
+
+    companion object {
+        val SHORTEST = RideCosts(emptyMap(), turnM = 0.0)
+    }
+}

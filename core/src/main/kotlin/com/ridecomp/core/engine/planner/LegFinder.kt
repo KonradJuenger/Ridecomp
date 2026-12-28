@@ -29,21 +29,22 @@ public class LegFinder(private val roads: RoadTileSource, private val dispatcher
         (roadsFor(tap, tap) as? RoadLoad.Loaded)?.area?.placeNear(tap, maxM) ?: tap
     }
 
-    /** The shortest way over the roads from one [place] to another. */
-    public suspend fun leg(from: TrailPoint, to: TrailPoint): RouteLeg = search {
-        if (distanceM(from, to) > PlannerConfig.MAX_LEG_M) {
-            straight(from, to, LegKind.TOO_FAR)
-        } else {
-            when (val roads = roadsFor(from, to)) {
-                is RoadLoad.Loaded -> {
-                    val leg = over(roads.area, from, to)
-                    if (mayBeShorterFarAway(leg, from, to)) roundFarAway(from, to) ?: leg else leg
+    /** The best way over the roads from one [place] to another. */
+    public suspend fun leg(from: TrailPoint, to: TrailPoint, style: RouteStyle = RouteStyle.BALANCED): RouteLeg =
+        search {
+            if (distanceM(from, to) > PlannerConfig.MAX_LEG_M) {
+                straight(from, to, LegKind.TOO_FAR)
+            } else {
+                when (val roads = roadsFor(from, to)) {
+                    is RoadLoad.Loaded -> {
+                        val leg = over(roads.area, from, to, style)
+                        if (mayBeShorterFarAway(leg, from, to)) roundFarAway(from, to, style) ?: leg else leg
+                    }
+                    RoadLoad.NoRoads -> straight(from, to, LegKind.NO_MAP)
+                    RoadLoad.TooMany -> straight(from, to, LegKind.TOO_FAR)
                 }
-                RoadLoad.NoRoads -> straight(from, to, LegKind.NO_MAP)
-                RoadLoad.TooMany -> straight(from, to, LegKind.TOO_FAR)
             }
         }
-    }
 
     /** No way at all, or one so long that the roads beside the ones read may lead there sooner. */
     private fun mayBeShorterFarAway(leg: RouteLeg, from: TrailPoint, to: TrailPoint) = when (leg.kind) {
@@ -54,14 +55,14 @@ public class LegFinder(private val roads: RoadTileSource, private val dispatcher
     }
 
     /** Round a river or a bay; null when no road leads there either. */
-    private suspend fun roundFarAway(from: TrailPoint, to: TrailPoint): RouteLeg? {
+    private suspend fun roundFarAway(from: TrailPoint, to: TrailPoint, style: RouteStyle): RouteLeg? {
         if (area?.covers(from, to, PlannerConfig.FAR_MARGIN_M) == true) return null
         val roads = roadsFor(from, to, PlannerConfig.FAR_MARGIN_M) as? RoadLoad.Loaded
-        return roads?.let { over(it.area, from, to) }?.takeIf { it.kind == LegKind.ROAD }
+        return roads?.let { over(it.area, from, to, style) }?.takeIf { it.kind == LegKind.ROAD }
     }
 
-    private fun over(roads: RoadArea, from: TrailPoint, to: TrailPoint): RouteLeg {
-        val way = roads.way(from, to)
+    private fun over(roads: RoadArea, from: TrailPoint, to: TrailPoint, style: RouteStyle): RouteLeg {
+        val way = roads.way(from, to, style)
         return when {
             way != null -> RouteLeg(way, way.zipWithNext(::distanceM).sum(), LegKind.ROAD)
             roads.isOnRoad(from) && roads.isOnRoad(to) -> straight(from, to, LegKind.NO_WAY)

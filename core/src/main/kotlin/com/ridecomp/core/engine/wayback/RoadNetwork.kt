@@ -4,12 +4,8 @@ import java.util.PriorityQueue
 import kotlin.math.hypot
 
 /** Roads as nodes and one-way edges; built by [RoadJoiner]. Positions are meters on the [TilePlane]. */
-internal class RoadNetwork private constructor(
-    private val xs: DoubleArray,
-    private val ys: DoubleArray,
-    private val edges: List<Edge>,
-) {
-    class Edge(val from: Int, val to: Int, val lengthM: Double)
+internal class RoadNetwork private constructor(val xs: DoubleArray, val ys: DoubleArray, val edges: List<Edge>) {
+    class Edge(val from: Int, val to: Int, val lengthM: Double, val kind: RoadKind)
 
     /** Edges leaving a node, chained: [firstEdge] of the node, then [nextEdge] of the edge; -1 ends. */
     private val firstEdge = IntArray(xs.size) { NONE }
@@ -48,33 +44,13 @@ internal class RoadNetwork private constructor(
         return if (best == NONE) null else listOf(start) + search.pathTo(best)
     }
 
-    /**
-     * The shortest way between two places on roads, both ends included; null when none leads there. One-way roads are
-     * only ridden their way.
-     */
-    fun wayBetween(from: Spot, to: Spot): List<Spot>? {
-        val starts = edgesAt(from)
-        val goals = edgesAt(to)
-        val direct = starts.filter { edge -> edge in goals && partOf(edge, from.x, from.y) <= partOf(edge, to.x, to.y) }
-        if (direct.isNotEmpty()) return listOf(from, to)
-        // Never more than what is left (A*): the way is still the shortest.
-        val search = Search { node -> hypot(xs[node] - to.x, ys[node] - to.y) }
-        starts.forEach { search.reach(it.to, NONE, (1 - partOf(it, from.x, from.y)) * it.lengthM) }
-        var best = NONE
-        var bestM = Double.MAX_VALUE
-        var node = search.next()
-        while (node != NONE && search.distances[node] + hypot(xs[node] - to.x, ys[node] - to.y) < bestM) {
-            for (edge in goals) {
-                val lengthM = search.distances[node] + partOf(edge, to.x, to.y) * edge.lengthM
-                if (edge.from == node && lengthM < bestM) {
-                    best = node
-                    bestM = lengthM
-                }
-            }
-            search.leave(node)
-            node = search.next()
+    /** Every edge that leaves [node]. */
+    inline fun forEachFrom(node: Int, action: (edge: Int) -> Unit) {
+        var edge = firstEdge[node]
+        while (edge != NONE) {
+            action(edge)
+            edge = nextEdge[edge]
         }
-        return if (best == NONE) null else listOf(from) + search.pathTo(best) + to
     }
 
     /** The nearest place on a road within [maxM]; roads that lead nowhere are passed over. */
@@ -94,14 +70,17 @@ internal class RoadNetwork private constructor(
 
     fun isOnRoad(place: Spot): Boolean = edgesAt(place).isNotEmpty()
 
-    /** Junctions shift the ends of roads a little, not the same in every network: the nearest road counts then. */
-    private fun edgesAt(place: Spot): List<Edge> {
+    /**
+     * The numbers of the roads at a [place], both directions. Junctions shift the ends of roads a little, not the same
+     * in every network: the nearest road counts then.
+     */
+    fun edgesAt(place: Spot): List<Int> {
         val awayM = DoubleArray(edges.size) { i ->
             val part = partOf(edges[i], place.x, place.y)
             hypot(xAt(edges[i], part) - place.x, yAt(edges[i], part) - place.y)
         }
         val nearestM = awayM.minOrNull()?.takeIf { it <= WayBackConfig.JOIN_END_M } ?: return emptyList()
-        return edges.filterIndexed { i, _ -> awayM[i] <= nearestM + SAME_JUNCTION_M }
+        return awayM.indices.filter { awayM[it] <= nearestM + SAME_JUNCTION_M }
     }
 
     /** Which nodes are connected at all: a number per node. */
@@ -125,8 +104,8 @@ internal class RoadNetwork private constructor(
         DoubleArray(xs.size).also { lengths -> edges.forEach { lengths[groups[it.from]] += it.lengthM } }
     }
 
-    /** One run of Dijkstra's algorithm; [leftM] = the least distance still to go, to look towards the goal first. */
-    private inner class Search(private val leftM: (Int) -> Double = { 0.0 }) {
+    /** One run of Dijkstra's algorithm. */
+    private inner class Search {
         val distances = DoubleArray(xs.size) { Double.MAX_VALUE }
         val previous = IntArray(xs.size) { NONE }
         private val isDone = BooleanArray(xs.size)
@@ -149,16 +128,12 @@ internal class RoadNetwork private constructor(
 
         fun next(): Int {
             var reached = queue.poll()
-            while (reached != null && isDone[reached.node]) reached = queue.poll()
-            return reached?.node?.also { isDone[it] = true } ?: NONE
+            while (reached != null && isDone[reached.index]) reached = queue.poll()
+            return reached?.index?.also { isDone[it] = true } ?: NONE
         }
 
         fun leave(node: Int) {
-            var index = firstEdge[node]
-            while (index != NONE) {
-                reach(edges[index].to, node, distances[node] + edges[index].lengthM)
-                index = nextEdge[index]
-            }
+            forEachFrom(node) { reach(edges[it].to, node, distances[node] + edges[it].lengthM) }
         }
 
         fun pathTo(goal: Int): List<Spot> = generateSequence(goal) { previous[it].takeIf { node -> node != NONE } }
@@ -170,13 +145,12 @@ internal class RoadNetwork private constructor(
             if (distanceM >= distances[node]) return
             distances[node] = distanceM
             previous[node] = from
-            queue += Reached(node, distanceM + leftM(node))
+            queue += Reached(node, distanceM)
         }
     }
 
-    private class Reached(val node: Int, val orderM: Double) : Comparable<Reached> {
-        override fun compareTo(other: Reached): Int = orderM.compareTo(other.orderM)
-    }
+    /** How far along [edge] the [place] is, 0..1. */
+    fun partOf(edge: Edge, place: Spot): Double = partOf(edge, place.x, place.y)
 
     private fun partOf(edge: Edge, x: Double, y: Double) =
         partNearest(x, y, xs[edge.from], ys[edge.from], xs[edge.to], ys[edge.to])
@@ -188,25 +162,30 @@ internal class RoadNetwork private constructor(
     class Builder(private val xs: DoubleArray, private val ys: DoubleArray) {
         private val edges = ArrayList<Edge>()
 
-        fun add(from: Int, to: Int, direction: RoadDirection) {
+        fun add(from: Int, to: Int, direction: RoadDirection, kind: RoadKind) {
             val lengthM = hypot(xs[to] - xs[from], ys[to] - ys[from])
-            if (direction != RoadDirection.BACKWARD) edges += Edge(from, to, lengthM)
-            if (direction != RoadDirection.FORWARD) edges += Edge(to, from, lengthM)
+            if (direction != RoadDirection.BACKWARD) edges += Edge(from, to, lengthM, kind)
+            if (direction != RoadDirection.FORWARD) edges += Edge(to, from, lengthM, kind)
         }
 
         fun build() = RoadNetwork(xs, ys, edges)
     }
 
-    private companion object {
+    companion object {
         const val NONE = -1
 
         /** Lines this much farther than the nearest one are the same road: its other direction. */
-        const val SAME_ROAD_M = 0.5
+        private const val SAME_ROAD_M = 0.5
 
         /** For a place that was put on a road: all roads that meet at a junction there count too (T32.6). */
-        const val SAME_JUNCTION_M = 1.5
+        private const val SAME_JUNCTION_M = 1.5
 
         /** Shorter bits of road, not connected to others, are no use for a route. */
-        const val MIN_GROUP_M = 1_000.0
+        private const val MIN_GROUP_M = 1_000.0
     }
+}
+
+/** An entry of a search's queue: a node or an edge, the nearest first. */
+internal class Reached(val index: Int, val orderM: Double) : Comparable<Reached> {
+    override fun compareTo(other: Reached): Int = orderM.compareTo(other.orderM)
 }

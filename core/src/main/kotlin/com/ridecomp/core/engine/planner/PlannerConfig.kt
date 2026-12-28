@@ -54,6 +54,10 @@ public object PlannerConfig {
     /** A detour: this many times the straight distance and [MIN_MARGIN_M] together. */
     internal const val DETOUR_FACTOR = 2
 
+    /** A way that suits a cyclist better is at most this many times the shortest one, and this much more (T41.1). */
+    internal const val MAX_LONGER = 1.2
+    internal const val MAX_LONGER_M = 100.0
+
     /** Jakarta at 10 km has 80,000. Fits in 48 MB of memory (T31.1); caps damaged or hostile files (SEC-IN-01). */
     internal const val MAX_PIECES = 100_000
 }

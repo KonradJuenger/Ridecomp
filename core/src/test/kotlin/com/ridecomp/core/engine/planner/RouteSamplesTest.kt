@@ -3,6 +3,8 @@ package com.ridecomp.core.engine.planner
 import com.ridecomp.core.engine.geo.GeoMath
 import com.ridecomp.core.engine.map.MapBounds
 import com.ridecomp.core.engine.map.TrailPoint
+import com.ridecomp.core.engine.route.RoutePoint
+import com.ridecomp.core.engine.route.TurnDetector
 import com.ridecomp.core.engine.wayback.DirectionFixes
 import com.ridecomp.core.engine.wayback.FileBytes
 import com.ridecomp.core.engine.wayback.PmTilesReader
@@ -12,6 +14,7 @@ import com.ridecomp.core.source.RoadTileSource
 import com.ridecomp.core.testing.TestDispatcherProvider
 import java.io.File
 import java.io.RandomAccessFile
+import java.util.Locale
 import kotlin.test.Test
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -43,13 +46,49 @@ class RouteSamplesTest {
         fun asset(name: String) = File("../app/src/main/assets/maps/$name").readBytes()
         val fixes = DirectionFixes.parse(asset("oneway-fixes.bin"))
         val links = RoadLinks.parse(asset("road-links.bin"))
-        File(folder, "result.tsv").printWriter().use { out ->
-            samples.groupBy { it.place }.forEach { (place, routes) ->
-                val pack = File(folder, "${CITY_PACKS[place] ?: place}.pmtiles")
-                RandomAccessFile(pack, "r").use { file -> ride(routes, tiles(file, fixes, links), out::println) }
+        fun forEachPlace(result: String, ride: (List<Sample>, RoadTiles, (String) -> Unit) -> Unit) =
+            File(folder, result).printWriter().use { out ->
+                samples.groupBy { it.place }.forEach { (place, routes) ->
+                    val pack = File(folder, "${CITY_PACKS[place] ?: place}.pmtiles")
+                    RandomAccessFile(pack, "r").use { file -> ride(routes, tiles(file, fixes, links), out::println) }
+                }
+            }
+        forEachPlace("result.tsv", ::ride)
+        forEachPlace("styles.tsv", ::rideStyles)
+    }
+
+    /** What the rider gets: place, style, length, turns, time and line of every route (T41.1). */
+    private fun rideStyles(routes: List<Sample>, tiles: RoadTiles, write: (String) -> Unit) =
+        runTest(timeout = TIMEOUT) {
+            val finder = finder(tiles)
+            for (route in routes) {
+                for (style in RouteStyle.entries) {
+                    val startNs = System.nanoTime()
+                    val leg = finder.legTo(route, route.road.lastIndex, style)
+                    val ms = (System.nanoTime() - startNs) / 1e6
+                    var distanceM = 0.0
+                    val points = leg.points.mapIndexed { i, at ->
+                        if (i >
+                            0
+                        ) {
+                            leg.points[i - 1].let {
+                                distanceM +=
+                                    GeoMath.distanceM(it.latDeg, it.lonDeg, at.latDeg, at.lonDeg)
+                            }
+                        }
+                        RoutePoint(at.latDeg, at.lonDeg, elevationM = null, cumDistanceM = distanceM)
+                    }
+                    val line = leg.points.joinToString(";") { "${it.latDeg},${it.lonDeg}" }
+                    val turns = TurnDetector.detect(points).size
+                    write(
+                        "${route.place}\t$style\t${leg.kind}\t${leg.distanceM.toInt()}\t$turns\t%.2f\t$line".format(
+                            Locale.ROOT,
+                            ms,
+                        ),
+                    )
+                }
             }
         }
-    }
 
     private fun ride(routes: List<Sample>, tiles: RoadTiles, write: (String) -> Unit) = runTest(timeout = TIMEOUT) {
         val finder = finder(tiles)
@@ -65,10 +104,12 @@ class RouteSamplesTest {
         }
     }
 
-    private suspend fun LegFinder.legTo(route: Sample, index: Int): RouteLeg = leg(
-        place(route.road.first().first, PlannerConfig.MIN_TO_ROAD_M),
-        place(route.road[index].first, PlannerConfig.MIN_TO_ROAD_M),
-    )
+    private suspend fun LegFinder.legTo(route: Sample, index: Int, style: RouteStyle = RouteStyle.SHORTEST): RouteLeg =
+        leg(
+            place(route.road.first().first, PlannerConfig.MIN_TO_ROAD_M),
+            place(route.road[index].first, PlannerConfig.MIN_TO_ROAD_M),
+            style,
+        )
 
     private fun RouteLeg.isAsShortAs(osmM: Double) = kind == LegKind.ROAD && distanceM <= osmM + SLACK_M
 

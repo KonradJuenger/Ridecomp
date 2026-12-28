@@ -7,7 +7,13 @@ import kotlin.math.max
 internal enum class RoadDirection { BOTH, FORWARD, BACKWARD }
 
 /** One road line of a tile; [xs] and [ys] are parts of the tile's side (a little outside 0..1 at the edge). */
-internal class RoadLine(val xs: DoubleArray, val ys: DoubleArray, val level: Int, val direction: RoadDirection)
+internal class RoadLine(
+    val xs: DoubleArray,
+    val ys: DoubleArray,
+    val level: Int,
+    val direction: RoadDirection,
+    val kind: RoadKind,
+)
 
 /** The rideable roads in a Protomaps vector tile (layer `roads`), T27.0. */
 internal object RoadTile {
@@ -137,12 +143,13 @@ internal object RoadTile {
                 lines.last() += Corner(x, y)
             }
         }
-        return lines.map { TileLine(it, level, direction) }
+        val kind = RoadKind.of(tags["kind_detail"])
+        return lines.map { TileLine(it, level, direction, kind) }
     }
 }
 
 /** A line as the tile has it. */
-private class TileLine(val corners: List<Corner>, val level: Int, val direction: RoadDirection) {
+private class TileLine(val corners: List<Corner>, val level: Int, val direction: RoadDirection, val kind: RoadKind) {
     /** The line cut where its direction changes; the parts named by [fixes] get their real direction. */
     fun parts(fixes: List<DirectionFix>): List<TileLine> {
         val mine = fixes.filter { it.drawn == direction }
@@ -153,7 +160,7 @@ private class TileLine(val corners: List<Corner>, val level: Int, val direction:
         val wrong = fixes.mapNotNull { fix -> startOf(fix)?.let { it to fix } }.sortedBy { it.first }
         val parts = mutableListOf<TileLine>()
         fun add(corners: List<Corner>, direction: RoadDirection) {
-            if (corners.distinct().size > 1) parts += TileLine(corners, level, direction)
+            if (corners.distinct().size > 1) parts += TileLine(corners, level, direction, kind)
         }
         var from = corners.first()
         var next = 1
@@ -183,5 +190,6 @@ private class TileLine(val corners: List<Corner>, val level: Int, val direction:
         ys = DoubleArray(corners.size) { corners[it].y / extent },
         level = level,
         direction = direction,
+        kind = kind,
     )
 }
