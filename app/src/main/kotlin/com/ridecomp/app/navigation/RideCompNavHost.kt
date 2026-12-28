@@ -43,6 +43,7 @@ import com.ridecomp.feature.ride.ui.SummaryRoute
 import com.ridecomp.feature.ride.viewmodel.BikeTarget
 import com.ridecomp.feature.ride.viewmodel.ComponentTarget
 import com.ridecomp.feature.ride.viewmodel.PreRideArgs
+import com.ridecomp.feature.routes.ui.KomootRoute
 import com.ridecomp.feature.routes.ui.RouteDetailRoute
 import com.ridecomp.feature.routes.ui.RouteMapDetailRoute
 import com.ridecomp.feature.routes.ui.RoutePlannerRoute
@@ -128,6 +129,7 @@ object AppRoutes {
 
     fun helpTopic(topic: GuideTopic): String = "help/${topic.name}"
     const val ROUTE_DETAIL = "route/{$ARG_ROUTE_ID}"
+    const val KOMOOT = "komoot"
 
     fun routeDetail(routeId: Long): String = "route/$routeId"
 
@@ -195,7 +197,7 @@ object AppRoutes {
     fun shareCard(activityId: Long): String = "share/$activityId"
 
     /** Full-screen routes where the bottom bar is hidden (ride flow, onboarding). */
-    val FULL_SCREEN: Set<String> = setOf(ONBOARDING, PRE_RIDE, RIDE, SUMMARY, ROUTE_PLANNER)
+    val FULL_SCREEN: Set<String> = setOf(ONBOARDING, PRE_RIDE, RIDE, SUMMARY, ROUTE_PLANNER, KOMOOT)
 }
 
 /**
@@ -232,10 +234,21 @@ fun RideCompNavHost(navController: NavHostController, startDestination: String, 
             RoutesRoute(
                 onOpenRoute = { navController.navigate(AppRoutes.routeDetail(it)) },
                 onCreateRoute = { navController.navigate(AppRoutes.routePlanner()) { launchSingleTop = true } },
+                onKomoot = { navController.navigate(AppRoutes.KOMOOT) { launchSingleTop = true } },
                 incomingUri = incoming,
                 onIncomingHandled = IncomingGpx::consumed,
                 tipContent = {
                     GuideTip(GuideTip.ROUTES, onLearnMore = { navController.navigate(AppRoutes.helpTopic(it)) })
+                },
+            )
+        }
+        composable(AppRoutes.KOMOOT) {
+            KomootRoute(
+                onBack = { navController.popBackStack() },
+                onImported = { id ->
+                    navController.navigate(AppRoutes.routeDetail(id)) {
+                        popUpTo(AppRoutes.KOMOOT) { inclusive = true }
+                    }
                 },
             )
         }

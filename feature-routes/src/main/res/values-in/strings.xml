@@ -1,7 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="routes_title">Rute</string>
-    <string name="routes_empty">Belum ada rute. Buat sendiri di peta atau import file GPX.</string>
+    <string name="routes_empty">Belum ada rute. Buat di peta atau import dari Komoot atau file GPX.</string>
+    <string name="komoot_title">Komoot</string>
+    <string name="komoot_info">Masuk untuk melihat rute yang direncanakan dan direkam. RideComp mengirim kata sandi langsung ke Komoot lewat API tidak resmi. Hanya sesi yang disimpan, terenkripsi di HP ini.</string>
+    <string name="komoot_sign_out">Keluar dari Komoot</string>
+    <string name="komoot_retry">Coba lagi</string>
+    <string name="komoot_session_error">Gagal memperbarui sesi. Cek penyimpanan HP lalu coba lagi.</string>
+    <string name="komoot_email">Email Komoot</string>
+    <string name="komoot_password">Kata sandi Komoot</string>
+    <string name="komoot_browse">Lihat rute saya</string>
+    <string name="komoot_link">Atau tempel tautan rute Komoot</string>
+    <string name="komoot_open">Import dari tautan</string>
+    <string name="komoot_loading">Memuat dari Komoot…</string>
+    <string name="komoot_empty">Belum ada rute di akun ini.</string>
+    <string name="komoot_select">Ketuk rute untuk menyimpannya di menu Rute.</string>
+    <string name="komoot_planned">Direncanakan</string>
+    <string name="komoot_recorded">Direkam</string>
+    <string name="komoot_previous">Sebelumnya</string>
+    <string name="komoot_next">Berikutnya</string>
+    <string name="komoot_sign_in_error">Gagal masuk. Cek email dan kata sandi Komoot atau gunakan tautan rute.</string>
+    <string name="komoot_link_error">Gunakan tautan lengkap seperti https://www.komoot.com/tour/123456.</string>
+    <string name="komoot_unavailable">Rute tidak tersedia. Cek izin berbagi atau masuk ke akun.</string>
+    <string name="komoot_network">Gagal terhubung ke Komoot. Cek koneksi lalu coba lagi.</string>
+    <string name="komoot_invalid">Data dari Komoot tidak bisa dibaca. Coba import file GPX.</string>
+    <string name="komoot_too_large">Unduhan terlalu besar. Coba rute yang lebih pendek.</string>
+    <string name="komoot_save_error">Gagal menyimpan rute. Cek ruang kosong di HP.</string>
     <string name="routes_import_action">Import GPX</string>
     <string name="routes_importing">Mengimpor…</string>
     <string name="routes_unnamed">Rute impor</string>
@@ -14,7 +38,7 @@
     <string name="route_missing">Rute ini sudah tidak ada.</string>
     <string name="route_distance">Jarak</string>
     <string name="route_ascent">Total tanjakan</string>
-    <string name="route_source">File</string>
+    <string name="route_source">Sumber</string>
     <string name="route_no_elevation">Rute ini tidak punya data elevasi, jadi info tanjakan tidak tersedia.</string>
     <string name="route_elevation_profile">ELEVASI</string>
     <string name="route_name">Nama rute</string>
