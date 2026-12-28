@@ -2,6 +2,7 @@ package com.ridecomp.app
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -84,7 +85,8 @@ fun RideCompApp(modifier: Modifier = Modifier, viewModel: AppViewModel = koinVie
         // Maps and sensors opened from onboarding must lead back to it, not to another tab.
         bottomBar = { if (done && route !in AppRoutes.FULL_SCREEN) RideCompBottomBar(navController, route) },
     ) { innerPadding ->
-        MapStutterHost(route = route, modifier = Modifier.padding(innerPadding)) {
+        // Consumed, so imePadding() on a page does not count the bottom bar a second time.
+        MapStutterHost(route = route, modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)) {
             RideCompNavHost(
                 navController = navController,
                 startDestination = if (done) TopLevelDestination.START.route else AppRoutes.ONBOARDING,

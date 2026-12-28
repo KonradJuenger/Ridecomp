@@ -127,14 +127,15 @@
     <string name="safety_title">Keselamatan</string>
     <string name="safety_disclaimer">Deteksi insiden membantu, tetapi tidak menjamin semua kecelakaan terdeteksi dan bisa memberi alarm palsu. SMS butuh sinyal seluler dan pulsa. Saat ride, hitung mundur 30 detik memberi kesempatan membatalkan sebelum SMS dikirim.</string>
     <string name="safety_enabled">Deteksi insiden</string>
-    <string name="safety_enabled_description">Butuh minimal satu kontak dan izin SMS.</string>
-    <string name="safety_rider_name">Nama pengendara (untuk isi SMS)</string>
-    <string name="safety_contacts">Kontak darurat (maks 3)</string>
-    <string name="safety_pick_contact">+ Tambah kontak dari buku telepon</string>
+    <string name="safety_enabled_description">Butuh minimal satu kontak dan izin SMS</string>
+    <string name="safety_rider_name">Nama pengendara</string>
+    <string name="safety_contacts">Kontak darurat · %1$d dari %2$d</string>
+    <string name="safety_new_contact">Tambah kontak</string>
+    <string name="safety_new_contact_hint">Dari buku telepon atau ketik nomor</string>
+    <string name="safety_pick_contact">Pilih dari buku telepon</string>
     <string name="safety_contact_name">Nama kontak</string>
     <string name="safety_contact_phone">Nomor HP</string>
     <string name="safety_add_contact">Tambah nomor</string>
-    <string name="safety_remove">Hapus</string>
     <string name="safety_send_test">Kirim SMS uji</string>
     <plurals name="safety_test_sent">
         <item quantity="other">SMS uji terkirim ke %1$d kontak.</item>
@@ -236,7 +237,7 @@
         <item quantity="other">Aktif · %1$d kontak</item>
     </plurals>
     <string name="safety_remove_contact">Hapus kontak %1$s</string>
-    <string name="safety_sms_example_title">Contoh SMS</string>
+    <string name="safety_sms_example_title">Pesan yang dikirim</string>
     <string name="safety_sms_example">RideComp: %1$s mungkin mengalami kecelakaan saat bersepeda pada 07:12. Lokasi terakhir: maps.google.com/?q=… (akurasi ±6 m). Pesan otomatis.</string>
     <string name="safety_sms_rider_unknown">pesepeda</string>
     <string name="backup_included_title">Termasuk</string>

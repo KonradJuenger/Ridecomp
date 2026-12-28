@@ -39,7 +39,7 @@ Tanpa magic number, `!!`, atau teks di luar `strings.xml`. Power estimasi tetap 
 - `./gradlew ktlintCheck detekt lint test koverVerify assembleDebug :app:assembleRelease`: BUILD SUCCESSFUL, dijalankan sesudah perbaikan review.
 - Emulator Android 17: 360 dp gelap dan terang, 320 dp huruf 130%, ringkasan posisi mendatar. Alur yang dicoba dengan GPS simulasi: rekam, jeda, selesai, ubah nama dengan keyboard terbuka, simpan, buang.
 - Code review: 6 temuan. Dua diperbaiki: label Power EST kembali kuning, dan tempat gambar jalur disiapkan dari awal supaya isi halaman tidak meloncat. Empat ditolak: arti tanda "Baru" memang ride terakhir (D-308), penanganan galat database sama dengan halaman lain, tahun pada tanggal hanya salah kalau halaman terbuka melewati tahun baru, dan "km" sama di semua bahasa aplikasi.
-- Belum dilihat di layar: ringkasan ride tanpa GPS (gambar jalur tidak muncul), ride dengan sensor HR/cadence/power, HP fisik.
+- Belum dilihat di layar: ringkasan ride tanpa GPS (gambar jalur tidak muncul), ride dengan power meter, HP fisik. HR dan cadence sudah dilihat dengan sensor simulasi.
 
 ## 7. Keamanan
 Tidak ada izin, komponen ter-export, input luar, atau jaringan baru.
