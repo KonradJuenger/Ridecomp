@@ -67,7 +67,7 @@ Urutan pengerjaan seperti di bawah. T41.6 dan T41.7 ditambahkan setelah T41.1 (D
 - [x] T41.8 Panel bawah di Buat rute bisa dikecilkan seperti bottom sheet, dan tombol 2D/3D dan zoom di petanya (D-325, [mockup](mockup/panel-geser.png)). Dikerjakan setelah T41.7 diterima.
 - [x] T41.2 Tanjakan ikut dihitung kalau paketnya ada.
 - [x] T41.9 Jalan yang jauh lebih pendek selalu disebut dan bisa dipilih di kartu "memutar". Ditambahkan 2026-12-29 dari temuan T41.2.
-- [ ] T41.3 Mockup pilihan rute. Butuh persetujuan pemilik.
+- [x] T41.3 Mockup pilihan rute. Butuh persetujuan pemilik.
 - [ ] T41.4 Pilihan rute di Buat rute, ikut tersimpan, bisa diurungkan.
 - [ ] T41.5 Uji menyeluruh di emulator dengan build release, panduan pengguna, dan laporan.
 
@@ -120,6 +120,35 @@ Belum ada perubahan tampilan di task ini, tapi garis di Buat rute langsung memak
 3. Hanya kalau data tanjakan provinsinya sudah diunduh. Kalau belum, rutenya sama seperti sebelumnya.
 4. Diukur dengan rute sampel 38 provinsi: jarak, tanjakan, dan waktu, sebelum dan sesudah. Angka 10 m boleh berubah dari hasilnya.
 5. Tidak ada perubahan tampilan. Rute yang sudah disimpan tidak berubah.
+
+## Rencana T41.4 (disetujui pemilik 2026-12-29)
+Mockup: [pilihan-rute-3.png](mockup/pilihan-rute-3.png). Pemilik memilih tab dengan jarak dan meminta tanda yang jelas bahwa tab itu bisa dipilih, karena warna saja kurang dipahami.
+
+**Tujuan:** pengguna bisa memilih rute lain dengan sekali ketuk.
+
+1. **Tab "Pilih rute"** di atas angka, dengan bulatan pilihan, nama, dan jarak. Urutannya tetap: Seimbang, Terpendek, Landai, Jalan besar, Jalan kecil. Yang tampil paling banyak tiga. Di layar sempit atau dengan huruf besar, tabnya bersusun ke bawah.
+2. **Di peta** rute lain digambar abu-abu dengan label nama. Label bisa diketuk. Ketukan di garis abu-abunya tetap menambah titik, karena jalan itu bisa jadi memang mau dilewati.
+3. **Yang ditampilkan** harus beda dan sesuai namanya:
+   - paling sedikit 20% garisnya, dan 300 m, tidak lewat jalan yang sama dengan pilihan lain,
+   - Terpendek: hemat paling sedikit 100 m dan 3%,
+   - Landai: nanjaknya berkurang paling sedikit 10 m dan 10%,
+   - Jalan besar dan Jalan kecil: bagian jalan besarnya jelas lebih banyak atau lebih sedikit. Angkanya ditentukan dari rute sampel.
+4. **Tidak ada yang cukup beda:** tabnya tidak muncul. Pilihan yang sedang dipakai selalu tetap tampil, juga setelah titiknya digeser.
+5. **Rute utama muncul dulu.** Rute lain dicari setelah tanjakan dan alasan memutar selesai, dan berhenti begitu titiknya diubah. Hanya untuk rute sampai 20 titik, supaya HP kecil tidak terbebani.
+6. **Tersimpan** di `plan_json` tanpa mengubah skema DB, ikut backup, dan bisa diurungkan. Garis rute lama tidak berubah.
+7. Pilihan per potongan dari T41.7 (jalan lurus, garis lurus) tetap berlaku di semua pilihan rute.
+8. Bobot Landai, Jalan besar, dan Jalan kecil disetel dengan rute sampel 38 provinsi, lalu diperiksa dengan set kedua. Batas 20% + 100 m tetap berlaku.
+
+Percobaan awal dengan bobot sementara, 3.531 rute sampel dan data tanjakan:
+
+| | Tidak ada rute lain | Dua pilihan | Tiga pilihan |
+|---|---|---|---|
+| Rute pendek (2.963) | 40% | 41% | 19% |
+| Rute jauh (568) | 15% | 37% | 48% |
+
+**Risiko:** mencari semua pilihan butuh 4–5 kali waktu satu rute. Diukur di emulator, dan jumlah pilihan yang dicari dikurangi kalau terlalu lama.
+
+Di luar lingkup: jalur balik saat ride. Tanpa dependency baru.
 
 ## Rencana T41.7 (disetujui pemilik 2026-12-29)
 Mockup: [rute-memutar.png](mockup/rute-memutar.png).
