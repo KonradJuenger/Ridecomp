@@ -62,7 +62,7 @@ Belokan dan tanjakan tidak dihitung.
 Urutan pengerjaan seperti di bawah. T41.6 dan T41.7 ditambahkan setelah T41.1 (D-322), jadi nomornya tidak urut.
 
 - [x] T41.1 Jenis jalan dan belokan di mesin, disetel dengan rute sampel 38 provinsi.
-- [ ] T41.6 Jalan yang dilarang untuk sepeda tidak dilewati (`bicycle=no` di OSM, [Bugs](T41.1-jenis-jalan-belokan/BUGS.md) nomor 14).
+- [⏸] T41.6 Jalan yang dilarang untuk sepeda tidak dilewati (`bicycle=no` di OSM, [Bugs](T41.1-jenis-jalan-belokan/BUGS.md) nomor 14). · Dibatalkan 2026-12-29: hanya jalan tol yang ditutup, dan itu sudah (D-323).
 - [ ] T41.7 Alasan kalau rute memutar jauh, pilihan lurus per potongan, dan coba sisi jalan seberang. Mulai dari mockup, butuh persetujuan pemilik.
 - [ ] T41.2 Tanjakan ikut dihitung kalau paketnya ada.
 - [ ] T41.3 Mockup pilihan rute. Butuh persetujuan pemilik.

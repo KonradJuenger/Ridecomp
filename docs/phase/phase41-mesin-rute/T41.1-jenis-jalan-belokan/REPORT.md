@@ -80,7 +80,7 @@ Kalau jalannya sudah dimuat, misalnya saat titik digeser, pencarian 5 km jadi 2,
 
 - 10 dari 12 rute itu harus memutar lebih dari 3 km ke samping, batas pencarian sejak T32.6. Sekarang dicari sekali lagi sampai 5 km, dan semuanya dapat jalan ([BUGS](BUGS.md) nomor 10). Dua sisanya di Jakarta kena batas jumlah jalan (nomor 11).
 - Pencarian ketiga hanya jalan kalau yang kedua gagal. Di emulator Android 17, dari ketukan sampai rute: nilai tengah 0,3–1,1 detik, paling lama 2,5 detik, termasuk titik yang memang tidak terhubung jalan. Muat di 40 MB.
-- Sekitar 0,7% rute lewat jalan yang dilarang untuk sepeda, karena paket peta tidak membawa larangannya (nomor 14, belum dikerjakan).
+- Sekitar 0,7% rute lewat jalan yang dilarang untuk sepeda, karena paket peta tidak membawa larangannya (nomor 14, dibiarkan atas keputusan pemilik, D-323).
 - Lintas provinsi: 517.690 petak yang dimiliki dua paket isinya sama persis, dan tidak ada petak yang hilang. Jadi rute di perbatasan memakai jalan yang sama dengan di dalam provinsi, asal kedua petanya diunduh. Rute lintas provinsi di aplikasi tidak dicoba langsung.
 
 ## 6. Hasil testing
