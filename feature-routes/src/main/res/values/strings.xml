@@ -1,7 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="routes_title">Routes</string>
-    <string name="routes_empty">No routes yet. Create one on the map or import a GPX file.</string>
+    <string name="routes_empty">No routes yet. Create one on the map or import from Komoot or a GPX file.</string>
+    <string name="komoot_title">Komoot</string>
+    <string name="komoot_info">Sign in to browse planned and recorded tours. RideComp sends your password directly to Komoot using an unofficial API. Only the session is saved, encrypted on this phone.</string>
+    <string name="komoot_sign_out">Sign out of Komoot</string>
+    <string name="komoot_retry">Try again</string>
+    <string name="komoot_session_error">Could not update your saved sign-in. Check device storage and try again.</string>
+    <string name="komoot_email">Komoot email</string>
+    <string name="komoot_password">Komoot password</string>
+    <string name="komoot_browse">Show my tours</string>
+    <string name="komoot_link">Or paste a Komoot tour link</string>
+    <string name="komoot_open">Import from link</string>
+    <string name="komoot_loading">Loading from Komoot…</string>
+    <string name="komoot_empty">No tours found in this account.</string>
+    <string name="komoot_select">Tap a tour to save it in Routes.</string>
+    <string name="komoot_planned">Planned</string>
+    <string name="komoot_recorded">Recorded</string>
+    <string name="komoot_previous">Previous</string>
+    <string name="komoot_next">Next</string>
+    <string name="komoot_sign_in_error">Could not sign in. Check your Komoot email and password, or use a shared tour link.</string>
+    <string name="komoot_link_error">Use a full tour link like https://www.komoot.com/tour/123456.</string>
+    <string name="komoot_unavailable">This tour is unavailable. Check sharing permissions or sign in.</string>
+    <string name="komoot_network">Could not reach Komoot. Check your connection and try again.</string>
+    <string name="komoot_invalid">Komoot returned unusable data. Try importing a GPX file.</string>
+    <string name="komoot_too_large">This download is too large. Try a shorter tour.</string>
+    <string name="komoot_save_error">Could not save this route. Check the free space on your phone.</string>
     <string name="routes_import_action">Import GPX</string>
     <string name="routes_importing">Importing…</string>
     <string name="routes_unnamed">Imported route</string>

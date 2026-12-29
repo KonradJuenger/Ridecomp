@@ -150,6 +150,7 @@ Field tanpa nilai → ditulis sebagai "invalid" (tidak ditulis 0).
 - Sederhanakan titik (Douglas-Peucker, toleransi ~5 m) untuk tampilan peta; simpan versi asli untuk perhitungan jarak.
 - Batas: ukuran file ≤ 20 MB dan ≤ 50.000 titik. Rute buatan sendiri dibatasi di bawah itu, jadi GPX yang dibagikan selalu bisa di-import lagi. Parser **wajib** menonaktifkan DOCTYPE/entity eksternal dan memvalidasi nilai (lihat `11-SECURITY-RULES.md` SEC-IN-01..04).
 - Sumber GPX: export rute dari Strava/Komoot/RideWithGPS di situs mereka, atau share dari teman.
+- **Komoot** juga bisa diakses langsung dari Rute lewat API tidak resmi seperti [KomootGPX](https://github.com/timschneeb/KomootGPX). Masuk untuk melihat daftar per halaman atau tempel tautan lengkap ke tur. Hanya HTTPS ke `api.komoot.de`, tanpa redirect, cache, atau pencatatan kredensial. ID pengguna dan token sesi dienkripsi dengan Android Keystore di luar backup dan dihapus saat keluar atau saat sesi ditolak (401). Kata sandi tidak disimpan. Batas respons 8 MiB dan 50.000 titik. Rute disimpan sebagai salinan lokal dengan deteksi tanjakan dan belokan. Jika API berubah, gunakan file GPX.
 
 ### C.2 Export GPX aktivitas
 Sebagai alternatif FIT: track dengan `time`, `ele`, dan extension Garmin TrackPointExtension (hr, cad). Power di GPX tidak standar, jadi FIT tetap format utama.

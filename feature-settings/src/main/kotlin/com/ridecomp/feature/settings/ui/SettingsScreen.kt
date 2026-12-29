@@ -43,7 +43,7 @@ import org.koin.androidx.compose.koinViewModel
 
 /**
  * Settings sections (02-DESIGN §3.10, 13-UI-SCREENS #13). [taskId] marks sections delivered in a later
- * roadmap task; they are listed but not yet openable. Upload to Strava (Phase 5) is not listed.
+ * roadmap task; they are listed but not yet openable.
  */
 enum class SettingsSection(@param:StringRes val titleRes: Int, val taskId: String? = null) {
     PROFILE(R.string.settings_profile),
@@ -59,6 +59,7 @@ enum class SettingsSection(@param:StringRes val titleRes: Int, val taskId: Strin
     LANGUAGE(R.string.settings_language),
     BACKUP(R.string.settings_backup),
     STRAVA(R.string.settings_strava),
+    KOMOOT(R.string.settings_komoot),
     BATTERY_HELP(R.string.settings_battery_help),
     OPEN_SOURCE_LICENSES(R.string.settings_licenses),
     APP_UPDATE(R.string.settings_update),
@@ -87,6 +88,7 @@ private val SECTION_ICONS: Map<SettingsSection, Int> = mapOf(
     SettingsSection.LANGUAGE to UiR.drawable.ic_language,
     SettingsSection.BACKUP to UiR.drawable.ic_download,
     SettingsSection.STRAVA to UiR.drawable.ic_upload,
+    SettingsSection.KOMOOT to UiR.drawable.ic_download,
     SettingsSection.BATTERY_HELP to UiR.drawable.ic_warning,
     SettingsSection.OPEN_SOURCE_LICENSES to UiR.drawable.ic_info,
     SettingsSection.APP_UPDATE to UiR.drawable.ic_download,
@@ -134,7 +136,7 @@ private fun settingsGroups(): List<SettingsGroup> {
         SettingsGroup(
             R.string.settings_group_data,
             tint = colors.warn,
-            sections = listOf(SettingsSection.BACKUP, SettingsSection.STRAVA),
+            sections = listOf(SettingsSection.BACKUP, SettingsSection.STRAVA, SettingsSection.KOMOOT),
         ),
         SettingsGroup(
             R.string.settings_group_other,
@@ -266,6 +268,7 @@ private fun SettingsSection.summary(state: SettingsUiState): Pair<String?, Value
         SettingsSection.BACKUP -> stringResource(R.string.settings_backup_value) to ValueTone.NORMAL
         SettingsSection.OFFLINE_MAPS -> offlineMapsSummary(state) to ValueTone.NORMAL
         SettingsSection.STRAVA -> stravaSummary(state)
+        SettingsSection.KOMOOT -> stringResource(R.string.settings_komoot_value) to ValueTone.NORMAL
         SettingsSection.DATA_PAGES, SettingsSection.BATTERY_HELP,
         SettingsSection.OPEN_SOURCE_LICENSES, SettingsSection.HELP, SettingsSection.DEVELOPER,
         SettingsSection.APP_UPDATE,
