@@ -68,15 +68,17 @@ curl -fL -o ~/RideComp-maps/indonesia.poly https://download.geofabrik.de/asia/in
 RIDECOMP_ROUTE_SAMPLES=~/RideComp-maps ./gradlew :core:test --rerun --tests '*RouteSamplesTest*'    # menulis result.tsv
 ```
 
-Kolom `result.tsv`: daerah, titik awal, tujuan, panjang OSM, panjang aplikasi, jenis (`ROAD`, `NO_WAY`, `OFF_ROAD`), titik gagal dan nomor jalan OSM-nya, lalu garis rute aplikasi. Tanpa `--rerun` Gradle memakai hasil lama. `--seed` memberi rute acak lain. Hasil 2026-12-28 untuk `maps-2026-12`, dari 11.850 rute: 7 lebih panjang dari OSM (>50 m), 0 tidak menemukan jalan, 63 lebih pendek. Dengan `--seed 2`: 4, 0, dan 57. Rute yang lebih pendek belum tentu salah: pembandingnya hanya mencari di kotak sampel 5,5 × 5,5 km, aplikasi bisa mencari lebih jauh.
+`--long` membuat rute berjarak lurus 4–15 km, `--quiet` rute di daerah yang jalannya sedikit. Simpan di folder lain bersama salinan atau tautan ke paketnya. Hasil 2026-12-29: `--quiet` 5.540 rute, semua dapat jalan. `--long` 570 rute, 12 tidak: 10 harus memutar lebih dari 3 km ke samping, 2 melewati batas jumlah jalan.
 
-`result.tsv` selalu memakai rute terpendek, supaya bisa dibandingkan dengan OSM. Tes yang sama menulis `styles.tsv` (T41.1): daerah, gaya rute (`RouteStyle`), jenis, panjang, jumlah belokan, waktu (ms), garis. `route-kinds` merangkumnya per jenis jalan. Pakai setiap kali bobot di `RouteStyle.kt` diubah: setel dengan satu set, lalu periksa dengan set lain (`--seed 2`).
+Kolom `result.tsv`: daerah, titik awal, tujuan, panjang OSM, panjang aplikasi, jenis (`ROAD`, `NO_WAY`, `OFF_ROAD`, `TOO_FAR`), titik gagal dan nomor jalan OSM-nya, lalu garis rute aplikasi. Tanpa `--rerun` Gradle memakai hasil lama. `--seed` memberi rute acak lain. Hasil 2026-12-28 untuk `maps-2026-12`, dari 11.850 rute: 7 lebih panjang dari OSM (>50 m), 0 tidak menemukan jalan, 63 lebih pendek. Dengan `--seed 2`: 4, 0, dan 57. Rute yang lebih pendek belum tentu salah: pembandingnya hanya mencari di kotak sampel 5,5 × 5,5 km, aplikasi bisa mencari lebih jauh.
+
+`result.tsv` selalu memakai rute terpendek, supaya bisa dibandingkan dengan OSM. Tes yang sama menulis `styles.tsv` (T41.1): daerah, gaya rute (`RouteStyle`), jenis, panjang, jumlah belokan, waktu pencarian (ms), garis. `route-kinds` merangkumnya per jenis jalan. Pakai setiap kali bobot di `RouteStyle.kt` diubah: setel dengan satu set, lalu periksa dengan set lain (`--seed 2`).
 
 ```sh
 ~/RideComp-maps/venv/bin/python scripts/maps/route-kinds --packs ~/RideComp-maps --routes ~/RideComp-maps/styles.tsv    # setiap rute ke-5, ±1 menit; --every 1 untuk semua
 ```
 
-Hasil 2026-12-29, semua rute, terpendek → seimbang: belokan per km 3,15 → 2,50 (`--seed 2`: 3,14 → 2,46), jalan nasional 11,9% → 10,0% dari jarak (11,6% → 9,4%), setapak, trotoar, dan jalan ladang 2,9% → 1,6% (2,8% → 1,4%).
+Hasil 2026-12-29, semua rute, terpendek → seimbang: belokan per km 3,15 → 2,43 (`--seed 2`: 3,14 → 2,39), jalan nasional 11,9% → 10,1% dari jarak (11,6% → 9,6%), setapak, trotoar, dan jalan ladang 2,9% → 1,6% (2,8% → 1,4%).
 
 ## Catatan
 - Zoom 0–14, sama dengan detail peta online (OpenFreeMap); MapLibre memperbesar dengan halus di atas zoom 14.
