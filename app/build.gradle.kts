@@ -9,14 +9,16 @@ plugins {
 android {
     namespace = "com.ridecomp.app"
     defaultConfig {
-        applicationId = "com.ridecomp.app"
+        applicationId = "com.ridecomp.app.konradjuenger"
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 131
-        versionName = "0.13.1"
+        // Fork previews use the first-parent commit count on development.
+        val forkBuild = providers.gradleProperty("forkBuild").orNull?.toInt()
+        versionCode = forkBuild ?: 131
+        versionName = "0.13.1" + (forkBuild?.let { ".$it" } ?: "")
         // Strava (D-82): RideComp's public Client ID and its token server. Not secret (the Client ID is in
         // every authorize URL); the client secret lives only on the token server. Empty = Strava hidden.
         // The Strava redirect (SEC-AUTH-03) is claimed by the release app only, see the debug build type.
-        manifestPlaceholders["stravaRedirectScheme"] = "ridecomp"
+        manifestPlaceholders["stravaRedirectScheme"] = "ridecomp-konradjuenger"
         buildConfigField(
             "String",
             "STRAVA_CLIENT_ID",
