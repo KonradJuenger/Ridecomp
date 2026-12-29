@@ -63,7 +63,8 @@ Urutan pengerjaan seperti di bawah. T41.6 dan T41.7 ditambahkan setelah T41.1 (D
 
 - [x] T41.1 Jenis jalan dan belokan di mesin, disetel dengan rute sampel 38 provinsi.
 - [⏸] T41.6 Jalan yang dilarang untuk sepeda tidak dilewati (`bicycle=no` di OSM, [Bugs](T41.1-jenis-jalan-belokan/BUGS.md) nomor 14). · Dibatalkan 2026-12-29: hanya jalan tol yang ditutup, dan itu sudah (D-323).
-- [ ] T41.7 Alasan kalau rute memutar jauh, pilihan lurus per potongan, dan coba sisi jalan seberang. Mulai dari mockup, butuh persetujuan pemilik.
+- [x] T41.7 Alasan kalau rute memutar jauh, pilihan lurus per potongan, dan coba sisi jalan seberang. Mulai dari mockup, butuh persetujuan pemilik.
+- [ ] T41.8 Panel bawah di Buat rute bisa dikecilkan seperti bottom sheet, dan tombol 2D/3D dan zoom di petanya (D-325, [mockup](mockup/panel-geser.png)). Dikerjakan setelah T41.7 diterima.
 - [ ] T41.2 Tanjakan ikut dihitung kalau paketnya ada.
 - [ ] T41.3 Mockup pilihan rute. Butuh persetujuan pemilik.
 - [ ] T41.4 Pilihan rute di Buat rute, ikut tersimpan, bisa diurungkan.
@@ -111,3 +112,38 @@ Kalau ada sasaran yang tidak tercapai, lapor pemilik sebelum lanjut.
 Belum ada perubahan tampilan di task ini, tapi garis di Buat rute langsung memakai mesin baru.
 
 **Risiko:** ruas pendek di simpang arahnya tidak pasti karena pembulatan peta, jadi bisa terhitung belok. Arah diukur sepanjang belasan meter, tidak dari ruas terdekat saja.
+
+## Rencana T41.7 (disetujui pemilik 2026-12-29)
+Mockup: [rute-memutar.png](mockup/rute-memutar.png).
+
+**Tujuan:** pengguna tahu kenapa rutenya memutar, dan bisa memilih lewat jalan yang lurus.
+
+Diukur di 23.700 rute sampel: 14% lebih dari dua kali jarak lurus dan lebih dari 500 m lebih panjang. Dari 395 contohnya, 46% karena jalan satu arah (seluruhnya atau sebagian). Sisanya karena di peta memang tidak ada jalan yang lebih lurus.
+
+Perubahan saat dikerjakan (D-324): mockup dan rencana awal juga menyebut jalan pribadi. Ternyata paket peta tidak menandainya, jadi rute otomatis memang sudah boleh lewat sana, dan bagian itu dihapus.
+
+1. **Alasan** tampil di bawah angka kalau satu potongan lebih dari dua kali jarak lurus dan lebih dari 500 m lebih panjang: satu arah, atau tidak ada jalan.
+2. **Pilihan per potongan**, dari tombol "Ubah" atau dari ketukan di garis:
+   - Ikuti arah jalan (bawaan).
+   - Lewat jalan lurus: jalan terpendek tanpa melihat arah, tidak pernah lewat tol. Hanya muncul kalau hasilnya lebih pendek. Bagian yang berlawanan arah dihitung dengan kecepatan jalan kaki.
+   - Garis lurus, dengan peringatan.
+3. **Titik di sisi jalan yang salah:** kalau rutenya memutar jauh, jalan lain di dekat titik dicoba dulu. Dipakai kalau jauh lebih pendek.
+4. Pilihan ikut tersimpan bersama rute (`plan_json`, tanpa mengubah skema DB) dan bisa diurungkan. Rute lama tidak berubah.
+
+Di luar lingkup: pilihan untuk seluruh rute (T41.3), dan jalur balik saat ride.
+
+## Rencana T41.8 (disetujui pemilik 2026-12-29)
+Mockup: [panel-geser.png](mockup/panel-geser.png). Diminta pemilik 2026-12-29.
+
+**Tujuan:** peta lebih luas saat mengetuk titik di Buat rute.
+
+1. Panel bawah diberi pegangan. Geser ke bawah atau ketuk pegangan untuk mengecilkan, geser ke atas atau ketuk untuk membuka.
+2. Saat kecil, jarak, tanjakan, dan waktu tetap tampil satu baris, dengan tanda "Memutar" kalau ada. Tombol-tombolnya tersembunyi.
+3. Menambah titik saat panel kecil tidak membukanya. Mengetuk titik atau garis membuka panelnya, dan setelah selesai panel kembali kecil.
+4. Peta tetap di tempat saat panel digeser. Tombol peta dan sumber peta ikut naik turun supaya tidak tertutup.
+5. Tombol peta sama dengan halaman peta interaktif: 2D/3D, lokasi, zoom + dan −. Tampil juga di layar mendatar. Kalau petanya terlalu pendek untuk empat tombol (HP kecil dengan panel terbuka), tombolnya berjajar ke samping.
+   Mengetuk dan menggeser titik harus tetap tepat saat peta miring (3D).
+6. Panel di layar mendatar tidak berubah, sudah di samping.
+7. Di Buat rute, garis rute digambar di atas nama jalan (D-326).
+
+Tanpa dependency baru.

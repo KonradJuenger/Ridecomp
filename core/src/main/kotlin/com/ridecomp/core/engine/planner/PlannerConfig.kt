@@ -41,7 +41,7 @@ public object PlannerConfig {
     /** Lines this close are one road ridden twice. */
     internal const val SAME_LINE_M = 5.0
 
-    /** Places and legs kept in memory; more than [MAX_POINTS], so a whole plan always fits. */
+    /** Places and legs kept in memory; a whole plan always fits, with two ways for each of its legs. */
     internal const val MAX_KEPT = 300
 
     /** Roads are read this far beside the straight line, or this part of its length: room for a detour. */
@@ -56,6 +56,23 @@ public object PlannerConfig {
 
     /** A detour: this many times the straight distance and [MIN_MARGIN_M] together. */
     internal const val DETOUR_FACTOR = 2
+
+    /** A leg goes round: more than this many times the straight distance, and this much more (T41.7). */
+    internal const val ROUND_FACTOR = 2
+    internal const val ROUND_EXTRA_M = 500.0
+
+    /** Another way is worth it when it saves this much, and this part of what the leg has more than a straight line. */
+    internal const val MIN_SAVED_M = 50.0
+    internal const val MIN_SAVED_PART = 1.0 / 3
+
+    /** The halves of a divided road are at most this far apart. */
+    internal const val MAX_TO_OTHER_SIDE_M = 40.0
+
+    /** Less than this against a one-way road is a corner cut by the map. */
+    internal const val MIN_AGAINST_M = 10.0
+
+    /** Pushing a bicycle. */
+    public val WALK_SPEED_MPS: Double = Units.kmhToMps(4.0)
 
     /** A way that suits a cyclist better is at most this many times the shortest one, and this much more (T41.1). */
     internal const val MAX_LONGER = 1.2

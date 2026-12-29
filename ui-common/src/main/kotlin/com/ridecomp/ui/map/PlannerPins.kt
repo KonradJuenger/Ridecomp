@@ -14,6 +14,8 @@ import com.ridecomp.ui.theme.RideCompColors
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.CircleLayer
+import org.maplibre.android.style.layers.LineLayer
+import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
@@ -23,6 +25,15 @@ import org.maplibre.geojson.FeatureCollection
 /** The numbered points of the planner (T31.3), as pictures: always drawn, also on maps without text. */
 internal class PlannerPins(private val colors: RideCompColors, private val density: Density) {
     fun addTo(style: Style.Builder): Style.Builder = style
+        .withSource(GeoJsonSource(OTHER_SOURCE))
+        .withLayerBelow(
+            LineLayer(OTHER_SOURCE, OTHER_SOURCE).withProperties(
+                PropertyFactory.lineColor(colors.textTertiary.toArgb()),
+                PropertyFactory.lineWidth(OTHER_WIDTH_DP),
+                PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
+            ),
+            "${MapSourceIds.ROUTE}_edge",
+        )
         .withSource(GeoJsonSource(TOUCHED_SOURCE))
         .withSource(GeoJsonSource(SOURCE))
         .withLayer(
@@ -46,6 +57,11 @@ internal class PlannerPins(private val colors: RideCompColors, private val densi
     /** The place touched in the climb chart (T31.4). */
     fun showTouched(style: Style, at: MapPoint?) {
         style.geoJson(TOUCHED_SOURCE)?.setGeoJson(at.toPointCollection())
+    }
+
+    /** The way the rider did not choose (T41.7). */
+    fun showOther(style: Style, way: List<MapPoint>) {
+        style.geoJson(OTHER_SOURCE)?.setGeoJson(listOf(way).filter { it.size > 1 }.toLines())
     }
 
     fun show(style: Style, drawing: PlannerDrawing, hold: Pair<Int, MapPoint>?) {
@@ -111,6 +127,8 @@ internal class PlannerPins(private val colors: RideCompColors, private val densi
         const val SOURCE = "planner_points"
         const val LAYER = "planner_points"
         const val TOUCHED_SOURCE = "planner_touched"
+        const val OTHER_SOURCE = "planner_other"
+        const val OTHER_WIDTH_DP = 3f
         const val TOUCHED_RADIUS_DP = 9f
         const val KEY_ICON = "icon"
         const val KEY_ORDER = "order"

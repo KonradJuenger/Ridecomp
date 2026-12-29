@@ -1,6 +1,7 @@
 package com.ridecomp.data.json
 
 import com.ridecomp.core.engine.map.TrailPoint
+import com.ridecomp.core.engine.planner.LegChoice
 import com.ridecomp.core.engine.planner.LegKind
 import com.ridecomp.core.engine.planner.PlanPoint
 import com.ridecomp.core.engine.planner.RoutePlan
@@ -14,7 +15,8 @@ import org.json.JSONObject
 
 /**
  * The planner's points in `routes.plan_json` (T31.5):
- * `{"v":1,"loop":false,"p":[[lat,lon,snapM],…],"l":[["road",endIndex],…]}`.
+ * `{"v":1,"loop":false,"p":[[lat,lon,snapM],…],"l":[["road",endIndex],…]}`. Where the rider chose the way (T41.7)
+ * a point has a fourth value, `"direct"` or `"straight"`, and a leg a third, `walkedM`.
  * Decoding never throws: a damaged plan is null, the route can then still be ridden but not edited.
  */
 internal object RoutePlanJson {
@@ -27,21 +29,37 @@ internal object RoutePlanJson {
     fun encode(saved: SavedPlan): String = JSONObject()
         .put(V, VERSION)
         .put(LOOP, saved.plan.isLoop)
-        .put(POINTS, array(saved.plan.points) { JSONArray(listOf(it.tap.latDeg, it.tap.lonDeg, it.snapM)) })
-        .put(LEGS, array(saved.legs) { JSONArray(listOf(it.kind.toDbValue(), it.endIndex)) })
+        .put(POINTS, array(saved.plan.points) { it.row() })
+        .put(LEGS, array(saved.legs) { it.row() })
         .toString()
 
     fun decode(json: String?): SavedPlan? = try {
         json?.let(::JSONObject)?.takeIf { it.getInt(V) == VERSION }?.let { root ->
-            val points = root.getJSONArray(POINTS).rows { PlanPoint(TrailPoint(it.latDeg(), it.lonDeg()), it.snapM()) }
+            val points = root.getJSONArray(POINTS).rows {
+                PlanPoint(TrailPoint(it.latDeg(), it.lonDeg()), it.snapM(), it.onward())
+            }
             val legs = root.getJSONArray(LEGS).rows { row ->
                 val kind = row.getString(0).toEnumOrNull<LegKind>() ?: throw JSONException("Unknown leg")
-                SavedLeg(kind, row.getInt(1))
+                SavedLeg(kind, row.getInt(1), row.walkedM())
             }
             SavedPlan(RoutePlan(points, root.getBoolean(LOOP)), legs)
         }
     } catch (_: JSONException) {
         null
+    }
+
+    private fun PlanPoint.row() = JSONArray(
+        listOfNotNull(tap.latDeg, tap.lonDeg, snapM, onward.takeIf { it != LegChoice.ROADS }?.toDbValue()),
+    )
+
+    private fun SavedLeg.row() = JSONArray(
+        listOf(kind.toDbValue(), endIndex) + if (kind == LegKind.DIRECT) listOf(walkedM) else emptyList(),
+    )
+
+    private fun JSONArray.onward(): LegChoice = if (length() <= ONWARD) {
+        LegChoice.ROADS
+    } else {
+        getString(ONWARD).toEnumOrNull<LegChoice>() ?: throw JSONException("Unknown choice")
     }
 
     private fun JSONArray.latDeg() = getDouble(0).inRange(MAX_LAT_DEG)
@@ -50,6 +68,12 @@ internal object RoutePlanJson {
 
     private fun JSONArray.snapM() = getDouble(2)
 
+    private fun JSONArray.walkedM(): Double = if (length() <= WALKED) {
+        0.0
+    } else {
+        getDouble(WALKED).takeIf { it >= 0 } ?: throw JSONException("Negative distance")
+    }
+
     private fun Double.inRange(limit: Double) =
         takeIf { it in -limit..limit } ?: throw JSONException("Position out of range")
 
@@ -57,6 +81,8 @@ internal object RoutePlanJson {
 
     private fun <T> JSONArray.rows(read: (JSONArray) -> T): List<T> = List(length()) { read(getJSONArray(it)) }
 
+    private const val ONWARD = 3
+    private const val WALKED = 2
     private const val MAX_LAT_DEG = 90.0
     private const val MAX_LON_DEG = 180.0
 }

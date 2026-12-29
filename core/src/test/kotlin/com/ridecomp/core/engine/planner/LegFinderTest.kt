@@ -34,11 +34,6 @@ class LegFinderTest {
         place(Town.at(to.first, to.second), nearM),
     )
 
-    private fun assertNear(expected: TrailPoint, actual: TrailPoint) {
-        assertTrue(abs(expected.latDeg - actual.latDeg) < 0.00002, "$actual, not $expected")
-        assertTrue(abs(expected.lonDeg - actual.lonDeg) < 0.00002, "$actual, not $expected")
-    }
-
     @Test
     fun `a tap near a road lands on it, a tap far from roads stays`() = runTest {
         val finder = finder(north, west)
@@ -366,4 +361,9 @@ class LegFinderTest {
         assertEquals(LegKind.ROAD, finder.legBetween(onUpper, 1300.0 to 1005.0).kind)
         assertEquals(LegKind.NO_WAY, finder.legBetween(onUpper, 1300.0 to 1011.0).kind)
     }
+}
+
+internal fun assertNear(expected: TrailPoint, actual: TrailPoint) {
+    assertTrue(abs(expected.latDeg - actual.latDeg) < 0.00002, "$actual, not $expected")
+    assertTrue(abs(expected.lonDeg - actual.lonDeg) < 0.00002, "$actual, not $expected")
 }

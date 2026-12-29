@@ -32,6 +32,7 @@ import com.ridecomp.ui.R
 import com.ridecomp.ui.theme.RideCompDimens
 import com.ridecomp.ui.theme.RideCompTheme
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.delay
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraUpdateFactory
@@ -56,7 +57,10 @@ sealed interface PlannerCamera {
     }
 }
 
-/** From one point to the next; empty while the way is still searched, then drawn straight. */
+/**
+ * From one point to the next; empty while the way is still searched, then drawn straight. Without [isRoad] it is
+ * dashed: a straight line, or a way against one-way roads.
+ */
 @Immutable
 data class PlannerLine(val points: ImmutableList<MapPoint>, val isRoad: Boolean)
 
@@ -70,6 +74,8 @@ data class PlannerDrawing(
     /** Where a point may be inserted. */
     val candidate: MapPoint? = null,
     val position: MapPoint? = null,
+    /** The way not taken, thin below the others. */
+    val other: ImmutableList<MapPoint> = persistentListOf(),
 )
 
 /** What the rider does on the planner's map; radii are what a finger covers there, in meters. */
@@ -245,6 +251,7 @@ private fun DrawPlan(
         pins.show(ready, drawing, hold)
         ready.geoJson(MapSourceIds.MARKER)?.setGeoJson(drawing.position.toPointCollection())
     }
+    LaunchedEffect(style, drawing.other) { style?.let { pins.showOther(it, drawing.other) } }
     LaunchedEffect(style, touched) { style?.let { pins.showTouched(it, touched) } }
 }
 
@@ -286,11 +293,13 @@ private fun MapView.listen(
 private fun PlannerDrawing.touches(index: Int, point: Int?): Boolean =
     point != null && (index == point || (index + 1) % points.size == point)
 
-/** Lines that follow no road (yet), and those of the point being dragged ([hold]). */
+/** The dashed lines, and those of the point being dragged ([hold]); without a way (yet) straight between the points. */
 internal fun PlannerDrawing.straightLines(hold: Pair<Int, MapPoint>?): List<List<MapPoint>> {
     fun place(index: Int) = if (index == hold?.first) hold.second else points[index]
-    return lines.indices.filter { !lines[it].isRoad || touches(it, hold?.first) }
-        .map { listOf(place(it), place((it + 1) % points.size)) }
+    return lines.indices.filter { !lines[it].isRoad || touches(it, hold?.first) }.map { i ->
+        val way = lines[i].points.takeUnless { it.isEmpty() || touches(i, hold?.first) }
+        way ?: listOf(place(i), place((i + 1) % points.size))
+    }
 }
 
 private fun MapLibreMap.configureForPlanner() {

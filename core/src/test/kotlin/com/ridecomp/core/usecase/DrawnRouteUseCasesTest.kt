@@ -3,12 +3,14 @@ package com.ridecomp.core.usecase
 import com.ridecomp.core.engine.elevation.RouteProfile
 import com.ridecomp.core.engine.map.TrailPoint
 import com.ridecomp.core.engine.planner.DrawnRoute
+import com.ridecomp.core.engine.planner.LegChoice
 import com.ridecomp.core.engine.planner.LegKind
 import com.ridecomp.core.engine.planner.PlanPoint
 import com.ridecomp.core.engine.planner.PlannedRoute
 import com.ridecomp.core.engine.planner.RouteLeg
 import com.ridecomp.core.engine.planner.RoutePlan
 import com.ridecomp.core.engine.planner.SavedLeg
+import com.ridecomp.core.engine.planner.SavedPlan
 import com.ridecomp.core.engine.planner.legsIn
 import com.ridecomp.core.engine.route.GpxParser
 import com.ridecomp.core.engine.route.ParsedGpx
@@ -78,6 +80,33 @@ class DrawnRouteUseCasesTest {
         assertEquals(drawn.points.size, again.points.size)
         assertEquals(id, save()(again, "Pagi", replacedId = id))
         assertEquals(listOf("Pagi"), routes.observeAll().first().map { it.name })
+    }
+
+    @Test
+    fun `T41_7 - the way the rider chose is saved with its leg`() = runTest {
+        val route = PlannedRoute(
+            places = listOf(start, end),
+            legs = listOf(
+                RouteLeg(listOf(start, bend, end), 1_000.0, LegKind.DIRECT, walkedM = 300.0),
+                RouteLeg(listOf(end, start), 707.0, LegKind.CHOSEN),
+            ),
+        )
+        val chosen = plan.choose(0, LegChoice.DIRECT).choose(1, LegChoice.STRAIGHT)
+        val id = assertNotNull(save()(DrawnRoute.of(chosen, route, profile = null), "Sore", replacedId = null))
+        val opened = assertNotNull(GetEditableRouteUseCase(routes)(id))
+
+        assertEquals(listOf(LegChoice.DIRECT, LegChoice.STRAIGHT), opened.plan.points.map { it.onward })
+        assertEquals(route.legs.map { it?.copy(distanceM = 0.0) }, opened.legs.map { it.copy(distanceM = 0.0) })
+
+        // A damaged backup: nobody walks farther than the leg is long, the riding time would be below zero.
+        val points = routes.getPoints(id)
+        val broken =
+            SavedPlan(
+                chosen,
+                listOf(SavedLeg(LegKind.DIRECT, points.lastIndex - 1, 9e9), SavedLeg(LegKind.CHOSEN, points.lastIndex)),
+            )
+        val leg = assertNotNull(broken.legsIn(points)).first()
+        assertEquals(leg.distanceM, leg.walkedM)
     }
 
     @Test

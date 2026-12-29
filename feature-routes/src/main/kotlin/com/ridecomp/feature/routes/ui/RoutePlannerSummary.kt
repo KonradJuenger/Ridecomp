@@ -28,6 +28,7 @@ import com.ridecomp.core.config.Units
 import com.ridecomp.core.engine.elevation.ProfileSection
 import com.ridecomp.core.engine.elevation.RouteProfile
 import com.ridecomp.core.engine.planner.LegKind
+import com.ridecomp.core.engine.planner.PlannerConfig
 import com.ridecomp.core.engine.route.ClimbConfig
 import com.ridecomp.core.model.UnitSystem
 import com.ridecomp.core.util.UnitFormatter
@@ -64,6 +65,9 @@ internal fun SummaryPanel(
     onOpenOfflineMaps: () -> Unit,
 ) {
     RouteNumbers(state, format, touch, onOpenOfflineMaps)
+    state.note?.let { note ->
+        LegNoteCard(note, state.endOfLeg(note.leg)) { onEvent(RoutePlannerUiEvent.ShowLeg(note.leg)) }
+    }
     // Three buttons do not fit at 320 dp.
     val isNarrow = RideCompTheme.widthClass == WindowWidthClass.COMPACT
     Row(horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm)) {
@@ -146,7 +150,10 @@ private fun RouteStats(state: RoutePlannerUiState, profile: RouteProfile?, forma
             modifier = Modifier.weight(1f),
         )
         val minutes = state.usualSpeedMps?.let { speed ->
-            distanceM?.let { (it / speed / Units.SECONDS_PER_MINUTE).roundToLong() }
+            distanceM?.let {
+                val seconds = (it - state.walkedM) / speed + state.walkedM / PlannerConfig.WALK_SPEED_MPS
+                (seconds / Units.SECONDS_PER_MINUTE).roundToLong()
+            }
         }
         val isLong = minutes != null && minutes >= MINUTES_PER_HOUR
         Stat(

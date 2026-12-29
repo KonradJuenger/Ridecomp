@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.Density
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ridecomp.core.engine.planner.LegChoice
 import com.ridecomp.core.engine.planner.LegKind
 import com.ridecomp.core.engine.planner.PlannerConfig
 import com.ridecomp.feature.routes.R
@@ -76,7 +77,9 @@ import com.ridecomp.ui.theme.RideCompTheme
 import com.ridecomp.ui.theme.WindowWidthClass
 import com.ridecomp.ui.udf.ObserveEffects
 import com.ridecomp.ui.util.isLandscape
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -218,6 +221,7 @@ private fun PlannerMapArea(
                     selected = (state.panel as? PlannerPanel.Point)?.index,
                     candidate = (state.panel as? PlannerPanel.Insert)?.at,
                     position = state.position,
+                    other = state.wayNotTaken(),
                 ),
                 camera = camera,
                 mapSource = mapSource,
@@ -245,6 +249,14 @@ private fun PlannerMapArea(
         }
         MapOverlay(state, tip, isAsking, onEvent, Modifier.matchParentSize())
     }
+}
+
+/** While the rider chooses a way: the open roads, or the straighter way when those are chosen. */
+@Composable
+private fun RoutePlannerUiState.wayNotTaken(): ImmutableList<MapPoint> = remember(options, panel) {
+    val options = options.takeIf { panel is PlannerPanel.Leg }
+    val way = if (options?.chosen == LegChoice.ROADS) options.direct else options?.roads
+    way?.points.orEmpty().map { MapPoint(it.latDeg, it.lonDeg) }.toImmutableList()
 }
 
 /** The header with a tip below it, or the question about the missing map. */
@@ -357,7 +369,7 @@ private fun RoutePlannerUiState.tip(): String? {
         isTooLong -> stringResource(R.string.planner_too_long)
         panel is PlannerPanel.Point -> stringResource(R.string.planner_tip_move, panel.index + 1)
         panel is PlannerPanel.Insert -> stringResource(R.string.planner_tip_line)
-        panel == PlannerPanel.Points -> null
+        panel == PlannerPanel.Points || panel is PlannerPanel.Leg -> null
         straight != null -> stringResource(straight.kind.straightRes(), straight.fromNumber, straight.toNumber)
         // At 320 dp the map needs the room; by then the rider knows.
         points.size > 1 && RideCompTheme.widthClass == WindowWidthClass.COMPACT -> null
@@ -378,7 +390,7 @@ private fun PlannerNotice.text(): String = when (this) {
 
 @StringRes
 private fun LegKind.straightRes(): Int = when (this) {
-    LegKind.ROAD, LegKind.NO_MAP -> R.string.planner_straight_no_map
+    LegKind.ROAD, LegKind.DIRECT, LegKind.CHOSEN, LegKind.NO_MAP -> R.string.planner_straight_no_map
     LegKind.OFF_ROAD -> R.string.planner_straight_off_road
     LegKind.NO_WAY -> R.string.planner_straight_no_way
     LegKind.TOO_FAR -> R.string.planner_straight_too_far

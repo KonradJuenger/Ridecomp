@@ -9,11 +9,31 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-/** How two waypoints are joined; anything but [ROAD] is a straight line, with the reason. */
-public enum class LegKind { ROAD, NO_MAP, OFF_ROAD, NO_WAY, TOO_FAR }
+/**
+ * How two waypoints are joined: over the roads ([ROAD]), the shortest way although it goes against one-way roads
+ * ([DIRECT]), or by a straight line: chosen ([CHOSEN]), or for the reason the others name.
+ */
+public enum class LegKind {
+    ROAD,
+    NO_MAP,
+    OFF_ROAD,
+    NO_WAY,
+    TOO_FAR,
+    DIRECT,
+    CHOSEN,
+    ;
+
+    public val isStraight: Boolean get() = this != ROAD && this != DIRECT
+}
 
 /** The stretch between two waypoints, both included. */
-public data class RouteLeg(val points: List<TrailPoint>, val distanceM: Double, val kind: LegKind)
+public data class RouteLeg(
+    val points: List<TrailPoint>,
+    val distanceM: Double,
+    val kind: LegKind,
+    /** The wrong way on one-way roads: there the bicycle is pushed (T41.7). */
+    val walkedM: Double = 0.0,
+)
 
 /**
  * Finds the roads between waypoints in the offline maps (T31.1, D-266): no internet, and no position leaves the phone.
@@ -45,6 +65,26 @@ public class LegFinder(private val roads: RoadTileSource, private val dispatcher
                 }
             }
         }
+
+    /**
+     * The shortest way, on foot where it goes against a one-way road (T41.7); toll roads stay closed. Without such a
+     * way a straight line, with the reason.
+     */
+    public suspend fun direct(from: TrailPoint, to: TrailPoint): RouteLeg = search {
+        val roads = if (distanceM(from, to) > PlannerConfig.MAX_LEG_M) RoadLoad.TooMany else roadsFor(from, to)
+        when (roads) {
+            is RoadLoad.Loaded -> roads.area.wayOnFoot(from, to)?.let { (way, walkedM) ->
+                RouteLeg(way, lengthM(way), LegKind.DIRECT, walkedM)
+            } ?: straight(from, to, LegKind.NO_WAY)
+            RoadLoad.NoRoads -> straight(from, to, LegKind.NO_MAP)
+            RoadLoad.TooMany -> straight(from, to, LegKind.TOO_FAR)
+        }
+    }
+
+    /** Where the [place] would be on the other half of its divided road; null when there is no such half. */
+    public suspend fun otherSide(place: TrailPoint): TrailPoint? = search {
+        (roadsFor(place, place) as? RoadLoad.Loaded)?.area?.otherSide(place)
+    }
 
     /** No way at all, or one so long that the roads beside the ones read may lead there sooner. */
     private fun mayBeShorterFarAway(leg: RouteLeg, from: TrailPoint, to: TrailPoint) = when (leg.kind) {
@@ -78,7 +118,7 @@ public class LegFinder(private val roads: RoadTileSource, private val dispatcher
     private fun over(roads: RoadArea, from: TrailPoint, to: TrailPoint, style: RouteStyle): RouteLeg {
         val way = roads.way(from, to, style)
         return when {
-            way != null -> RouteLeg(way, way.zipWithNext(::distanceM).sum(), LegKind.ROAD)
+            way != null -> RouteLeg(way, lengthM(way), LegKind.ROAD)
             roads.isOnRoad(from) && roads.isOnRoad(to) -> straight(from, to, LegKind.NO_WAY)
             else -> straight(from, to, LegKind.OFF_ROAD)
         }
@@ -104,9 +144,11 @@ public class LegFinder(private val roads: RoadTileSource, private val dispatcher
         area = (load as? RoadLoad.Loaded)?.area
         return load
     }
-
-    private fun straight(from: TrailPoint, to: TrailPoint, kind: LegKind) =
-        RouteLeg(listOf(from, to), distanceM(from, to), kind)
-
-    private fun distanceM(a: TrailPoint, b: TrailPoint) = GeoMath.distanceM(a.latDeg, a.lonDeg, b.latDeg, b.lonDeg)
 }
+
+private fun lengthM(way: List<TrailPoint>): Double = way.zipWithNext(::distanceM).sum()
+
+internal fun straight(from: TrailPoint, to: TrailPoint, kind: LegKind): RouteLeg =
+    RouteLeg(listOf(from, to), distanceM(from, to), kind)
+
+internal fun distanceM(a: TrailPoint, b: TrailPoint): Double = GeoMath.distanceM(a.latDeg, a.lonDeg, b.latDeg, b.lonDeg)

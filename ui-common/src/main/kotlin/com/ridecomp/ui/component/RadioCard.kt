@@ -1,4 +1,4 @@
-package com.ridecomp.feature.settings.ui
+package com.ridecomp.ui.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,15 +23,17 @@ import com.ridecomp.ui.theme.RideCompTheme
 
 /** One of a few choices that need a line of explanation; the whole card selects. */
 @Composable
-internal fun RadioCard(
+fun RadioCard(
     title: String,
     hint: String,
     isSelected: Boolean,
     onClick: () -> Unit,
     /** Short value at the right (a size). */
     value: String? = null,
+    isEnabled: Boolean = true,
 ) {
     val colors = RideCompTheme.colors
+    val textColor = if (isEnabled) colors.textPrimary else colors.textSecondary
     val shape = RoundedCornerShape(RideCompDimens.cornerRadiusCard)
     Row(
         modifier = Modifier
@@ -40,7 +42,7 @@ internal fun RadioCard(
             .clip(shape)
             .background(colors.surfaceRaised)
             .border(RideCompDimens.borderSelected, if (isSelected) colors.accent else colors.surfaceRaised, shape)
-            .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)
+            .selectable(selected = isSelected, enabled = isEnabled, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = RideCompDimens.spacingM, vertical = RideCompDimens.spacingSm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm),
@@ -48,17 +50,18 @@ internal fun RadioCard(
         RadioButton(
             selected = isSelected,
             onClick = null,
+            enabled = isEnabled,
             colors = RadioButtonDefaults.colors(
                 selectedColor = colors.accent,
                 unselectedColor = colors.textSecondary,
             ),
         )
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = RideCompTheme.typography.bodyStrong, color = colors.textPrimary)
+            Text(text = title, style = RideCompTheme.typography.bodyStrong, color = textColor)
             Text(text = hint, style = RideCompTheme.typography.caption, color = colors.textSecondary)
         }
         if (value != null) {
-            Text(value, style = RideCompTheme.typography.bodyStrong, color = colors.textPrimary, maxLines = 1)
+            Text(value, style = RideCompTheme.typography.bodyStrong, color = textColor, maxLines = 1)
         }
     }
 }

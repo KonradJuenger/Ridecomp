@@ -93,6 +93,50 @@ class RoutePlanTest {
         assertEquals(RoutePlan(), RoutePlan().reversed())
     }
 
+    private fun RoutePlan.choices() = points.map { it.onward }
+
+    private val chosen = line.choose(0, LegChoice.STRAIGHT).choose(1, LegChoice.DIRECT)
+
+    @Test
+    fun `T41_7 - every leg has its own choice`() {
+        assertEquals(listOf(LegChoice.STRAIGHT, LegChoice.DIRECT, LegChoice.ROADS), chosen.choices())
+        assertEquals(line, chosen.choose(0, LegChoice.ROADS).choose(1, LegChoice.ROADS))
+        // An open route has no leg after its last point, a loop has.
+        assertEquals(line, line.choose(2, LegChoice.STRAIGHT))
+        assertEquals(line, line.choose(-1, LegChoice.STRAIGHT))
+        assertEquals(LegChoice.STRAIGHT, loop.choose(2, LegChoice.STRAIGHT).points.last().onward)
+    }
+
+    @Test
+    fun `T41_7 - a choice stays with its leg when the points change`() {
+        // Moving a point keeps the choices on both sides, inserting one gives both halves the same.
+        assertEquals(chosen.choices(), chosen.move(1, at(600)).choices())
+        val split = chosen.insert(1, at(250))
+        assertEquals(LegChoice.STRAIGHT, split.points[0].onward)
+        assertEquals(LegChoice.STRAIGHT, split.points[1].onward)
+        assertEquals(chosen, split.remove(1))
+        // Two different ones become an ordinary leg.
+        assertEquals(listOf(LegChoice.ROADS, LegChoice.ROADS), chosen.remove(1).choices())
+        assertEquals(listOf(LegChoice.DIRECT, LegChoice.ROADS), chosen.remove(0).choices())
+        assertEquals(listOf(LegChoice.STRAIGHT, LegChoice.ROADS), chosen.remove(2).choices())
+        // A new point at the end starts with an ordinary leg.
+        assertEquals(LegChoice.ROADS, chosen.remove(2).add(d).points[1].onward)
+        assertEquals(LegChoice.ROADS, chosen.add(d).points[2].onward)
+    }
+
+    @Test
+    fun `T41_7 - the other way round every leg keeps its choice, also on a loop`() {
+        assertEquals(listOf(LegChoice.DIRECT, LegChoice.STRAIGHT, LegChoice.ROADS), chosen.reversed().choices())
+        assertEquals(chosen, chosen.reversed().reversed())
+
+        val home = chosen.closed().choose(2, LegChoice.STRAIGHT)
+        assertEquals(listOf(LegChoice.STRAIGHT, LegChoice.DIRECT, LegChoice.STRAIGHT), home.reversed().choices())
+        assertEquals(home, home.reversed().reversed())
+        assertEquals(chosen, home.opened())
+        // A last point at the start is not needed; the leg to it becomes the way home.
+        assertEquals(LegChoice.STRAIGHT, line.add(at(3)).choose(2, LegChoice.STRAIGHT).closed().points.last().onward)
+    }
+
     @Test
     fun `20, 21 - every change can be undone, up to 50 steps`() {
         val history = PlanHistory(line).edit { it.remove(0) }.edit { it.closed() }.edit { RoutePlan() }
