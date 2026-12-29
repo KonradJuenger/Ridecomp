@@ -37,6 +37,10 @@ public class ElevationPack private constructor(
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Int, ShortArray>): Boolean = size > CACHED_BLOCKS
     }
 
+    /** The block used last: places close together are mostly in the same one. */
+    private var lastNumber = -1
+    private var lastBlock: ShortArray? = null
+
     /** Between the four cells around the position; null outside the pack or where it is damaged. */
     override fun heightM(latDeg: Double, lonDeg: Double): Double? {
         val row = (NORTH_POLE_DEG - latDeg) * CELLS_PER_DEG - CELL_CENTER - header.firstRow
@@ -47,16 +51,24 @@ public class ElevationPack private constructor(
         val left = floor(col).toInt()
         val north = between(cell(top, left), cell(top, left + 1), col - left)
         val south = between(cell(top + 1, left), cell(top + 1, left + 1), col - left)
-        return between(north, south, row - top)?.times(M_PER_UNIT)
+        return (between(north, south, row - top) * M_PER_UNIT).takeUnless { it.isNaN() }
     }
 
-    private fun between(from: Double?, to: Double?, part: Double): Double? =
-        if (from == null || to == null) null else from + (to - from) * part
+    private fun between(from: Double, to: Double, part: Double): Double = from + (to - from) * part
 
-    private fun cell(row: Int, col: Int): Double? = block(row / BLOCK_CELLS * header.blockCols + col / BLOCK_CELLS)
-        ?.get(row % BLOCK_CELLS * BLOCK_CELLS + col % BLOCK_CELLS)?.toDouble()
+    /** NaN where the pack is damaged: thousands of cells are read for one route, null would make an object of each. */
+    private fun cell(row: Int, col: Int): Double {
+        val cells = block(row / BLOCK_CELLS * header.blockCols + col / BLOCK_CELLS)
+        return if (cells == null) Double.NaN else cells[row % BLOCK_CELLS * BLOCK_CELLS + col % BLOCK_CELLS].toDouble()
+    }
 
-    private fun block(number: Int): ShortArray? = cache[number] ?: read(number)?.also { cache[number] = it }
+    private fun block(number: Int): ShortArray? {
+        if (number != lastNumber) {
+            lastBlock = cache[number] ?: read(number)?.also { cache[number] = it }
+            lastNumber = number
+        }
+        return lastBlock
+    }
 
     private fun read(number: Int): ShortArray? {
         val offset = index.getInt(number * INDEX_ENTRY_BYTES).toLong() and UNSIGNED_INT

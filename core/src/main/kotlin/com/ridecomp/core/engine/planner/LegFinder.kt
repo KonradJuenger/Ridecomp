@@ -5,6 +5,8 @@ import com.ridecomp.core.engine.map.MapBounds
 import com.ridecomp.core.engine.map.TrailPoint
 import com.ridecomp.core.source.DispatcherProvider
 import com.ridecomp.core.source.RoadTileSource
+import com.ridecomp.core.source.TerrainSource
+import com.ridecomp.core.util.runCatchingCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -39,7 +41,11 @@ public data class RouteLeg(
  * Finds the roads between waypoints in the offline maps (T31.1, D-266): no internet, and no position leaves the phone.
  * Keeps the roads read last, so tapping on in the same area is quick; [release] lets them go.
  */
-public class LegFinder(private val roads: RoadTileSource, private val dispatchers: DispatcherProvider) {
+public class LegFinder(
+    private val roads: RoadTileSource,
+    private val terrain: TerrainSource,
+    private val dispatchers: DispatcherProvider,
+) {
     /** One search at a time: two sets of roads would not fit a small phone. */
     private val mutex = Mutex()
     private var area: RoadArea? = null
@@ -131,6 +137,10 @@ public class LegFinder(private val roads: RoadTileSource, private val dispatcher
     private suspend fun <T> search(block: suspend () -> T): T =
         withContext(dispatchers.default) { mutex.withLock { block() } }
 
+    /** Climb data that cannot be read is logged with the heights of the route; the roads are of use without it. */
+    private suspend fun onTerrain(roads: RoadArea): RoadArea =
+        runCatchingCancellable { terrain.read(roads::on) }.getOrNull() ?: roads
+
     private suspend fun roadsFor(
         from: TrailPoint,
         to: TrailPoint,
@@ -141,8 +151,7 @@ public class LegFinder(private val roads: RoadTileSource, private val dispatcher
         area = null
         val load = roads.read(MapBounds.around(from, to)) { RoadArea.load(from, to, minMarginM, it) }
             ?: RoadLoad.NoRoads
-        area = (load as? RoadLoad.Loaded)?.area
-        return load
+        return if (load is RoadLoad.Loaded) RoadLoad.Loaded(onTerrain(load.area).also { area = it }) else load
     }
 }
 

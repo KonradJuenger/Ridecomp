@@ -4,6 +4,7 @@ import com.ridecomp.core.engine.map.TrailPoint
 import com.ridecomp.core.engine.wayback.TestRoad
 import com.ridecomp.core.engine.wayback.Town
 import com.ridecomp.core.testing.FakeRoadTileSource
+import com.ridecomp.core.testing.FakeTerrainSource
 import com.ridecomp.core.testing.TestDispatcherProvider
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,8 +35,9 @@ class RoutePlannerTest {
 
     private fun place(eastM: Int, southM: Int): TrailPoint = Town.at(eastM.toDouble(), southM.toDouble())
 
-    private fun TestScope.planner() =
-        RoutePlanner(LegFinder(roads, TestDispatcherProvider(UnconfinedTestDispatcher(testScheduler))))
+    private fun TestScope.planner() = RoutePlanner(
+        LegFinder(roads, FakeTerrainSource(), TestDispatcherProvider(UnconfinedTestDispatcher(testScheduler))),
+    )
 
     private suspend fun RoutePlanner.found(plan: RoutePlan): PlannedRoute {
         searches(plan)

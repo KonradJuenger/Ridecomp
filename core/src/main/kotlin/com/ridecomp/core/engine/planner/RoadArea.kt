@@ -1,7 +1,9 @@
 package com.ridecomp.core.engine.planner
 
+import com.ridecomp.core.engine.elevation.TerrainHeights
 import com.ridecomp.core.engine.map.TrailPoint
 import com.ridecomp.core.engine.wayback.RideCosts
+import com.ridecomp.core.engine.wayback.RoadClimbs
 import com.ridecomp.core.engine.wayback.RoadJoiner
 import com.ridecomp.core.engine.wayback.RoadNetwork
 import com.ridecomp.core.engine.wayback.RoadPiece
@@ -29,8 +31,12 @@ internal class RoadArea private constructor(
     private val plane: TilePlane,
     private val tiles: Set<Pair<Int, Int>>,
     private val network: RoadNetwork,
+    private val climbs: RoadClimbs? = null,
 ) {
     private val onFoot: RoadNetwork by lazy { network.onFoot() }
+
+    /** The same roads, with how much they rise. */
+    fun on(terrain: TerrainHeights): RoadArea = RoadArea(plane, tiles, network, RoadClimbs.of(network, plane, terrain))
 
     /** True when the roads between these places are here. */
     fun covers(from: TrailPoint, to: TrailPoint, minMarginM: Double): Boolean =
@@ -49,7 +55,7 @@ internal class RoadArea private constructor(
 
     /** Along the roads, from and to places from [placeNear]; null when no road leads there. */
     fun way(from: TrailPoint, to: TrailPoint, style: RouteStyle): List<TrailPoint>? =
-        way(RoadTrip(network, plane.spot(from), plane.spot(to)), style)?.line(from, to)
+        way(RoadTrip(network, plane.spot(from), plane.spot(to), climbs), style)?.line(from, to)
 
     /** The shortest way, also against one-way roads, and how far that is; null when no road leads there. */
     fun wayOnFoot(from: TrailPoint, to: TrailPoint): Pair<List<TrailPoint>, Double>? =
