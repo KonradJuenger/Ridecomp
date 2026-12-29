@@ -1,6 +1,6 @@
 ---
 Phase: phase41-mesin-rute
-Status: in-progress
+Status: done
 Depends on: T41.7
 Related: T41.2, D-328
 ---
@@ -9,7 +9,7 @@ Related: T41.2, D-328
 
 **Tanggal:** 2026-12-29
 **Branch:** `feature/T41.9-jalan-lebih-pendek`
-**Status:** Menunggu review pemilik
+**Status:** Diterima pemilik 2026-12-29
 
 ## 1. Ringkasan
 Kartu "memutar" di Buat rute kadang berkata "Di peta tidak ada jalan yang lebih lurus", padahal ada. Sekarang jalan yang menghemat 200 m atau lebih selalu disebut dan bisa dipilih. Kalau tidak ada, kalimatnya jadi "Di peta tidak ada jalan yang jauh lebih lurus", karena jalan yang hanya sedikit lebih pendek memang tidak ditawarkan.
