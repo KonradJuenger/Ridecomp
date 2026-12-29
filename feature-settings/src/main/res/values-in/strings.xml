@@ -337,7 +337,7 @@
     <string name="guide_tip_learn_more">Pelajari</string>
     <string name="guide_tip_close">Tutup tips</string>
     <string name="guide_tip_first_ride">Tekan MULAI RIDE. Rekaman tetap berjalan walau layar mati; jeda dan simpan saat selesai.</string>
-    <string name="guide_tip_routes">Buat rute sendiri dengan mengetuk peta, atau import file GPX dari Strava, Komoot, dan sejenisnya. RideComp akan memandumu.</string>
+    <string name="guide_tip_routes">Ketuk peta untuk menggambar rute, atau import file GPX dari Strava atau Komoot.</string>
     <string name="guide_tip_sensors">Sensor detak jantung, cadence, kecepatan, dan power tersambung lewat Bluetooth. Nyalakan sensor, lalu ketuk di daftar untuk dipasangkan sekali.</string>
     <string name="guide_tip_export">Ketuk Upload ke Strava di bawah; tautkan akun sekali di Setelan → Strava. Untuk aplikasi lain, kirim file FIT.</string>
     <string name="guide_tip_backup">Hubungkan Google Drive sekali, lalu setiap ride baru di-backup sendiri. Atau buat file backup sendiri sesekali.</string>
