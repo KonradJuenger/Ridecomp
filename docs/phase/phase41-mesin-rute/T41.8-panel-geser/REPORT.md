@@ -1,6 +1,6 @@
 ---
 Phase: phase41-mesin-rute
-Status: in-progress
+Status: done
 Depends on: T41.7
 Related: T27.7, T31.3, D-325, D-326
 ---
@@ -9,7 +9,7 @@ Related: T27.7, T31.3, D-325, D-326
 
 **Tanggal:** 2026-12-29
 **Branch:** `feature/T41.8-panel-geser`
-**Status:** Menunggu persetujuan pemilik
+**Status:** Diterima pemilik 2026-12-29
 
 ## 1. Ringkasan
 Panel bawah di Buat rute bisa dikecilkan. Geser ke bawah atau ketuk pegangannya. Yang tersisa satu baris: jarak, tanjakan, waktu, dan tanda "Memutar" kalau rutenya memutar. Menambah titik tidak membuka panelnya. Mengetuk titik atau garis membukanya, dan setelah selesai panel kembali kecil.

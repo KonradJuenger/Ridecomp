@@ -64,7 +64,7 @@ Urutan pengerjaan seperti di bawah. T41.6 dan T41.7 ditambahkan setelah T41.1 (D
 - [x] T41.1 Jenis jalan dan belokan di mesin, disetel dengan rute sampel 38 provinsi.
 - [⏸] T41.6 Jalan yang dilarang untuk sepeda tidak dilewati (`bicycle=no` di OSM, [Bugs](T41.1-jenis-jalan-belokan/BUGS.md) nomor 14). · Dibatalkan 2026-12-29: hanya jalan tol yang ditutup, dan itu sudah (D-323).
 - [x] T41.7 Alasan kalau rute memutar jauh, pilihan lurus per potongan, dan coba sisi jalan seberang. Mulai dari mockup, butuh persetujuan pemilik.
-- [ ] T41.8 Panel bawah di Buat rute bisa dikecilkan seperti bottom sheet, dan tombol 2D/3D dan zoom di petanya (D-325, [mockup](mockup/panel-geser.png)). Dikerjakan setelah T41.7 diterima.
+- [x] T41.8 Panel bawah di Buat rute bisa dikecilkan seperti bottom sheet, dan tombol 2D/3D dan zoom di petanya (D-325, [mockup](mockup/panel-geser.png)). Dikerjakan setelah T41.7 diterima.
 - [ ] T41.2 Tanjakan ikut dihitung kalau paketnya ada.
 - [ ] T41.3 Mockup pilihan rute. Butuh persetujuan pemilik.
 - [ ] T41.4 Pilihan rute di Buat rute, ikut tersimpan, bisa diurungkan.
