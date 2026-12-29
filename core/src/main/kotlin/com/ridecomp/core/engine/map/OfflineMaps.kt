@@ -79,6 +79,7 @@ public data class OfflineMap(
     val importedAtMs: Long,
     /** Absolute path of the file in internal storage, for the map renderer. */
     val path: String,
+    val hasTerrain: Boolean = false,
 ) : StoredPack
 
 /** Why a file could not be imported. */

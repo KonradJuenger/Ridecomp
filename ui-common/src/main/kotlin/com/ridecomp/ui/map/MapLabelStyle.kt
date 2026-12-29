@@ -25,7 +25,8 @@ internal object MapLabelStyle {
     private const val PLACES_PREFIX = "places_"
     private const val FONT = "Noto Sans Regular"
     private const val FONT_BOLD = "Noto Sans Bold"
-    private const val NAME = "[\"get\",\"name\"]"
+    private const val NAME =
+        """["coalesce",["get","name:en"],["get","name_en"],["get","name:latin"],["get","name"]]"""
     private const val HAS_NAME = "[\"has\",\"name\"]"
     private const val RANK = "[\"get\",\"rank\"]"
 

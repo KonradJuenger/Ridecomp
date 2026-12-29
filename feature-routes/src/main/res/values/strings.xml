@@ -102,7 +102,7 @@
     <string name="planner_grade_flat">Flat, down</string>
     <string name="planner_chart_empty">Add at least two points to see the hills.</string>
     <string name="planner_chart_loading">Working out the hills…</string>
-    <string name="planner_chart_no_data">Download the climb data of this province to see the hills on your route.</string>
+    <string name="planner_chart_no_data">Download the climb data of this area to see the hills on your route.</string>
     <string name="planner_chart_download">Download climb data</string>
     <string name="planner_searching">Finding roads…</string>
     <string name="planner_undo">Undo</string>
@@ -128,9 +128,9 @@
     <string name="planner_clear">Delete all</string>
     <string name="planner_start_point">Start</string>
     <string name="planner_no_map_title">The map of this area is not downloaded yet</string>
-    <string name="planner_no_map_text">Download the map of the province once. After that the line can follow roads, also without internet.</string>
+    <string name="planner_no_map_text">Download the map of this area once. After that the line can follow roads, also without internet.</string>
     <string name="planner_no_map_straight">Without a map the points are joined by straight lines. Good for dirt tracks that are not on the map.</string>
-    <string name="planner_download">Download province map</string>
+    <string name="planner_download">Download area map</string>
     <string name="planner_use_straight">Use straight lines</string>
     <string name="planner_leave_title">Discard this route?</string>
     <string name="planner_leave_text">The points you placed will be lost.</string>

@@ -39,6 +39,8 @@ Kerjakan **berurutan**. **Setiap task** mengikuti alur di `10-FEATURE-CHECKLIST.
 | 34 | Redesign kartu share | 36 desain dalam 5 kategori yang bisa diatur pengguna, termasuk foto sendiri dan efek kaca (`phase/phase34-redesign-kartu-share/PHASE-PLAN.md`) | ✅ Selesai (9/9) | [plan](../phase/phase34-redesign-kartu-share/PHASE-PLAN.md) · [status](../phase/phase34-redesign-kartu-share/STATUS.md) |
 | 35 | Redesign segmen dan bottom nav | Kartu segmen, peta di detail, bottom nav baru (`phase/phase35-redesign-segmen/PHASE-PLAN.md`) | ✅ Selesai (3/3) | [plan](../phase/phase35-redesign-segmen/PHASE-PLAN.md) · [status](../phase/phase35-redesign-segmen/STATUS.md) |
 | 36 | Modernisasi halaman | 13 halaman hasil audit tampilan (`phase/phase36-modernisasi-halaman/PHASE-PLAN.md`) | ✅ Selesai (9/9) | [plan](../phase/phase36-modernisasi-halaman/PHASE-PLAN.md) · [status](../phase/phase36-modernisasi-halaman/STATUS.md) |
+| 37 | Impor rute Komoot | Usulan kontribusi dari fork | Uji perangkat masih terbuka | [plan](../phase/phase37-komoot-import/PHASE-PLAN.md) · [status](../phase/phase37-komoot-import/STATUS.md) |
+| 38 | Peta luring dunia | Usulan kontribusi dari fork | Uji perangkat masih terbuka | [plan](../phase/phase38-worldwide-maps/PHASE-PLAN.md) · [status](../phase/phase38-worldwide-maps/STATUS.md) |
 
 Spesifikasi detail fitur tambahan: `12-FEATURE-SPECS.md`. Fase 6, 25, dan 30 baru berupa kerangka (judul + lingkup); rencana detail per task ditulis saat fase itu dimulai (tahap ① `10-FEATURE-CHECKLIST.md`), termasuk evaluasi dependency baru yang mungkin dibutuhkan (mis. geocoding/weather provider untuk Fase 26, data DEM untuk Fase 27) — wajib persetujuan pemilik sebelum ditambahkan (DEP-02).
 

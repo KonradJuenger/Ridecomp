@@ -102,7 +102,7 @@
     <string name="planner_grade_flat">Datar, turun</string>
     <string name="planner_chart_empty">Pasang minimal dua titik untuk melihat naik turunnya rute.</string>
     <string name="planner_chart_loading">Menghitung tanjakan…</string>
-    <string name="planner_chart_no_data">Unduh data tanjakan provinsi ini untuk melihat naik turunnya rute.</string>
+    <string name="planner_chart_no_data">Unduh data tanjakan area ini untuk melihat naik turunnya rute.</string>
     <string name="planner_chart_download">Unduh data tanjakan</string>
     <string name="planner_searching">Mencari jalan…</string>
     <string name="planner_undo">Urungkan</string>
@@ -128,9 +128,9 @@
     <string name="planner_clear">Hapus semua</string>
     <string name="planner_start_point">Titik awal</string>
     <string name="planner_no_map_title">Peta daerah ini belum diunduh</string>
-    <string name="planner_no_map_text">Unduh peta provinsinya sekali, lalu garis rute bisa mengikuti jalan, juga tanpa internet.</string>
+    <string name="planner_no_map_text">Unduh peta area ini sekali, lalu garis rute bisa mengikuti jalan, juga tanpa internet.</string>
     <string name="planner_no_map_straight">Tanpa peta, titik dihubungkan garis lurus. Cocok untuk jalur tanah yang tidak ada di peta.</string>
-    <string name="planner_download">Unduh peta provinsi</string>
+    <string name="planner_download">Unduh peta area</string>
     <string name="planner_use_straight">Pakai garis lurus</string>
     <string name="planner_leave_title">Buang rute ini?</string>
     <string name="planner_leave_text">Titik yang sudah kamu pasang akan hilang.</string>

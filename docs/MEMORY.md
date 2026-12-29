@@ -2,6 +2,12 @@
 
 **Diperbarui:** 2026-12-28 · Perbarui file ini setiap task selesai ([core/10-FEATURE-CHECKLIST.md](core/10-FEATURE-CHECKLIST.md)).
 
+## Development di fork KonradJuenger
+
+- Fitur terakhir untuk prarilis fork adalah T37.1 dan T38.1. Berikutnya, uji masuk Komoot, unduh peta dan navigasi luring pada HP. Persetujuan untuk build fork terpisah dari penerimaan pengelola proyek asal.
+- T39.1 mengatur branch dan APK fork. Ikuti [panduan fork](../FORK.md) agar perubahan distribusi tetap terpisah dari kontribusi.
+- Informasi rilis stabil di bawah ini merujuk ke proyek asal.
+
 ## Lanjut dari sini
 - **Branch kerja:** `development`. `main` khusus rilis stabil, sekarang di 0.13.1 (D-200, lihat `CLAUDE.md` §"Strategi branch"). `main` diproteksi di GitHub, rilis lewat PR `development` → `main` (D-313).
 - **Rilis terakhir:** 0.13.1 (beta), 2026-12-27, skema DB v18 · [GitHub Releases](https://github.com/wahyurama-creator/Ridecomp/releases) · [Release notes](releases/RELEASE-NOTES-0.13.1.md).
@@ -63,6 +69,8 @@ Peta lengkap: [INDEX.md](INDEX.md).
 | 34 | Redesign kartu share | Selesai (9/9) | [PHASE-PLAN](phase/phase34-redesign-kartu-share/PHASE-PLAN.md) · [STATUS](phase/phase34-redesign-kartu-share/STATUS.md) |
 | 35 | Redesign segmen dan bottom nav | Berjalan (1/3) | [PHASE-PLAN](phase/phase35-redesign-segmen/PHASE-PLAN.md) · [STATUS](phase/phase35-redesign-segmen/STATUS.md) |
 | 36 | Modernisasi halaman | Belum mulai (0/9), mockup disetujui | [PHASE-PLAN](phase/phase36-modernisasi-halaman/PHASE-PLAN.md) · [STATUS](phase/phase36-modernisasi-halaman/STATUS.md) |
+| 37 | Impor rute Komoot | Fork, menunggu uji HP | [STATUS](phase/phase37-komoot-import/STATUS.md) |
+| 38 | Peta luring dunia | Fork, menunggu uji HP | [STATUS](phase/phase38-worldwide-maps/STATUS.md) |
 
 ## Setup di device baru
 1. `git clone https://github.com/wahyurama-creator/Ridecomp.git` (atau `git pull`), lalu `git switch development`.

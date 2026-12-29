@@ -89,8 +89,8 @@ public data class ClimbData(val region: MapRegion, val isStored: Boolean, val st
 /** Climb data where a ride started; null where there is none to download. */
 public class ObserveClimbDataUseCase(private val regions: ObserveElevationRegionsUseCase) {
     public operator fun invoke(latDeg: Double, lonDeg: Double): Flow<ClimbData?> = regions().map { all ->
-        val stored = all.regions.filter { it.status != MapRegionStatus.NOT_INSTALLED }.map { it.region }
-        MapRegion.at(all.regions.map { it.region }, latDeg, lonDeg)?.let { region ->
+        val stored = all.terrain + all.regions.filter { it.status != MapRegionStatus.NOT_INSTALLED }.map { it.region }
+        MapRegion.at(all.terrain + all.regions.map { it.region }, latDeg, lonDeg)?.let { region ->
             // The boxes of neighbouring provinces overlap: either one will do.
             ClimbData(region, stored.any { it.bounds.contains(latDeg, lonDeg) }, stored.map { it.id }.toSet())
         }
