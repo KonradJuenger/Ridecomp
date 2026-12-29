@@ -4,8 +4,8 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * A straight piece of road in one [tile], in meters on the [TilePlane]. [isLink]: from [RoadLinks], a few meters of a
- * [kind] that is not known.
+ * A straight piece of road in one [tile], in meters on the [TilePlane]. Without a [kind] it is a link from [RoadLinks],
+ * a few meters long.
  */
 internal class RoadPiece(
     val from: Spot,
@@ -13,9 +13,10 @@ internal class RoadPiece(
     val level: Int,
     val direction: RoadDirection,
     val tile: Pair<Int, Int>,
-    val kind: RoadKind = RoadKind.MIDDLE,
-    val isLink: Boolean = false,
+    val kind: RoadKind?,
 ) {
+    val isLink: Boolean get() = kind == null
+
     /** End [index] (0 = [from], 1 = [to]) of this piece. */
     fun end(index: Int): Spot = if (index == 0) from else to
 }
@@ -38,7 +39,7 @@ private fun TilePlane.links(tileX: Int, tileY: Int, links: List<RoadLink>): List
         level = 0,
         direction = if (link.isOneWay) RoadDirection.FORWARD else RoadDirection.BOTH,
         tile = tileX to tileY,
-        isLink = true,
+        kind = null,
     )
 }
 

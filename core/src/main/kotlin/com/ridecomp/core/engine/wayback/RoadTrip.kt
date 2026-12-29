@@ -29,37 +29,41 @@ internal class RoadTrip(private val roads: RoadNetwork, private val from: Spot, 
         private val hasTurned = BooleanArray(edges.size)
         private val isDone = BooleanArray(edges.size)
         private val queue = PriorityQueue<Reached>()
+        private var last = NONE
+        private var goal = NONE
+        private var allM = Double.MAX_VALUE
 
         fun way(): RoadWay? {
             for (edge in starts) {
                 reach(edge, NONE, (1 - roads.partOf(edges[edge], from)) * costs.of(edges[edge]), isTurn = false)
             }
-            var best = NONE
-            var bestM = Double.MAX_VALUE
-            var bestGoal = NONE
             while (true) {
-                val reached = queue.poll()?.takeIf { it.orderM < bestM } ?: break
-                val edge = reached.index
-                if (isDone[edge]) continue
-                isDone[edge] = true
-                val onward = onwardFrom(edge)
-                roads.forEachFrom(edges[edge].to) { next ->
-                    // Turning round never helps: a trip starts on both directions of its road.
-                    if (edges[next].to == edges[edge].from) return@forEachFrom
-                    val isTurn = costs.turnM > 0 && onward > 1 && isTurn(edge, next)
+                val edge = queue.poll()?.takeIf { it.orderM < allM }?.index ?: break
+                if (!isDone[edge]) goOnFrom(edge)
+            }
+            return if (last == NONE) null else wayOver()
+        }
+
+        private fun goOnFrom(edge: Int) {
+            isDone[edge] = true
+            val canTurn = costs.turnM > 0 && onwardFrom(edge) > 1
+            roads.forEachFrom(edges[edge].to) { next ->
+                // Turning round never helps: a trip starts on both directions of its road.
+                if (edges[next].to != edges[edge].from) {
+                    val isTurn = canTurn && isTurn(edge, next)
                     val beforeM = spentM[edge] + if (isTurn) costs.turnM else 0.0
-                    if (next in goals) {
-                        val allM = beforeM + roads.partOf(edges[next], to) * costs.of(edges[next])
-                        if (allM < bestM) {
-                            best = edge
-                            bestM = allM
-                            bestGoal = next
-                        }
-                    }
-                    reach(next, edge, beforeM + costs.of(edges[next]), isTurn)
+                    val nextM = costs.of(edges[next])
+                    if (next in goals) arrive(edge, next, beforeM + roads.partOf(edges[next], to) * nextM)
+                    reach(next, edge, beforeM + nextM, isTurn)
                 }
             }
-            return if (best == NONE) null else wayOver(best, bestGoal)
+        }
+
+        private fun arrive(edge: Int, onGoal: Int, costM: Double) {
+            if (costM >= allM) return
+            last = edge
+            goal = onGoal
+            allM = costM
         }
 
         private fun reach(edge: Int, before: Int, costM: Double, isTurn: Boolean) {
@@ -70,7 +74,7 @@ internal class RoadTrip(private val roads: RoadNetwork, private val from: Spot, 
             queue += Reached(edge, costM + hypot(roads.xs[edges[edge].to] - to.x, roads.ys[edges[edge].to] - to.y))
         }
 
-        private fun wayOver(last: Int, goal: Int): RoadWay {
+        private fun wayOver(): RoadWay {
             val ridden = generateSequence(last) { previous[it].takeIf { edge -> edge != NONE } }.toList().asReversed()
             val lengthM = ridden.sumOf { edges[it].lengthM } -
                 roads.partOf(edges[ridden.first()], from) * edges[ridden.first()].lengthM +

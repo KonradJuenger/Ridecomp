@@ -53,10 +53,7 @@ internal class RoadArea private constructor(
         val shortest = trip.way(RideCosts.SHORTEST)
         if (shortest == null || style == RouteStyle.SHORTEST) return shortest
         val maxM = shortest.lengthM * PlannerConfig.MAX_LONGER + PlannerConfig.MAX_LONGER_M
-        return sequenceOf(style.costs, style.costs.halved()).map(trip::way).firstOrNull {
-            it != null &&
-                it.lengthM <= maxM
-        }
+        return sequenceOf(style.costs, style.costs.halved()).mapNotNull(trip::way).firstOrNull { it.lengthM <= maxM }
             ?: shortest
     }
 
