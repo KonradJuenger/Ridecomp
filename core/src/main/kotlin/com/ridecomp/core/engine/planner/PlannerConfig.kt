@@ -65,6 +65,9 @@ public object PlannerConfig {
     internal const val MIN_SAVED_M = 50.0
     internal const val MIN_SAVED_PART = 1.0 / 3
 
+    /** Saving this much is always worth it (T41.9). */
+    internal const val MUCH_SAVED_M = 200.0
+
     /** The halves of a divided road are at most this far apart. */
     internal const val MAX_TO_OTHER_SIDE_M = 40.0
 

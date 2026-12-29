@@ -109,7 +109,7 @@
     <string name="planner_leg_change">Ubah</string>
     <string name="planner_round_one_way">Jalan yang lebih lurus satu arah, berlawanan dengan arahmu.</string>
     <string name="planner_round_shorter">Ada jalan yang lebih pendek, tapi kurang nyaman.</string>
-    <string name="planner_round_no_road">Di peta tidak ada jalan yang lebih lurus.</string>
+    <string name="planner_round_no_road">Di peta tidak ada jalan yang jauh lebih lurus.</string>
     <string name="planner_direct_one_way">Satu arah, jadi tuntun sepeda di pinggir jalan.</string>
     <string name="planner_straight_chosen">Pilihanmu. Pastikan jalurnya bisa dilewati.</string>
     <string name="planner_leg_edit">Ubah potongan titik %1$d ke %2$d</string>
@@ -119,7 +119,7 @@
     <string name="planner_choice_round">Memutar</string>
     <string name="planner_choice_no_road">Tidak ada jalan di peta</string>
     <string name="planner_choice_direct">Lewat jalan lurus</string>
-    <string name="planner_choice_no_direct">Tidak ada yang lebih lurus</string>
+    <string name="planner_choice_no_direct">Tidak ada yang jauh lebih lurus</string>
     <string name="planner_choice_one_way">Satu arah, sepeda dituntun</string>
     <string name="planner_choice_shorter">Lebih pendek</string>
     <string name="planner_choice_straight">Garis lurus</string>

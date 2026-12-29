@@ -109,6 +109,27 @@ class LegChoiceTest {
     }
 
     @Test
+    fun `T41_9 - a road that saves much is told, also when both go a long way round`() = runTest {
+        suspend fun ways(shorterM: Int): Pair<LegNote?, Double?> {
+            // 400 m apart: 1750 m over the good road.
+            val pathM = 1_000 - (1_750 - shorterM - 400) / 2
+            roads.tiles = Town.tiles(
+                TestRoad(1000 to 500, 1675 to 500, 1675 to 900, 1000 to 900, tags = mapOf("kind_detail" to "tertiary")),
+                TestRoad(1000 to 500, pathM to 500, pathM to 900, 1000 to 900, tags = mapOf("kind_detail" to "path")),
+            )
+            val planner = planner()
+            val plan = RoutePlan(listOf(at(1000, 500), at(1000, 900)))
+            assertEquals(1_750.0, planner.found(plan).distanceM, 5.0)
+            return planner.explained(plan) to planner.options(plan, 0)?.direct?.distanceM
+        }
+
+        val (note, lengthM) = ways(shorterM = 250)
+        assertEquals(LegNote(0, LegChoice.ROADS, hasShorter = true), note)
+        assertEquals(1_500.0, lengthM ?: 0.0, 5.0)
+        assertEquals(LegNote(0, LegChoice.ROADS) to null, ways(shorterM = 150))
+    }
+
+    @Test
     fun `T41_7 - the rider takes the straight road, a straight line, or goes back to the roads`() = runTest {
         roads.tiles = oneWayBlock
         val planner = planner()

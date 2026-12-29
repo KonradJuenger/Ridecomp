@@ -1,5 +1,7 @@
 package com.ridecomp.core.engine.planner
 
+import kotlin.math.min
+
 /** What the rider should know about the leg from point [leg] to the next one (T41.7). */
 public data class LegNote(
     val leg: Int,
@@ -36,7 +38,7 @@ internal fun RouteLeg.isWorthIt(roads: RouteLeg, straightM: Double): Boolean {
         (
             roads.kind != LegKind.ROAD ||
                 savedM >= PlannerConfig.MIN_SAVED_M &&
-                savedM >= (roads.distanceM - straightM) * PlannerConfig.MIN_SAVED_PART
+                savedM >= min((roads.distanceM - straightM) * PlannerConfig.MIN_SAVED_PART, PlannerConfig.MUCH_SAVED_M)
             )
 }
 
