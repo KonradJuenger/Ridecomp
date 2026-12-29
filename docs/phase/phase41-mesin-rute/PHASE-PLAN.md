@@ -35,18 +35,18 @@ Belokan dan tanjakan tidak dihitung.
 ## Cara kerja
 **Biaya satu ruas** = panjang × bobot jenis jalan + biaya belok + biaya nanjak. Mesin mencari biaya terkecil. Angka awal di bawah disetel lagi dari pengukuran di T41.1 dan T41.2.
 
-| Jenis jalan | Bobot awal (seimbang) |
-|---|---|
-| `tertiary`, `secondary`, jalur sepeda | 1,0 |
-| `unclassified` | 1,05 |
-| `primary` | 1,1 |
-| `residential` | 1,15 |
-| `living_street` | 1,25 |
-| `trunk` | 1,3 |
-| `service` | 1,4 |
-| `path`, `pedestrian`, `footway`, `track` | 2,5 |
+| Jenis jalan | Bobot awal (seimbang) | Setelah disetel di T41.1 (D-320) |
+|---|---|---|
+| `tertiary`, `secondary`, jalur sepeda | 1,0 | 1,0 |
+| `unclassified` | 1,05 | 1,05 |
+| `primary` | 1,1 | 1,2 |
+| `residential` | 1,15 | 1,2 |
+| `living_street` | 1,25 | 1,5 |
+| `trunk` | 1,3 | 1,6 |
+| `service` | 1,4 | 1,7 |
+| `path`, `pedestrian`, `footway`, `track` | 2,5 | 5,0 |
 
-- **Belokan:** hanya di simpang, saat arahnya berubah lebih dari 45°. Awal: setara 60 m tambahan. Jalan yang berkelok tanpa simpang tidak dihitung.
+- **Belokan:** hanya di simpang, saat arahnya berubah lebih dari 45°. Awal: setara 60 m tambahan, setelah disetel 80 m. Jalan yang berkelok tanpa simpang tidak dihitung.
 - **Tanjakan:** setiap meter naik setara tambahan jarak, awal 10 m. Tinggi diambil dari paket tanjakan yang sudah diunduh.
 - **Batas:** satu potongan paling jauh 20% ditambah 100 m lebih panjang dari yang terpendek. Kalau lewat, bobotnya dikurangi setengah, lalu jatuh ke yang terpendek. Batas ini berlaku untuk semua pilihan rute.
 - Setapak dan gang tetap dipakai kalau itu satu-satunya jalan. Arah jalan dan larangan yang sudah ada tidak berubah.
