@@ -62,6 +62,8 @@
     <string name="planner_straight_off_road">Straight line, a point is far from a road: points %1$d–%2$d</string>
     <string name="planner_straight_no_way">Straight line, no road found: points %1$d–%2$d</string>
     <string name="planner_straight_too_far">Straight line, too far apart. Add a point between: points %1$d–%2$d</string>
+    <string name="planner_sheet_open">Open the panel</string>
+    <string name="planner_sheet_shrink">Make the panel smaller</string>
     <string name="planner_distance">Distance</string>
     <string name="planner_ascent">Total climb</string>
     <string name="planner_ascent_partial">Climb, incomplete</string>

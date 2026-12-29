@@ -6,6 +6,17 @@ import androidx.compose.ui.graphics.toArgb
 import com.ridecomp.ui.theme.MapColors
 import com.ridecomp.ui.theme.RideCompColors
 
+/** Which layers a map has beside the usual ones. */
+internal enum class MapUse(val has3dBuildings: Boolean) {
+    OVERVIEW(has3dBuildings = false),
+
+    /** The speed line and the ends of a ride. */
+    DETAIL(has3dBuildings = true),
+
+    /** The lines lie above every name: a name on them would look like a gap in the route (D-326). */
+    PLANNER(has3dBuildings = true),
+}
+
 /**
  * MapLibre style in RideComp's dark map colors for either the online OpenFreeMap tiles (OpenMapTiles
  * schema: water, landcover, park, building, transportation; D-90) or offline PMTiles regions (Protomaps
@@ -63,10 +74,11 @@ internal object OfflineMapStyle {
         isCached: Boolean,
         regionPaths: List<String>,
         colors: RideCompColors,
-        isDetail: Boolean = false,
+        use: MapUse = MapUse.OVERVIEW,
         labels: MapLabelSources? = null,
     ): String {
         val map = colors.map
+        val isDetail = use == MapUse.DETAIL
         val regions = if (isOnline) emptyList() else regionPaths
         val usesOnlineTiles = isOnline || isCached
         val sources = buildList {
@@ -88,11 +100,12 @@ internal object OfflineMapStyle {
             add("{\"id\":\"background\",\"type\":\"background\",\"paint\":{\"background-color\":${hex(background)}}}")
             if (usesOnlineTiles) addAll(onlineLayers(colors))
             regions.indices.forEach { index -> addAll(regionLayers("$SOURCE_PREFIX$index", colors)) }
-            if (isDetail) addAll(extrusionLayers(usesOnlineTiles, regions.indices.toList(), colors))
+            if (use.has3dBuildings) addAll(extrusionLayers(usesOnlineTiles, regions.indices.toList(), colors))
             val named = labelledMaps(usesOnlineTiles, regions.size)
-            if (labels != null) addAll(MapLabelStyle.underRoute(labels, named, map))
-            addAll(lines(colors, isDetail))
-            if (labels != null) addAll(MapLabelStyle.aboveRoute(labels, named, map))
+            val under = labels?.let { MapLabelStyle.underRoute(it, named, map) }.orEmpty()
+            val above = labels?.let { MapLabelStyle.aboveRoute(it, named, map) }.orEmpty()
+            val lines = lines(colors, isDetail)
+            addAll(under + if (use == MapUse.PLANNER) above + lines else lines + above)
             addAll(points(colors, isDetail))
         }
         val glyphs = if (labels != null) ",\"glyphs\":\"${MapLabelStyle.GLYPHS_URL}\"" else ""

@@ -96,7 +96,7 @@ Daftar berurutan terbaru (lazy load, 20 per halaman). Detail: ringkasan, grafik 
 - Detail sensor CSC/CP: pengaturan keliling roda; untuk power meter, info "kalibrasi dilakukan via app pabrikan".
 
 ### 3.9 Rute
-Daftar ringkas: bentuk garis, nama, jarak, tanjakan, dan asal rute (tanpa gambar peta, T31.5). **Buat rute** dengan mengetuk peta (T31.3–T31.5), dengan alasan kalau rutenya memutar dan pilihan cara per potongan (T41.7), atau import GPX (file picker + intent "Buka dengan"). Detail rute: peta, jarak, total tanjakan, profil elevasi, tombol "Ride dengan rute ini", "Balik arah rute".
+Daftar ringkas: bentuk garis, nama, jarak, tanjakan, dan asal rute (tanpa gambar peta, T31.5). **Buat rute** dengan mengetuk peta (T31.3–T31.5), dengan alasan kalau rutenya memutar dan pilihan cara per potongan (T41.7). Panel bawahnya bisa dikecilkan jadi satu baris, petanya punya tombol 2D/3D dan zoom, dan garis rute digambar di atas nama jalan (T41.8). Atau import GPX (file picker + intent "Buka dengan"). Detail rute: peta, jarak, total tanjakan, profil elevasi, tombol "Ride dengan rute ini", "Balik arah rute".
 
 ### 3.10 Pengaturan
 Profil; editor halaman data (tambah/hapus halaman, pilih jumlah field & metrik); Layar & baterai (mode layar, kecerahan); Auto-pause (on/off, ambang); Auto-lap (off / tiap X km); Peta offline (unduh/hapus area, ruang terpakai); Satuan; Bahasa; Strava (Fase 5); "HP saya mematikan app" (panduan per merek); Ekspor/backup database.

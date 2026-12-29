@@ -29,6 +29,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -70,6 +71,7 @@ import com.ridecomp.ui.map.MapSource
 import com.ridecomp.ui.map.PlannerDrawing
 import com.ridecomp.ui.map.PlannerMapActions
 import com.ridecomp.ui.map.RoutePlannerMap
+import com.ridecomp.ui.map.above
 import com.ridecomp.ui.preview.RideCompPreview
 import com.ridecomp.ui.preview.ThemePreviews
 import com.ridecomp.ui.theme.RideCompDimens
@@ -154,8 +156,24 @@ fun RoutePlannerScreen(
 ) {
     var touchedM by remember { mutableStateOf<Double?>(null) }
     val touch = ChartTouch(touchedM) { touchedM = it }
+    // As the rider left it: a panel about one point opens it, and leaves it small again.
+    var isShrunk by rememberSaveable { mutableStateOf(false) }
+    val canShrink = !state.isRiding && !state.isMapMissing
+    val isSmall = isShrunk && canShrink && state.panel == PlannerPanel.Summary
+    val pull = remember { SheetPull(isSmall) }
+    val isLandscape = isLandscape()
+    val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
+    val maxPanelHeight = windowHeight * PANEL_MAX_PART
     val map: @Composable (Modifier) -> Unit = {
-        PlannerMapArea(state, mapSource, touchedM, onEvent, onLocate, it)
+        PlannerMapArea(
+            state = state,
+            mapSource = mapSource,
+            touchedM = touchedM,
+            onEvent = onEvent,
+            onLocate = onLocate,
+            coveredPx = { if (isLandscape) 0 else pull.heightPx },
+            modifier = it,
+        )
     }
     val panel: @Composable (Modifier) -> Unit = { panelModifier ->
         if (state.isRiding) {
@@ -169,37 +187,46 @@ fun RoutePlannerScreen(
                 modifier = panelModifier,
             )
         } else {
-            PlannerPanelContent(state, touch, onEvent, onOpenOfflineMaps, panelModifier)
+            PlannerPanelContent(state, touch, onEvent, onOpenOfflineMaps, isSmall, panelModifier)
         }
     }
-    val background = modifier.fillMaxSize().background(RideCompTheme.colors.bg)
-    if (isLandscape()) {
-        Row(modifier = background) {
-            map(Modifier.weight(1f).fillMaxHeight())
-            panel(Modifier.weight(1f).fillMaxHeight())
-        }
-    } else {
-        Column(modifier = background) {
-            map(Modifier.weight(1f).fillMaxWidth())
-            // The same height for most panels: the map must not jump under the finger.
-            val maxHeight = with(LocalDensity.current) {
-                (LocalWindowInfo.current.containerSize.height * PANEL_MAX_PART).toDp()
+    Box(modifier = modifier.fillMaxSize().background(RideCompTheme.colors.bg)) {
+        // One place for the map in both: turning the phone keeps what it shows.
+        map(Modifier.align(Alignment.TopStart).fillMaxWidth(if (isLandscape) HALF else 1f).fillMaxHeight())
+        if (isLandscape) {
+            panel(Modifier.align(Alignment.TopEnd).fillMaxWidth(HALF).fillMaxHeight())
+        } else {
+            PlannerSheet(
+                isSmall = isSmall,
+                pull = pull,
+                onSmall = { small ->
+                    isShrunk = small
+                    if (small && state.panel != PlannerPanel.Summary) onEvent(RoutePlannerUiEvent.ClosePanel)
+                },
+                small = { SmallSummary(state) { isShrunk = false } },
+                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+                canShrink = canShrink,
+            ) {
+                // The same height for most panels: the buttons on the map must not jump under the finger.
+                val minHeight = minOf(PANEL_MIN_HEIGHT, maxPanelHeight)
+                panel(Modifier.fillMaxWidth().heightIn(min = minHeight, max = maxPanelHeight))
             }
-            panel(Modifier.fillMaxWidth().heightIn(min = minOf(PANEL_MIN_HEIGHT, maxHeight), max = maxHeight))
         }
     }
-    if (state.isLeaving) {
-        val isEdit = state.editedName != null
-        ConfirmDialog(
-            title = stringResource(if (isEdit) R.string.planner_leave_edit_title else R.string.planner_leave_title),
-            message = stringResource(if (isEdit) R.string.planner_leave_edit_text else R.string.planner_leave_text),
-            confirmLabel = stringResource(R.string.planner_discard),
-            dismissLabel = stringResource(R.string.planner_stay),
-            onConfirm = { onEvent(RoutePlannerUiEvent.Discard) },
-            onDismiss = { onEvent(RoutePlannerUiEvent.Stay) },
-            iconRes = UiR.drawable.ic_warning,
-        )
-    }
+    if (state.isLeaving) LeaveDialog(isEdit = state.editedName != null, onEvent)
+}
+
+@Composable
+private fun LeaveDialog(isEdit: Boolean, onEvent: (RoutePlannerUiEvent) -> Unit) {
+    ConfirmDialog(
+        title = stringResource(if (isEdit) R.string.planner_leave_edit_title else R.string.planner_leave_title),
+        message = stringResource(if (isEdit) R.string.planner_leave_edit_text else R.string.planner_leave_text),
+        confirmLabel = stringResource(R.string.planner_discard),
+        dismissLabel = stringResource(R.string.planner_stay),
+        onConfirm = { onEvent(RoutePlannerUiEvent.Discard) },
+        onDismiss = { onEvent(RoutePlannerUiEvent.Stay) },
+        iconRes = UiR.drawable.ic_warning,
+    )
 }
 
 @Composable
@@ -209,6 +236,7 @@ private fun PlannerMapArea(
     touchedM: Double?,
     onEvent: (RoutePlannerUiEvent) -> Unit,
     onLocate: () -> Unit,
+    coveredPx: () -> Int,
     modifier: Modifier,
 ) {
     var isDragging by remember { mutableStateOf(false) }
@@ -236,6 +264,7 @@ private fun PlannerMapArea(
                 modifier = Modifier.matchParentSize(),
                 isLocating = state.isLocating,
                 touched = touchedM?.let { state.profile?.at(it) }?.let { MapPoint(it.latDeg, it.lonDeg) },
+                coveredPx = coveredPx,
             )
         }
         val isAsking = state.isMapMissing && !state.isRiding
@@ -247,7 +276,9 @@ private fun PlannerMapArea(
             isDragging -> stringResource(R.string.planner_tip_drop)
             else -> state.tip()
         }
-        MapOverlay(state, tip, isAsking, onEvent, Modifier.matchParentSize())
+        // Only the question needs to know where the panel is; the rest hangs at the top.
+        val overlay = if (isAsking) Modifier.above(coveredPx) else Modifier
+        MapOverlay(state, tip, isAsking, onEvent, Modifier.matchParentSize().then(overlay))
     }
 }
 
@@ -452,6 +483,9 @@ private val PANEL_MIN_HEIGHT = RideCompDimens.chartHeight + RideCompDimens.touch
 
 /** On a low screen the panel scrolls, the map stays usable. */
 private const val PANEL_MAX_PART = 0.5f
+
+/** Beside each other in landscape. */
+private const val HALF = 0.5f
 
 @ThemePreviews
 @Composable

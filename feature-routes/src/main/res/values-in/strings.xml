@@ -62,6 +62,8 @@
     <string name="planner_straight_off_road">Ada titik yang jauh dari jalan, jadi titik %1$d dan %2$d disambung garis lurus</string>
     <string name="planner_straight_no_way">Tidak ada jalan antara titik %1$d dan %2$d, jadi garisnya lurus</string>
     <string name="planner_straight_too_far">Titik %1$d dan %2$d terlalu jauh. Tambah titik di antaranya.</string>
+    <string name="planner_sheet_open">Buka panel</string>
+    <string name="planner_sheet_shrink">Kecilkan panel</string>
     <string name="planner_distance">Jarak</string>
     <string name="planner_ascent">Total nanjak</string>
     <string name="planner_ascent_partial">Nanjak, belum lengkap</string>

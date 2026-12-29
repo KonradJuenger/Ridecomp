@@ -48,11 +48,12 @@ internal fun PlannerPanelContent(
     touch: ChartTouch,
     onEvent: (RoutePlannerUiEvent) -> Unit,
     onOpenOfflineMaps: () -> Unit,
+    isSmall: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val format = remember(state.unitSystem) { UnitFormatter(state.unitSystem) }
-    // Each panel opens at its title, also when the one before it was scrolled.
-    val scroll = key(state.panel::class) { rememberScrollState() }
+    // Each panel opens at its title, also when it or the one before it was scrolled.
+    val scroll = key(state.panel::class, isSmall) { rememberScrollState() }
     Column(
         modifier = modifier.verticalScroll(scroll).padding(RideCompDimens.spacingM),
         verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm),
