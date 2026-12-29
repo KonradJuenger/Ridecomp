@@ -40,7 +40,7 @@ internal object RoutePlanJson {
             }
             val legs = root.getJSONArray(LEGS).rows { row ->
                 val kind = row.getString(0).toEnumOrNull<LegKind>() ?: throw JSONException("Unknown leg")
-                SavedLeg(kind, row.getInt(1), row.optDouble(2, 0.0))
+                SavedLeg(kind, row.getInt(1), row.walkedM())
             }
             SavedPlan(RoutePlan(points, root.getBoolean(LOOP)), legs)
         }
@@ -68,6 +68,12 @@ internal object RoutePlanJson {
 
     private fun JSONArray.snapM() = getDouble(2)
 
+    private fun JSONArray.walkedM(): Double = if (length() <= WALKED) {
+        0.0
+    } else {
+        getDouble(WALKED).takeIf { it >= 0 } ?: throw JSONException("Negative distance")
+    }
+
     private fun Double.inRange(limit: Double) =
         takeIf { it in -limit..limit } ?: throw JSONException("Position out of range")
 
@@ -76,6 +82,7 @@ internal object RoutePlanJson {
     private fun <T> JSONArray.rows(read: (JSONArray) -> T): List<T> = List(length()) { read(getJSONArray(it)) }
 
     private const val ONWARD = 3
+    private const val WALKED = 2
     private const val MAX_LAT_DEG = 90.0
     private const val MAX_LON_DEG = 180.0
 }

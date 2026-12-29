@@ -41,12 +41,13 @@ public fun SavedPlan.legsIn(points: List<RoutePoint>): List<RouteLeg>? {
     if (!isWhole) return null
     return legs.mapIndexed { i, leg ->
         val part = points.subList(ends[i], leg.endIndex + 1)
+        val distanceM = part.last().cumDistanceM - part.first().cumDistanceM
         RouteLeg(
             // Two points on one place still make a line.
             points = (if (part.size == 1) part + part else part).map { TrailPoint(it.latDeg, it.lonDeg) },
-            distanceM = part.last().cumDistanceM - part.first().cumDistanceM,
+            distanceM = distanceM,
             kind = leg.kind,
-            walkedM = leg.walkedM,
+            walkedM = leg.walkedM.coerceAtMost(distanceM),
         )
     }
 }

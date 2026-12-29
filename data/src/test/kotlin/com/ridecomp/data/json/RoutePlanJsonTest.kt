@@ -38,6 +38,8 @@ class RoutePlanJsonTest {
         val json = RoutePlanJson.encode(chosen)
         assertEquals(chosen, RoutePlanJson.decode(json))
         assertNull(RoutePlanJson.decode(json.replace("\"straight\"", "\"flying\"")))
+        assertNull(RoutePlanJson.decode(json.replace("410.5", "-410.5")))
+        assertNull(RoutePlanJson.decode(json.replace("410.5", "\"NaN\"")))
 
         val before = """{"v":1,"loop":false,"p":[[-7.5,110.25,60],[-7.25,110.5,60]],"l":[["road",12]]}"""
         val plan = SavedPlan(

@@ -50,22 +50,17 @@ public class RoutePlanner(private val finder: LegFinder) {
         return missing != null
     }
 
-    /** About the last leg of [plan] that is not simply the way there; null while the reason is still searched. */
-    public fun note(plan: RoutePlan): LegNote? {
-        val all = stretches(plan)
-        val index = all.indexOfLast { stretch ->
-            val leg = stretch?.let(::known)
-            leg != null && (leg.kind == LegKind.CHOSEN || leg.isAgainst || leg.isRound(stretch))
-        }
-        return all.getOrNull(index)?.let { note(index, it) }
-    }
+    /** About the last leg of [plan] of which there is something to tell; a reason counts once it is found. */
+    public fun note(plan: RoutePlan): LegNote? = stretches(plan).withIndex().reversed()
+        .firstNotNullOfOrNull { (index, stretch) -> stretch?.let { note(index, it) } }
 
     private fun note(index: Int, stretch: Stretch): LegNote? {
         val leg = known(stretch) ?: return null
         val direct = legs[stretch.copy(choice = LegChoice.DIRECT)]
         val hasShorter = direct?.isWorthIt(leg, stretch.straightM) == true
         return when {
-            leg.kind != LegKind.ROAD -> LegNote(index, stretch.choice, leg.isAgainst)
+            leg.kind == LegKind.CHOSEN || leg.isAgainst -> LegNote(index, stretch.choice, leg.isAgainst)
+            !leg.isRound(stretch) -> null
             // Without the map nobody knows why it goes round.
             direct == null || direct.kind == LegKind.NO_MAP || direct.kind == LegKind.TOO_FAR -> null
             else -> LegNote(index, LegChoice.ROADS, isAgainst = hasShorter && direct.isAgainst, hasShorter)
@@ -101,6 +96,8 @@ public class RoutePlanner(private val finder: LegFinder) {
                 else -> LegChoice.ROADS
             }
             legs[stretch.copy(choice = choice)] = leg
+            // Also when the way that was chosen did not exist: a newer map does not change a saved route.
+            legs[stretch] = leg
         }
     }
 

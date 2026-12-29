@@ -231,6 +231,18 @@ class RoutePlannerViewModelTest : RoutePlannerTestBase() {
     }
 
     @Test
+    fun `T41_7 - undoing a choice leaves the panel of its point open`() = runTest(dispatcher) {
+        val planner = viewModel()
+        planner.tap(0, 1, 2)
+        planner.onEvent(RoutePlannerUiEvent.ShowLeg(1))
+        planner.onEvent(RoutePlannerUiEvent.Choose(LegChoice.STRAIGHT))
+        planner.onEvent(RoutePlannerUiEvent.Select(1))
+        planner.onEvent(RoutePlannerUiEvent.Undo)
+        assertEquals(PlannerPanel.Point(1), planner.state.panel)
+        assertNull(planner.state.note)
+    }
+
+    @Test
     fun `29 - back closes the panel, then asks, then leaves`() = runTest(dispatcher) {
         val planner = viewModel()
         planner.effects.test {

@@ -340,6 +340,27 @@ class RoutePlannerTest {
     }
 
     @Test
+    fun `T41_7 - a saved route without its straight road stays the same when the map gets one`() = runTest {
+        roads.tiles = oneWayBlock
+        val places = RoutePlan(listOf(at(1200, 500), at(700, 500))).choose(0, LegChoice.DIRECT)
+        val old = RouteLeg(places.points.map { it.tap }, 3_500.0, LegKind.ROAD)
+        val planner = planner()
+        planner.restore(places, listOf(old))
+        assertEquals(old, planner.found(places).legs.single())
+        assertEquals(0, roads.reads)
+    }
+
+    @Test
+    fun `T41_7 - what is known of one leg stays while the reason of a later one is searched`() = runTest {
+        roads.tiles = oneWayBlock
+        val planner = planner()
+        val plan = RoutePlan(listOf(a, at(900, 500), b, a)).choose(0, LegChoice.STRAIGHT)
+        planner.found(plan)
+        assertEquals(0, planner.note(plan)?.leg)
+        assertEquals(2, planner.explained(plan)?.leg)
+    }
+
+    @Test
     fun `8 - a full plan is found completely, a line over the limit cannot be saved`() = runTest {
         val zigzag = (0 until 100).fold(RoutePlan()) { plan, i ->
             plan.add(

@@ -10,6 +10,7 @@ import com.ridecomp.core.engine.planner.PlannedRoute
 import com.ridecomp.core.engine.planner.RouteLeg
 import com.ridecomp.core.engine.planner.RoutePlan
 import com.ridecomp.core.engine.planner.SavedLeg
+import com.ridecomp.core.engine.planner.SavedPlan
 import com.ridecomp.core.engine.planner.legsIn
 import com.ridecomp.core.engine.route.GpxParser
 import com.ridecomp.core.engine.route.ParsedGpx
@@ -96,6 +97,16 @@ class DrawnRouteUseCasesTest {
 
         assertEquals(listOf(LegChoice.DIRECT, LegChoice.STRAIGHT), opened.plan.points.map { it.onward })
         assertEquals(route.legs.map { it?.copy(distanceM = 0.0) }, opened.legs.map { it.copy(distanceM = 0.0) })
+
+        // A damaged backup: nobody walks farther than the leg is long, the riding time would be below zero.
+        val points = routes.getPoints(id)
+        val broken =
+            SavedPlan(
+                chosen,
+                listOf(SavedLeg(LegKind.DIRECT, points.lastIndex - 1, 9e9), SavedLeg(LegKind.CHOSEN, points.lastIndex)),
+            )
+        val leg = assertNotNull(broken.legsIn(points)).first()
+        assertEquals(leg.distanceM, leg.walkedM)
     }
 
     @Test
