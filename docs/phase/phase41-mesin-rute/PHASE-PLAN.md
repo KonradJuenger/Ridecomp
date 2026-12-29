@@ -193,6 +193,7 @@ Tanpa dependency baru.
 3. Uji 13 kasus di atas di emulator dengan build release, ditambah pembaruan dari 0.13.1, jalur balik saat ride, dan backup.
 4. Panduan di app: topik baru "Buat rute sendiri" (Indonesia dan Inggris). README ikut diperbarui.
 5. Perbaiki angka ketinggian yang bertumpuk di grafik tanjakan ([T41.9](T41.9-jalan-lebih-pendek/BUGS.md) nomor 1). Temuan terbuka lain tidak dikerjakan di sini: mengisi tanjakan rute lama ([T41.2](T41.2-tanjakan/BUGS.md) nomor 6) mengubah rute yang sudah tersimpan, jadi butuh rencana sendiri.
+   Ditambahkan 2026-12-30: jalan satu arah yang dilewati melawan arah ([T41.1](T41.1-jenis-jalan-belokan/BUGS.md) nomor 1), karena pengukuran ulang menunjukkan dampaknya sampai 236 m (D-331).
 6. Pemeriksaan akhir fase: CVE, lisensi, manifest release, threat model.
 
 Tidak dikerjakan tanpa perintah pemilik: push, rilis, dan memasang alat baru di Mac.
