@@ -9,7 +9,7 @@ Related: T31.2, T31.5, D-322, D-323, D-324
 
 **Tanggal:** 2026-12-29
 **Branch:** `feature/T41.7-alasan-memutar`
-**Status:** Uji emulator sedang berjalan
+**Status:** Menunggu diterima pemilik
 
 ## 1. Ringkasan
 Kalau rute antara dua titik memutar jauh, Buat rute sekarang memberi tahu alasannya. Pengguna bisa mengubah potongan itu sendiri: ikuti arah jalan, lewat jalan lurus, atau garis lurus. Rute otomatis tetap jadi bawaan.
@@ -47,13 +47,29 @@ Lewat perencana baru, 23.700 rute:
 | Alasan: ada jalan lebih pendek tapi kurang nyaman | 23 |
 | Alasan: tidak ada jalan yang lebih lurus | 2.642 |
 
+**Titik di sisi jalan yang salah (rute D, Jalan Abu Bakar Ali).** Dihitung di 162 posisi ketukan di sekitar titik yang sama. Mesin sebelum T41.7 memutar 2,7 sampai 2,8 km di 96 posisi. Sesudah T41.7 semuanya di bawah 1 km.
+
 Memori diukur di 15 rute Jakarta, 4–14 km: jaringan kedua menambah 1–4 MB dan 7–44 ms. Puncak memori tetap saat memuat jalan biasa. Dengan heap 48 MB, satu rute 11,6 km kehabisan memori di langkah itu, yang tidak disentuh T41.7.
 
 ## 6. Hasil testing
 - Unit test baru: 25.
 - `./gradlew ktlintCheck detekt lint test koverVerify`: BUILD SUCCESSFUL.
 - Ukuran APK release arm64: 16,9 MB, batasnya 20 MB.
-- Uji emulator: BELUM DIISI.
+- Uji emulator (Pixel 10 Pro, build release arm64, peta DI Yogyakarta): tidak ada crash, ANR, atau koordinat di log. [Screenshot](hasil.png).
+
+| Yang diuji di emulator | Hasil |
+|---|---|
+| Rute yang disimpan di 0.13.1, dibuka setelah pembaruan | Jarak dan garis tetap |
+| Rute A: ikuti arah, lewat jalan lurus, garis lurus | 4,03 km 16 mnt · 2,55 km 14 mnt · 1,91 km 8 mnt |
+| Rute D, ketukan yang sama persis | 2,76 km di build T41.1, 0,85 km di T41.7. Pin tidak melompat, angka lama sempat tampil sekejap |
+| Tiga potongan memutar sekaligus | Kartu tentang potongan terakhir. Potongan 1 ke 2 diubah lewat garisnya. Jarak total cocok dengan jumlah potongannya |
+| Urungkan | Mundur satu pilihan setiap kali |
+| Simpan, matikan aplikasi, buka lagi, ubah rute | Pilihan tiap potongan tetap |
+| Balik arah rute, lalu urungkan | Pilihan ikut pindah ke potongan yang benar, lalu kembali seperti semula |
+| Geser, sisip, hapus titik, balik ke awal | Nomor di kartu ikut menyesuaikan |
+| HP kecil (720x1280), huruf 1,3, mendatar, tema terang dan gelap, bahasa Inggris | Benar setelah perbaikan BUGS nomor 11 dan 12 |
+
+Tidak diuji: HP asli dan kecepatan di HP low-end.
 
 **Code review (high, 2026-12-29).** Enam catatan kecil. Tiga diperbaiki, tiga tidak diubah dengan alasan ([BUGS](BUGS.md) nomor 5 sampai 10).
 
