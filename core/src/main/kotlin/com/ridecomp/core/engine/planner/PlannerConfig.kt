@@ -51,6 +51,9 @@ public object PlannerConfig {
     /** The second try, when the roads within the margin lead there with a detour or not at all (T32.6). */
     internal const val FAR_MARGIN_M = 3_000.0
 
+    /** The third try, when even those roads do not lead there (T41.1): long legs round a bay or a mountain. */
+    internal const val FARTHEST_MARGIN_M = 5_000.0
+
     /** A detour: this many times the straight distance and [MIN_MARGIN_M] together. */
     internal const val DETOUR_FACTOR = 2
 

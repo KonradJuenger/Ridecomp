@@ -22,7 +22,7 @@ Jalur balik saat ride tetap mencari yang terpendek. Rute yang sudah disimpan tid
 | Domain (`:core`) | `engine/wayback/RoadKind` (baru) | Delapan jenis jalan dari tanda `kind_detail` di paket peta, dan biaya per jenis |
 | Domain (`:core`) | `engine/wayback/RoadTrip` (baru) | Pencarian rute per ruas dengan biaya belok, menggantikan `RoadNetwork.wayBetween` |
 | Domain (`:core`) | `engine/planner/RouteStyle` (baru) | Bobot rute seimbang dan terpendek (D-320) |
-| Domain (`:core`) | `engine/planner/RoadArea`, `LegFinder`, `PlannerConfig` | Batas 20% + 100 m. Kalau lewat, bobot dikurangi setengah, lalu jatuh ke yang terpendek |
+| Domain (`:core`) | `engine/planner/RoadArea`, `LegFinder`, `PlannerConfig` | Batas 20% + 100 m. Kalau lewat, bobot dikurangi setengah, lalu jatuh ke yang terpendek. Pencarian ketiga sampai 5 km ke samping kalau belum ada jalan (D-321) |
 | Domain (`:core`) | `engine/wayback/RoadTile`, `RoadPieces`, `RoadJoiner`, `RoadNetwork` | Meneruskan jenis jalan |
 | Skrip | `scripts/maps/route-kinds` (baru) | Merangkum jenis jalan dan belokan dari rute sampel |
 
@@ -72,17 +72,19 @@ Kalau jalannya sudah dimuat, misalnya saat titik digeser, pencarian 5 km jadi 2,
 | | Daerah sepi | Rute jauh |
 |---|---|---|
 | Rute | 5.540, 0,4–3 km garis lurus | 570, 4–15 km garis lurus |
-| Tidak dapat jalan | 0 | **12** |
+| Tidak dapat jalan | 0 | 12 → **2** setelah perbaikan |
 | Melewati batas panjang | 0 | 0 |
-| Belokan per km | 2,10 → 1,90 | 1,74 → 1,32 |
+| Belokan per km | 2,10 → 1,90 | 1,73 → 1,32 |
 | Jarak dibanding yang terpendek | +1,3% | +3,5% |
 | Melawan arah | 0 | 1 rute, 15 m |
 
-- 10 dari 12 rute itu harus memutar lebih dari 3 km ke samping, batas pencarian sejak T32.6. Mencari sampai 5 km menemukan semuanya ([BUGS](BUGS.md) nomor 10, belum dikerjakan). Dua sisanya di Jakarta kena batas jumlah jalan (nomor 11).
+- 10 dari 12 rute itu harus memutar lebih dari 3 km ke samping, batas pencarian sejak T32.6. Sekarang dicari sekali lagi sampai 5 km, dan semuanya dapat jalan ([BUGS](BUGS.md) nomor 10). Dua sisanya di Jakarta kena batas jumlah jalan (nomor 11).
+- Pencarian ketiga hanya jalan kalau yang kedua gagal. Di emulator Android 17, dari ketukan sampai rute: nilai tengah 0,3–1,1 detik, paling lama 2,5 detik, termasuk titik yang memang tidak terhubung jalan. Muat di 40 MB.
+- Sekitar 0,7% rute lewat jalan yang dilarang untuk sepeda, karena paket peta tidak membawa larangannya (nomor 14, belum dikerjakan).
 - Lintas provinsi: 517.690 petak yang dimiliki dua paket isinya sama persis, dan tidak ada petak yang hilang. Jadi rute di perbatasan memakai jalan yang sama dengan di dalam provinsi, asal kedua petanya diunduh. Rute lintas provinsi di aplikasi tidak dicoba langsung.
 
 ## 6. Hasil testing
-- Unit test baru: 12. Sebelas di `RouteStyleTest` untuk kasus 1–7 di rencana, satu bahwa jalur balik tetap yang terpendek. Aturan jenis jalan, belokan, dan batas panjang sudah dicoba dirusak satu per satu, dan tesnya gagal seperti seharusnya.
+- Unit test baru: 13. Sebelas di `RouteStyleTest` untuk kasus 1–7 di rencana, satu bahwa jalur balik tetap yang terpendek, satu untuk jembatan yang jauhnya 5 km. Aturan jenis jalan, belokan, dan batas panjang sudah dicoba dirusak satu per satu, dan tesnya gagal seperti seharusnya.
 - `./gradlew ktlintCheck detekt lint test koverVerify`: BUILD SUCCESSFUL.
 - Ukuran APK release arm64: 16,9 MB, batasnya 20 MB.
 - Emulator Android 17, **build release** dipasang di atas 0.13.1, peta DI Yogyakarta diunduh dari aplikasi:

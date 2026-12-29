@@ -221,6 +221,18 @@ class LegFinderTest {
     }
 
     @Test
+    fun `when 3 km aside is not enough, a bridge up to 5 km away is found`() = runTest {
+        val banks = listOf(TestRoad(500 to -20, 500 to edgeM + 20), TestRoad(900 to -20, 900 to edgeM + 20))
+        val bridge = TestRoad(500 to -20, 500 to 100, 900 to 100, 900 to -20)
+        val source = FakeRoadTileSource(Town.tiles(banks, (0 to 1) to banks, (0 to 2) to listOf(bridge)))
+        val leg = finder(source).legBetween(500.0 to 150.0, 900.0 to 150.0)
+
+        assertEquals(LegKind.ROAD, leg.kind)
+        assertEquals(2 * (2 * edgeM - 50.0) + 400, leg.distanceM, 25.0)
+        assertEquals(3, source.reads)
+    }
+
+    @Test
     fun `far away is only looked at once, and only when it is needed`() = runTest {
         val near = river(TestRoad(500 to 600, 900 to 600))
         val nearFinder = finder(near)
@@ -230,7 +242,8 @@ class LegFinderTest {
         val banks = FakeRoadTileSource(Town.tiles(TestRoad(500 to 100, 500 to 2000), TestRoad(900 to 100, 900 to 2000)))
         val finder = finder(banks)
         repeat(3) { assertEquals(LegKind.NO_WAY, finder.legBetween(500.0 to 150.0, 900.0 to 150.0).kind) }
-        assertEquals(2, banks.reads)
+        // Within 1, 3 and 5 km; after that the roads are still there.
+        assertEquals(3, banks.reads)
     }
 
     @Test
@@ -260,6 +273,8 @@ class LegFinderTest {
         )
 
         assertEquals(LegKind.NO_WAY, finder(source).legBetween(500.0 to 150.0, 900.0 to 150.0).kind)
+        // Even farther away there are only more.
+        assertEquals(2, source.reads)
     }
 
     @Test

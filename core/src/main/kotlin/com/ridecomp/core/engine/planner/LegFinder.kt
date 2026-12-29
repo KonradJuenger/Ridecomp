@@ -38,7 +38,7 @@ public class LegFinder(private val roads: RoadTileSource, private val dispatcher
                 when (val roads = roadsFor(from, to)) {
                     is RoadLoad.Loaded -> {
                         val leg = over(roads.area, from, to, style)
-                        if (mayBeShorterFarAway(leg, from, to)) roundFarAway(from, to, style) ?: leg else leg
+                        if (mayBeShorterFarAway(leg, from, to)) roundFarAway(leg, from, to, style) else leg
                     }
                     RoadLoad.NoRoads -> straight(from, to, LegKind.NO_MAP)
                     RoadLoad.TooMany -> straight(from, to, LegKind.TOO_FAR)
@@ -54,11 +54,25 @@ public class LegFinder(private val roads: RoadTileSource, private val dispatcher
         else -> false
     }
 
-    /** Round a river or a bay; null when no road leads there either. */
-    private suspend fun roundFarAway(from: TrailPoint, to: TrailPoint, style: RouteStyle): RouteLeg? {
-        if (area?.covers(from, to, PlannerConfig.FAR_MARGIN_M) == true) return null
-        val roads = roadsFor(from, to, PlannerConfig.FAR_MARGIN_M) as? RoadLoad.Loaded
-        return roads?.let { over(it.area, from, to, style) }?.takeIf { it.kind == LegKind.ROAD }
+    /** Round a river or a bay: over roads farther aside, else the [leg] itself. */
+    private suspend fun roundFarAway(leg: RouteLeg, from: TrailPoint, to: TrailPoint, style: RouteStyle): RouteLeg {
+        val far = within(PlannerConfig.FAR_MARGIN_M, leg, from, to, style)
+        // Only without any way: so many roads take time to read.
+        return if (far.kind == LegKind.NO_WAY) within(PlannerConfig.FARTHEST_MARGIN_M, far, from, to, style) else far
+    }
+
+    /** Over the roads up to [marginM] aside; the [leg] itself when they lead nowhere, or are too many to read. */
+    private suspend fun within(
+        marginM: Double,
+        leg: RouteLeg,
+        from: TrailPoint,
+        to: TrailPoint,
+        style: RouteStyle,
+    ): RouteLeg {
+        // Without an area there were too many roads nearer by.
+        if (area?.covers(from, to, marginM) != false) return leg
+        val roads = roadsFor(from, to, marginM) as? RoadLoad.Loaded
+        return roads?.let { over(it.area, from, to, style) }?.takeIf { it.kind == LegKind.ROAD } ?: leg
     }
 
     private fun over(roads: RoadArea, from: TrailPoint, to: TrailPoint, style: RouteStyle): RouteLeg {

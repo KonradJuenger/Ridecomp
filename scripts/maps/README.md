@@ -68,7 +68,7 @@ curl -fL -o ~/RideComp-maps/indonesia.poly https://download.geofabrik.de/asia/in
 RIDECOMP_ROUTE_SAMPLES=~/RideComp-maps ./gradlew :core:test --rerun --tests '*RouteSamplesTest*'    # menulis result.tsv
 ```
 
-`--long` membuat rute berjarak lurus 4–15 km, `--quiet` rute di daerah yang jalannya sedikit. Simpan di folder lain bersama salinan atau tautan ke paketnya. Hasil 2026-12-29: `--quiet` 5.540 rute, semua dapat jalan. `--long` 570 rute, 12 tidak: 10 harus memutar lebih dari 3 km ke samping, 2 melewati batas jumlah jalan.
+`--long` membuat rute berjarak lurus 4–15 km, `--quiet` rute di daerah yang jalannya sedikit. Simpan di folder lain bersama salinan atau tautan ke paketnya. Hasil 2026-12-29: `--quiet` 5.540 rute, semua dapat jalan. `--long` 570 rute, 2 tidak, karena melewati batas jumlah jalan.
 
 Kolom `result.tsv`: daerah, titik awal, tujuan, panjang OSM, panjang aplikasi, jenis (`ROAD`, `NO_WAY`, `OFF_ROAD`, `TOO_FAR`), titik gagal dan nomor jalan OSM-nya, lalu garis rute aplikasi. Tanpa `--rerun` Gradle memakai hasil lama. `--seed` memberi rute acak lain. Hasil 2026-12-28 untuk `maps-2026-12`, dari 11.850 rute: 7 lebih panjang dari OSM (>50 m), 0 tidak menemukan jalan, 63 lebih pendek. Dengan `--seed 2`: 4, 0, dan 57. Rute yang lebih pendek belum tentu salah: pembandingnya hanya mencari di kotak sampel 5,5 × 5,5 km, aplikasi bisa mencari lebih jauh.
 
