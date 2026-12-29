@@ -47,7 +47,7 @@ Belokan dan tanjakan tidak dihitung.
 | `path`, `pedestrian`, `footway`, `track` | 2,5 | 5,0 |
 
 - **Belokan:** hanya di simpang, saat arahnya berubah lebih dari 45°. Awal: setara 60 m tambahan, setelah disetel 80 m. Jalan yang berkelok tanpa simpang tidak dihitung.
-- **Tanjakan:** setiap meter naik setara tambahan jarak, awal 10 m. Tinggi diambil dari paket tanjakan yang sudah diunduh.
+- **Tanjakan:** setiap meter naik setara tambahan jarak, awal 10 m, setelah disetel di T41.2 jadi 20 m (D-327). Tinggi diambil dari paket tanjakan yang sudah diunduh.
 - **Batas:** satu potongan paling jauh 20% ditambah 100 m lebih panjang dari yang terpendek. Kalau lewat, bobotnya dikurangi setengah, lalu jatuh ke yang terpendek. Batas ini berlaku untuk semua pilihan rute.
 - Setapak dan gang tetap dipakai kalau itu satu-satunya jalan. Arah jalan dan larangan yang sudah ada tidak berubah.
 
@@ -112,6 +112,13 @@ Kalau ada sasaran yang tidak tercapai, lapor pemilik sebelum lanjut.
 Belum ada perubahan tampilan di task ini, tapi garis di Buat rute langsung memakai mesin baru.
 
 **Risiko:** ruas pendek di simpang arahnya tidak pasti karena pembulatan peta, jadi bisa terhitung belok. Arah diukur sepanjang belasan meter, tidak dari ruas terdekat saja.
+
+## Rencana T41.2 (disetujui pemilik 2026-12-29)
+1. Setiap meter naik dihitung sebagai tambahan jarak. Dari dua jalan yang hampir sama panjang, yang lebih landai dipilih.
+2. Batas 20% + 100 m tetap berlaku.
+3. Hanya kalau data tanjakan provinsinya sudah diunduh. Kalau belum, rutenya sama seperti sebelumnya.
+4. Diukur dengan rute sampel 38 provinsi: jarak, tanjakan, dan waktu, sebelum dan sesudah. Angka 10 m boleh berubah dari hasilnya.
+5. Tidak ada perubahan tampilan. Rute yang sudah disimpan tidak berubah.
 
 ## Rencana T41.7 (disetujui pemilik 2026-12-29)
 Mockup: [rute-memutar.png](mockup/rute-memutar.png).
