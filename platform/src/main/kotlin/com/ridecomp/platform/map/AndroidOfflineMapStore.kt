@@ -5,6 +5,7 @@ import android.content.Context
 import android.provider.OpenableColumns
 import androidx.core.net.toUri
 import com.ridecomp.core.engine.map.MapImportError
+import com.ridecomp.core.engine.map.MapPackError
 import com.ridecomp.core.engine.map.OfflineMap
 import com.ridecomp.core.engine.map.OfflineMapConfig
 import com.ridecomp.core.engine.map.PmTilesHeader
@@ -92,6 +93,7 @@ class AndroidOfflineMapStore(
             logger.warn(TAG, error) { "Offline map document not readable" }
             MapImportError.READ_FAILED.asFailure()
         }
+        if (result is Outcome.Success) terrain(name).delete()
         temporary.delete()
         isImporting = false
         return result
@@ -133,9 +135,22 @@ class AndroidOfflineMapStore(
             }
         }
 
+    /** Both files are complete before publication. A failed refresh leaves the previous map intact. */
+    internal suspend fun installArea(map: File, name: String, heights: File?): MapPackError? {
+        val target = File(directory, name + OfflineMapConfig.FILE_EXTENSION)
+        if (map.pmTilesInfo() == null || !map.renameTo(target)) return MapPackError.INVALID_FILE
+        // A failed terrain fetch can reuse a previous grid for this same center and width.
+        heights?.renameTo(terrain(name))
+        refresh()
+        return null
+    }
+
+    internal fun terrain(name: String): File = File(directory, name + WorldTerrain.EXTENSION)
+
     override suspend fun delete(name: String) {
         withContext(dispatchers.io) {
             File(directory, name + OfflineMapConfig.FILE_EXTENSION).delete()
+            terrain(name).delete()
             refresh()
         }
     }
@@ -187,7 +202,8 @@ class AndroidOfflineMapStore(
         file.pmTilesInfo()?.let { info ->
             OfflineMap(
                 name = file.name.removeSuffix(OfflineMapConfig.FILE_EXTENSION),
-                sizeBytes = file.length(),
+                sizeBytes = file.length() + terrain(file.nameWithoutExtension).length(),
+                hasTerrain = terrain(file.nameWithoutExtension).isFile,
                 info = info,
                 importedAtMs = file.lastModified(),
                 path = file.path,

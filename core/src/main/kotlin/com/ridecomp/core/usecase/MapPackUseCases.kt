@@ -1,5 +1,6 @@
 package com.ridecomp.core.usecase
 
+import com.ridecomp.core.engine.elevation.StoredElevationPack
 import com.ridecomp.core.engine.map.MapDownload
 import com.ridecomp.core.engine.map.MapFileTransfer
 import com.ridecomp.core.engine.map.MapPack
@@ -267,6 +268,11 @@ public class MapLimitCheck(
     private val places: PlacePackRepository,
     private val settings: SettingsRepository,
 ) {
+    public suspend fun roomFor(name: String): Long {
+        val stored = maps.observeAll().first() + elevation.observeAll().first() + places.observeAll().first()
+        return settings.getRideSettings().offlineMapLimit.roomFor(name, stored)
+    }
+
     public suspend fun fits(regions: List<MapRegion>): Boolean {
         val limit = settings.getRideSettings().offlineMapLimit
         val stored = maps.observeAll().first() + elevation.observeAll().first() + places.observeAll().first()
@@ -286,7 +292,11 @@ public class LoadMapRegionIndexUseCase(private val source: MapRegionIndexSource)
  * (no GPS request, D-113). Installed = all its files are offline maps and the version was recorded.
  */
 /** The index version and every region's state. */
-public data class MapRegions(val version: String, val regions: List<MapRegionState>) {
+public data class MapRegions(
+    val version: String,
+    val regions: List<MapRegionState>,
+    val terrain: List<MapRegion> = emptyList(),
+) {
     val here: MapRegionState? get() = regions.firstOrNull { it.isHere }
 
     public companion object {
@@ -327,7 +337,10 @@ public class ObserveMapRegionsUseCase(
                 val storedBytes = region.files.sumOf { sizes[it.mapName] ?: 0L }
                 MapRegionState(region, status, running[region.id], region.id == here?.id, storedBytes, index.version)
             }
-            MapRegions(index.version, states)
+            val terrain = stored.filterIsInstance<StoredElevationPack>().mapNotNull { pack ->
+                pack.bounds?.let { MapRegion(pack.name, pack.name, it, emptyList()) }
+            }
+            MapRegions(index.version, states, terrain)
         }.distinctUntilChanged()
     }
 }

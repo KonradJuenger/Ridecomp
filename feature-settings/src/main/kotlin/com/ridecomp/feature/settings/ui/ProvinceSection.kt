@@ -51,7 +51,6 @@ import com.ridecomp.ui.component.ListCardRow
 import com.ridecomp.ui.component.RideCompDialog
 import com.ridecomp.ui.component.SearchField
 import com.ridecomp.ui.component.SectionHeader
-import com.ridecomp.ui.component.SwitchRow
 import com.ridecomp.ui.theme.RideCompDimens
 import com.ridecomp.ui.theme.RideCompTheme
 
@@ -80,13 +79,6 @@ internal fun ProvinceSection(state: OfflineMapsUiState, onEvent: (OfflineMapsUiE
             } else {
                 Provinces(provinces, onEvent)
             }
-            // Also while searching: a refused download points to it.
-            SwitchRow(
-                label = stringResource(R.string.maps_regions_mobile_data),
-                description = stringResource(R.string.maps_regions_mobile_data_hint),
-                isChecked = state.isMobileDataAllowed,
-                onCheckedChange = { onEvent(ProvinceEvent.MobileData(it)) },
-            )
         }
         if (provinces.hasBarometer) Caption(stringResource(R.string.elevation_barometer_hint))
         if (provinces.all.any { it.climbs != null }) ElevationSource()
@@ -290,7 +282,7 @@ internal fun fileSize(bytes: Long): String = Formatter.formatShortFileSize(Local
 
 /** What the rider can do about it; the rest is worth another try. */
 @StringRes
-private fun MapPackError.labelRes(): Int = when (this) {
+internal fun MapPackError.labelRes(): Int = when (this) {
     MapPackError.TOTAL_LIMIT -> R.string.maps_regions_limit
     MapPackError.NEEDS_WIFI -> R.string.maps_regions_needs_wifi
     MapPackError.NO_NETWORK -> R.string.maps_regions_no_network
@@ -337,6 +329,6 @@ private fun ElevationSource() {
 }
 
 @Composable
-private fun Caption(text: String) {
+internal fun Caption(text: String) {
     Text(text = text, style = RideCompTheme.typography.caption, color = RideCompTheme.colors.textSecondary)
 }
