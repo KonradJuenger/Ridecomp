@@ -30,6 +30,10 @@ internal object OfflineMapStyle {
     private const val BUILDINGS_MIN_ZOOM = 14
     private const val ONLINE_BUILDINGS_MIN_ZOOM = 13
     private const val KIND = "kind"
+
+    /** The region packs mix rivers and cliffs, drawn as lines, with areas: a fill would close each line (T27.9). */
+    private const val AREAS = "[\"==\",\"\$type\",\"Polygon\"]"
+    private const val LINES = "[\"==\",\"\$type\",\"LineString\"]"
     private const val CLASS = "class"
     private val ONLINE_MINOR_ROADS = listOf("minor", "service", "track", "path", "busway")
     private val ONLINE_MAJOR_ROADS = listOf("motorway", "trunk", "primary", "secondary", "tertiary")
@@ -127,9 +131,10 @@ internal object OfflineMapStyle {
     private fun regionLayers(source: String, colors: RideCompColors): List<String> {
         val map = colors.map
         return listOf(
-            fill("${source}_earth", source, "earth", map.land),
+            fill("${source}_earth", source, "earth", map.land, AREAS),
             fill("${source}_park", source, "landuse", map.park, inFilter(KIND, GREEN_LANDUSE)),
-            fill("${source}_water", source, "water", map.water),
+            fill("${source}_water", source, "water", map.water, AREAS),
+            line("${source}_river", source, "water", map.water, byZoom(RIVER_WIDTHS), LINES),
             buildings(source, "buildings", BUILDINGS_MIN_ZOOM, map),
         ) + roadLayers(source, "roads", inFilter(KIND, MINOR_ROADS), inFilter(KIND, MAJOR_ROADS), map)
     }
@@ -337,6 +342,9 @@ internal object OfflineMapStyle {
     /** Dash and space of a line without GPS, in line widths. */
     private const val GAP_DASH = 1f
     private const val GAP_SPACE = 1.5f
+
+    /** Only the narrow ones are lines; wide rivers are areas. */
+    private val RIVER_WIDTHS = mapOf(10 to 0.8f, 13 to 1.5f, 16 to 4f, 18 to 9f)
 
     /** Road widths by zoom; the map follows the rider at 15.5. */
     private val MINOR_ROAD_WIDTHS = mapOf(10 to 0.5f, 13 to 1f, 16 to 5f, 18 to 12f)
