@@ -9,8 +9,8 @@ import kotlin.math.hypot
 import kotlin.math.max
 
 /**
- * One of the routes the rider can choose from (T41.4). [nameAt] = where its name goes on the map: the middle of the
- * longest part it has for itself, null without such a part.
+ * One of the routes the rider can choose from (T41.4). [nameAt] = where its name goes on the map: on a long part it has
+ * for itself, away from the other names; null without such a part.
  */
 public data class RouteChoice(val style: RouteStyle, val route: PlannedRoute, val nameAt: TrailPoint?)
 
@@ -40,17 +40,28 @@ internal fun choicesFrom(
         .sortedByDescending { it.apartM(balanced) }
         .forEach { if (shown.size < PlannerConfig.MAX_CHOICES && shown.all(it::isUnlike)) shown += it }
     if (shown.size == 1) return emptyList()
-    return shown.sortedBy { it.style }.map { route ->
-        val others = shown.filter { it != route }.map(traces::getValue)
-        RouteChoice(
-            route.style,
-            route.route,
-            traces.getValue(route).middleOfOwn(others)?.let {
-                plane.point(it.x, it.y)
-            },
-        )
+    val sorted = shown.sortedBy { it.style }
+    val places = sorted.map { route ->
+        traces.getValue(route).placesForName(sorted.filter { it != route }.map(traces::getValue))
+    }
+    return sorted.zip(farApart(places)) { route, name ->
+        RouteChoice(route.style, route.route, name?.let { plane.point(it.x, it.y) })
     }
 }
+
+/** One of its [places] for each name, as far from each other as they can be. */
+private fun farApart(places: List<List<Trace.Place>>): List<Trace.Place?> =
+    places.fold(listOf(emptyList<Trace.Place?>())) { picked, next ->
+        picked.flatMap { names -> next.ifEmpty { listOf(null) }.map { names + it } }
+    }.maxBy { names ->
+        val known = names.filterNotNull()
+        known.flatMapIndexed { i, name -> known.drop(i + 1).map { it.awayFrom(name) } }.minOrNull() ?: 0.0
+    }
+
+/** A name is wider than high: one above the other is as good as far beside it. */
+private fun Trace.Place.awayFrom(other: Trace.Place) = hypot(x - other.x, (y - other.y) * NAME_SHAPE)
+
+private const val NAME_SHAPE = 3
 
 private fun StyledRoute.keepsPromise(balanced: StyledRoute, ascents: Map<RouteStyle, Double?>): Boolean {
     val balancedM = balanced.route.distanceM
@@ -91,19 +102,21 @@ private class Trace(line: List<TrailPoint>, plane: TilePlane) {
     /** How much of it is not beside [other]. */
     fun apartM(other: Trace): Double = places.sumOf { if (other.passes(it)) 0.0 else it.lengthM }
 
-    /** In the longest part that is beside none of the [others]. */
-    fun middleOfOwn(others: List<Trace>): Place? {
-        var best = 0
-        var middle: Place? = null
+    /** The middle of the longest part that is beside none of the [others], then more places on such long parts. */
+    fun placesForName(others: List<Trace>): List<Place> {
+        val parts = mutableListOf<IntRange>()
         var start = 0
-        places.forEachIndexed { i, place ->
-            if (others.any { it.passes(place) }) start = i + 1
-            if (i + 1 - start > best) {
-                best = i + 1 - start
-                middle = places[(start + i) / 2]
+        places.indices.forEach { i ->
+            if (others.any { it.passes(places[i]) }) {
+                if (i > start) parts += start until i
+                start = i + 1
             }
         }
-        return middle
+        if (start < places.size) parts += start..places.lastIndex
+        parts.sortByDescending { it.count() }
+        return parts.filter { it.count() * LONG_PART >= parts.first().count() }
+            .take(MAX_PARTS)
+            .flatMap { part -> NAME_PLACES.map { places[part.first + (part.count() * it).toInt()] } }
     }
 
     private fun passes(at: Place): Boolean = (-1..1).any { east ->
@@ -122,6 +135,11 @@ private class Trace(line: List<TrailPoint>, plane: TilePlane) {
 
     private companion object {
         const val STEP_M = 25.0
+
+        /** The longest part is at most so many times as long. */
+        const val LONG_PART = 3
+        const val MAX_PARTS = 3
+        val NAME_PLACES = listOf(0.5, 0.25, 0.75)
 
         /** More squares than from pole to pole. */
         const val ROW = 1_000_000L

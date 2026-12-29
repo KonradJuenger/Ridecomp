@@ -88,8 +88,9 @@ class RouteChoiceTest {
         assertEquals(listOf(RouteStyle.BALANCED, RouteStyle.SMALL_ROADS), choices.styles())
         assertEquals(besideM(80), choices[0].route.distanceM, 5.0)
         assertEquals(1_600.0, choices[1].route.distanceM, 5.0)
-        assertAt(1200, 1080, choices[0].nameAt)
-        assertAt(1200, 1000, choices[1].nameAt)
+        // Each on its own road, not one above the other.
+        assertAt(1450, 1080, choices[0].nameAt)
+        assertAt(950, 1000, choices[1].nameAt)
     }
 
     @Test
@@ -158,6 +159,27 @@ class RouteChoiceTest {
             listOf(RouteStyle.BALANCED, RouteStyle.SHORTEST, RouteStyle.SMALL_ROADS),
             styles(RouteStyle.SHORTEST),
         )
+    }
+
+    @Test
+    fun `names keep away from each other, also when one has little room`() {
+        fun route(style: RouteStyle, mainRoadM: Double, vararg corners: Pair<Int, Int>): StyledRoute {
+            val line = corners.map { (eastM, southM) -> Town.at(eastM.toDouble(), southM.toDouble()) }
+            val route = PlannedRoute(listOf(line.first(), line.last()), listOf(RouteLeg(line, 4_000.0, LegKind.ROAD)))
+            return StyledRoute(style, route, mainRoadM)
+        }
+        val balanced = route(RouteStyle.BALANCED, 2_000.0, 0 to 0, 4000 to 0)
+        val main = route(RouteStyle.MAIN_ROADS, 4_000.0, 0 to 500, 4000 to 500)
+        val beside = route(RouteStyle.SMALL_ROADS, 0.0, 0 to 1000, 4000 to 1000)
+        val corner = route(RouteStyle.SMALL_ROADS, 0.0, 0 to 0, 900 to 0, 900 to 700, 1100 to 700, 1100 to 0, 4000 to 0)
+        for (small in listOf(beside, corner)) {
+            val names = choicesFrom(listOf(balanced, main, small), emptyMap(), RouteStyle.BALANCED)
+                .map { assertNotNull(it.nameAt) }
+            for ((a, b) in listOf(0 to 1, 0 to 2, 1 to 2)) {
+                val apartM = distanceM(names[a], names[b])
+                assertTrue(apartM > 600, "$a and $b: $apartM m")
+            }
+        }
     }
 
     @Test

@@ -89,6 +89,14 @@ scripts/maps/route-climbs ~/RideComp-maps/climbs.tsv    # --places untuk tiap da
 
 Hasil 2026-12-29, tanpa → dengan data tanjakan: total tanjakan −2,9% (`--seed 2`: −2,7%, `--long`: −4,4%, `--quiet`: −0,9%), jarak −0,1%, tanjakan bertambah di 22 dari 11.850 rute (18).
 
+Dengan paket tanjakan yang sama, tes itu juga menulis `choices.tsv` (T41.4): daerah, waktu rute utama dan waktu pilihan lainnya (ms), lalu gaya, panjang, tanjakan, dan garis tiap rute yang ditawarkan. `route-choices` merangkumnya. Hanya butuh Python.
+
+```sh
+scripts/maps/route-choices ~/RideComp-maps/choices.tsv
+```
+
+Hasil 2026-12-29: tidak ada pilihan di 41% rute `--seed 2`, dua pilihan di 42%, tiga di 17%. Untuk `--long`: 15%, 35%, dan 50%.
+
 ## Catatan
 - Zoom 0–14, sama dengan detail peta online (OpenFreeMap); MapLibre memperbesar dengan halus di atas zoom 14.
 - Provinsi lebih dari 300 MB ditandai ⚠ dan perlu dipecah per kota/kabupaten. Format indeks sudah mendukung

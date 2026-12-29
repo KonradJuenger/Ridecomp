@@ -76,6 +76,8 @@ data class MapColors(
     val label: Color,
     /** Edge around the letters: names also cross roads and water. */
     val labelHalo: Color,
+    /** Routes the rider did not choose: clearer than the roads, less than the route. */
+    val otherRoute: Color,
     val placeIcons: PlaceIconColors,
     /** Edges of the roads; null where the road itself stands out from the land. */
     val roadMinorEdge: Color? = null,
@@ -129,6 +131,7 @@ private object Palette {
     val SurfaceRaisedLight = Color(0xFFDDDDDD)
     val TextTertiary = Color(0xFFC8C8C8)
     val TextTertiaryLight = Color(0xFF2E2E2E)
+    val MapOtherRouteLight = Color(0xFF707070)
     val Disabled = Color(0xFF6E6E6E)
     val DisabledLight = Color(0xFF8A8A8A)
     val IndicatorInactive = Color(0xFF4A4A4A)
@@ -234,6 +237,7 @@ private val DarkMapColors = MapColors(
     labelArea = Palette.White,
     label = Palette.TextTertiary,
     labelHalo = Palette.MapLand,
+    otherRoute = Palette.TextTertiary,
     placeIcons = PlaceIcons,
 )
 
@@ -248,6 +252,7 @@ private val LightMapColors = MapColors(
     labelArea = Palette.Black,
     label = Palette.TextTertiaryLight,
     labelHalo = Palette.White,
+    otherRoute = Palette.MapOtherRouteLight,
     placeIcons = PlaceIcons,
     roadMinorEdge = Palette.MapRoadMinorEdgeLight,
     roadMajorEdge = Palette.MapRoadMajorEdgeLight,

@@ -30,7 +30,7 @@ internal class PlannerPins(private val colors: RideCompColors, private val densi
     fun addTo(style: Style.Builder): Style.Builder = style
         .withSource(GeoJsonSource(OTHER_SOURCE))
         .withLayerBelow(otherLine("${OTHER_SOURCE}_edge", colors.bg, OTHER_EDGE_DP), ROUTE_EDGE)
-        .withLayerBelow(otherLine(OTHER_SOURCE, colors.textSecondary, OTHER_WIDTH_DP), ROUTE_EDGE)
+        .withLayerBelow(otherLine(OTHER_SOURCE, colors.map.otherRoute, OTHER_WIDTH_DP), ROUTE_EDGE)
         .withSource(GeoJsonSource(NAMES))
         .withLayer(
             // Where two would overlap only the first is drawn; both are in the panel too.
@@ -183,8 +183,8 @@ internal class PlannerPins(private val colors: RideCompColors, private val densi
         const val OTHER_SOURCE = "planner_other"
         const val NAMES = "planner_names"
         const val MAX_NAME_SCALE = 1.5f
-        const val OTHER_WIDTH_DP = 4f
-        const val OTHER_EDGE_DP = 7f
+        const val OTHER_WIDTH_DP = 5f
+        const val OTHER_EDGE_DP = 8f
         const val ROUTE_EDGE = "${MapSourceIds.ROUTE}_edge"
         const val TOUCHED_RADIUS_DP = 9f
         const val KEY_ICON = "icon"
