@@ -1,6 +1,6 @@
 ---
 Phase: phase41-mesin-rute
-Status: in-progress
+Status: done
 Depends on: T41.4
 Related: T41.1, T41.2, T41.7, T41.9, T27.0, T32.2, D-331
 ---
@@ -9,7 +9,7 @@ Related: T41.1, T41.2, T41.7, T41.9, T27.0, T32.2, D-331
 
 **Tanggal:** 2026-12-30
 **Branch:** `feature/T41.5-uji-menyeluruh`
-**Status:** Menunggu diterima pemilik
+**Status:** Diterima pemilik 2026-12-30
 
 ## 1. Ringkasan
 Mesin rute diukur ulang di 29.810 rute sampel dan aplikasinya diuji di emulator dengan build release. Tidak ada crash. Satu sasaran fase tidak tercapai, yaitu jarak lewat setapak (bagian 5).
