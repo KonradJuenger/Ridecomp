@@ -25,6 +25,7 @@ import com.ridecomp.feature.settings.viewmodel.SettingsUseCases
 import com.ridecomp.feature.settings.viewmodel.SettingsViewModel
 import com.ridecomp.feature.settings.viewmodel.StravaUseCases
 import com.ridecomp.feature.settings.viewmodel.StravaViewModel
+import com.ridecomp.feature.settings.viewmodel.WorldMapsViewModel
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -53,6 +54,7 @@ val settingsFeatureModule = module {
         )
     }
     viewModel { OfflineMapsViewModel(get()) }
+    viewModel { WorldMapsViewModel(get(), get(), get(), get(), get(), get()) }
     viewModel { MapDetailViewModel(get(), get(), get(), get(), get()) }
     viewModel { RideSettingsViewModel(get(), get()) }
     viewModel { OnboardingViewModel(get(), get(), get(), get(), get()) }

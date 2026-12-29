@@ -50,7 +50,7 @@ sealed interface PlannerCamera {
 
     data class Area(val southWest: MapPoint, val northEast: MapPoint, override val request: Int = 0) : PlannerCamera
 
-    /** Nothing known about the rider: Indonesia. */
+    /** No known position or downloaded area yet. Show the world. */
     data object Country : PlannerCamera {
         override val request = 0
     }
@@ -293,7 +293,7 @@ internal fun PlannerDrawing.straightLines(hold: Pair<Int, MapPoint>?): List<List
         .map { listOf(place(it), place((it + 1) % points.size)) }
 }
 
-private fun MapLibreMap.configureForPlanner() {
+internal fun MapLibreMap.configureForPlanner() {
     uiSettings.apply {
         isRotateGesturesEnabled = false
         isTiltGesturesEnabled = false
@@ -301,7 +301,7 @@ private fun MapLibreMap.configureForPlanner() {
         isLogoEnabled = false
         isAttributionEnabled = false
     }
-    setMinZoomPreference(OfflineMapZoom.MIN - 1)
+    setMinZoomPreference(WORLD_ZOOM)
     setMaxZoomPreference(OfflineMapZoom.MAX)
 }
 
@@ -319,7 +319,7 @@ private fun MapLibreMap.show(camera: PlannerCamera) {
                 (width * AREA_SIDE).toInt(),
                 (height * AREA_SIDE).toInt(),
             )
-            PlannerCamera.Country -> CameraUpdateFactory.newLatLngZoom(INDONESIA.toLatLng(), COUNTRY_ZOOM)
+            PlannerCamera.Country -> CameraUpdateFactory.newLatLngZoom(WORLD_CENTER.toLatLng(), WORLD_ZOOM)
         },
     )
 }
@@ -344,8 +344,8 @@ private const val START_ZOOM = 14.0
 private const val RESIZE_MS = 150L
 private const val AREA_SIDE = 0.12f
 private const val AREA_TOP = 0.28f
-private const val COUNTRY_ZOOM = 4.0
-private val INDONESIA = MapPoint(-2.5, 118.0)
+private const val WORLD_ZOOM = 1.0
+private val WORLD_CENTER = MapPoint(0.0, 0.0)
 
 /** The title and one line of text lie over the map. */
 private val COVERED_TOP = 116.dp

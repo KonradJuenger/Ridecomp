@@ -50,6 +50,7 @@ import com.ridecomp.core.source.StravaApi
 import com.ridecomp.core.source.TerrainSource
 import com.ridecomp.core.source.TrainingReminderScheduler
 import com.ridecomp.core.source.WeatherSource
+import com.ridecomp.core.source.WorldMapSource
 import com.ridecomp.core.usecase.AppInfoSource
 import com.ridecomp.core.usecase.BackupFiles
 import com.ridecomp.core.usecase.ExportFitUseCase
@@ -93,6 +94,7 @@ import com.ridecomp.platform.map.AndroidNetworkStatusSource
 import com.ridecomp.platform.map.AndroidOfflineMapStore
 import com.ridecomp.platform.map.AndroidPlacePackStore
 import com.ridecomp.platform.map.AndroidRoadTileSource
+import com.ridecomp.platform.map.AndroidWorldMaps
 import com.ridecomp.platform.reminder.AlarmManagerTrainingReminderScheduler
 import com.ridecomp.platform.reminder.ComponentServiceCheck
 import com.ridecomp.platform.route.AndroidGpxDocumentSource
@@ -146,9 +148,10 @@ val platformModule = module {
     single<SensorProbe> { AndroidSensorProbe(androidContext(), get(), get()) }
     single { TrainerControl() }
     single { AndroidOfflineMapStore(androidContext(), get(), get()) }
+    single<WorldMapSource> { AndroidWorldMaps(androidContext(), get(), get()) }
     single<OfflineMapRepository> { get<AndroidOfflineMapStore>() }
     single<MapPackDownloader> { AndroidMapPackDownloader(get(), get(), get(), get(), get(), get()) }
-    single { AndroidElevationPackStore(androidContext(), get(), get()) }
+    single { AndroidElevationPackStore(androidContext(), get(), get(), get()) }
     single<ElevationPackRepository> { get<AndroidElevationPackStore>() }
     single<TerrainSource> { get<AndroidElevationPackStore>() }
     single { AndroidPlacePackStore(androidContext(), get(), get()) }

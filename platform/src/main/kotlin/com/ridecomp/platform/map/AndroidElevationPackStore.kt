@@ -14,6 +14,8 @@ import java.io.IOException
 import java.io.RandomAccessFile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.withContext
 
@@ -22,6 +24,7 @@ class AndroidElevationPackStore(
     private val context: Context,
     private val dispatchers: DispatcherProvider,
     private val logger: Logger,
+    private val maps: AndroidOfflineMapStore,
 ) : ElevationPackRepository,
     TerrainSource,
     PackFiles {
@@ -33,7 +36,11 @@ class AndroidElevationPackStore(
     // Resolved on the IO thread: `filesDir` touches the disk (STB-01).
     private val directory by lazy { File(context.filesDir, DIRECTORY).apply { mkdirs() } }
 
-    override fun observeAll(): Flow<List<StoredElevationPack>> = packs.onStart { if (!isLoaded) refresh() }
+    override fun observeAll(): Flow<List<StoredElevationPack>> =
+        combine(packs.onStart { if (!isLoaded) refresh() }, maps.observeAll()) { local, areas ->
+            // The map already counts the companion file towards the storage limit.
+            local + areas.filter { it.hasTerrain }.map { StoredElevationPack(it.name, 0, it.info.bounds) }
+        }
 
     /** Also deletes packs of provinces no longer in the index: they could not be seen or deleted on the screen. */
     override suspend fun cleanTemporary(keepDownloads: Set<String>) {
@@ -70,10 +77,15 @@ class AndroidElevationPackStore(
             val packs = packFiles().mapNotNull { file ->
                 ElevationPack.open(RandomAccessFile(file, "r").also(files::add).asElevationBytes())
             }
-            if (packs.isEmpty()) {
+            val terrain = maps.observeAll().first().filter { it.hasTerrain }.map { map ->
+                val input = RandomAccessFile(maps.terrain(map.name), "r").also(files::add)
+                WorldTerrain(WorldTerrain.bounds(input)).read(input)
+            }
+            if (packs.isEmpty() && terrain.isEmpty()) {
                 null
             } else {
-                use { latDeg, lonDeg -> packs.firstNotNullOfOrNull { it.heightM(latDeg, lonDeg) } }
+                val sources = packs + terrain
+                use { latDeg, lonDeg -> sources.firstNotNullOfOrNull { it.heightM(latDeg, lonDeg) } }
             }
         } finally {
             files.forEach { it.close() }

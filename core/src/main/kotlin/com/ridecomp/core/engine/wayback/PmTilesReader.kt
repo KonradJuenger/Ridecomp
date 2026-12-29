@@ -38,13 +38,17 @@ public class PmTilesReader private constructor(private val bytes: FileBytes, pri
     private val directories = HashMap<Long, Directory>()
 
     override fun tile(x: Int, y: Int): ByteArray? = try {
-        find(tileId(x, y), header.getLong(ROOT_OFFSET), header.getLong(ROOT_LENGTH), depth = 0)
+        locate(tileId(x, y))?.let { unpack(it.offset, it.length, TILE) }
     } catch (_: IOException) {
         // A damaged tile or directory: this part of the map is unknown.
         null
     }
 
-    private fun find(id: Long, offset: Long, length: Long, depth: Int): ByteArray? {
+    internal data class Span(val offset: Long, val length: Long)
+
+    internal fun locate(id: Long): Span? = find(id, header.getLong(ROOT_OFFSET), header.getLong(ROOT_LENGTH), depth = 0)
+
+    private fun find(id: Long, offset: Long, length: Long, depth: Int): Span? {
         val directory = directories.getOrPut(offset) { Directory(ProtoReader(unpack(offset, length, INTERNAL))) }
         val at = directory.indexOf(id)
         return when {
@@ -56,7 +60,7 @@ public class PmTilesReader private constructor(private val bytes: FileBytes, pri
                 depth + 1,
             )
             id < directory.ids[at] + directory.runs[at] ->
-                unpack(header.getLong(DATA_OFFSET) + directory.offsets[at], directory.lengths[at], TILE)
+                Span(header.getLong(DATA_OFFSET) + directory.offsets[at], directory.lengths[at])
             else -> null
         }
     }
@@ -147,11 +151,11 @@ public class PmTilesReader private constructor(private val bytes: FileBytes, pri
         }
 
         /** Position on the Hilbert curve after all tiles of the lower zooms. */
-        internal fun tileId(tileX: Int, tileY: Int): Long {
+        internal fun tileId(tileX: Int, tileY: Int, zoom: Int = ZOOM): Long {
             var x = tileX
             var y = tileY
-            var id = ((1L shl 2 * ZOOM) - 1) / LOWER_ZOOMS_DIVISOR
-            var side = 1 shl ZOOM - 1
+            var id = ((1L shl 2 * zoom) - 1) / LOWER_ZOOMS_DIVISOR
+            var side = 1 shl zoom - 1
             while (side > 0) {
                 val isRight = x and side != 0
                 val isLow = y and side != 0
@@ -159,8 +163,8 @@ public class PmTilesReader private constructor(private val bytes: FileBytes, pri
                 id += side.toLong() * side * quarter
                 if (!isLow) {
                     if (isRight) {
-                        x = (1 shl ZOOM) - 1 - x
-                        y = (1 shl ZOOM) - 1 - y
+                        x = (1 shl zoom) - 1 - x
+                        y = (1 shl zoom) - 1 - y
                     }
                     x = y.also { y = x }
                 }

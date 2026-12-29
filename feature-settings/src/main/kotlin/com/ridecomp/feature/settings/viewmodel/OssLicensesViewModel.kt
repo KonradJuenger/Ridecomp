@@ -34,6 +34,7 @@ enum class OssComponent(
     MAPLIBRE_GESTURES(R.string.licenses_maplibre_gestures, R.string.licenses_bsd_2, R.raw.license_maplibre_gestures),
     APACHE_LIBRARIES(R.string.licenses_apache_libraries, R.string.licenses_apache_2, R.raw.license_apache_2_0),
     OPENSTREETMAP(R.string.licenses_openstreetmap, R.string.licenses_odbl, R.raw.license_openstreetmap),
+    WORLD_MAPS(R.string.licenses_world_maps, R.string.licenses_various, R.raw.license_world_maps),
     OVERTURE(R.string.licenses_overture, R.string.licenses_overture_all, R.raw.license_overture),
     COPERNICUS(R.string.licenses_copernicus, R.string.licenses_copernicus_dem, R.raw.license_copernicus_dem),
     OPEN_METEO(R.string.licenses_open_meteo, R.string.licenses_cc_by_4, R.raw.license_open_meteo),

@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,6 +39,8 @@ import com.ridecomp.feature.settings.R
 import com.ridecomp.feature.settings.viewmodel.OfflineMapsUiEvent
 import com.ridecomp.feature.settings.viewmodel.OfflineMapsUiState
 import com.ridecomp.feature.settings.viewmodel.OfflineMapsViewModel
+import com.ridecomp.feature.settings.viewmodel.ProvinceEvent
+import com.ridecomp.feature.settings.viewmodel.WorldMapsViewModel
 import com.ridecomp.ui.R as UiR
 import com.ridecomp.ui.component.AlertBanner
 import com.ridecomp.ui.component.AlertSeverity
@@ -54,6 +57,7 @@ import com.ridecomp.ui.component.ListCardRow
 import com.ridecomp.ui.component.RideCompCard
 import com.ridecomp.ui.component.ScreenScaffold
 import com.ridecomp.ui.component.SectionHeader
+import com.ridecomp.ui.component.SwitchRow
 import com.ridecomp.ui.preview.RideCompPreview
 import com.ridecomp.ui.preview.ThemePreviews
 import com.ridecomp.ui.theme.RideCompDimens
@@ -75,6 +79,9 @@ fun OfflineMapsRoute(
     tipContent: (@Composable () -> Unit)? = null,
     viewModel: OfflineMapsViewModel = koinViewModel(),
 ) {
+    val world: WorldMapsViewModel = koinViewModel()
+    val area by world.ui.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { world.stop() }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onEvent(OfflineMapsUiEvent.Resumed) }
     val fallbackName = stringResource(R.string.offline_maps_fallback_name)
@@ -89,12 +96,13 @@ fun OfflineMapsRoute(
         onOpenMapDetail = onOpenMapDetail,
         modifier = modifier,
         tipContent = tipContent,
+        world = { WorldMapsSection(area, state, world) },
+        isBusy = area.isDownloading,
     )
 }
 
 /**
- * Stateless screen: storage card, saved regions with delete, import. The design's draw-a-box download
- * needs network access, which RideComp does not have; regions are imported from files instead (D-64).
+ * Worldwide downloads, regional packs, imported maps and storage settings.
  */
 @Composable
 fun OfflineMapsScreen(
@@ -105,6 +113,8 @@ fun OfflineMapsScreen(
     onBack: () -> Unit = {},
     onOpenMapDetail: () -> Unit = {},
     tipContent: (@Composable () -> Unit)? = null,
+    world: (@Composable () -> Unit)? = null,
+    isBusy: Boolean = false,
 ) {
     ScreenScaffold(
         modifier = modifier,
@@ -125,9 +135,12 @@ fun OfflineMapsScreen(
             }
         },
     ) {
+        val scroll = rememberScrollState()
+        // The size review replaces the entire selection, including the button below the fold.
+        LaunchedEffect(isBusy) { if (isBusy) scroll.scrollTo(0) }
         Column(
             modifier = Modifier
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .padding(
                     start = RideCompDimens.screenPaddingHorizontal,
                     end = RideCompDimens.screenPaddingHorizontal,
@@ -135,15 +148,19 @@ fun OfflineMapsScreen(
                 ),
             verticalArrangement = Arrangement.spacedBy(RideCompDimens.blockGap),
         ) {
-            OnlineMapChoice(state.onlineMapMode) { onEvent(OfflineMapsUiEvent.OnlineMode(it)) }
-            MapCacheSection(state, onEvent)
-            if (state.provinces.all.isNotEmpty()) ProvinceSection(state, onEvent)
-            state.mapDetailAdvice?.let { MapDetailRow(state.mapDetail, it, onOpenMapDetail) }
-            SectionHeader(stringResource(R.string.maps_offline_header), horizontalPadding = RideCompDimens.none)
-            tipContent?.invoke()
-            StorageCard(state, onEvent)
+            world?.invoke()
+            if (!isBusy) {
+                ListCard {
+                    SwitchRow(
+                        label = stringResource(R.string.maps_regions_mobile_data),
+                        description = stringResource(R.string.maps_regions_mobile_data_hint),
+                        isChecked = state.isMobileDataAllowed,
+                        onCheckedChange = { onEvent(ProvinceEvent.MobileData(it)) },
+                    )
+                }
+            }
             val imported = state.importedMaps
-            if (imported.isNotEmpty()) {
+            if (imported.isNotEmpty() && !isBusy) {
                 SectionHeader(stringResource(R.string.offline_maps_saved), horizontalPadding = RideCompDimens.none)
                 ListCard {
                     imported.forEachIndexed { index, map ->
@@ -153,12 +170,19 @@ fun OfflineMapsScreen(
                     }
                 }
             }
+            OnlineMapChoice(state.onlineMapMode) { onEvent(OfflineMapsUiEvent.OnlineMode(it)) }
+            MapCacheSection(state, onEvent)
+            if (!isBusy && state.provinces.all.isNotEmpty()) ProvinceSection(state, onEvent)
+            state.mapDetailAdvice?.let { MapDetailRow(state.mapDetail, it, onOpenMapDetail) }
+            SectionHeader(stringResource(R.string.maps_offline_header), horizontalPadding = RideCompDimens.none)
+            tipContent?.invoke()
+            if (!isBusy) StorageCard(state, onEvent)
             BigButton(
                 text = stringResource(
                     if (state.isImporting) R.string.offline_maps_importing else R.string.offline_maps_import,
                 ),
                 onClick = onImport,
-                isEnabled = !state.isImporting,
+                isEnabled = !state.isImporting && !isBusy,
                 // Optional since the online map (D-90): not the main action of the screen.
                 style = BigButtonStyle.SECONDARY,
                 size = BigButtonSize.SECONDARY,
@@ -180,7 +204,7 @@ fun OfflineMapsScreen(
     }
     state.deleteCandidate?.let { map ->
         ConfirmDialog(
-            title = stringResource(R.string.offline_maps_delete_title, map.name),
+            title = stringResource(R.string.offline_maps_delete_title, map.displayName()),
             message = stringResource(R.string.offline_maps_delete_message),
             confirmLabel = stringResource(R.string.offline_maps_delete),
             dismissLabel = stringResource(R.string.backup_cancel),
@@ -327,11 +351,23 @@ private fun StorageCard(state: OfflineMapsUiState, onEvent: (OfflineMapsUiEvent)
     OfflineLimitChoice(state, onEvent)
 }
 
+private val WORLD_NAME = Regex("""World-([^-]*)-(-?\d+)_(-?\d+)-(\d+)km""")
+private const val COORDINATE_SCALE = 10000.0
+
+private fun OfflineMap.displayName(): String {
+    val result = WORLD_NAME.matchEntire(name) ?: return name
+    val (city, lat, lon) = result.destructured
+    val width = result.groupValues.last()
+    val latitude = lat.toDouble() / COORDINATE_SCALE
+    val longitude = lon.toDouble() / COORDINATE_SCALE
+    return "${city.ifEmpty { "$latitude, $longitude" }} · $width km"
+}
+
 @Composable
 private fun MapRow(map: OfflineMap, hasDivider: Boolean, onDelete: () -> Unit) {
     val context = LocalContext.current
     ListCardRow(
-        title = map.name,
+        title = map.displayName(),
         subtitle = stringResource(
             R.string.offline_maps_item,
             Formatter.formatShortFileSize(context, map.sizeBytes),
@@ -344,7 +380,7 @@ private fun MapRow(map: OfflineMap, hasDivider: Boolean, onDelete: () -> Unit) {
         trailing = {
             IconSquareButton(
                 iconRes = UiR.drawable.ic_trash,
-                contentDescription = stringResource(R.string.offline_maps_delete_label, map.name),
+                contentDescription = stringResource(R.string.offline_maps_delete_label, map.displayName()),
                 onClick = onDelete,
                 tint = RideCompTheme.colors.danger,
             )
