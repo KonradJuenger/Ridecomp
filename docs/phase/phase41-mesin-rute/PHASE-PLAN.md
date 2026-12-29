@@ -67,7 +67,7 @@ Urutan pengerjaan seperti di bawah. T41.6 dan T41.7 ditambahkan setelah T41.1 (D
 - [x] T41.8 Panel bawah di Buat rute bisa dikecilkan seperti bottom sheet, dan tombol 2D/3D dan zoom di petanya (D-325, [mockup](mockup/panel-geser.png)). Dikerjakan setelah T41.7 diterima.
 - [x] T41.2 Tanjakan ikut dihitung kalau paketnya ada.
 - [x] T41.9 Jalan yang jauh lebih pendek selalu disebut dan bisa dipilih di kartu "memutar". Ditambahkan 2026-12-29 dari temuan T41.2.
-- [ ] T41.3 Mockup pilihan rute. Butuh persetujuan pemilik.
+- [x] T41.3 Mockup pilihan rute. Butuh persetujuan pemilik.
 - [ ] T41.4 Pilihan rute di Buat rute, ikut tersimpan, bisa diurungkan.
 - [ ] T41.5 Uji menyeluruh di emulator dengan build release, panduan pengguna, dan laporan.
 
@@ -121,7 +121,7 @@ Belum ada perubahan tampilan di task ini, tapi garis di Buat rute langsung memak
 4. Diukur dengan rute sampel 38 provinsi: jarak, tanjakan, dan waktu, sebelum dan sesudah. Angka 10 m boleh berubah dari hasilnya.
 5. Tidak ada perubahan tampilan. Rute yang sudah disimpan tidak berubah.
 
-## Rencana T41.4 (menunggu persetujuan pemilik)
+## Rencana T41.4 (disetujui pemilik 2026-12-29)
 Mockup: [pilihan-rute-3.png](mockup/pilihan-rute-3.png). Pemilik memilih tab dengan jarak dan meminta tanda yang jelas bahwa tab itu bisa dipilih, karena warna saja kurang dipahami.
 
 **Tujuan:** pengguna bisa memilih rute lain dengan sekali ketuk.
