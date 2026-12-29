@@ -1,6 +1,6 @@
 ---
 Phase: phase41-mesin-rute
-Status: in-progress
+Status: done
 Depends on: T41.1
 Related: T31.2, T31.5, D-322, D-323, D-324
 ---
@@ -9,7 +9,7 @@ Related: T31.2, T31.5, D-322, D-323, D-324
 
 **Tanggal:** 2026-12-29
 **Branch:** `feature/T41.7-alasan-memutar`
-**Status:** Menunggu diterima pemilik
+**Status:** Diterima pemilik 2026-12-29
 
 ## 1. Ringkasan
 Kalau rute antara dua titik memutar jauh, Buat rute sekarang memberi tahu alasannya. Pengguna bisa mengubah potongan itu sendiri: ikuti arah jalan, lewat jalan lurus, atau garis lurus. Rute otomatis tetap jadi bawaan.

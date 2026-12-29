@@ -63,7 +63,7 @@ Urutan pengerjaan seperti di bawah. T41.6 dan T41.7 ditambahkan setelah T41.1 (D
 
 - [x] T41.1 Jenis jalan dan belokan di mesin, disetel dengan rute sampel 38 provinsi.
 - [⏸] T41.6 Jalan yang dilarang untuk sepeda tidak dilewati (`bicycle=no` di OSM, [Bugs](T41.1-jenis-jalan-belokan/BUGS.md) nomor 14). · Dibatalkan 2026-12-29: hanya jalan tol yang ditutup, dan itu sudah (D-323).
-- [ ] T41.7 Alasan kalau rute memutar jauh, pilihan lurus per potongan, dan coba sisi jalan seberang. Mulai dari mockup, butuh persetujuan pemilik.
+- [x] T41.7 Alasan kalau rute memutar jauh, pilihan lurus per potongan, dan coba sisi jalan seberang. Mulai dari mockup, butuh persetujuan pemilik.
 - [ ] T41.8 Panel bawah di Buat rute bisa dikecilkan seperti bottom sheet, dan tombol 2D/3D dan zoom di petanya (D-325, [mockup](mockup/panel-geser.png)). Dikerjakan setelah T41.7 diterima.
 - [ ] T41.2 Tanjakan ikut dihitung kalau paketnya ada.
 - [ ] T41.3 Mockup pilihan rute. Butuh persetujuan pemilik.
@@ -144,5 +144,6 @@ Mockup: [panel-geser.png](mockup/panel-geser.png). Diminta pemilik 2026-12-29.
 5. Tombol peta sama dengan halaman peta interaktif: 2D/3D, lokasi, zoom + dan −. Tampil juga di layar mendatar. Kalau petanya terlalu pendek untuk empat tombol (HP kecil dengan panel terbuka), tombolnya berjajar ke samping.
    Mengetuk dan menggeser titik harus tetap tepat saat peta miring (3D).
 6. Panel di layar mendatar tidak berubah, sudah di samping.
+7. Di Buat rute, garis rute digambar di atas nama jalan (D-326).
 
 Tanpa dependency baru.

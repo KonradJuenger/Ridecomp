@@ -14,5 +14,5 @@
 | 10 | Mengurungkan pilihan menutup panel titik yang sedang terbuka. | Code review | wontfix | Tidak terjadi. Ada tes, lulus tanpa perbaikan. |
 | 11 | Judul kartu kuning sulit dibaca di tema terang, begitu juga peringatan di halaman simpan. | Uji emulator | fixed | Memakai warna teks peringatan (`warnText`), bukan warna isian. |
 | 12 | Di HP kecil, panel pilihan terbuka dengan judul terpotong, karena posisi gulir panel sebelumnya ikut terbawa. | Uji emulator | fixed | Setiap panel dibuka dari judulnya. |
-| 13 | Garis rute tertutup nama jalan besar di beberapa tempat, misalnya Jalan Sosrowijayan. Sama di 0.13.1. | Uji emulator | open | Sesuai desain T27.7: nama jalan besar digambar di atas rute. Diusulkan ke pemilik untuk diubah di T41.8. |
+| 13 | Garis rute tertutup nama jalan besar di beberapa tempat, misalnya Jalan Sosrowijayan. Sama di 0.13.1. | Uji emulator | open | Sesuai desain T27.7: nama jalan besar digambar di atas rute. Disetujui pemilik untuk diubah di T41.8 (D-326). |
 | 14 | Saat titik pindah ke seberang, jarak yang lama (2,76 km) tampil sekejap sebelum jadi 0,85 km. | Uji emulator | wontfix | Rute pertama ditampilkan dulu supaya layar tidak menunggu. Garis dan pin tidak ikut melompat. |
