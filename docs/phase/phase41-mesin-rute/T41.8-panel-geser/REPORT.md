@@ -54,6 +54,7 @@ Tidak ada resource baru. Ukuran MapView tidak lagi berubah saat panel berubah, j
 | Log | Tidak ada crash, ANR, atau koordinat |
 
 - Buka-tutup panel 10 kali di emulator: 11,8% frame terlambat, separuh frame selesai dalam 17 ms. Geser peta tidak terukur dengan `gfxinfo`, karena peta digambar di permukaannya sendiri.
+- Code review: 7 temuan, tidak ada yang perlu mengubah kode. Yang ditandai penting adalah panel macet kalau geseran terputus. Ini diuji di emulator dengan sentuhan dibatalkan sistem, tombol Kembali, pindah aplikasi, dan putar layar saat panel sedang ditarik. Panel selalu berhenti di posisi terbuka atau kecil.
 - Belum diuji: HP asli.
 
 ![Hasil](hasil.png)
