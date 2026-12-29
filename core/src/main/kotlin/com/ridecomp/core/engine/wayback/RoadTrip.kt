@@ -13,7 +13,7 @@ internal class RoadTrip(private val roads: RoadNetwork, private val from: Spot, 
     private val starts = roads.edgesAt(from)
     private val goals = roads.edgesAt(to)
 
-    /** The cheapest way; null when none leads there. */
+    /** The cheapest way; null when none leads there. Between two places on one straight piece of road: along it. */
     fun way(costs: RideCosts): RoadWay? {
         val isDirect = starts.any { it in goals && roads.partOf(edges[it], from) <= roads.partOf(edges[it], to) }
         return if (isDirect) RoadWay(listOf(from, to), hypot(to.x - from.x, to.y - from.y)) else Search(costs).way()
@@ -22,11 +22,17 @@ internal class RoadTrip(private val roads: RoadNetwork, private val from: Spot, 
     /**
      * Dijkstra's algorithm over edges, not nodes: what a turn costs depends on the road before it. It looks towards the
      * goal first (A*).
+     *
+     * Only the cheapest way to each edge is kept. One that costs a little more but has just turned could be cheaper
+     * after the next turn, see [ONE_TURN_M]; keeping both changes 4% of the routes in `RouteSamplesTest`, and hardly
+     * the number of turns.
      */
     private inner class Search(private val costs: RideCosts) {
         private val spentM = DoubleArray(edges.size) { Double.MAX_VALUE }
         private val previous = IntArray(edges.size) { NONE }
-        private val hasTurned = BooleanArray(edges.size)
+
+        /** From the last turn that counted to the end of the edge. */
+        private val sinceTurnM = DoubleArray(edges.size) { Double.MAX_VALUE }
         private val isDone = BooleanArray(edges.size)
         private val queue = PriorityQueue<Reached>()
         private var last = NONE
@@ -46,7 +52,8 @@ internal class RoadTrip(private val roads: RoadNetwork, private val from: Spot, 
 
         private fun goOnFrom(edge: Int) {
             isDone[edge] = true
-            val canTurn = costs.turnM > 0 && onwardFrom(edge) > 1
+            // Two turns close together are one: a staggered junction, or a small roundabout.
+            val canTurn = costs.turnM > 0 && sinceTurnM[edge] >= ONE_TURN_M && onwardFrom(edge) > 1
             roads.forEachFrom(edges[edge].to) { next ->
                 // Turning round never helps: a trip starts on both directions of its road.
                 if (edges[next].to != edges[edge].from) {
@@ -70,7 +77,8 @@ internal class RoadTrip(private val roads: RoadNetwork, private val from: Spot, 
             if (costM >= spentM[edge]) return
             spentM[edge] = costM
             previous[edge] = before
-            hasTurned[edge] = isTurn
+            val beforeM = if (before == NONE) Double.MAX_VALUE else sinceTurnM[before]
+            sinceTurnM[edge] = edges[edge].lengthM + if (isTurn) 0.0 else beforeM
             queue += Reached(edge, costM + hypot(roads.xs[edges[edge].to] - to.x, roads.ys[edges[edge].to] - to.y))
         }
 
@@ -83,16 +91,8 @@ internal class RoadTrip(private val roads: RoadNetwork, private val from: Spot, 
             return RoadWay(listOf(from) + nodes.map { Spot(roads.xs[it], roads.ys[it]) } + to, lengthM)
         }
 
-        /** Two turns close together are one: a staggered junction, or a small roundabout. */
         private fun isTurn(edge: Int, next: Int): Boolean {
             val node = edges[edge].to
-            var at = edge
-            var sinceM = 0.0
-            while (at != NONE && sinceM < ONE_TURN_M) {
-                if (hasTurned[at]) return false
-                sinceM += edges[at].lengthM
-                at = previous[at]
-            }
             val start = startOfRoadTo(edge)
             val end = endOfRoadFrom(next)
             val inX = roads.xs[node] - roads.xs[start]

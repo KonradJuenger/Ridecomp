@@ -151,6 +151,19 @@ class RouteStyleTest {
     }
 
     @Test
+    fun `turns a block apart are two, also with one straight piece of road between them`() = runTest {
+        val roads = arrayOf(
+            road("tertiary", 200 to 500, 700 to 500),
+            road("tertiary", 700 to 400, 700 to 700),
+            road("tertiary", 700 to 600, 1200 to 600),
+            // Leaves and joins the road without a turn, 115 m longer: more than one turn, less than two.
+            road("tertiary", 300 to 500, 700 to 860, 1100 to 600),
+        )
+
+        assertEquals(1_115.0, leg(*roads, from = 250 to 500, to = 1150 to 600).distanceM, 5.0)
+    }
+
+    @Test
     fun `a small roundabout counts as one turn`() = runTest {
         val ring = (0..16).map { i ->
             val angle = -i * PI / 8

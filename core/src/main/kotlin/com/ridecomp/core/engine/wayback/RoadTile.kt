@@ -34,6 +34,7 @@ internal object RoadTile {
     private const val LINE_TO = 2
     private const val DEFAULT_EXTENT = 4_096L
     private const val ROADS = "roads"
+    private const val KIND_DETAIL = "kind_detail"
 
     /** `highway` = toll roads and motorways: closed to bicycles. */
     private val CLOSED_KINDS = setOf("highway", "rail", "ferry", "aeroway", "aerialway")
@@ -119,7 +120,7 @@ internal object RoadTile {
     }
 
     private fun isRideable(tags: Map<String, String>): Boolean = tags["kind"] !in CLOSED_KINDS &&
-        tags["kind_detail"] !in CLOSED_DETAILS &&
+        tags[KIND_DETAIL] !in CLOSED_DETAILS &&
         tags["access"] !in CLOSED_ACCESS
 
     private fun lines(reader: ProtoReader, tags: Map<String, String>): List<TileLine> {
@@ -143,7 +144,7 @@ internal object RoadTile {
                 lines.last() += Corner(x, y)
             }
         }
-        val kind = RoadKind.of(tags["kind_detail"])
+        val kind = RoadKind.of(tags[KIND_DETAIL])
         return lines.map { TileLine(it, level, direction, kind) }
     }
 }

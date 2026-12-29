@@ -62,33 +62,28 @@ class RouteSamplesTest {
         runTest(timeout = TIMEOUT) {
             val finder = finder(tiles)
             for (route in routes) {
+                val from = finder.place(route.road.first().first, PlannerConfig.MIN_TO_ROAD_M)
+                val to = finder.place(route.road.last().first, PlannerConfig.MIN_TO_ROAD_M)
+                // Reads the roads: only the search is timed.
+                finder.leg(from, to, RouteStyle.SHORTEST)
                 for (style in RouteStyle.entries) {
                     val startNs = System.nanoTime()
-                    val leg = finder.legTo(route, route.road.lastIndex, style)
-                    val ms = (System.nanoTime() - startNs) / 1e6
-                    var distanceM = 0.0
-                    val points = leg.points.mapIndexed { i, at ->
-                        if (i >
-                            0
-                        ) {
-                            leg.points[i - 1].let {
-                                distanceM +=
-                                    GeoMath.distanceM(it.latDeg, it.lonDeg, at.latDeg, at.lonDeg)
-                            }
-                        }
-                        RoutePoint(at.latDeg, at.lonDeg, elevationM = null, cumDistanceM = distanceM)
-                    }
+                    val leg = finder.leg(from, to, style)
+                    val ms = "%.2f".format(Locale.ROOT, (System.nanoTime() - startNs) / 1e6)
+                    val turns = TurnDetector.detect(leg.points.asRoute()).size
                     val line = leg.points.joinToString(";") { "${it.latDeg},${it.lonDeg}" }
-                    val turns = TurnDetector.detect(points).size
-                    write(
-                        "${route.place}\t$style\t${leg.kind}\t${leg.distanceM.toInt()}\t$turns\t%.2f\t$line".format(
-                            Locale.ROOT,
-                            ms,
-                        ),
-                    )
+                    write("${route.place}\t$style\t${leg.kind}\t${leg.distanceM.toInt()}\t$turns\t$ms\t$line")
                 }
             }
         }
+
+    private fun List<TrailPoint>.asRoute(): List<RoutePoint> =
+        zip(lengthsM(this)) { at, m -> RoutePoint(at.latDeg, at.lonDeg, elevationM = null, cumDistanceM = m) }
+
+    /** From the first point to each of them. */
+    private fun lengthsM(line: List<TrailPoint>): List<Double> =
+        line.zipWithNext { a, b -> GeoMath.distanceM(a.latDeg, a.lonDeg, b.latDeg, b.lonDeg) }
+            .runningFold(0.0, Double::plus)
 
     private fun ride(routes: List<Sample>, tiles: RoadTiles, write: (String) -> Unit) = runTest(timeout = TIMEOUT) {
         val finder = finder(tiles)
@@ -104,20 +99,17 @@ class RouteSamplesTest {
         }
     }
 
-    private suspend fun LegFinder.legTo(route: Sample, index: Int, style: RouteStyle = RouteStyle.SHORTEST): RouteLeg =
-        leg(
-            place(route.road.first().first, PlannerConfig.MIN_TO_ROAD_M),
-            place(route.road[index].first, PlannerConfig.MIN_TO_ROAD_M),
-            style,
-        )
+    private suspend fun LegFinder.legTo(route: Sample, index: Int): RouteLeg = leg(
+        place(route.road.first().first, PlannerConfig.MIN_TO_ROAD_M),
+        place(route.road[index].first, PlannerConfig.MIN_TO_ROAD_M),
+        RouteStyle.SHORTEST,
+    )
 
     private fun RouteLeg.isAsShortAs(osmM: Double) = kind == LegKind.ROAD && distanceM <= osmM + SLACK_M
 
     /** The first place on the road the app only reaches by a detour, or not at all: what is wrong is there. */
     private suspend fun LegFinder.firstWrong(route: Sample): Pair<TrailPoint, String> {
-        val lengths = route.road.zipWithNext { (a, _), (b, _) ->
-            GeoMath.distanceM(a.latDeg, a.lonDeg, b.latDeg, b.lonDeg)
-        }.runningFold(0.0, Double::plus)
+        val lengths = lengthsM(route.road.map { (at, _) -> at })
         var good = 0
         var wrong = route.road.lastIndex
         while (wrong - good > 1) {
