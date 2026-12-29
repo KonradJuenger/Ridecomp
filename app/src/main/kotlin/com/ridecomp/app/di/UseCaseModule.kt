@@ -100,6 +100,7 @@ import com.ridecomp.core.usecase.HandleRecoveredRideUseCase
 import com.ridecomp.core.usecase.HasBarometerUseCase
 import com.ridecomp.core.usecase.HasProfileUseCase
 import com.ridecomp.core.usecase.ImportGpxUseCase
+import com.ridecomp.core.usecase.ImportKomootRouteUseCase
 import com.ridecomp.core.usecase.ImportOfflineMapUseCase
 import com.ridecomp.core.usecase.KeepMapDetailUseCase
 import com.ridecomp.core.usecase.ListDriveBackupsUseCase
@@ -343,6 +344,7 @@ val useCaseModule = module {
     factory { SuggestBackupFileNameUseCase(get(), get()) }
     factory { ObserveLastBackupUseCase(get()) }
     factory { ImportGpxUseCase(get(), get(), get(), get()) }
+    factory { ImportKomootRouteUseCase(get(), get(), get(), get()) }
     factory { ObserveRoutesUseCase(get()) }
     factory { ObserveRouteUseCase(get()) }
     factory { GetRoutePointsUseCase(get()) }

@@ -267,7 +267,7 @@
     <string name="guide_first_ride_body" formatted="false">1. On the Ride tab, tap START RIDE. RideComp checks GPS and battery first.\n2. Wait until GPS is \"Ready\", then tap START. Recording continues with the screen off or the phone in a pocket.\n3. Swipe left/right to change data pages (speed, distance, map, climb, lap).\n4. Stopped at a red light? Recording pauses automatically and resumes when you ride again.\n5. Done: tap PAUSE, then FINISH &amp; SAVE. Name the ride and tap Save.\nTip: double-tap the ride screen to hide or show the buttons.</string>
     <string name="guide_routes_gpx_title">Routes &amp; GPX files</string>
     <string name="guide_routes_gpx_summary">What GPX is and how to add one.</string>
-    <string name="guide_routes_gpx_body" formatted="false">A GPX file holds a route line (the way you will ride). Make one in Strava, Komoot or RideWithGPS, or get it from friends or your club.\n1. Download or save the .gpx file to your phone (from email or WhatsApp, for example).\n2. Open the Routes tab, tap Import GPX and pick the file. Or open the .gpx file from a file manager and choose RideComp.\n3. The route appears in the list with its distance, climbing and elevation profile.\n4. Tap the route → Ride this route to start following it.\nClimbs and sharp turns are found automatically when you import.</string>
+    <string name="guide_routes_gpx_body" formatted="false">For Komoot, tap Routes → Komoot or Settings → Komoot. Sign in and select a tour, or paste a full tour link. The route is saved on this phone.\nA GPX file holds a route line (the way you will ride). Make one in Strava, Komoot or RideWithGPS, or get it from friends or your club.\n1. Download or save the .gpx file to your phone (from email or WhatsApp, for example).\n2. Open the Routes tab, tap Import GPX and pick the file. Or open the .gpx file from a file manager and choose RideComp.\n3. The route appears in the list with its distance, climbing and elevation profile.\n4. Tap the route → Ride this route to start following it.\nClimbs and sharp turns are found automatically when you import.</string>
     <string name="guide_navigation_title">Following a route</string>
     <string name="guide_navigation_summary">Off-route, turn and climb alerts.</string>
     <string name="guide_navigation_body" formatted="false">While following a route, the Map page shows the route (orange), the part already ridden (blue) and your position.\n• More than ~50 m off the route for 10 seconds: a long buzz, a beep and a red banner. Back on the route: two short buzzes.\n• Sharp turns: alerts about 150 m and 30 m before.\n• Climbs: an alert 500 m before, then the climb page shows distance and climbing left and the grade.\nDrag the map to look around; tap the position button to follow again.</string>
@@ -325,6 +325,8 @@
     <string name="guide_tip_backup">Connect Google Drive once and every new ride is backed up by itself. Or make a backup file yourself now and then.</string>
     <string name="guide_tip_offline_maps">Maps seen online show again without internet. For areas you have not viewed, download the province map.</string>
     <string name="settings_strava">Strava</string>
+    <string name="settings_komoot">Komoot</string>
+    <string name="settings_komoot_value">Import tours</string>
     <string name="strava_connect_title">Strava</string>
     <string name="strava_connect_subtitle">Upload rides automatically</string>
     <string name="strava_back">Back</string>

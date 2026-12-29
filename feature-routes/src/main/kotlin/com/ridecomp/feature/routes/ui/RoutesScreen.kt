@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ridecomp.core.engine.route.GpxError
 import com.ridecomp.core.engine.route.Route
+import com.ridecomp.core.usecase.ImportKomootRouteUseCase
 import com.ridecomp.core.util.UnitFormatter
 import com.ridecomp.feature.routes.R
 import com.ridecomp.feature.routes.viewmodel.RouteShapeViewModel
@@ -76,6 +77,7 @@ private val GPX_MIME_TYPES = arrayOf(
 fun RoutesRoute(
     onOpenRoute: (Long) -> Unit,
     onCreateRoute: () -> Unit,
+    onKomoot: () -> Unit,
     modifier: Modifier = Modifier,
     incomingUri: String? = null,
     onIncomingHandled: () -> Unit = {},
@@ -103,6 +105,7 @@ fun RoutesRoute(
         onImport = { picker.launch(GPX_MIME_TYPES) },
         onOpenRoute = onOpenRoute,
         onCreateRoute = onCreateRoute,
+        onKomoot = onKomoot,
         onErrorShown = { viewModel.onEvent(RoutesUiEvent.ErrorShown) },
         modifier = modifier,
         tipContent = tipContent,
@@ -117,6 +120,7 @@ fun RoutesScreen(
     onErrorShown: () -> Unit,
     modifier: Modifier = Modifier,
     onCreateRoute: () -> Unit = {},
+    onKomoot: () -> Unit = {},
     tipContent: (@Composable () -> Unit)? = null,
 ) {
     ScreenScaffold(
@@ -153,12 +157,12 @@ fun RoutesScreen(
                 }
             }
         }
-        RouteActions(state, onImport, onCreateRoute)
+        RouteActions(state, onImport, onCreateRoute, onKomoot)
     }
 }
 
 @Composable
-private fun RouteActions(state: RoutesUiState, onImport: () -> Unit, onCreateRoute: () -> Unit) {
+private fun RouteActions(state: RoutesUiState, onImport: () -> Unit, onCreateRoute: () -> Unit, onKomoot: () -> Unit) {
     Column(
         modifier = Modifier.padding(RideCompDimens.spacingM),
         verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingS),
@@ -170,7 +174,7 @@ private fun RouteActions(state: RoutesUiState, onImport: () -> Unit, onCreateRou
                 color = RideCompTheme.colors.textSecondary,
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingS)) {
             BigButton(
                 text = stringResource(
                     if (state.isImporting) R.string.routes_importing else R.string.routes_import_action,
@@ -178,14 +182,22 @@ private fun RouteActions(state: RoutesUiState, onImport: () -> Unit, onCreateRou
                 onClick = onImport,
                 isEnabled = !state.isImporting,
                 style = BigButtonStyle.SECONDARY,
-                size = BigButtonSize.TERTIARY,
+                size = BigButtonSize.COMPACT,
+                modifier = Modifier.weight(1f),
+            )
+            BigButton(
+                text = stringResource(R.string.komoot_title),
+                onClick = onKomoot,
+                isEnabled = !state.isImporting,
+                style = BigButtonStyle.SECONDARY,
+                size = BigButtonSize.COMPACT,
                 modifier = Modifier.weight(1f),
             )
             BigButton(
                 text = stringResource(R.string.routes_create),
                 onClick = onCreateRoute,
                 isEnabled = !state.isRiding,
-                size = BigButtonSize.TERTIARY,
+                size = BigButtonSize.COMPACT,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -263,6 +275,7 @@ private fun RouteShape(route: Route) {
 private fun Route.originRes(): Int? = when {
     isDrawn -> R.string.routes_origin_drawn
     sourceRideId != null -> R.string.routes_origin_ride
+    sourceLabel == ImportKomootRouteUseCase.SOURCE -> R.string.komoot_title
     sourceLabel != null -> R.string.routes_origin_gpx
     else -> null
 }
