@@ -5,7 +5,7 @@ Status & checklist: [STATUS.md](STATUS.md) · Indeks: [../../MEMORY.md](../../ME
 **Judul di roadmap:** Fase 41 — Mesin rute lebih pintar
 
 **Hasil/tujuan:** Garis di Buat rute lewat jalan yang wajar untuk sepeda, tidak sekadar yang terpendek. Pengguna bisa memilih dari 2–3 rute.
-**Status saat dokumen ini dibuat:** ⬜ Belum mulai (0/5). Arah disetujui pemilik 2026-12-29 (D-319): rute utama seimbang, dikerjakan sebelum Fase 37. Rencana ini disetujui pemilik 2026-12-29.
+**Status saat dokumen ini dibuat:** ⬜ Belum mulai. Arah disetujui pemilik 2026-12-29 (D-319): rute utama seimbang, dikerjakan sebelum Fase 37. Rencana ini disetujui pemilik 2026-12-29.
 
 **Terkait:** [Buat rute](../phase31-route-builder/PHASE-PLAN.md), [arah jalan](../phase32-road-direction/PHASE-PLAN.md), paket tanjakan (D-252).
 
@@ -59,7 +59,11 @@ Belokan dan tanjakan tidak dihitung.
 - Unduhan baru, layanan luar, izin baru, dependency baru.
 
 ## Daftar task
-- [ ] T41.1 Jenis jalan dan belokan di mesin, disetel dengan rute sampel 38 provinsi.
+Urutan pengerjaan seperti di bawah. T41.6 dan T41.7 ditambahkan setelah T41.1 (D-322), jadi nomornya tidak urut.
+
+- [x] T41.1 Jenis jalan dan belokan di mesin, disetel dengan rute sampel 38 provinsi.
+- [ ] T41.6 Jalan yang dilarang untuk sepeda tidak dilewati (`bicycle=no` di OSM, [Bugs](T41.1-jenis-jalan-belokan/BUGS.md) nomor 14).
+- [ ] T41.7 Alasan kalau rute memutar jauh, pilihan lurus per potongan, dan coba sisi jalan seberang. Mulai dari mockup, butuh persetujuan pemilik.
 - [ ] T41.2 Tanjakan ikut dihitung kalau paketnya ada.
 - [ ] T41.3 Mockup pilihan rute. Butuh persetujuan pemilik.
 - [ ] T41.4 Pilihan rute di Buat rute, ikut tersimpan, bisa diurungkan.

@@ -1,15 +1,15 @@
 ---
 Phase: phase41-mesin-rute
-Status: in-progress
+Status: done
 Depends on: T32.7
-Related: T31.1, D-319, D-320
+Related: T31.1, D-319, D-320, D-321
 ---
 
 # Feature Report — T41.1: Jenis jalan dan belokan
 
 **Tanggal:** 2026-12-29
 **Branch:** `feature/T41.1-jenis-jalan-belokan`
-**Status:** Menunggu review pemilik
+**Status:** Diterima pemilik 2026-12-29
 
 ## 1. Ringkasan
 Buat rute tidak lagi selalu memilih yang terpendek. Garisnya mendahulukan jalan kelas menengah dan menghindari gang, setapak, dan jalan nasional kalau ada jalan lain yang tidak jauh berbeda. Belokan di simpang juga dihitung, jadi rute zigzag kalah dari rute yang lurus. Satu potongan paling jauh 20% ditambah 100 m lebih panjang dari yang terpendek.

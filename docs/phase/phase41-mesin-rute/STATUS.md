@@ -4,7 +4,9 @@ Rencana: [PHASE-PLAN.md](PHASE-PLAN.md) · Indeks: [../../MEMORY.md](../../MEMOR
 
 Format: `- [x]` done · `- [ ]` pending · `- [⏸]` blocked/ditunda.
 
-- [ ] T41.1 Jenis jalan dan belokan di mesin, disetel dengan rute sampel 38 provinsi. · Status: selesai dikerjakan 2026-12-29, menunggu diterima pemilik ([Report](T41.1-jenis-jalan-belokan/REPORT.md) · [Bugs](T41.1-jenis-jalan-belokan/BUGS.md))
+- [x] T41.1 Jenis jalan dan belokan di mesin, disetel dengan rute sampel 38 provinsi. · Status: diterima 2026-12-29 ([Report](T41.1-jenis-jalan-belokan/REPORT.md) · [Bugs](T41.1-jenis-jalan-belokan/BUGS.md))
+- [ ] T41.6 Jalan yang dilarang untuk sepeda tidak dilewati (`bicycle=no` di OSM, [Bugs](T41.1-jenis-jalan-belokan/BUGS.md) nomor 14).
+- [ ] T41.7 Alasan kalau rute memutar jauh, pilihan lurus per potongan, dan coba sisi jalan seberang. Mulai dari mockup, butuh persetujuan pemilik.
 - [ ] T41.2 Tanjakan ikut dihitung kalau paketnya ada.
 - [ ] T41.3 Mockup pilihan rute. Butuh persetujuan pemilik.
 - [ ] T41.4 Pilihan rute di Buat rute, ikut tersimpan, bisa diurungkan.
