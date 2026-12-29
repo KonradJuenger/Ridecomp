@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,8 +51,10 @@ internal fun PlannerPanelContent(
     modifier: Modifier = Modifier,
 ) {
     val format = remember(state.unitSystem) { UnitFormatter(state.unitSystem) }
+    // Each panel opens at its title, also when the one before it was scrolled.
+    val scroll = key(state.panel::class) { rememberScrollState() }
     Column(
-        modifier = modifier.verticalScroll(rememberScrollState()).padding(RideCompDimens.spacingM),
+        modifier = modifier.verticalScroll(scroll).padding(RideCompDimens.spacingM),
         verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm),
     ) {
         when (val panel = state.panel) {

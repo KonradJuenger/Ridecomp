@@ -50,7 +50,7 @@ internal fun LegNoteCard(note: LegNote, toNumber: Int, onChange: () -> Unit) {
                 Text(
                     text = stringResource(note.titleRes(), note.leg + 1, toNumber),
                     style = RideCompTheme.typography.bodyStrong,
-                    color = if (isChosen) colors.warn else colors.textPrimary,
+                    color = if (isChosen) colors.warnText else colors.textPrimary,
                 )
                 PanelText(stringResource(note.textRes()))
             }

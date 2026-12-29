@@ -85,7 +85,7 @@ internal fun SaveRoutePage(
                     if (state.hasStraightLine) R.string.planner_check_straight else R.string.planner_check,
                 ),
                 style = RideCompTheme.typography.body,
-                color = if (state.hasStraightLine) RideCompTheme.colors.warn else RideCompTheme.colors.textSecondary,
+                color = RideCompTheme.colors.run { if (state.hasStraightLine) warnText else textSecondary },
             )
         }
         SaveButtons(state) { event -> onEvent(event(name.ifBlank { defaultName })) }
@@ -123,7 +123,7 @@ private fun SaveButtons(state: RoutePlannerUiState, onStore: ((String) -> RouteP
             Text(
                 text = stringResource(R.string.planner_store_failed),
                 style = RideCompTheme.typography.bodyStrong,
-                color = RideCompTheme.colors.warn,
+                color = RideCompTheme.colors.warnText,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
