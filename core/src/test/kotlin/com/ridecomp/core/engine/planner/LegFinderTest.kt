@@ -66,6 +66,15 @@ class LegFinderTest {
     }
 
     @Test
+    fun `two roads between the same two junctions are ridden from one to the other`() = runTest {
+        val bow = TestRoad(500 to 500, 500 to 1500, 1500 to 1500, 1500 to 500)
+        val finder = finder(north, bow)
+
+        assertEquals(200.0, finder.legBetween(1400.0 to 500.0, 1500.0 to 600.0).distanceM, 3.0)
+        assertEquals(200.0, finder.legBetween(500.0 to 600.0, 600.0 to 500.0).distanceM, 3.0)
+    }
+
+    @Test
     fun `two places on one road are joined along it, a one-way road only its way`() = runTest {
         assertEquals(400.0, finder(north, west).legBetween(700.0 to 500.0, 1100.0 to 500.0).distanceM, 3.0)
 

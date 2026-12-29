@@ -84,7 +84,7 @@ Kalau jalannya sudah dimuat, misalnya saat titik digeser, pencarian 5 km jadi 2,
 - Lintas provinsi: 517.690 petak yang dimiliki dua paket isinya sama persis, dan tidak ada petak yang hilang. Jadi rute di perbatasan memakai jalan yang sama dengan di dalam provinsi, asal kedua petanya diunduh. Rute lintas provinsi di aplikasi tidak dicoba langsung.
 
 ## 6. Hasil testing
-- Unit test baru: 13. Sebelas di `RouteStyleTest` untuk kasus 1–7 di rencana, satu bahwa jalur balik tetap yang terpendek, satu untuk jembatan yang jauhnya 5 km. Aturan jenis jalan, belokan, dan batas panjang sudah dicoba dirusak satu per satu, dan tesnya gagal seperti seharusnya.
+- Unit test baru: 14. Sebelas di `RouteStyleTest` untuk kasus 1–7 di rencana, satu bahwa jalur balik tetap yang terpendek, satu untuk jembatan yang jauhnya 5 km, satu untuk dua jalan di antara dua simpang yang sama. Aturan jenis jalan, belokan, dan batas panjang sudah dicoba dirusak satu per satu, dan tesnya gagal seperti seharusnya.
 - `./gradlew ktlintCheck detekt lint test koverVerify`: BUILD SUCCESSFUL.
 - Ukuran APK release arm64: 16,9 MB, batasnya 20 MB.
 - Emulator Android 17, **build release** dipasang di atas 0.13.1, peta DI Yogyakarta diunduh dari aplikasi:
@@ -114,6 +114,8 @@ Kalau jalannya sudah dimuat, misalnya saat titik digeser, pencarian 5 km jadi 2,
 ![Rute yang sama di Yogyakarta: kiri 0.13.1, kanan versi baru](hasil.png)
 
 **Code review (high, 2026-12-29).** Tujuh catatan kecil. Dua dikerjakan, lima tidak diubah dengan alasan ([BUGS](BUGS.md) nomor 4 sampai 9). Saat mengeceknya ketemu satu bug yang tidak disebut reviewer: belokan di ujung jalan yang panjang sering tidak dihitung ([BUGS](BUGS.md) nomor 3). Angka di bagian 5 diukur setelah perbaikan itu, kecuali percobaan bobot setapak.
+
+**Code review kedua (high, 2026-12-29),** setelah perbaikan rute jauh. Empat catatan, tidak ada yang mengubah kode aplikasi. Satu ditandai penting dan terbukti tidak terjadi ([BUGS](BUGS.md) nomor 15), satu soal membaca peta ulang (nomor 16), dua soal gaya kode sama dengan review pertama (nomor 9).
 
 ## 7. Keamanan
 Tidak ada izin, komponen, jaringan, atau log baru. Jenis jalan yang tidak dikenal dibaca sebagai `service`. Pencarian dibatasi 100.000 ruas seperti sebelumnya, dan arah jalan yang diukur di simpang dibatasi 10 ruas untuk peta yang rusak.
