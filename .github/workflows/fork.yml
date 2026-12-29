@@ -27,7 +27,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - run: sdkmanager 'platforms;android-37' 'build-tools;37.0.0' 'build-tools;36.0.0'
+      - run: sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0' 'build-tools;36.0.0'
       - run: scripts/fork-release check
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
@@ -35,3 +35,38 @@ jobs:
           path: app/build/outputs/apk/release/*-unsigned.apk
           if-no-files-found: error
           retention-days: 7
+
+  publish:
+    needs: verify
+    if: github.event_name == 'push' && github.repository == 'KonradJuenger/Ridecomp'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: unsigned-${{ github.sha }}
+          path: app/build/outputs/apk/release
+      - run: sdkmanager 'build-tools;37.0.0'
+      - name: Sign verified APKs and create a prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEY_BASE64: ${{ secrets.FORK_KEY_BASE64 }}
+          KEY_PASSWORD: ${{ secrets.FORK_KEY_PASSWORD }}
+        run: |
+          if [[ -z "$KEY_BASE64" || -z "$KEY_PASSWORD" ]]; then
+            echo "::warning::Signing is local. Run scripts/fork-release publish on development."
+            exit 0
+          fi
+          umask 077
+          export FORK_KEY_DIR
+          FORK_KEY_DIR=$(mktemp -d)
+          trap 'rm -rf "$FORK_KEY_DIR"' EXIT
+          printf '%s' "$KEY_BASE64" | base64 --decode > "$FORK_KEY_DIR/signing.p12"
+          printf '%s' "$KEY_PASSWORD" > "$FORK_KEY_DIR/password"
+          unset KEY_BASE64 KEY_PASSWORD
+          scripts/fork-release publish-verified
