@@ -34,7 +34,7 @@ internal class RoadJoiner(private val pieces: List<RoadPiece>) {
             val between = stops[i].orEmpty().sortedBy { it.part }.map { it.node }
             (between + (2 * i + 1)).forEach { node ->
                 val next = root(node)
-                if (next != last) edges.add(last, next, piece.direction)
+                if (next != last) edges.add(last, next, piece.direction, piece.kind ?: RoadKind.MIDDLE)
                 last = next
             }
         }

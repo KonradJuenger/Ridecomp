@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""Which kinds of road the app's routes take, how long they are and how often they turn (T41.1).
+
+  route-kinds --packs DIR --routes styles.tsv [--every N]
+
+`styles.tsv` is written by RouteSamplesTest: place, style, how it was found, length, turns, milliseconds and the line.
+Reads every N-th route of each place, in all styles. Runs on the owner's Mac, see scripts/maps/README.md.
+"""
+
+import argparse
+import math
+from collections import Counter, defaultdict
+from pathlib import Path
+
+from oneway import EXTENT, SIDE, rideable_lines, tiles_of_pack, world
+
+CITY_PACKS = {"unpad": "jawa-barat", "bandung": "jawa-barat", "jakarta": "dki-jakarta", "yogyakarta": "di-yogyakarta"}
+CELL = 32
+NEAR = 4  # tile units, about 2.4 m
+SHORT = 3  # the direction of shorter pieces says nothing
+MIN_M = 100  # a route that takes a kind of road for less does not count as taking it
+
+
+def pieces_of(line):
+    """[(middle, direction, metres)] in world units"""
+    places = [tuple(map(float, place.split(","))) for place in line.split(";")]
+    unit = 40_075_016.68 / (SIDE * EXTENT) * math.cos(math.radians(places[0][0]))
+    spots = [world(*place) for place in places]
+    for (ax, ay), (bx, by) in zip(spots, spots[1:]):
+        length = math.hypot(bx - ax, by - ay)
+        if length:
+            yield ((ax + bx) / 2, (ay + by) / 2), ((bx - ax) / length, (by - ay) / length, length), length * unit
+
+
+def by_cell(lines):
+    cells = defaultdict(list)
+    for tags, line in lines:
+        for a, b in zip(line, line[1:]):
+            columns = range((min(a[0], b[0]) - NEAR) // CELL, (max(a[0], b[0]) + NEAR) // CELL + 1)
+            for row in range((min(a[1], b[1]) - NEAR) // CELL, (max(a[1], b[1]) + NEAR) // CELL + 1):
+                for column in columns:
+                    cells[column, row].append((a, b, tags.get("kind_detail", "?")))
+    return cells
+
+
+def kind_at(cells, x, y, direction):
+    best, kind = NEAR, "?"
+    ux, uy, piece = direction
+    for (ax, ay), (bx, by), name in cells.get((int(x // CELL), int(y // CELL)), ()):
+        length = math.hypot(bx - ax, by - ay)
+        if not length:
+            continue
+        dx, dy = (bx - ax) / length, (by - ay) / length
+        if piece > SHORT and abs(dx * ux + dy * uy) < 0.8:
+            continue
+        along = min(max((x - ax) * dx + (y - ay) * dy, 0), length)
+        away = math.hypot(ax + along * dx - x, ay + along * dy - y)
+        if away < best:
+            best, kind = away, name
+    return kind
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--packs", type=Path, required=True)
+    parser.add_argument("--routes", type=Path, required=True)
+    parser.add_argument("--every", type=int, default=5)
+    args = parser.parse_args()
+
+    seen, wanted = Counter(), defaultdict(lambda: defaultdict(list))
+    metres, turns, count = Counter(), Counter(), Counter()
+    kinds = defaultdict(Counter)  # (route, style): metres by kind
+    with open(args.routes) as routes:
+        for number, row in enumerate(routes):
+            place, style, found, length, turned, _, line = row.rstrip("\n").split("\t")
+            seen[place, style] += 1
+            if found != "ROAD" or seen[place, style] % args.every:
+                continue
+            count[style] += 1
+            metres[style] += int(length)
+            turns[style] += int(turned)
+            for (x, y), direction, long in pieces_of(line):
+                tile = int(x // EXTENT), int(y // EXTENT)
+                spot = x - tile[0] * EXTENT, y - tile[1] * EXTENT
+                wanted[CITY_PACKS.get(place, place)][tile].append(((number, style), spot, direction, long))
+    for pack, tiles in wanted.items():
+        for x, y, tile in tiles_of_pack(args.packs / f"{pack}.pmtiles"):
+            if (x, y) in tiles:
+                cells = by_cell(rideable_lines(tile))
+                for route, spot, direction, long in tiles[x, y]:
+                    kinds[route][kind_at(cells, *spot, direction)] += long
+
+    styles = sorted(count)
+    total, taking = defaultdict(Counter), defaultdict(Counter)
+    for (_, style), by_kind in kinds.items():
+        total[style].update(by_kind)
+        taking[style].update(kind for kind, long in by_kind.items() if long > MIN_M)
+    print(f"{'':16}" + "".join(f"{style:>20}" for style in styles))
+    print(f"{'routes':16}" + "".join(f"{count[style]:>20,}" for style in styles))
+    print(f"{'km':16}" + "".join(f"{metres[style] / 1000:>20,.0f}" for style in styles))
+    print(f"{'turns per km':16}" + "".join(f"{turns[style] / metres[style] * 1000:>20.2f}" for style in styles))
+    print("% of the distance, and of the routes that take it for more than 100 m")
+    for kind, _ in sum(total.values(), Counter()).most_common():
+        shares = (
+            f"{100 * total[s][kind] / sum(total[s].values()):>12.1f}{100 * taking[s][kind] / count[s]:>8.1f}"
+            for s in styles
+        )
+        print(f"{kind:16}" + "".join(shares))
+
+
+if __name__ == "__main__":
+    main()

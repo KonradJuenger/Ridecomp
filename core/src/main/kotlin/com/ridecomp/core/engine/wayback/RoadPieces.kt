@@ -3,15 +3,20 @@ package com.ridecomp.core.engine.wayback
 import kotlin.math.max
 import kotlin.math.min
 
-/** A straight piece of road in one [tile], in meters on the [TilePlane]; [isLink]: from [RoadLinks]. */
+/**
+ * A straight piece of road in one [tile], in meters on the [TilePlane]. Without a [kind] it is a link from [RoadLinks],
+ * a few meters long.
+ */
 internal class RoadPiece(
     val from: Spot,
     val to: Spot,
     val level: Int,
     val direction: RoadDirection,
     val tile: Pair<Int, Int>,
-    val isLink: Boolean = false,
+    val kind: RoadKind?,
 ) {
+    val isLink: Boolean get() = kind == null
+
     /** End [index] (0 = [from], 1 = [to]) of this piece. */
     fun end(index: Int): Spot = if (index == 0) from else to
 }
@@ -34,7 +39,7 @@ private fun TilePlane.links(tileX: Int, tileY: Int, links: List<RoadLink>): List
         level = 0,
         direction = if (link.isOneWay) RoadDirection.FORWARD else RoadDirection.BOTH,
         tile = tileX to tileY,
-        isLink = true,
+        kind = null,
     )
 }
 
@@ -64,6 +69,7 @@ private fun TilePlane.pieces(tileX: Int, tileY: Int, roads: List<RoadLine>): Lis
                     level = road.level,
                     direction = road.direction,
                     tile = tile,
+                    kind = road.kind,
                 )
             }
         }

@@ -3,6 +3,8 @@ package com.ridecomp.core.engine.planner
 import com.ridecomp.core.engine.geo.GeoMath
 import com.ridecomp.core.engine.map.MapBounds
 import com.ridecomp.core.engine.map.TrailPoint
+import com.ridecomp.core.engine.route.RoutePoint
+import com.ridecomp.core.engine.route.TurnDetector
 import com.ridecomp.core.engine.wayback.DirectionFixes
 import com.ridecomp.core.engine.wayback.FileBytes
 import com.ridecomp.core.engine.wayback.PmTilesReader
@@ -12,6 +14,7 @@ import com.ridecomp.core.source.RoadTileSource
 import com.ridecomp.core.testing.TestDispatcherProvider
 import java.io.File
 import java.io.RandomAccessFile
+import java.util.Locale
 import kotlin.test.Test
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -43,13 +46,44 @@ class RouteSamplesTest {
         fun asset(name: String) = File("../app/src/main/assets/maps/$name").readBytes()
         val fixes = DirectionFixes.parse(asset("oneway-fixes.bin"))
         val links = RoadLinks.parse(asset("road-links.bin"))
-        File(folder, "result.tsv").printWriter().use { out ->
-            samples.groupBy { it.place }.forEach { (place, routes) ->
-                val pack = File(folder, "${CITY_PACKS[place] ?: place}.pmtiles")
-                RandomAccessFile(pack, "r").use { file -> ride(routes, tiles(file, fixes, links), out::println) }
+        fun forEachPlace(result: String, ride: (List<Sample>, RoadTiles, (String) -> Unit) -> Unit) =
+            File(folder, result).printWriter().use { out ->
+                samples.groupBy { it.place }.forEach { (place, routes) ->
+                    val pack = File(folder, "${CITY_PACKS[place] ?: place}.pmtiles")
+                    RandomAccessFile(pack, "r").use { file -> ride(routes, tiles(file, fixes, links), out::println) }
+                }
+            }
+        forEachPlace("result.tsv", ::ride)
+        forEachPlace("styles.tsv", ::rideStyles)
+    }
+
+    /** What the rider gets: place, style, length, turns, time and line of every route (T41.1). */
+    private fun rideStyles(routes: List<Sample>, tiles: RoadTiles, write: (String) -> Unit) =
+        runTest(timeout = TIMEOUT) {
+            val finder = finder(tiles)
+            for (route in routes) {
+                val from = finder.place(route.road.first().first, PlannerConfig.MIN_TO_ROAD_M)
+                val to = finder.place(route.road.last().first, PlannerConfig.MIN_TO_ROAD_M)
+                // Reads the roads: only the search is timed.
+                finder.leg(from, to, RouteStyle.SHORTEST)
+                for (style in RouteStyle.entries) {
+                    val startNs = System.nanoTime()
+                    val leg = finder.leg(from, to, style)
+                    val ms = "%.2f".format(Locale.ROOT, (System.nanoTime() - startNs) / 1e6)
+                    val turns = TurnDetector.detect(leg.points.asRoute()).size
+                    val line = leg.points.joinToString(";") { "${it.latDeg},${it.lonDeg}" }
+                    write("${route.place}\t$style\t${leg.kind}\t${leg.distanceM.toInt()}\t$turns\t$ms\t$line")
+                }
             }
         }
-    }
+
+    private fun List<TrailPoint>.asRoute(): List<RoutePoint> =
+        zip(lengthsM(this)) { at, m -> RoutePoint(at.latDeg, at.lonDeg, elevationM = null, cumDistanceM = m) }
+
+    /** From the first point to each of them. */
+    private fun lengthsM(line: List<TrailPoint>): List<Double> =
+        line.zipWithNext { a, b -> GeoMath.distanceM(a.latDeg, a.lonDeg, b.latDeg, b.lonDeg) }
+            .runningFold(0.0, Double::plus)
 
     private fun ride(routes: List<Sample>, tiles: RoadTiles, write: (String) -> Unit) = runTest(timeout = TIMEOUT) {
         val finder = finder(tiles)
@@ -68,15 +102,14 @@ class RouteSamplesTest {
     private suspend fun LegFinder.legTo(route: Sample, index: Int): RouteLeg = leg(
         place(route.road.first().first, PlannerConfig.MIN_TO_ROAD_M),
         place(route.road[index].first, PlannerConfig.MIN_TO_ROAD_M),
+        RouteStyle.SHORTEST,
     )
 
     private fun RouteLeg.isAsShortAs(osmM: Double) = kind == LegKind.ROAD && distanceM <= osmM + SLACK_M
 
     /** The first place on the road the app only reaches by a detour, or not at all: what is wrong is there. */
     private suspend fun LegFinder.firstWrong(route: Sample): Pair<TrailPoint, String> {
-        val lengths = route.road.zipWithNext { (a, _), (b, _) ->
-            GeoMath.distanceM(a.latDeg, a.lonDeg, b.latDeg, b.lonDeg)
-        }.runningFold(0.0, Double::plus)
+        val lengths = lengthsM(route.road.map { (at, _) -> at })
         var good = 0
         var wrong = route.road.lastIndex
         while (wrong - good > 1) {

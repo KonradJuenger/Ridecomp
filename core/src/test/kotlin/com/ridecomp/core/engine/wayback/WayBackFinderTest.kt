@@ -47,6 +47,11 @@ class WayBackFinderTest {
     }
 
     @Test
+    fun `the shortest way back is taken, whatever kind of road it is`() {
+        assertEndsAt(1300.0, wayWith(route, parallel, link(700), link(1300, "kind_detail" to "track")))
+    }
+
+    @Test
     fun `without a road ahead the way leads back`() {
         assertEndsAt(700.0, wayWith(route, parallel, link(700)))
     }

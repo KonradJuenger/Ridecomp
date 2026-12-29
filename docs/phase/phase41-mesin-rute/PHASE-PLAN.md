@@ -5,7 +5,7 @@ Status & checklist: [STATUS.md](STATUS.md) · Indeks: [../../MEMORY.md](../../ME
 **Judul di roadmap:** Fase 41 — Mesin rute lebih pintar
 
 **Hasil/tujuan:** Garis di Buat rute lewat jalan yang wajar untuk sepeda, tidak sekadar yang terpendek. Pengguna bisa memilih dari 2–3 rute.
-**Status saat dokumen ini dibuat:** ⬜ Belum mulai (0/5). Arah disetujui pemilik 2026-12-29 (D-319): rute utama seimbang, dikerjakan sebelum Fase 37. Rencana ini disetujui pemilik 2026-12-29.
+**Status saat dokumen ini dibuat:** ⬜ Belum mulai. Arah disetujui pemilik 2026-12-29 (D-319): rute utama seimbang, dikerjakan sebelum Fase 37. Rencana ini disetujui pemilik 2026-12-29.
 
 **Terkait:** [Buat rute](../phase31-route-builder/PHASE-PLAN.md), [arah jalan](../phase32-road-direction/PHASE-PLAN.md), paket tanjakan (D-252).
 
@@ -35,18 +35,18 @@ Belokan dan tanjakan tidak dihitung.
 ## Cara kerja
 **Biaya satu ruas** = panjang × bobot jenis jalan + biaya belok + biaya nanjak. Mesin mencari biaya terkecil. Angka awal di bawah disetel lagi dari pengukuran di T41.1 dan T41.2.
 
-| Jenis jalan | Bobot awal (seimbang) |
-|---|---|
-| `tertiary`, `secondary`, jalur sepeda | 1,0 |
-| `unclassified` | 1,05 |
-| `primary` | 1,1 |
-| `residential` | 1,15 |
-| `living_street` | 1,25 |
-| `trunk` | 1,3 |
-| `service` | 1,4 |
-| `path`, `pedestrian`, `footway`, `track` | 2,5 |
+| Jenis jalan | Bobot awal (seimbang) | Setelah disetel di T41.1 (D-320) |
+|---|---|---|
+| `tertiary`, `secondary`, jalur sepeda | 1,0 | 1,0 |
+| `unclassified` | 1,05 | 1,05 |
+| `primary` | 1,1 | 1,2 |
+| `residential` | 1,15 | 1,2 |
+| `living_street` | 1,25 | 1,5 |
+| `trunk` | 1,3 | 1,6 |
+| `service` | 1,4 | 1,7 |
+| `path`, `pedestrian`, `footway`, `track` | 2,5 | 5,0 |
 
-- **Belokan:** hanya di simpang, saat arahnya berubah lebih dari 45°. Awal: setara 60 m tambahan. Jalan yang berkelok tanpa simpang tidak dihitung.
+- **Belokan:** hanya di simpang, saat arahnya berubah lebih dari 45°. Awal: setara 60 m tambahan, setelah disetel 80 m. Jalan yang berkelok tanpa simpang tidak dihitung.
 - **Tanjakan:** setiap meter naik setara tambahan jarak, awal 10 m. Tinggi diambil dari paket tanjakan yang sudah diunduh.
 - **Batas:** satu potongan paling jauh 20% ditambah 100 m lebih panjang dari yang terpendek. Kalau lewat, bobotnya dikurangi setengah, lalu jatuh ke yang terpendek. Batas ini berlaku untuk semua pilihan rute.
 - Setapak dan gang tetap dipakai kalau itu satu-satunya jalan. Arah jalan dan larangan yang sudah ada tidak berubah.
@@ -59,7 +59,11 @@ Belokan dan tanjakan tidak dihitung.
 - Unduhan baru, layanan luar, izin baru, dependency baru.
 
 ## Daftar task
-- [ ] T41.1 Jenis jalan dan belokan di mesin, disetel dengan rute sampel 38 provinsi.
+Urutan pengerjaan seperti di bawah. T41.6 dan T41.7 ditambahkan setelah T41.1 (D-322), jadi nomornya tidak urut.
+
+- [x] T41.1 Jenis jalan dan belokan di mesin, disetel dengan rute sampel 38 provinsi.
+- [ ] T41.6 Jalan yang dilarang untuk sepeda tidak dilewati (`bicycle=no` di OSM, [Bugs](T41.1-jenis-jalan-belokan/BUGS.md) nomor 14).
+- [ ] T41.7 Alasan kalau rute memutar jauh, pilihan lurus per potongan, dan coba sisi jalan seberang. Mulai dari mockup, butuh persetujuan pemilik.
 - [ ] T41.2 Tanjakan ikut dihitung kalau paketnya ada.
 - [ ] T41.3 Mockup pilihan rute. Butuh persetujuan pemilik.
 - [ ] T41.4 Pilihan rute di Buat rute, ikut tersimpan, bisa diurungkan.
