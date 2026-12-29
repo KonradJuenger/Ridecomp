@@ -32,6 +32,7 @@ import com.ridecomp.core.source.DriveAuthorizer
 import com.ridecomp.core.source.DriveBackupStore
 import com.ridecomp.core.source.GpxDocumentSource
 import com.ridecomp.core.source.IdGenerator
+import com.ridecomp.core.source.KomootSource
 import com.ridecomp.core.source.LocationSource
 import com.ridecomp.core.source.Logger
 import com.ridecomp.core.source.MapCacheSource
@@ -96,6 +97,7 @@ import com.ridecomp.platform.map.AndroidRoadTileSource
 import com.ridecomp.platform.reminder.AlarmManagerTrainingReminderScheduler
 import com.ridecomp.platform.reminder.ComponentServiceCheck
 import com.ridecomp.platform.route.AndroidGpxDocumentSource
+import com.ridecomp.platform.route.HttpKomootSource
 import com.ridecomp.platform.safety.AndroidAccelerometerSource
 import com.ridecomp.platform.safety.AndroidPickedContactReader
 import com.ridecomp.platform.safety.AndroidSafetyMessages
@@ -174,6 +176,7 @@ val platformModule = module {
     single<BackupManifestCodec> { JsonBackupManifestCodec() }
     single<AppRestarter> { AndroidAppRestarter(androidContext()) }
     single<GpxDocumentSource> { AndroidGpxDocumentSource(androidContext()) }
+    single<KomootSource> { HttpKomootSource(androidContext(), get()) }
     single<RideController> { ServiceRideController(androidContext(), get()) }
     single<TrainingReminderScheduler> { AlarmManagerTrainingReminderScheduler(androidContext(), get()) }
     factory { RecordingSession(get(), get(), get(), get()) }

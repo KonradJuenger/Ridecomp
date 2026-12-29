@@ -57,7 +57,7 @@
 | 🔴 **Ride recording** | GPS keeps recording with the screen off. Auto-pause, laps, and recovery after the phone kills the app. |
 | 📡 **Bluetooth sensors** | Heart rate, speed/cadence, power meter and **smart trainer (FTMS, ERG mode)**. |
 | 📊 **Data pages** | Customisable data fields, activity profiles, **saved bikes** with component wear reminders. |
-| 🧭 **Navigation** | **Draw your own route** on the map and pick from up to three ways to get there, or import a GPX file. Turn and climb guidance, a way back when you leave the route, and **back to start**. |
+| 🧭 **Navigation** | **Draw your own route** on the map and pick from up to three ways to get there. You can also import a GPX file or a **Komoot** tour. Turn and climb guidance, a way back when you leave the route, and **back to start**. |
 | 🗺️ **Maps** | Online map (OpenFreeMap), **offline maps and climb data for all 38 Indonesian provinces**, names of streets and places such as bike shops and tyre repair, and a map of every ride you made. |
 | 🎯 **Training** | A daily target from your goal and form, **training plans**, **interval workouts** with live guidance, records, segments and training load. |
 | 👻 **Compare** | Ride against an earlier ride on the same route, or put two rides side by side. |
@@ -96,7 +96,7 @@ An APK signed with a different key is not an official build.
 3. **Pair sensors (optional).** Go to **Sensors → Scan** and tap **Pair** next to your heart rate strap, speed/cadence sensor, power meter or smart trainer.
 4. **Ride.** Tap **Start ride** on the **Ride** tab, then **Start**. Swipe between data pages, map and route. Recording keeps going with the screen off. **Pause** and **Lap** are always on screen. Tap **Finish** to save.
 5. **Afterwards.** Open **History** for the activity, map, charts and records. Export a **FIT** or **GPX** file or upload to **Strava** (connect it in Settings).
-6. **Routes.** Under **Routes**, tap **Create route** and tap the map to draw one, or import a GPX file. Open the route and tap **Ride this route** to get turn guidance. Lines follow roads once the map of the province is downloaded. If there are other good ways, you can choose: balanced, shortest, flatter, main roads or small roads.
+6. **Routes.** Under **Routes**, tap **Create route** and tap the map to draw one, or import a GPX file. For Komoot, tap **Routes → Komoot** or **Settings → Komoot**, sign in and pick a planned or recorded tour, or paste a full tour link like `https://www.komoot.com/tour/123456`. RideComp remembers your encrypted Komoot session on this phone until it expires or you tap **Sign out of Komoot**. Open the route and tap **Ride this route** to get turn guidance. Lines follow roads once the map of the province is downloaded. If there are other good ways, you can choose: balanced, shortest, flatter, main roads or small roads.
 7. **Training.** Set a goal in the **Training** tab to get a target for every day, or pick a training plan there. Today's session sets the target zone during the ride, and with a smart trainer it can also set ERG power.
 8. **Widget.** Long-press the home screen, choose **Widgets → RideComp** to see today's session or the ride being recorded, with a quick Start button. Resize it from 2×2 to the full width.
 
@@ -105,7 +105,7 @@ An APK signed with a different key is not an official build.
 
 ## Privacy
 
-Your data stays on your phone unless you use one of the features below. There is no RideComp account, no analytics and no ads. The app goes online only for map tiles (when the online map is on), when you download a province map or climb data, when you upload to Strava, when you connect Google Drive for backups (locked on the phone before they are sent), for the weather forecast (off by default, sends your location rounded to ±1 km to Open-Meteo), and for a once-a-day update check on GitHub (can be turned off). See [docs/releases/PRIVACY.md](docs/releases/PRIVACY.md).
+Your data stays on your phone unless you use one of the features below. There is no RideComp account, no analytics and no ads. The app goes online only for map tiles (when the online map is on), when you download a province map or climb data, when you browse or import Komoot tours, when you upload to Strava, when you connect Google Drive for backups (locked on the phone before they are sent), for the weather forecast (off by default, sends your location rounded to ±1 km to Open-Meteo), and for a once-a-day update check on GitHub (can be turned off). See [docs/releases/PRIVACY.md](docs/releases/PRIVACY.md).
 
 ## Building from source
 
@@ -166,7 +166,7 @@ Issues and pull requests are welcome. Please:
 4. Ketuk **Mulai** untuk merekam. Ketuk **Selesai** untuk menyimpan.
 5. Lihat hasilnya di **Riwayat**. Dari sana Anda bisa export FIT/GPX atau upload ke Strava.
 6. Aktifkan backup otomatis di **Setelan → Backup & export data** (opsional), lalu catat kata sandinya. Di HP baru, ketuk **Sudah punya backup?** di layar pertama.
-7. Buat rute sendiri di menu **Rute** dengan mengetuk peta, atau import file GPX. Unduh peta provinsi di **Setelan** supaya peta dan garis rute tetap mengikuti jalan tanpa internet. Kalau ada jalan lain yang cukup beda, pilih di **Pilih rute**: Seimbang, Terpendek, Landai, Jalan besar, atau Jalan kecil.
+7. Buat rute sendiri di menu **Rute** dengan mengetuk peta, atau import file GPX. Di **Rute → Komoot** atau **Setelan → Komoot**, masuk dan pilih rute atau tempel tautan lengkap rute Komoot. Unduh peta provinsi di **Setelan** supaya peta dan garis rute tetap mengikuti jalan tanpa internet. Kalau ada jalan lain yang cukup beda, pilih di **Pilih rute**: Seimbang, Terpendek, Landai, Jalan besar, atau Jalan kecil.
 
 Bila rekaman berhenti sendiri, ubah mode baterai RideComp menjadi **"Tanpa batasan"**.
 
