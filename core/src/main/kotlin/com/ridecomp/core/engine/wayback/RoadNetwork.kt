@@ -1,11 +1,13 @@
 package com.ridecomp.core.engine.wayback
 
 import java.util.PriorityQueue
+import kotlin.math.cos
 import kotlin.math.hypot
 
 /** Roads as nodes and one-way edges; built by [RoadJoiner]. Positions are meters on the [TilePlane]. */
 internal class RoadNetwork private constructor(val xs: DoubleArray, val ys: DoubleArray, val edges: List<Edge>) {
-    class Edge(val from: Int, val to: Int, val lengthM: Double, val kind: RoadKind)
+    /** [isAgainst]: the wrong way on a one-way road, on foot. */
+    class Edge(val from: Int, val to: Int, val lengthM: Double, val kind: RoadKind, val isAgainst: Boolean = false)
 
     /** Edges leaving a node, chained: [firstEdge] of the node, then [nextEdge] of the edge; -1 ends. */
     private val firstEdge = IntArray(xs.size) { NONE }
@@ -81,6 +83,43 @@ internal class RoadNetwork private constructor(val xs: DoubleArray, val ys: Doub
         }
         val nearestM = awayM.minOrNull()?.takeIf { it <= WayBackConfig.JOIN_END_M } ?: return emptyList()
         return awayM.indices.filter { awayM[it] <= nearestM + SAME_JUNCTION_M }
+    }
+
+    /** The same roads, with the wrong way on one-way roads for who pushes the bicycle (T41.7). */
+    fun onFoot(): RoadNetwork = RoadNetwork(
+        xs,
+        ys,
+        edges + edges.filter(::isOneWay).map { Edge(it.to, it.from, it.lengthM, it.kind, isAgainst = true) },
+    )
+
+    /**
+     * The same place on the other half of a divided road: a one-way road beside this one, within [maxM], that runs the
+     * other way (T41.7). Null when the road here has no other half.
+     */
+    fun otherSideOf(place: Spot, maxM: Double): Spot? {
+        val here = edgesAt(place).map { edges[it] }
+        if (here.isEmpty() || here.any { !isOneWay(it) }) return null
+        fun runsBack(edge: Edge): Boolean = here.all { mine ->
+            val inX = xs[mine.to] - xs[mine.from]
+            val inY = ys[mine.to] - ys[mine.from]
+            val outX = xs[edge.to] - xs[edge.from]
+            val outY = ys[edge.to] - ys[edge.from]
+            inX * outX + inY * outY < OPPOSITE * mine.lengthM * edge.lengthM
+        }
+        return edges.asSequence()
+            .filter { edge -> awayFrom(edge, place) <= maxM && isOneWay(edge) && runsBack(edge) }
+            .minByOrNull { awayFrom(it, place) }
+            ?.let { edge -> partOf(edge, place).let { Spot(xAt(edge, it), yAt(edge, it)) } }
+    }
+
+    private fun isOneWay(edge: Edge): Boolean {
+        forEachFrom(edge.to) { if (edges[it].to == edge.from) return false }
+        return true
+    }
+
+    private fun awayFrom(edge: Edge, place: Spot): Double {
+        val part = partOf(edge, place)
+        return hypot(xAt(edge, part) - place.x, yAt(edge, part) - place.y)
     }
 
     /** Which nodes are connected at all: a number per node. */
@@ -179,6 +218,9 @@ internal class RoadNetwork private constructor(val xs: DoubleArray, val ys: Doub
 
         /** For a place that was put on a road: all roads that meet at a junction there count too (T32.6). */
         private const val SAME_JUNCTION_M = 1.5
+
+        /** Less than 45 degrees from the opposite direction. */
+        private val OPPOSITE = -cos(Math.toRadians(45.0))
 
         /** Shorter bits of road, not connected to others, are no use for a route. */
         private const val MIN_GROUP_M = 1_000.0

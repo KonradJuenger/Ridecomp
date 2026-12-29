@@ -30,6 +30,8 @@ internal class RoadArea private constructor(
     private val tiles: Set<Pair<Int, Int>>,
     private val network: RoadNetwork,
 ) {
+    private val onFoot: RoadNetwork by lazy { network.onFoot() }
+
     /** True when the roads between these places are here. */
     fun covers(from: TrailPoint, to: TrailPoint, minMarginM: Double): Boolean =
         tiles.containsAll(plane.tilesFor(from, to, minMarginM))
@@ -41,12 +43,22 @@ internal class RoadArea private constructor(
 
     fun isOnRoad(point: TrailPoint): Boolean = network.isOnRoad(plane.spot(point))
 
+    /** The other half of the divided road at [place]; null when it has none. */
+    fun otherSide(place: TrailPoint): TrailPoint? =
+        network.otherSideOf(plane.spot(place), PlannerConfig.MAX_TO_OTHER_SIDE_M)?.let { plane.point(it.x, it.y) }
+
     /** Along the roads, from and to places from [placeNear]; null when no road leads there. */
     fun way(from: TrailPoint, to: TrailPoint, style: RouteStyle): List<TrailPoint>? =
-        way(RoadTrip(network, plane.spot(from), plane.spot(to)), style)?.spots?.let { way ->
-            // The ends as they came, not rounded: the next leg starts at the same place.
-            listOf(from) + way.subList(1, way.lastIndex).map { plane.point(it.x, it.y) } + to
-        }
+        way(RoadTrip(network, plane.spot(from), plane.spot(to)), style)?.line(from, to)
+
+    /** The shortest way, also against one-way roads, and how far that is; null when no road leads there. */
+    fun wayOnFoot(from: TrailPoint, to: TrailPoint): Pair<List<TrailPoint>, Double>? =
+        RoadTrip(onFoot, plane.spot(from), plane.spot(to)).way(RideCosts.SHORTEST)
+            ?.let { it.line(from, to) to it.againstM }
+
+    /** The ends as they came, not rounded: the next leg starts at the same place. */
+    private fun RoadWay.line(from: TrailPoint, to: TrailPoint): List<TrailPoint> =
+        listOf(from) + spots.subList(1, spots.lastIndex).map { plane.point(it.x, it.y) } + to
 
     /** The best way for the [style] that is not much longer than the shortest one. */
     private fun way(trip: RoadTrip, style: RouteStyle): RoadWay? {

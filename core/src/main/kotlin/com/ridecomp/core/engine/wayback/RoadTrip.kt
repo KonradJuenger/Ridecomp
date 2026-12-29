@@ -4,10 +4,15 @@ import java.util.PriorityQueue
 import kotlin.math.cos
 import kotlin.math.hypot
 
-/** A way over the roads, both ends included. */
-internal class RoadWay(val spots: List<Spot>, val lengthM: Double)
+/** A way over the roads, both ends included; [parts] = the roads it takes and how far. */
+internal class RoadWay(val spots: List<Spot>, parts: List<Pair<RoadNetwork.Edge, Double>>) {
+    val lengthM: Double = parts.sumOf { (_, lengthM) -> lengthM }
 
-/** Ways between two places on the [roads]; one-way roads are only ridden their way. */
+    /** The wrong way on one-way roads. */
+    val againstM: Double = parts.sumOf { (edge, lengthM) -> if (edge.isAgainst) lengthM else 0.0 }
+}
+
+/** Ways between two places on the [roads]. */
 internal class RoadTrip(private val roads: RoadNetwork, private val from: Spot, private val to: Spot) {
     private val edges = roads.edges
     private val starts = roads.edgesAt(from)
@@ -15,19 +20,25 @@ internal class RoadTrip(private val roads: RoadNetwork, private val from: Spot, 
 
     /** The cheapest way; null when none leads there. Between two places on one straight piece of road: along it. */
     fun way(costs: RideCosts): RoadWay? {
-        val isDirect = starts.any { it in goals && roads.partOf(edges[it], from) <= roads.partOf(edges[it], to) }
-        return if (isDirect) RoadWay(listOf(from, to), hypot(to.x - from.x, to.y - from.y)) else Search(costs).way()
+        val lengthM = hypot(to.x - from.x, to.y - from.y)
+        val along = starts.filter { it in goals && roads.partOf(edges[it], from) <= roads.partOf(edges[it], to) }
+            .map { edges[it] }
+            .minByOrNull { it.isAgainst }
+        val direct = along?.let { RoadWay(listOf(from, to), listOf(it to lengthM)) }
+        // Against a one-way road, its other half may be the better way.
+        val isAllowed = along != null && !along.isAgainst
+        return if (isAllowed) direct else Search(costs, lengthM.takeIf { along != null }).way() ?: direct
     }
 
     /**
      * Dijkstra's algorithm over edges, not nodes: what a turn costs depends on the road before it. It looks towards the
-     * goal first (A*).
+     * goal first (A*). Nothing is found when it would cost as much as going [againstM] the wrong way.
      *
      * Only the cheapest way to each edge is kept. One that costs a little more but has just turned could be cheaper
      * after the next turn, see [ONE_TURN_M]; keeping both changes 4% of the routes in `RouteSamplesTest`, and hardly
      * the number of turns.
      */
-    private inner class Search(private val costs: RideCosts) {
+    private inner class Search(private val costs: RideCosts, againstM: Double?) {
         private val spentM = DoubleArray(edges.size) { Double.MAX_VALUE }
         private val previous = IntArray(edges.size) { NONE }
 
@@ -37,7 +48,7 @@ internal class RoadTrip(private val roads: RoadNetwork, private val from: Spot, 
         private val queue = PriorityQueue<Reached>()
         private var last = NONE
         private var goal = NONE
-        private var allM = Double.MAX_VALUE
+        private var allM = againstM?.let { it * RideCosts.AGAINST } ?: Double.MAX_VALUE
 
         fun way(): RoadWay? {
             for (edge in starts) {
@@ -84,11 +95,15 @@ internal class RoadTrip(private val roads: RoadNetwork, private val from: Spot, 
 
         private fun wayOver(): RoadWay {
             val ridden = generateSequence(last) { previous[it].takeIf { edge -> edge != NONE } }.toList().asReversed()
-            val lengthM = ridden.sumOf { edges[it].lengthM } -
-                roads.partOf(edges[ridden.first()], from) * edges[ridden.first()].lengthM +
-                roads.partOf(edges[goal], to) * edges[goal].lengthM
+            val parts = ridden.mapIndexed { i, edge ->
+                val skipped = if (i == 0) roads.partOf(edges[edge], from) else 0.0
+                edges[edge] to (1 - skipped) * edges[edge].lengthM
+            }
             val nodes = ridden.map { edges[it].to }
-            return RoadWay(listOf(from) + nodes.map { Spot(roads.xs[it], roads.ys[it]) } + to, lengthM)
+            return RoadWay(
+                spots = listOf(from) + nodes.map { Spot(roads.xs[it], roads.ys[it]) } + to,
+                parts = parts + (edges[goal] to roads.partOf(edges[goal], to) * edges[goal].lengthM),
+            )
         }
 
         private fun isTurn(edge: Int, next: Int): Boolean {

@@ -3,6 +3,7 @@ package com.ridecomp.core.usecase
 import com.ridecomp.core.engine.elevation.RouteProfile
 import com.ridecomp.core.engine.map.TrailPoint
 import com.ridecomp.core.engine.planner.DrawnRoute
+import com.ridecomp.core.engine.planner.LegChoice
 import com.ridecomp.core.engine.planner.LegKind
 import com.ridecomp.core.engine.planner.PlanPoint
 import com.ridecomp.core.engine.planner.PlannedRoute
@@ -78,6 +79,23 @@ class DrawnRouteUseCasesTest {
         assertEquals(drawn.points.size, again.points.size)
         assertEquals(id, save()(again, "Pagi", replacedId = id))
         assertEquals(listOf("Pagi"), routes.observeAll().first().map { it.name })
+    }
+
+    @Test
+    fun `T41_7 - the way the rider chose is saved with its leg`() = runTest {
+        val route = PlannedRoute(
+            places = listOf(start, end),
+            legs = listOf(
+                RouteLeg(listOf(start, bend, end), 1_000.0, LegKind.DIRECT, walkedM = 300.0),
+                RouteLeg(listOf(end, start), 707.0, LegKind.CHOSEN),
+            ),
+        )
+        val chosen = plan.choose(0, LegChoice.DIRECT).choose(1, LegChoice.STRAIGHT)
+        val id = assertNotNull(save()(DrawnRoute.of(chosen, route, profile = null), "Sore", replacedId = null))
+        val opened = assertNotNull(GetEditableRouteUseCase(routes)(id))
+
+        assertEquals(listOf(LegChoice.DIRECT, LegChoice.STRAIGHT), opened.plan.points.map { it.onward })
+        assertEquals(route.legs.map { it?.copy(distanceM = 0.0) }, opened.legs.map { it.copy(distanceM = 0.0) })
     }
 
     @Test

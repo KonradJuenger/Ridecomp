@@ -57,7 +57,8 @@ internal fun PlannerPanelContent(
         when (val panel = state.panel) {
             PlannerPanel.Summary -> SummaryPanel(state, format, touch, onEvent, onOpenOfflineMaps)
             is PlannerPanel.Point -> PointPanel(panel.index, state, format, onEvent)
-            is PlannerPanel.Insert -> InsertPanel(panel.index + 1, onEvent)
+            is PlannerPanel.Insert -> InsertPanel(panel.index, state, onEvent)
+            is PlannerPanel.Leg -> state.options?.let { LegPanel(it, state, format, onEvent) }
             PlannerPanel.Points -> PointsPanel(state, format, onEvent)
         }
     }
@@ -143,9 +144,9 @@ private fun RoutePlannerUiState.pointText(index: Int, format: UnitFormatter): St
 }
 
 @Composable
-private fun InsertPanel(number: Int, onEvent: (RoutePlannerUiEvent) -> Unit) {
+private fun InsertPanel(index: Int, state: RoutePlannerUiState, onEvent: (RoutePlannerUiEvent) -> Unit) {
     PanelTitle(stringResource(R.string.planner_insert_title))
-    PanelText(stringResource(R.string.planner_insert_text, number))
+    PanelText(stringResource(R.string.planner_insert_text, index + 1))
     Row(horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm)) {
         BigButton(
             text = stringResource(R.string.planner_cancel),
@@ -161,6 +162,12 @@ private fun InsertPanel(number: Int, onEvent: (RoutePlannerUiEvent) -> Unit) {
             modifier = Modifier.weight(1f),
         )
     }
+    val leg = index - 1
+    BigButton(
+        text = stringResource(R.string.planner_leg_edit, leg + 1, state.endOfLeg(leg)),
+        onClick = { onEvent(RoutePlannerUiEvent.ShowLeg(leg)) },
+        style = BigButtonStyle.TEXT,
+    )
 }
 
 @Composable
@@ -282,7 +289,7 @@ internal fun UndoButton(canUndo: Boolean, onEvent: (RoutePlannerUiEvent) -> Unit
 }
 
 @Composable
-private fun PanelTitle(text: String, modifier: Modifier = Modifier, textAlign: TextAlign = TextAlign.Start) {
+internal fun PanelTitle(text: String, modifier: Modifier = Modifier, textAlign: TextAlign = TextAlign.Start) {
     Text(
         text = text,
         style = RideCompTheme.typography.title,

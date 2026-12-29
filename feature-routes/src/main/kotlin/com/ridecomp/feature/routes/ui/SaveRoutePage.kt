@@ -82,10 +82,10 @@ internal fun SaveRoutePage(
             RouteNumbers(state, format, ChartTouch(touchedM) { touchedM = it }, onOpenOfflineMaps)
             Text(
                 text = stringResource(
-                    if (state.straight == null) R.string.planner_check else R.string.planner_check_straight,
+                    if (state.hasStraightLine) R.string.planner_check_straight else R.string.planner_check,
                 ),
                 style = RideCompTheme.typography.body,
-                color = if (state.straight == null) RideCompTheme.colors.textSecondary else RideCompTheme.colors.warn,
+                color = if (state.hasStraightLine) RideCompTheme.colors.warn else RideCompTheme.colors.textSecondary,
             )
         }
         SaveButtons(state) { event -> onEvent(event(name.ifBlank { defaultName })) }

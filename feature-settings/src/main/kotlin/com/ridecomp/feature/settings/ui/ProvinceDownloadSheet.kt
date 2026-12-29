@@ -26,6 +26,7 @@ import com.ridecomp.core.engine.map.ProvinceDownload
 import com.ridecomp.feature.settings.R
 import com.ridecomp.ui.R as UiR
 import com.ridecomp.ui.component.BigButton
+import com.ridecomp.ui.component.RadioCard
 import com.ridecomp.ui.component.RideCompBottomSheet
 import com.ridecomp.ui.preview.RideCompPreview
 import com.ridecomp.ui.preview.ThemePreviews

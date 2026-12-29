@@ -42,7 +42,7 @@ Dipecah per fase (164 keputusan, D-01–D-164) agar tiap file tetap ringkas. **T
 | 34 — Redesign kartu share | [decisions/phase34-kartu-share.md](decisions/phase34-kartu-share.md) | D-296–D-303 |
 | 35 — Redesign segmen dan bottom nav | [decisions/phase35-segmen-nav.md](decisions/phase35-segmen-nav.md) | D-304–D-306 |
 | 36 — Modernisasi halaman | [decisions/phase36-modernisasi.md](decisions/phase36-modernisasi.md) | D-307 |
-| 41 — Mesin rute lebih pintar | [decisions/phase41-mesin-rute.md](decisions/phase41-mesin-rute.md) | D-319 sampai D-323 |
+| 41 — Mesin rute lebih pintar | [decisions/phase41-mesin-rute.md](decisions/phase41-mesin-rute.md) | D-319 sampai D-324 |
 | Lintas-fase & lainnya | [decisions/cross-cutting.md](decisions/cross-cutting.md) | U0–U3a, TB/TL/TM/TU.*, bugfix lintas-fase, dll. |
 
 Rentang D- di atas **tumpang tindih antar fase** (fix/keputusan belakangan kadang menyebut task fase sebelumnya) — cari nomor spesifik dengan `grep -rn "D-NNN" docs/reports/decisions/` bila tidak yakin filenya.

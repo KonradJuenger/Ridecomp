@@ -1,6 +1,7 @@
 package com.ridecomp.data.json
 
 import com.ridecomp.core.engine.map.TrailPoint
+import com.ridecomp.core.engine.planner.LegChoice
 import com.ridecomp.core.engine.planner.LegKind
 import com.ridecomp.core.engine.planner.PlanPoint
 import com.ridecomp.core.engine.planner.RoutePlan
@@ -9,6 +10,7 @@ import com.ridecomp.core.engine.planner.SavedPlan
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import org.json.JSONObject
 
 class RoutePlanJsonTest {
     private val saved = SavedPlan(
@@ -22,6 +24,28 @@ class RoutePlanJsonTest {
     @Test
     fun `a plan comes back to the last digit`() {
         assertEquals(saved, RoutePlanJson.decode(RoutePlanJson.encode(saved)))
+    }
+
+    @Test
+    fun `T41_7 - the rider's choices come back, and a plan without them is written as before`() {
+        val points = saved.plan.points
+        val chosen = SavedPlan(
+            saved.plan.copy(
+                points = listOf(points[0].copy(onward = LegChoice.DIRECT), points[1].copy(onward = LegChoice.STRAIGHT)),
+            ),
+            listOf(SavedLeg(LegKind.DIRECT, 12, walkedM = 410.5), SavedLeg(LegKind.CHOSEN, 13)),
+        )
+        val json = RoutePlanJson.encode(chosen)
+        assertEquals(chosen, RoutePlanJson.decode(json))
+        assertNull(RoutePlanJson.decode(json.replace("\"straight\"", "\"flying\"")))
+
+        val before = """{"v":1,"loop":false,"p":[[-7.5,110.25,60],[-7.25,110.5,60]],"l":[["road",12]]}"""
+        val plan = SavedPlan(
+            RoutePlan(listOf(PlanPoint(TrailPoint(-7.5, 110.25)), PlanPoint(TrailPoint(-7.25, 110.5)))),
+            listOf(SavedLeg(LegKind.ROAD, 12)),
+        )
+        assertEquals(plan, RoutePlanJson.decode(before))
+        assertEquals(JSONObject(before).toString(), JSONObject(RoutePlanJson.encode(plan)).toString())
     }
 
     @Test

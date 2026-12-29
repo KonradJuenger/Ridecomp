@@ -112,17 +112,19 @@ Belum ada perubahan tampilan di task ini, tapi garis di Buat rute langsung memak
 
 **Risiko:** ruas pendek di simpang arahnya tidak pasti karena pembulatan peta, jadi bisa terhitung belok. Arah diukur sepanjang belasan meter, tidak dari ruas terdekat saja.
 
-## Rencana T41.7 (menunggu persetujuan pemilik)
+## Rencana T41.7 (disetujui pemilik 2026-12-29)
 Mockup: [rute-memutar.png](mockup/rute-memutar.png).
 
 **Tujuan:** pengguna tahu kenapa rutenya memutar, dan bisa memilih lewat jalan yang lurus.
 
-Diukur di 23.700 rute sampel: 14% lebih dari dua kali jarak lurus dan lebih dari 500 m lebih panjang. Dari 395 contohnya, 46% karena jalan satu arah (seluruhnya atau sebagian), dan 14% bisa lebih pendek lebih dari 200 m lewat jalan pribadi. Sisanya karena di peta memang tidak ada jalan yang lebih lurus. Satu rute bisa masuk dua kelompok.
+Diukur di 23.700 rute sampel: 14% lebih dari dua kali jarak lurus dan lebih dari 500 m lebih panjang. Dari 395 contohnya, 46% karena jalan satu arah (seluruhnya atau sebagian). Sisanya karena di peta memang tidak ada jalan yang lebih lurus.
 
-1. **Alasan** tampil di bawah angka kalau satu potongan lebih dari dua kali jarak lurus dan lebih dari 500 m lebih panjang: satu arah, jalan pribadi, atau tidak ada jalan.
+Perubahan saat dikerjakan (D-324): mockup dan rencana awal juga menyebut jalan pribadi. Ternyata paket peta tidak menandainya, jadi rute otomatis memang sudah boleh lewat sana, dan bagian itu dihapus.
+
+1. **Alasan** tampil di bawah angka kalau satu potongan lebih dari dua kali jarak lurus dan lebih dari 500 m lebih panjang: satu arah, atau tidak ada jalan.
 2. **Pilihan per potongan**, dari tombol "Ubah" atau dari ketukan di garis:
    - Ikuti arah jalan (bawaan).
-   - Lewat jalan lurus: jalan terpendek tanpa melihat arah, boleh lewat jalan pribadi, tidak pernah lewat tol. Hanya muncul kalau hasilnya lebih pendek. Bagian yang berlawanan arah dihitung dengan kecepatan jalan kaki.
+   - Lewat jalan lurus: jalan terpendek tanpa melihat arah, tidak pernah lewat tol. Hanya muncul kalau hasilnya lebih pendek. Bagian yang berlawanan arah dihitung dengan kecepatan jalan kaki.
    - Garis lurus, dengan peringatan.
 3. **Titik di sisi jalan yang salah:** kalau rutenya memutar jauh, jalan lain di dekat titik dicoba dulu. Dipakai kalau jauh lebih pendek.
 4. Pilihan ikut tersimpan bersama rute (`plan_json`, tanpa mengubah skema DB) dan bisa diurungkan. Rute lama tidak berubah.

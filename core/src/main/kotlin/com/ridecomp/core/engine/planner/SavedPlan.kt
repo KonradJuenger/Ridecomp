@@ -8,8 +8,8 @@ import com.ridecomp.core.engine.route.RoutePoint
 /** What it takes to edit a saved route again (T31.5): its points, and which part of the line belongs to which. */
 public data class SavedPlan(val plan: RoutePlan, val legs: List<SavedLeg>)
 
-/** Ends at point [endIndex] of the saved route, where the next one starts. */
-public data class SavedLeg(val kind: LegKind, val endIndex: Int)
+/** Ends at point [endIndex] of the saved route, where the next one starts; the rest as in [RouteLeg]. */
+public data class SavedLeg(val kind: LegKind, val endIndex: Int, val walkedM: Double = 0.0)
 
 /** A drawn route the way it is stored: [points] with heights, [ascentM] null when no height is known. */
 public data class DrawnRoute(val points: List<RoutePoint>, val ascentM: Double?, val saved: SavedPlan) {
@@ -21,7 +21,7 @@ public data class DrawnRoute(val points: List<RoutePoint>, val ascentM: Double?,
             val line = LineBuilder(profile)
             val legs = route.legs.filterNotNull().map { leg ->
                 leg.points.forEach(line::add)
-                SavedLeg(leg.kind, line.points.lastIndex)
+                SavedLeg(leg.kind, line.points.lastIndex, leg.walkedM)
             }
             // The place on the road, not the tap: reopened without its map, the point stays on the line.
             val places = plan.points.zip(route.places) { point, place -> point.copy(tap = place) }
@@ -46,6 +46,7 @@ public fun SavedPlan.legsIn(points: List<RoutePoint>): List<RouteLeg>? {
             points = (if (part.size == 1) part + part else part).map { TrailPoint(it.latDeg, it.lonDeg) },
             distanceM = part.last().cumDistanceM - part.first().cumDistanceM,
             kind = leg.kind,
+            walkedM = leg.walkedM,
         )
     }
 }

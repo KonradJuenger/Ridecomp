@@ -33,12 +33,16 @@ internal class RideCosts(private val perMeter: Map<RoadKind, Double>, val turnM:
         require(factors.all { it >= 1 })
     }
 
-    fun of(edge: RoadNetwork.Edge): Double = edge.lengthM * factors[edge.kind.ordinal]
+    fun of(edge: RoadNetwork.Edge): Double =
+        edge.lengthM * factors[edge.kind.ordinal] * if (edge.isAgainst) AGAINST else 1.0
 
     /** Closer to the shortest way. */
     fun halved(): RideCosts = RideCosts(perMeter.mapValues { (_, factor) -> 1 + (factor - 1) / 2 }, turnM / 2)
 
     companion object {
+        /** The wrong way on a one-way road (T41.7): just enough to take the right side of a divided one. */
+        const val AGAINST = 1.1
+
         val SHORTEST = RideCosts(emptyMap(), turnM = 0.0)
     }
 }
