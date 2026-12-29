@@ -47,7 +47,7 @@ Belokan dan tanjakan tidak dihitung.
 | `path`, `pedestrian`, `footway`, `track` | 2,5 | 5,0 |
 
 - **Belokan:** hanya di simpang, saat arahnya berubah lebih dari 45°. Awal: setara 60 m tambahan, setelah disetel 80 m. Jalan yang berkelok tanpa simpang tidak dihitung.
-- **Tanjakan:** setiap meter naik setara tambahan jarak, awal 10 m. Tinggi diambil dari paket tanjakan yang sudah diunduh.
+- **Tanjakan:** setiap meter naik setara tambahan jarak, awal 10 m, setelah disetel di T41.2 jadi 20 m (D-327). Tinggi diambil dari paket tanjakan yang sudah diunduh.
 - **Batas:** satu potongan paling jauh 20% ditambah 100 m lebih panjang dari yang terpendek. Kalau lewat, bobotnya dikurangi setengah, lalu jatuh ke yang terpendek. Batas ini berlaku untuk semua pilihan rute.
 - Setapak dan gang tetap dipakai kalau itu satu-satunya jalan. Arah jalan dan larangan yang sudah ada tidak berubah.
 
@@ -65,7 +65,8 @@ Urutan pengerjaan seperti di bawah. T41.6 dan T41.7 ditambahkan setelah T41.1 (D
 - [⏸] T41.6 Jalan yang dilarang untuk sepeda tidak dilewati (`bicycle=no` di OSM, [Bugs](T41.1-jenis-jalan-belokan/BUGS.md) nomor 14). · Dibatalkan 2026-12-29: hanya jalan tol yang ditutup, dan itu sudah (D-323).
 - [x] T41.7 Alasan kalau rute memutar jauh, pilihan lurus per potongan, dan coba sisi jalan seberang. Mulai dari mockup, butuh persetujuan pemilik.
 - [x] T41.8 Panel bawah di Buat rute bisa dikecilkan seperti bottom sheet, dan tombol 2D/3D dan zoom di petanya (D-325, [mockup](mockup/panel-geser.png)). Dikerjakan setelah T41.7 diterima.
-- [ ] T41.2 Tanjakan ikut dihitung kalau paketnya ada.
+- [x] T41.2 Tanjakan ikut dihitung kalau paketnya ada.
+- [ ] T41.9 Jalan yang jauh lebih pendek selalu disebut dan bisa dipilih di kartu "memutar". Ditambahkan 2026-12-29 dari temuan T41.2.
 - [ ] T41.3 Mockup pilihan rute. Butuh persetujuan pemilik.
 - [ ] T41.4 Pilihan rute di Buat rute, ikut tersimpan, bisa diurungkan.
 - [ ] T41.5 Uji menyeluruh di emulator dengan build release, panduan pengguna, dan laporan.
@@ -112,6 +113,13 @@ Kalau ada sasaran yang tidak tercapai, lapor pemilik sebelum lanjut.
 Belum ada perubahan tampilan di task ini, tapi garis di Buat rute langsung memakai mesin baru.
 
 **Risiko:** ruas pendek di simpang arahnya tidak pasti karena pembulatan peta, jadi bisa terhitung belok. Arah diukur sepanjang belasan meter, tidak dari ruas terdekat saja.
+
+## Rencana T41.2 (disetujui pemilik 2026-12-29)
+1. Setiap meter naik dihitung sebagai tambahan jarak. Dari dua jalan yang hampir sama panjang, yang lebih landai dipilih.
+2. Batas 20% + 100 m tetap berlaku.
+3. Hanya kalau data tanjakan provinsinya sudah diunduh. Kalau belum, rutenya sama seperti sebelumnya.
+4. Diukur dengan rute sampel 38 provinsi: jarak, tanjakan, dan waktu, sebelum dan sesudah. Angka 10 m boleh berubah dari hasilnya.
+5. Tidak ada perubahan tampilan. Rute yang sudah disimpan tidak berubah.
 
 ## Rencana T41.7 (disetujui pemilik 2026-12-29)
 Mockup: [rute-memutar.png](mockup/rute-memutar.png).

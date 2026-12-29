@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""What climb data changes in the app's routes (T41.2).
+
+  route-climbs climbs.tsv [--places]
+
+`climbs.tsv` is written by RouteSamplesTest: place, then without and with climb data how the route was found, length,
+climb, milliseconds to read the roads and to search, and the line. See scripts/maps/README.md.
+"""
+
+import argparse
+from collections import defaultdict
+from statistics import median
+from typing import NamedTuple
+
+
+class Way(NamedTuple):
+    length: int
+    climb: int
+    read: float
+    search: float
+    line: str
+
+
+def ways_of(columns):
+    return Way(int(columns[1]), int(columns[2]), float(columns[3]), float(columns[4]), columns[5])
+
+
+def show(name, pairs):
+    if not pairs:
+        return
+    before = [sum(a[i] for a, _ in pairs) for i in (0, 1)]
+    after = [sum(b[i] for _, b in pairs) for i in (0, 1)]
+    change = [f"{b / a - 1:+.1%}" if a else "0%" for a, b in zip(before, after)]
+    changed = sum(a.line != b.line for a, b in pairs)
+    more = sum(b.climb > a.climb for a, b in pairs)
+    print(
+        f"{name:22}{len(pairs):6} routes, {changed / len(pairs):5.1%} other line, "
+        f"length {change[0]}, climb {change[1]}, {more} climb more"
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("climbs")
+    parser.add_argument("--places", action="store_true")
+    args = parser.parse_args()
+
+    places = defaultdict(list)
+    with open(args.climbs) as rows:
+        for row in rows:
+            place, *columns = row.rstrip("\n").split("\t")
+            if columns[0] == columns[6] == "ROAD":
+                places[place].append((ways_of(columns[:6]), ways_of(columns[6:])))
+    pairs = [pair for found in places.values() for pair in found]
+    show("all", pairs)
+    show("climb below 10 m", [pair for pair in pairs if pair[0].climb < 10])
+    show("climb 10 to 50 m", [pair for pair in pairs if 10 <= pair[0].climb < 50])
+    show("climb from 50 m", [pair for pair in pairs if pair[0].climb >= 50])
+    for name in ("read", "search"):
+        times = [median(getattr(pair[i], name) for pair in pairs) for i in (0, 1)]
+        print(f"{name}: median {times[0]:.1f} -> {times[1]:.1f} ms")
+    if args.places:
+        for place in sorted(places):
+            show(place, places[place])
+
+
+if __name__ == "__main__":
+    main()

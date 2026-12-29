@@ -110,6 +110,9 @@ public class RoutePlanner(private val finder: LegFinder) {
         settled.clear()
     }
 
+    /** After climb data was downloaded or deleted: it counts for new legs, what was found stays (T41.2). */
+    public suspend fun onNewHeights(): Unit = finder.release()
+
     /**
      * Where a leg goes a long way round, one of its ends may be on the wrong side of a divided road (T41.7). The other
      * side counts when the whole route gets a good deal shorter.

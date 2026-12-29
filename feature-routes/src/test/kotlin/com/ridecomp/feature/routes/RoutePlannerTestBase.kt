@@ -65,7 +65,7 @@ abstract class RoutePlannerTestBase {
 
     protected fun viewModel(savedState: SavedStateHandle = saved, routeId: Long? = null) = RoutePlannerViewModel(
         routeId = routeId,
-        planner = RoutePlanner(LegFinder(roads, TestDispatcherProvider(dispatcher))),
+        planner = RoutePlanner(LegFinder(roads, terrain, TestDispatcherProvider(dispatcher))),
         useCases = RoutePlannerUseCases(
             GetPlannerStartUseCase(FakeActivityRepository(), routes, maps),
             FindPositionUseCase(location),

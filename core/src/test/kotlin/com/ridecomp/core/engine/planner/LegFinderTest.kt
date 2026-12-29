@@ -5,6 +5,7 @@ import com.ridecomp.core.engine.wayback.TestLink
 import com.ridecomp.core.engine.wayback.TestRoad
 import com.ridecomp.core.engine.wayback.Town
 import com.ridecomp.core.testing.FakeRoadTileSource
+import com.ridecomp.core.testing.FakeTerrainSource
 import com.ridecomp.core.testing.TestDispatcherProvider
 import kotlin.math.abs
 import kotlin.test.Test
@@ -25,7 +26,7 @@ class LegFinderTest {
     private val nearM = PlannerConfig.MIN_TO_ROAD_M
 
     private fun TestScope.finder(source: FakeRoadTileSource) =
-        LegFinder(source, TestDispatcherProvider(UnconfinedTestDispatcher(testScheduler)))
+        LegFinder(source, FakeTerrainSource(), TestDispatcherProvider(UnconfinedTestDispatcher(testScheduler)))
 
     private fun TestScope.finder(vararg roads: TestRoad) = finder(FakeRoadTileSource(Town.tiles(*roads)))
 

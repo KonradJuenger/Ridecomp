@@ -23,9 +23,9 @@ internal enum class RoadKind(private vararg val details: String) {
 
 /**
  * What makes one way better than another, in meters of a good road: a meter of each kind counts for [perMeter], a turn
- * at a junction for [turnM].
+ * at a junction for [turnM], a meter up for [climbM].
  */
-internal class RideCosts(private val perMeter: Map<RoadKind, Double>, val turnM: Double) {
+internal class RideCosts(private val perMeter: Map<RoadKind, Double>, val turnM: Double, val climbM: Double) {
     private val factors = DoubleArray(RoadKind.entries.size) { perMeter[RoadKind.entries[it]] ?: 1.0 }
 
     init {
@@ -37,12 +37,13 @@ internal class RideCosts(private val perMeter: Map<RoadKind, Double>, val turnM:
         edge.lengthM * factors[edge.kind.ordinal] * if (edge.isAgainst) AGAINST else 1.0
 
     /** Closer to the shortest way. */
-    fun halved(): RideCosts = RideCosts(perMeter.mapValues { (_, factor) -> 1 + (factor - 1) / 2 }, turnM / 2)
+    fun halved(): RideCosts =
+        RideCosts(perMeter.mapValues { (_, factor) -> 1 + (factor - 1) / 2 }, turnM / 2, climbM / 2)
 
     companion object {
         /** The wrong way on a one-way road (T41.7): just enough to take the right side of a divided one. */
         const val AGAINST = 1.1
 
-        val SHORTEST = RideCosts(emptyMap(), turnM = 0.0)
+        val SHORTEST = RideCosts(emptyMap(), turnM = 0.0, climbM = 0.0)
     }
 }

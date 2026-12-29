@@ -4,16 +4,24 @@ import java.util.PriorityQueue
 import kotlin.math.cos
 import kotlin.math.hypot
 
-/** A way over the roads, both ends included; [parts] = the roads it takes and how far. */
-internal class RoadWay(val spots: List<Spot>, parts: List<Pair<RoadNetwork.Edge, Double>>) {
-    val lengthM: Double = parts.sumOf { (_, lengthM) -> lengthM }
+/**
+ * A way over the roads, both ends included; [parts] = the roads it takes and which part of each, [flatM] = what it
+ * costs without its climbs.
+ */
+internal class RoadWay(val spots: List<Spot>, val parts: List<Pair<RoadNetwork.Edge, Double>>, val flatM: Double) {
+    val lengthM: Double = parts.sumOf { (edge, part) -> edge.lengthM * part }
 
     /** The wrong way on one-way roads. */
-    val againstM: Double = parts.sumOf { (edge, lengthM) -> if (edge.isAgainst) lengthM else 0.0 }
+    val againstM: Double = parts.sumOf { (edge, part) -> if (edge.isAgainst) edge.lengthM * part else 0.0 }
 }
 
-/** Ways between two places on the [roads]. */
-internal class RoadTrip(private val roads: RoadNetwork, private val from: Spot, private val to: Spot) {
+/** Ways between two places on the [roads]; without [climbs] they count as flat. */
+internal class RoadTrip(
+    private val roads: RoadNetwork,
+    private val from: Spot,
+    private val to: Spot,
+    private val climbs: RoadClimbs? = null,
+) {
     private val edges = roads.edges
     private val starts = roads.edgesAt(from)
     private val goals = roads.edgesAt(to)
@@ -24,10 +32,24 @@ internal class RoadTrip(private val roads: RoadNetwork, private val from: Spot, 
         val along = starts.filter { it in goals && roads.partOf(edges[it], from) <= roads.partOf(edges[it], to) }
             .map { edges[it] }
             .minByOrNull { it.isAgainst }
-        val direct = along?.let { RoadWay(listOf(from, to), listOf(it to lengthM)) }
+        val direct = along?.let {
+            val part = roads.partOf(it, to) - roads.partOf(it, from)
+            RoadWay(listOf(from, to), listOf(it to part), costs.of(it) * part)
+        }
         // Against a one-way road, its other half may be the better way.
         val isAllowed = along != null && !along.isAgainst
-        return if (isAllowed) direct else Search(costs, lengthM.takeIf { along != null }).way() ?: direct
+        return if (isAllowed) direct else best(costs, lengthM.takeIf { along != null }) ?: direct
+    }
+
+    /**
+     * A search over the climbs takes trees beside the road for hills. So the way as if all were flat is found too, and
+     * the one that costs less as a rider counts its climb is taken.
+     */
+    private fun best(costs: RideCosts, againstM: Double?): RoadWay? {
+        val flat = Search(costs, climbs = null, againstM).way()
+        if (climbs == null || costs.climbM == 0.0) return flat
+        return listOfNotNull(flat, Search(costs, climbs, againstM).way())
+            .minByOrNull { it.flatM + climbs.climbM(it) * costs.climbM }
     }
 
     /**
@@ -38,7 +60,7 @@ internal class RoadTrip(private val roads: RoadNetwork, private val from: Spot, 
      * after the next turn, see [ONE_TURN_M]; keeping both changes 4% of the routes in `RouteSamplesTest`, and hardly
      * the number of turns.
      */
-    private inner class Search(private val costs: RideCosts, againstM: Double?) {
+    private inner class Search(private val costs: RideCosts, private val climbs: RoadClimbs?, againstM: Double?) {
         private val spentM = DoubleArray(edges.size) { Double.MAX_VALUE }
         private val previous = IntArray(edges.size) { NONE }
 
@@ -52,7 +74,7 @@ internal class RoadTrip(private val roads: RoadNetwork, private val from: Spot, 
 
         fun way(): RoadWay? {
             for (edge in starts) {
-                reach(edge, NONE, (1 - roads.partOf(edges[edge], from)) * costs.of(edges[edge]), isTurn = false)
+                reach(edge, NONE, (1 - roads.partOf(edges[edge], from)) * costOf(edges[edge]), isTurn = false)
             }
             while (true) {
                 val edge = queue.poll()?.takeIf { it.orderM < allM }?.index ?: break
@@ -70,12 +92,17 @@ internal class RoadTrip(private val roads: RoadNetwork, private val from: Spot, 
                 if (edges[next].to != edges[edge].from) {
                     val isTurn = canTurn && isTurn(edge, next)
                     val beforeM = spentM[edge] + if (isTurn) costs.turnM else 0.0
-                    val nextM = costs.of(edges[next])
+                    val nextM = costOf(edges[next])
                     if (next in goals) arrive(edge, next, beforeM + roads.partOf(edges[next], to) * nextM)
                     reach(next, edge, beforeM + nextM, isTurn)
                 }
             }
         }
+
+        private fun costOf(edge: RoadNetwork.Edge): Double = costs.of(edge) + climbCostOf(edge)
+
+        private fun climbCostOf(edge: RoadNetwork.Edge): Double =
+            if (climbs == null) 0.0 else climbs.climbM(edge) * costs.climbM
 
         private fun arrive(edge: Int, onGoal: Int, costM: Double) {
             if (costM >= allM) return
@@ -97,12 +124,13 @@ internal class RoadTrip(private val roads: RoadNetwork, private val from: Spot, 
             val ridden = generateSequence(last) { previous[it].takeIf { edge -> edge != NONE } }.toList().asReversed()
             val parts = ridden.mapIndexed { i, edge ->
                 val skipped = if (i == 0) roads.partOf(edges[edge], from) else 0.0
-                edges[edge] to (1 - skipped) * edges[edge].lengthM
-            }
+                edges[edge] to 1 - skipped
+            } + (edges[goal] to roads.partOf(edges[goal], to))
             val nodes = ridden.map { edges[it].to }
             return RoadWay(
                 spots = listOf(from) + nodes.map { Spot(roads.xs[it], roads.ys[it]) } + to,
-                parts = parts + (edges[goal] to roads.partOf(edges[goal], to) * edges[goal].lengthM),
+                parts = parts,
+                flatM = allM - parts.sumOf { (edge, part) -> climbCostOf(edge) * part },
             )
         }
 

@@ -4,6 +4,7 @@ import com.ridecomp.core.engine.geo.GeoMath
 import com.ridecomp.core.engine.wayback.TestRoad
 import com.ridecomp.core.engine.wayback.Town
 import com.ridecomp.core.testing.FakeRoadTileSource
+import com.ridecomp.core.testing.FakeTerrainSource
 import com.ridecomp.core.testing.TestDispatcherProvider
 import kotlin.math.PI
 import kotlin.math.cos
@@ -40,7 +41,8 @@ class RouteStyleTest {
         style: RouteStyle = RouteStyle.BALANCED,
     ): RouteLeg {
         val source = FakeRoadTileSource(Town.tiles(*roads))
-        val finder = LegFinder(source, TestDispatcherProvider(UnconfinedTestDispatcher(testScheduler)))
+        val dispatchers = TestDispatcherProvider(UnconfinedTestDispatcher(testScheduler))
+        val finder = LegFinder(source, FakeTerrainSource(), dispatchers)
         suspend fun place(at: Pair<Int, Int>) =
             finder.place(Town.at(at.first.toDouble(), at.second.toDouble()), PlannerConfig.MIN_TO_ROAD_M)
         return finder.leg(place(from), place(to), style)

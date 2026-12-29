@@ -361,7 +361,7 @@ val useCaseModule = module {
     factory { SaveDrawnRouteUseCase(get(), get(), get(), get()) }
     factory { ShareDrawnRouteUseCase(get(), get(), get()) }
     // One per planner screen: it holds the roads around the route until the screen is gone (T31.3).
-    factory { RoutePlanner(LegFinder(get(), get())) }
+    factory { RoutePlanner(LegFinder(get(), get(), get())) }
     factory { GetMapCacheInfoUseCase(get(), get()) }
     factory { SetMapCacheLimitUseCase(get()) }
     factory { ClearMapCacheUseCase(get(), get()) }

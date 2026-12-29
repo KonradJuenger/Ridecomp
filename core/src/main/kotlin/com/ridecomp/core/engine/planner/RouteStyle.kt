@@ -18,6 +18,7 @@ public enum class RouteStyle(internal val costs: RideCosts) {
                 RoadKind.PATH to 5.0,
             ),
             turnM = 80.0,
+            climbM = 20.0,
         ),
     ),
 

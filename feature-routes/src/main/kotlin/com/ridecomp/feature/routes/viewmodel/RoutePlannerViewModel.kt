@@ -251,6 +251,7 @@ class RoutePlannerViewModel(
         viewModelScope.launch {
             loading.join()
             useCases.getProfile.observeData().drop(1).collect {
+                planner.onNewHeights()
                 measured = null
                 findRoads()
             }

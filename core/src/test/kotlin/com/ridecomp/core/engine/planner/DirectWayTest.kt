@@ -3,6 +3,7 @@ package com.ridecomp.core.engine.planner
 import com.ridecomp.core.engine.wayback.TestRoad
 import com.ridecomp.core.engine.wayback.Town
 import com.ridecomp.core.testing.FakeRoadTileSource
+import com.ridecomp.core.testing.FakeTerrainSource
 import com.ridecomp.core.testing.TestDispatcherProvider
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -21,7 +22,7 @@ class DirectWayTest {
     private val east = TestRoad(1500 to 500, 1500 to 1500)
 
     private fun TestScope.finder(source: FakeRoadTileSource) =
-        LegFinder(source, TestDispatcherProvider(UnconfinedTestDispatcher(testScheduler)))
+        LegFinder(source, FakeTerrainSource(), TestDispatcherProvider(UnconfinedTestDispatcher(testScheduler)))
 
     private fun TestScope.finder(vararg roads: TestRoad) = finder(FakeRoadTileSource(Town.tiles(*roads)))
 

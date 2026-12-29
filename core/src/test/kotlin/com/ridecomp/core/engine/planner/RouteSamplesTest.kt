@@ -1,5 +1,8 @@
 package com.ridecomp.core.engine.planner
 
+import com.ridecomp.core.engine.elevation.ElevationPack
+import com.ridecomp.core.engine.elevation.RouteProfile
+import com.ridecomp.core.engine.elevation.TerrainHeights
 import com.ridecomp.core.engine.geo.GeoMath
 import com.ridecomp.core.engine.map.MapBounds
 import com.ridecomp.core.engine.map.TrailPoint
@@ -11,6 +14,7 @@ import com.ridecomp.core.engine.wayback.PmTilesReader
 import com.ridecomp.core.engine.wayback.RoadLinks
 import com.ridecomp.core.engine.wayback.RoadTiles
 import com.ridecomp.core.source.RoadTileSource
+import com.ridecomp.core.testing.FakeTerrainSource
 import com.ridecomp.core.testing.TestDispatcherProvider
 import java.io.File
 import java.io.RandomAccessFile
@@ -55,7 +59,39 @@ class RouteSamplesTest {
             }
         forEachPlace("result.tsv", ::ride)
         forEachPlace("styles.tsv", ::rideStyles)
+        forEachPlace("climbs.tsv") { routes, tiles, write ->
+            val place = routes.first().place
+            val pack = File(folder, "elevation-${CITY_PACKS[place] ?: place}${ElevationPack.FILE_EXTENSION}")
+            if (pack.exists()) {
+                RandomAccessFile(pack, "r").use { file ->
+                    val heights = ElevationPack.open { offset, length -> file.read(offset, length) }
+                    rideHills(routes, tiles, requireNotNull(heights), write)
+                }
+            }
+        }
     }
+
+    /** Place, then without and with climb data: kind, length, climb, time to read and to search, and line (T41.2). */
+    private fun rideHills(routes: List<Sample>, tiles: RoadTiles, heights: TerrainHeights, write: (String) -> Unit) =
+        runTest(timeout = TIMEOUT) {
+            val finders = listOf(finder(tiles), finder(tiles, heights))
+            for (route in routes) {
+                val found = finders.map { finder ->
+                    val from = finder.place(route.road.first().first, PlannerConfig.MIN_TO_ROAD_M)
+                    val to = finder.place(route.road.last().first, PlannerConfig.MIN_TO_ROAD_M)
+                    val readNs = System.nanoTime()
+                    finder.leg(from, to, RouteStyle.SHORTEST)
+                    val startNs = System.nanoTime()
+                    val leg = finder.leg(from, to)
+                    val ms = listOf(startNs - readNs, System.nanoTime() - startNs)
+                        .joinToString("\t") { "%.2f".format(Locale.ROOT, it / 1e6) }
+                    val ascentM = RouteProfile.of(leg.points, heights).ascentM ?: 0.0
+                    val line = leg.points.joinToString(";") { "${it.latDeg},${it.lonDeg}" }
+                    "${leg.kind}\t${leg.distanceM.toInt()}\t${ascentM.toInt()}\t$ms\t$line"
+                }
+                write("${route.place}\t${found.joinToString("\t")}")
+            }
+        }
 
     /** What the rider gets: place, style, length, turns, time and line of every route (T41.1). */
     private fun rideStyles(routes: List<Sample>, tiles: RoadTiles, write: (String) -> Unit) =
@@ -119,26 +155,18 @@ class RouteSamplesTest {
         return route.road[wrong]
     }
 
-    private fun TestScope.finder(tiles: RoadTiles): LegFinder {
+    private fun TestScope.finder(tiles: RoadTiles, heights: TerrainHeights? = null): LegFinder {
         val source = object : RoadTileSource {
             override suspend fun <T : Any> read(bounds: MapBounds, use: (RoadTiles) -> T?): T? = use(tiles)
         }
-        return LegFinder(source, TestDispatcherProvider(UnconfinedTestDispatcher(testScheduler)))
+        val dispatchers = TestDispatcherProvider(UnconfinedTestDispatcher(testScheduler))
+        return LegFinder(source, FakeTerrainSource(heights), dispatchers)
     }
 
     private fun tiles(file: RandomAccessFile, directionFixes: DirectionFixes, roadLinks: RoadLinks): RoadTiles {
         val reader = requireNotNull(
             PmTilesReader.open(
-                FileBytes { offset, length ->
-                    if (offset + length > file.length()) {
-                        null
-                    } else {
-                        ByteArray(length).also {
-                            file.seek(offset)
-                            file.readFully(it)
-                        }
-                    }
-                },
+                FileBytes { offset, length -> file.read(offset, length) },
             ),
         )
         return object : RoadTiles {
@@ -146,6 +174,15 @@ class RouteSamplesTest {
             override val links = roadLinks
 
             override fun tile(x: Int, y: Int) = reader.tile(x, y)
+        }
+    }
+
+    private fun RandomAccessFile.read(offset: Long, length: Int): ByteArray? = if (offset + length > length()) {
+        null
+    } else {
+        ByteArray(length).also {
+            seek(offset)
+            readFully(it)
         }
     }
 

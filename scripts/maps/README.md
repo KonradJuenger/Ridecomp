@@ -80,6 +80,15 @@ Kolom `result.tsv`: daerah, titik awal, tujuan, panjang OSM, panjang aplikasi, j
 
 Hasil 2026-12-29, semua rute, terpendek → seimbang: belokan per km 3,15 → 2,43 (`--seed 2`: 3,14 → 2,39), jalan nasional 11,9% → 10,1% dari jarak (11,6% → 9,6%), setapak, trotoar, dan jalan ladang 2,9% → 1,6% (2,8% → 1,4%).
 
+Kalau paket tanjakan (`elevation-<provinsi>.rcel`, dari rilis `elevation-2026-12`) ada di folder yang sama, tes itu juga menulis `climbs.tsv` (T41.2): daerah, lalu tanpa dan dengan data tanjakan jenis, panjang, tanjakan, waktu baca, waktu cari, dan garis. `route-climbs` merangkumnya. Hanya butuh Python.
+
+```sh
+gh release download elevation-2026-12 --dir ~/RideComp-maps --pattern '*.rcel'    # 583 MB
+scripts/maps/route-climbs ~/RideComp-maps/climbs.tsv    # --places untuk tiap daerah
+```
+
+Hasil 2026-12-29, tanpa → dengan data tanjakan: total tanjakan −2,9% (`--seed 2`: −2,7%, `--long`: −4,4%, `--quiet`: −0,9%), jarak −0,1%, tanjakan bertambah di 22 dari 11.850 rute (18).
+
 ## Catatan
 - Zoom 0–14, sama dengan detail peta online (OpenFreeMap); MapLibre memperbesar dengan halus di atas zoom 14.
 - Provinsi lebih dari 300 MB ditandai ⚠ dan perlu dipecah per kota/kabupaten. Format indeks sudah mendukung
