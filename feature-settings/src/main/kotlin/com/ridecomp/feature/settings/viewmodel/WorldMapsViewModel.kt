@@ -7,9 +7,11 @@ import com.ridecomp.core.engine.map.WorldArea
 import com.ridecomp.core.source.NetworkStatusSource
 import com.ridecomp.core.source.RideController
 import com.ridecomp.core.source.WorldCity
+import com.ridecomp.core.source.WorldMapSize
 import com.ridecomp.core.source.WorldMapSource
 import com.ridecomp.core.usecase.FindPositionUseCase
 import com.ridecomp.core.usecase.MapLimitCheck
+import com.ridecomp.core.usecase.ObserveMapTilesUseCase
 import com.ridecomp.core.usecase.PositionResult
 import com.ridecomp.core.util.runCatchingCancellable
 import kotlinx.coroutines.CoroutineStart
@@ -30,6 +32,7 @@ internal data class WorldMapsState(
     val isLocating: Boolean = false,
     val isLocationMissing: Boolean = false,
     val isDownloading: Boolean = false,
+    val review: WorldMapSize? = null,
     val done: Long = 0,
     val total: Long = 0,
     val error: MapPackError? = null,
@@ -47,13 +50,16 @@ internal class WorldMapsViewModel(
     private val limits: MapLimitCheck,
     private val network: NetworkStatusSource,
     private val rides: RideController,
+    observeTiles: ObserveMapTilesUseCase,
 ) : ViewModel() {
     private val state = MutableStateFlow(WorldMapsState())
     val ui = state.asStateFlow()
+    val tiles = observeTiles()
     private var search: Job? = null
     private var transfer: Job? = null
 
     fun query(input: String) {
+        if (state.value.isDownloading) return
         search?.cancel()
         val text = input.take(MAX_QUERY)
         state.value = WorldMapsState(query = text, width = state.value.width)
@@ -71,17 +77,25 @@ internal class WorldMapsViewModel(
     }
 
     fun select(city: WorldCity) {
-        val widths = WorldArea.widths(city.center.latDeg)
-        state.update {
-            it.copy(selected = city, results = emptyList(), isLocating = false, width = minOf(it.width, widths.last()))
-        }
+        selectArea(WorldArea.at(city.center, state.value.width, city.name))
+    }
+
+    fun selectArea(area: WorldArea) {
+        if (state.value.isDownloading) return
+        search?.cancel()
+        state.value = WorldMapsState(
+            selected = WorldCity(area.label, "", area.center),
+            width = area.widthKm,
+        )
     }
 
     fun width(km: Int) {
-        state.update { it.copy(width = km, error = null) }
+        val area = state.value.area ?: return
+        if (km in WorldArea.widths(area.center.latDeg)) selectArea(area.copy(widthKm = km))
     }
 
     fun locate() {
+        if (state.value.isDownloading) return
         search?.cancel()
         state.value = WorldMapsState(isLocating = true, width = state.value.width)
         search = viewModelScope.launch {
@@ -133,11 +147,11 @@ internal class WorldMapsViewModel(
             }
             try {
                 val error = runCatchingCancellable {
-                    source.download(area, limits.roomFor(area.name)) { done, total ->
+                    source.download(area, limits.roomFor(area.name), ::review) { done, total ->
                         state.update { it.copy(done = done, total = total) }
                     }
                 }.getOrDefault(MapPackError.DOWNLOAD_FAILED)
-                state.update { it.copy(isDownloading = false, error = error) }
+                state.update { it.copy(isDownloading = false, review = null, error = error) }
             } finally {
                 watchRide.cancel()
                 watchNetwork.cancel()
@@ -146,9 +160,18 @@ internal class WorldMapsViewModel(
         transfer?.start()
     }
 
+    private suspend fun review(size: WorldMapSize) {
+        state.update { it.copy(review = size, total = size.totalBytes) }
+        state.first { it.isDownloading && it.review == null }
+    }
+
+    fun confirmDownload() {
+        state.update { it.copy(review = null) }
+    }
+
     fun cancelDownload(error: MapPackError? = null) {
         transfer?.cancel()
-        state.update { it.copy(isDownloading = false, error = error) }
+        state.update { it.copy(isDownloading = false, review = null, error = error) }
     }
 
     private companion object {

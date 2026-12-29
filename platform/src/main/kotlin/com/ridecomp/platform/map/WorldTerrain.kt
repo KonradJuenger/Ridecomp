@@ -24,7 +24,7 @@ internal class WorldTerrain(private val bounds: MapBounds) {
     private fun tiles(min: Double, max: Double): IntRange =
         floor(min / SIDE).toInt().coerceAtLeast(0)..floor((max + 1) / SIDE).toInt().coerceAtMost(COUNT - 1)
 
-    fun download(file: File, checkActive: () -> Unit) {
+    fun download(file: File, checkActive: () -> Unit, progress: (Long) -> Unit) {
         DataOutputStream(file.outputStream().buffered()).use { out ->
             out.writeDouble(bounds.minLon)
             out.writeDouble(bounds.minLat)
@@ -35,6 +35,7 @@ internal class WorldTerrain(private val bounds: MapBounds) {
                     checkActive()
                     val data = fetch("$TERRARIUM/$ZOOM/$col/$row.png", MAX_PNG)
                     writeTile(data, out)
+                    progress(out.size().toLong())
                 }
             }
         }

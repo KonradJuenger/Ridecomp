@@ -105,13 +105,17 @@ An APK signed with a different key is not an official build.
 
 ## Download a map for offline use
 
-In **Settings → Maps**, search for a city, tap **Use my location** or enter decimal coordinates such as `52.52, 13.41`. City searches run on the phone. For Berlin, select **Berlin, Germany** and choose **40 km** for a broad area around the center. Tap **Download area** and keep Maps open until it finishes. Wi-Fi is the default. Choose additional centers for longer rides. **Saved areas** lists each file and lets you delete it with its terrain.
+1. In **Settings → Maps**, tap **Choose on map** or start with a city, **Use my location** or coordinates such as `52.52, 13.41`. City searches run on the phone.
+2. On the map, pan or zoom to find the area, then tap to place its center. Use **−** and **+** to resize the highlighted square. Tap **Use this area** to keep it. Back discards your changes.
+3. Tap **Check download size** to see how much storage the map and terrain will use. Tap **Download area** and keep Maps open until it finishes. Downloads use Wi-Fi by default. **Saved areas** lists each file and lets you delete it with its terrain.
+
+For Berlin, **40 km** covers roughly 40 × 40 km, extending 20 km from the center to each edge. Widths up to **200 km** are available there. File size depends on the compressed vector tiles in the selected area. The total includes space for terrain. Network traffic can differ because the app also reads the index, combines nearby byte ranges and converts compressed terrain images to a local grid.
 
 Each download extracts a square of Protomaps vector tiles through zoom 14. It includes roads for offline planning and place labels where available. Terrain comes from AWS Open Data when available. Coverage stops at the Web Mercator limits (about 85° north and south) and the date line. Width choices decrease near the poles. Regional Indonesian packs still offer resumable downloads, extra places and local one-way corrections. Always check signs and access rules while riding.
 
 ## Privacy
 
-Your data stays on your phone unless you use one of the features below. There is no RideComp account, no analytics and no ads. The app goes online only for map tiles (when the online map is on), when you download an area or climb data, when you upload to Strava, when you connect Google Drive for backups (locked on the phone before they are sent), for the weather forecast (off by default, sends your location rounded to ±1 km to Open-Meteo), and for a once-a-day update check on GitHub (can be turned off). See [docs/releases/PRIVACY.md](docs/releases/PRIVACY.md).
+Your data stays on your phone unless you use one of the features below. There is no RideComp account, no analytics and no ads. The app goes online only for map tiles (when the online map is on), when you check an area’s size or download maps or climb data, when you upload to Strava, when you connect Google Drive for backups (locked on the phone before they are sent), for the weather forecast (off by default, sends your location rounded to ±1 km to Open-Meteo), and for a once-a-day update check on GitHub (can be turned off). See [docs/releases/PRIVACY.md](docs/releases/PRIVACY.md).
 
 ## Building from source
 

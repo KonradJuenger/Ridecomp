@@ -34,11 +34,19 @@ public data class WorldArea(val center: TrailPoint, val widthKm: Int, val label:
         private const val MAX_LABEL = 22
 
         /** Bound the number of Web Mercator tiles even close to the poles. */
-        private const val MAX_WIDTH_AT_EQUATOR = 70
-        private val sizes = listOf(5, 10, 20, 40)
+        private const val MAX_WIDTH_AT_EQUATOR = 340
+        private val sizes = listOf(5, 10, 20, 40, 60, 80, 120, 160, 200)
 
         public fun widths(latitude: Double): List<Int> =
             sizes.filter { it <= MAX_WIDTH_AT_EQUATOR * cos(latitude * PI / HALF_TURN) }
+
+        /** A tap on another wrapped copy of the world still selects a legal download center. */
+        public fun at(point: TrailPoint, widthKm: Int, label: String = ""): WorldArea {
+            val lat = point.latDeg.coerceIn(-MAX_LAT, MAX_LAT)
+            val lon = Math.IEEEremainder(point.lonDeg, HALF_TURN * 2)
+            val width = widths(lat).lastOrNull { it <= widthKm } ?: sizes.first()
+            return WorldArea(TrailPoint(lat, lon), width, label)
+        }
 
         public fun coordinates(input: String): TrailPoint? {
             val parts = input.split(',')

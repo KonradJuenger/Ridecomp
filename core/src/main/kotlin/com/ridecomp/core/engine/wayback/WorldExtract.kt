@@ -20,17 +20,18 @@ import kotlin.math.tan
 public class WorldExtract private constructor(
     private val source: FileBytes,
     private val header: ByteArray,
-    private val directory: ByteArray,
+    private val index: Index,
     private val tiles: List<Span>,
 ) {
-    public val sizeBytes: Long = header.size + directory.size + METADATA.size + tiles.sumOf { it.length }
+    public val sizeBytes: Long = header.size + index.size + METADATA.size + tiles.sumOf { it.length }
 
     /** Coalesce nearby ranges without retaining the whole map in memory. */
     public fun write(output: OutputStream, progress: (Long) -> Unit) {
         output.write(header)
-        output.write(directory)
+        output.write(index.root)
         output.write(METADATA)
-        var written = (header.size + directory.size + METADATA.size).toLong()
+        output.write(index.leaves)
+        var written = (header.size + index.size + METADATA.size).toLong()
         var i = 0
         while (i < tiles.size) {
             val start = tiles[i].offset
@@ -56,7 +57,10 @@ public class WorldExtract private constructor(
 
     public companion object {
         private const val HALF_TURN = 180.0
-        private const val MAX_TILES = 2500
+
+        // Even a 340 km projected square uses fewer than 30,000 tiles through zoom 14.
+        private const val MAX_TILES = 30_000
+        private const val LEAF_ENTRIES = 2048
         private const val MAX_GAP = 8192
         private const val MAX_RANGE = 4 * 1024 * 1024
         private const val ROOT_LIMIT = 16384 - PmTilesHeader.SIZE_BYTES
@@ -72,6 +76,7 @@ public class WorldExtract private constructor(
             val original = source.read(0, PmTilesHeader.SIZE_BYTES) ?: throw IOException("Missing header")
             val reader = PmTilesReader.open(source) ?: throw IOException("Unsupported planet archive")
             val selected = sortedMapOf<Long, Span>()
+            var candidates = 0
             for (zoom in 0..PmTilesReader.ZOOM) {
                 val side = 1 shl zoom
                 fun index(value: Double) = (value * side).toInt().coerceIn(0, side - 1)
@@ -79,7 +84,8 @@ public class WorldExtract private constructor(
                 fun y(lat: Double) = index((1 - asinh(tan(lat * PI / HALF_TURN)) / PI) / 2)
                 val columns = x(bounds.minLon)..x(bounds.maxLon)
                 val rows = y(bounds.maxLat)..y(bounds.minLat)
-                require(columns.count() * rows.count() + selected.size <= MAX_TILES)
+                candidates += columns.count() * rows.count()
+                require(candidates <= MAX_TILES)
                 for (col in columns) {
                     for (row in rows) {
                         val id = PmTilesReader.tileId(col, row, zoom)
@@ -91,37 +97,58 @@ public class WorldExtract private constructor(
             require(selected.isNotEmpty())
             val tiles = selected.values.toList()
             require(tiles.all { it.offset in 0..Long.MAX_VALUE - MAX_RANGE && it.length in 1..MAX_RANGE })
-            val root = directory(selected)
-            require(root.size <= ROOT_LIMIT)
-            val compression = original[TILE_COMPRESSION]
-            val header = header(bounds, root.size, tiles, compression)
-            return WorldExtract(source, header, root, tiles)
+            val index = index(selected)
+            require(index.root.size <= ROOT_LIMIT)
+            val header = header(bounds, index, tiles, original[TILE_COMPRESSION])
+            return WorldExtract(source, header, index, tiles)
         }
 
-        private fun directory(selected: Map<Long, Span>): ByteArray {
-            val out = ByteArrayOutputStream()
-            out.number(selected.size.toLong())
-            var previous = 0L
-            selected.keys.forEach {
-                out.number(it - previous)
-                previous = it
+        /** PMTiles v3 requires the whole root in the first 16 KiB, even for large extracts. */
+        private class Index(val root: ByteArray, val leaves: ByteArray = byteArrayOf()) {
+            val size = root.size + leaves.size
+        }
+
+        private fun index(selected: Map<Long, Span>): Index {
+            val entries = selected.entries.toList()
+            if (entries.size <= LEAF_ENTRIES) return Index(directory(entries, 0, 1))
+            val pointers = sortedMapOf<Long, Span>()
+            val leaves = ByteArrayOutputStream()
+            var tileOffset = 0L
+            for (chunk in entries.chunked(LEAF_ENTRIES)) {
+                val leaf = directory(chunk, tileOffset, 1)
+                pointers[chunk.first().key] = Span(leaves.size().toLong(), leaf.size.toLong())
+                leaves.write(leaf)
+                tileOffset += chunk.sumOf { it.value.length }
             }
-            selected.values.forEach { out.number(1) }
-            selected.values.forEach { out.number(it.length) }
-            // Relative offset zero is encoded as 1, subsequent contiguous entries as 0.
-            out.number(1)
-            repeat(selected.size - 1) { out.number(0) }
+            return Index(directory(pointers.entries.toList(), 0, 0), leaves.toByteArray())
+        }
+
+        /** A run of zero points to a leaf. Each leaf starts with an absolute offset into tile data. */
+        private fun directory(entries: List<Map.Entry<Long, Span>>, offset: Long, run: Long): ByteArray {
+            val out = ByteArrayOutputStream()
+            out.number(entries.size.toLong())
+            var previous = 0L
+            entries.forEach {
+                out.number(it.key - previous)
+                previous = it.key
+            }
+            repeat(entries.size) { out.number(run) }
+            entries.forEach { out.number(it.value.length) }
+            out.number(offset + 1)
+            repeat(entries.size - 1) { out.number(0) }
             return gzip(out.toByteArray())
         }
 
-        private fun header(bounds: MapBounds, root: Int, tiles: List<Span>, compression: Byte): ByteArray {
+        private fun header(bounds: MapBounds, index: Index, tiles: List<Span>, compression: Byte): ByteArray {
             val start = PmTilesHeader.SIZE_BYTES.toLong()
-            val data = start + root + METADATA.size
+            val metadata = start + index.root.size
+            val leaves = metadata + METADATA.size
+            val data = leaves + index.leaves.size
             val out = ByteBuffer.allocate(PmTilesHeader.SIZE_BYTES).order(ByteOrder.LITTLE_ENDIAN)
             out.put("PMTiles".toByteArray()).put(VERSION.toByte())
-            out.putLong(start).putLong(root.toLong())
-            out.putLong(start + root).putLong(METADATA.size.toLong())
-            out.putLong(data).putLong(0)
+            out.putLong(start).putLong(index.root.size.toLong())
+            out.putLong(metadata).putLong(METADATA.size.toLong())
+            out.putLong(leaves).putLong(index.leaves.size.toLong())
             out.putLong(data).putLong(tiles.sumOf { it.length })
             repeat(COUNT_FIELDS) { out.putLong(tiles.size.toLong()) }
             out.put(1).put(GZIP.toByte()).put(compression).put(VECTOR.toByte())
