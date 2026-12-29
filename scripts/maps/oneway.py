@@ -333,6 +333,14 @@ def _cut_between(line, starts, roads, low, high):
     return best
 
 
+def _crossing_between(line, starts, low, high):
+    """A corner that the line passes twice, between `low` and `high` from its start: roads were joined there too."""
+    return next(
+        (_Cut(at, i, None) for i, at in enumerate(starts) if low <= at <= high and line.count(line[i]) > 1),
+        None,
+    )
+
+
 def _spans(line, start, end, others):
     """The part from corner `start` to `end`, split until it fits no other part of `others`: the app finds a part by its
     first and last corner and the number of steps, and the two sides of a small ring can have those in common."""
@@ -350,8 +358,8 @@ def _spans(line, start, end, others):
 
 
 def fixes(line, roads, doubts=None, others=()):
-    """The parts of a line to change. A change of direction where no road ends goes to `doubts`. `others` are the lines
-    of the tile that the app would try the same fixes on."""
+    """The parts of a line to change. A change of direction where no road ends and the line does not cross itself goes
+    to `doubts`. `others` are the lines of the tile that the app would try the same fixes on."""
     starts = [0.0]
     for a, b in zip(line, line[1:]):
         starts.append(starts[-1] + math.dist(a, b))
@@ -382,6 +390,8 @@ def fixes(line, roads, doubts=None, others=()):
         if 0 < noise < len(runs):  # its neighbours say the same
             runs[noise - 1 : noise + 1] = [[runs[noise][0], runs[noise - 1][1], runs[noise][2]]]
 
+    if roads.right == SAME:  # a path for both ways can cross a ring and go round outside it
+        cuts = [cut or _crossing_between(line, starts, p[2], q[1]) for cut, p, q in zip(cuts, runs, runs[1:])]
     last = len(line) - 1
     edges = [_Cut(0.0, 0, None), *cuts, _Cut(starts[-1], last, None)]
     result = []

@@ -286,6 +286,7 @@ Desain canvas awal tidak memuat layar ini. Acuannya mockup dan laporan task masi
 | Ghost & bandingkan ride | Fase 29 | [PHASE-PLAN](../phase/phase29-advanced-analysis/PHASE-PLAN.md) |
 | Buat rute, simpan rute, daftar rute ringkas | T31.3–T31.5 | [PHASE-PLAN](../phase/phase31-route-builder/PHASE-PLAN.md) |
 | Buat rute: panel yang bisa dikecilkan, tombol 2D/3D dan zoom | T41.8 | [Report](../phase/phase41-mesin-rute/T41.8-panel-geser/REPORT.md) |
+| Buat rute: tab "Pilih rute" dan label rute lain di peta | T41.4 | [Report](../phase/phase41-mesin-rute/T41.4-pilihan-rute/REPORT.md) |
 
 ## 5. Catatan ketidaksesuaian & hal yang belum digambar
 

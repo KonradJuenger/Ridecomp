@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -133,27 +135,34 @@ fun RoutesScreen(
             }
         },
     ) {
-        tipContent?.let {
-            Box(modifier = Modifier.padding(horizontal = RideCompDimens.screenPaddingHorizontal)) { it() }
-        }
         // On its side the phone has no room for a list above buttons that stay (T36.5).
         val isLow = isLandscape()
-        Box(modifier = Modifier.weight(1f)) {
-            if (state.isLoaded && state.routes.isEmpty()) {
-                EmptyState(message = stringResource(R.string.routes_empty))
-            } else {
-                val format = remember(state.unitSystem) { UnitFormatter(state.unitSystem) }
-                LazyColumn(
-                    contentPadding = PaddingValues(
-                        start = RideCompDimens.screenPaddingHorizontal,
-                        end = RideCompDimens.screenPaddingHorizontal,
-                        bottom = RideCompDimens.screenPaddingBottom,
-                    ),
-                ) {
-                    items(state.routes, key = { it.id }) { route ->
-                        RouteRow(route, format) { onOpenRoute(route.id) }
+        // The buttons get their room first: a tip in large text would squeeze them (T41.5).
+        Column(modifier = Modifier.weight(1f)) {
+            tipContent?.let {
+                Box(
+                    modifier = Modifier
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = RideCompDimens.screenPaddingHorizontal),
+                ) { it() }
+            }
+            Box(modifier = Modifier.weight(1f)) {
+                if (state.isLoaded && state.routes.isEmpty()) {
+                    EmptyState(message = stringResource(R.string.routes_empty))
+                } else {
+                    val format = remember(state.unitSystem) { UnitFormatter(state.unitSystem) }
+                    LazyColumn(
+                        contentPadding = PaddingValues(
+                            start = RideCompDimens.screenPaddingHorizontal,
+                            end = RideCompDimens.screenPaddingHorizontal,
+                            bottom = RideCompDimens.screenPaddingBottom,
+                        ),
+                    ) {
+                        items(state.routes, key = { it.id }) { route ->
+                            RouteRow(route, format) { onOpenRoute(route.id) }
+                        }
+                        if (isLow) item { RouteActions(state, onImport, onCreateRoute) }
                     }
-                    if (isLow) item { RouteActions(state, onImport, onCreateRoute) }
                 }
             }
         }

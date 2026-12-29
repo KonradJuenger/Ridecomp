@@ -49,6 +49,16 @@ class FixesTest(unittest.TestCase):
         self.assertEqual([], fixes(line, roads, doubts))
         self.assertEqual([line], doubts)
 
+    def test_a_change_where_the_line_crosses_itself(self):
+        # As in Pangkalpinang: round a ring the wrong way and on along a road, and neither ends where they meet.
+        ring = [(100, 100), (0, 100), (0, 0), (100, 0), (100, 100)]
+        roads = Roads([ring, [(30, -90), (0, 0), (-60, -80)]])
+        doubts = []
+        line = [(0, 0), (0, 100), (100, 100), (100, 0), (0, 0), (-60, -80)]
+        self.assertEqual([Fix((0, 0), 4, (0, 0))], fixes(line, roads, doubts, [line]))
+        self.assertEqual([Fix((0, 0), 4, (0, 0))], fixes([(-90, 0), *line], Roads([ring, [(-90, 0), (0, 0), (-60, -80)]])))
+        self.assertEqual([], doubts)
+
     def test_a_seam_the_tile_left_out(self):
         # The roads meet at (60, 0), but the tile only has the ends of the straight line.
         roads = Roads([[(60, 0), (0, 0)], [(60, 0), (200, 0), (200, 90)]])

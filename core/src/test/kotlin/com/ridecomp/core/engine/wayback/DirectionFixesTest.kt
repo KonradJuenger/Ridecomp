@@ -80,6 +80,20 @@ class DirectionFixesTest {
     }
 
     @Test
+    fun `a ring in the middle of a line is turned round, the rest is not`() {
+        val road = TestRoad(200 to 500, 500 to 500, 800 to 500, 800 to 800, 500 to 500, 500 to 200, tags = oneWay)
+        val c = corners(road)
+
+        val lines = roads(road, fixes(DirectionFix(c[1], 3, c[4])))
+
+        assertEquals(
+            listOf(RoadDirection.FORWARD, RoadDirection.BACKWARD, RoadDirection.FORWARD),
+            lines.map { it.direction },
+        )
+        assertEquals(listOf(c.subList(0, 2), c.subList(1, 5), c.subList(4, 6)), lines.map { it.corners() })
+    }
+
+    @Test
     fun `a line is cut where the tile left out the corner`() {
         val road = TestRoad(200 to 500, 1000 to 500, 1000 to 900, tags = oneWay)
         val (a, b, c) = corners(road)

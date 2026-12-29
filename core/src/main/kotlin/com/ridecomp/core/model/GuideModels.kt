@@ -24,6 +24,9 @@ public enum class RiderLevel(public val storageValue: String) {
 public enum class GuideTopic {
     FIRST_RIDE,
     ROUTES_GPX,
+
+    /** Drawing a route on the map, the choices and the long way round (T41.5). */
+    CREATE_ROUTE,
     NAVIGATION,
     OFFLINE_MAPS,
     SENSORS,
@@ -53,7 +56,7 @@ public enum class GuideTip(
     public val isAdvanced: Boolean,
 ) {
     FIRST_RIDE("first_ride", GuideTopic.FIRST_RIDE, isAdvanced = false),
-    ROUTES("routes", GuideTopic.ROUTES_GPX, isAdvanced = false),
+    ROUTES("routes", GuideTopic.CREATE_ROUTE, isAdvanced = false),
     SENSORS("sensors", GuideTopic.SENSORS, isAdvanced = false),
     EXPORT("export", GuideTopic.EXPORT_STRAVA, isAdvanced = true),
     BACKUP("backup", GuideTopic.BACKUP, isAdvanced = true),

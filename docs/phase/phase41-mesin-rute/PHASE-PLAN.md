@@ -69,7 +69,7 @@ Urutan pengerjaan seperti di bawah. T41.6 dan T41.7 ditambahkan setelah T41.1 (D
 - [x] T41.9 Jalan yang jauh lebih pendek selalu disebut dan bisa dipilih di kartu "memutar". Ditambahkan 2026-12-29 dari temuan T41.2.
 - [x] T41.3 Mockup pilihan rute. Butuh persetujuan pemilik.
 - [x] T41.4 Pilihan rute di Buat rute, ikut tersimpan, bisa diurungkan.
-- [ ] T41.5 Uji menyeluruh di emulator dengan build release, panduan pengguna, dan laporan.
+- [x] T41.5 Uji menyeluruh di emulator dengan build release, panduan pengguna, dan laporan.
 
 ## Sasaran
 Diukur dengan 2 × 11.850 rute sampel, sebelum dan sesudah.
@@ -186,3 +186,14 @@ Mockup: [panel-geser.png](mockup/panel-geser.png). Diminta pemilik 2026-12-29.
 7. Di Buat rute, garis rute digambar di atas nama jalan (D-326).
 
 Tanpa dependency baru.
+
+## Rencana T41.5 (keputusan didelegasikan pemilik 2026-12-30)
+1. Ukur ulang semua sasaran fase dengan mesin final di keempat set rute sampel (29.810 rute), dan bandingkan dengan hasil tiap task.
+2. Memori dan waktu di emulator, termasuk pencarian semua pilihan rute, dengan heap 48 MB.
+3. Uji 13 kasus di atas di emulator dengan build release, ditambah pembaruan dari 0.13.1, jalur balik saat ride, dan backup.
+4. Panduan di app: topik baru "Buat rute sendiri" (Indonesia dan Inggris). README ikut diperbarui.
+5. Perbaiki angka ketinggian yang bertumpuk di grafik tanjakan ([T41.9](T41.9-jalan-lebih-pendek/BUGS.md) nomor 1). Temuan terbuka lain tidak dikerjakan di sini: mengisi tanjakan rute lama ([T41.2](T41.2-tanjakan/BUGS.md) nomor 6) mengubah rute yang sudah tersimpan, jadi butuh rencana sendiri.
+   Ditambahkan 2026-12-30: jalan satu arah yang dilewati melawan arah ([T41.1](T41.1-jenis-jalan-belokan/BUGS.md) nomor 1), karena pengukuran ulang menunjukkan dampaknya sampai 236 m (D-331).
+6. Pemeriksaan akhir fase: CVE, lisensi, manifest release, threat model.
+
+Tidak dikerjakan tanpa perintah pemilik: push, rilis, dan memasang alat baru di Mac.
