@@ -293,7 +293,7 @@ internal fun PlannerDrawing.straightLines(hold: Pair<Int, MapPoint>?): List<List
         .map { listOf(place(it), place((it + 1) % points.size)) }
 }
 
-private fun MapLibreMap.configureForPlanner() {
+internal fun MapLibreMap.configureForPlanner() {
     uiSettings.apply {
         isRotateGesturesEnabled = false
         isTiltGesturesEnabled = false

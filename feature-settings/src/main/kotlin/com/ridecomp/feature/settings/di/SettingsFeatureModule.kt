@@ -54,7 +54,7 @@ val settingsFeatureModule = module {
         )
     }
     viewModel { OfflineMapsViewModel(get()) }
-    viewModel { WorldMapsViewModel(get(), get(), get(), get(), get()) }
+    viewModel { WorldMapsViewModel(get(), get(), get(), get(), get(), get()) }
     viewModel { MapDetailViewModel(get(), get(), get(), get(), get()) }
     viewModel { RideSettingsViewModel(get(), get()) }
     viewModel { OnboardingViewModel(get(), get(), get(), get(), get()) }

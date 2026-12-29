@@ -6,6 +6,8 @@ import com.ridecomp.core.engine.map.WorldArea
 import com.ridecomp.core.util.getOrNull
 import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -55,6 +57,49 @@ class WorldExtractTest {
     }
 
     @Test
+    fun `Berlin squares retain all zooms and readable road tiles across leaf directories`() {
+        val planet = pmTilesRun(0, 400_000_000, road)
+        for ((width, count) in listOf(40 to 1092L, 200 to 24621L)) {
+            val plan = WorldExtract.plan(planet.source(), berlinArea.copy(widthKm = width).bounds)
+            val output = ByteArrayOutputStream()
+            var written = 0L
+            plan.write(output) { written = it }
+            val data = output.toByteArray()
+            assertEquals(plan.sizeBytes, data.size.toLong())
+            assertEquals(plan.sizeBytes, written)
+            val header = ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN)
+            assertEquals(count, header.getLong(72))
+            assertTrue(header.getLong(8) + header.getLong(16) <= 16384)
+            assertEquals(width == 200, header.getLong(48) > 0)
+            val reader = assertNotNull(PmTilesReader.open(data.source()))
+            assertContentEquals(road, reader.tile(8802, 5372))
+            if (width == 200) {
+                assertContentEquals(road, reader.tile(8735, 5304))
+                assertContentEquals(road, reader.tile(8869, 5439))
+                assertNull(reader.tile(8870, 5439))
+                val last = assertNotNull(reader.locate(PmTilesReader.tileId(8869, 5439)))
+                assertTrue(last.offset > header.getLong(56))
+            } else {
+                assertNull(reader.tile(8735, 5304))
+            }
+        }
+    }
+
+    @Test
+    fun `wrapped taps and polar widths stay within map and tile limits`() {
+        assertEquals(200, WorldArea.widths(berlin.latDeg).last())
+        val north = WorldArea.at(TrailPoint(86.0, 181.0), 200)
+        assertEquals(TrailPoint(WorldArea.MAX_LAT, -179.0), north.center)
+        assertEquals(20, north.widthKm)
+        assertEquals(WorldArea.MAX_LAT, north.bounds.maxLat)
+        val source = pmTilesRun(0, 400_000_000, road).source()
+        WorldExtract.plan(source, north.bounds)
+        assertFailsWith<IllegalArgumentException> {
+            WorldExtract.plan(source, berlinArea.copy(widthKm = 500).bounds)
+        }
+    }
+
+    @Test
     fun `truncated tile range fails before installation`() {
         val input = pmTiles(8802, 5372, road)
         val plan = WorldExtract.plan(input.copyOf(input.size - 1).source(), berlinArea.bounds)
@@ -68,7 +113,7 @@ class WorldExtractTest {
             assertNull(WorldArea.coordinates(it))
         }
         assertTrue(40 in WorldArea.widths(berlin.latDeg))
-        assertEquals(listOf(5), WorldArea.widths(85.0))
+        assertEquals(listOf(5, 10, 20), WorldArea.widths(85.0))
         assertTrue(WorldArea(berlin, 10, "../").name.none { it in "./" })
         assertEquals(180.0, WorldArea(TrailPoint(0.0, 179.99), 20, "").bounds.maxLon)
     }

@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import com.ridecomp.core.engine.map.MapPackError
 import com.ridecomp.core.engine.map.WorldArea
 import com.ridecomp.feature.settings.R
 import com.ridecomp.feature.settings.viewmodel.OfflineMapsUiState
@@ -33,6 +34,7 @@ internal fun WorldMapsSection(state: WorldMapsState, maps: OfflineMapsUiState, m
     Column(verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm)) {
         SectionHeader(stringResource(R.string.world_title), horizontalPadding = RideCompDimens.none)
         when {
+            state.review != null -> WorldReview(state, maps, model)
             state.isDownloading -> WorldProgress(state) { model.cancelDownload() }
             state.selected != null -> WorldSelection(state, maps, model)
             else -> WorldSearch(state, model)
@@ -65,6 +67,7 @@ private fun WorldSearch(state: WorldMapsState, model: WorldMapsViewModel) {
     } else if (state.isLocationMissing || state.query.length >= 2) {
         Caption(stringResource(R.string.world_missing))
     }
+    if (!state.isLocating) WorldAreaPicker(state, model.tiles, model::selectArea)
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         model.locate()
     }
@@ -84,12 +87,13 @@ private fun WorldSelection(state: WorldMapsState, maps: OfflineMapsUiState, mode
     val label = area.label.ifEmpty { stringResource(R.string.world_custom) }
     val widths = WorldArea.widths(center.latDeg)
     val stored = maps.maps.firstOrNull { it.name == area.name }
-    Caption("$label · ${center.latDeg}, ${center.lonDeg}")
+    Caption("$label · " + stringResource(R.string.world_center, center.latDeg, center.lonDeg))
+    WorldAreaPicker(state, model.tiles, model::selectArea)
     ChoiceChips(
         label = stringResource(R.string.world_width),
         choices = widths.map { Choice(it, stringResource(R.string.world_km, it)) }.toImmutableList(),
         selected = state.width,
-        columns = widths.size,
+        columns = minOf(WIDTH_COLUMNS, widths.size),
         horizontalPadding = RideCompDimens.none,
         onSelect = model::width,
     )
@@ -97,13 +101,39 @@ private fun WorldSelection(state: WorldMapsState, maps: OfflineMapsUiState, mode
     if (stored != null) {
         Caption(stringResource(if (stored.hasTerrain) R.string.world_saved else R.string.world_map_only))
     }
-    state.error?.let { Caption(stringResource(it.labelRes(), label)) }
+    state.error?.let { error ->
+        Caption(stringResource(error.labelRes(), label))
+        if (state.total > 0 && (error == MapPackError.TOTAL_LIMIT || error == MapPackError.NO_SPACE)) {
+            val required = Formatter.formatShortFileSize(LocalContext.current, state.total)
+            Caption(stringResource(R.string.world_required, required))
+        }
+    }
     BigButton(
-        text = stringResource(if (stored == null) R.string.world_download else R.string.world_update),
+        text = stringResource(R.string.world_check),
         isEnabled = !maps.isImporting && !maps.provinces.isDownloading && maps.isLoaded,
         onClick = { model.download(maps.isMobileDataAllowed) },
     )
     LinkText(stringResource(R.string.world_change), { model.query("") })
+}
+
+private const val WIDTH_COLUMNS = 3
+
+@Composable
+private fun WorldReview(state: WorldMapsState, maps: OfflineMapsUiState, model: WorldMapsViewModel) {
+    val size = state.review ?: return
+    val area = state.area ?: return
+    val action = if (maps.maps.any { it.name == area.name }) R.string.world_update else R.string.world_download
+    val context = LocalContext.current
+    fun bytes(value: Long) = Formatter.formatShortFileSize(context, value)
+    val location = area.label.ifEmpty { stringResource(R.string.world_center, area.center.latDeg, area.center.lonDeg) }
+    Caption(location + " · " + stringResource(R.string.world_dimensions, area.widthKm))
+    Caption(stringResource(R.string.world_sizes, bytes(size.mapBytes), bytes(size.terrainBytes)))
+    Caption(stringResource(R.string.world_transfer))
+    BigButton(
+        text = stringResource(action) + " · " + bytes(size.totalBytes),
+        onClick = model::confirmDownload,
+    )
+    LinkText(stringResource(R.string.backup_cancel), { model.cancelDownload() })
 }
 
 @Composable
@@ -112,7 +142,7 @@ private fun WorldProgress(state: WorldMapsState, cancel: () -> Unit) {
     if (state.total > 0) {
         Caption(
             stringResource(
-                R.string.maps_regions_downloading,
+                R.string.world_progress,
                 Formatter.formatShortFileSize(context, state.done),
                 Formatter.formatShortFileSize(context, state.total),
             ),
