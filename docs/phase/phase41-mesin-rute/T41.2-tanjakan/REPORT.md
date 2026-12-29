@@ -1,6 +1,6 @@
 ---
 Phase: phase41-mesin-rute
-Status: in-progress
+Status: done
 Depends on: T41.1, T27.3
 Related: T31.4, D-319, D-327
 ---
@@ -9,7 +9,7 @@ Related: T31.4, D-319, D-327
 
 **Tanggal:** 2026-12-29
 **Branch:** `feature/T41.2-tanjakan`
-**Status:** Menunggu review pemilik
+**Status:** Diterima pemilik 2026-12-29
 
 ## 1. Ringkasan
 Buat rute sekarang ikut menghitung tanjakan. Dari dua jalan yang hampir sama panjang, yang lebih landai dipilih. Satu meter naik dihitung sama dengan 20 m jarak. Rutenya tetap paling jauh 20% + 100 m lebih panjang dari yang terpendek.
