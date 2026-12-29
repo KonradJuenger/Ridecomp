@@ -11,7 +11,7 @@ import kotlin.test.assertTrue
 /** What keeps the number of draw calls per frame low (T27.7), read back as JSON the way MapLibre does. */
 class OfflineMapStyleTest {
     private val style: JsonObject = JsonParser.parseString(
-        OfflineMapStyle.json(isOnline = true, isCached = false, emptyList(), DarkRideCompColors, isDetail = true),
+        OfflineMapStyle.json(isOnline = true, isCached = false, emptyList(), DarkRideCompColors, MapUse.DETAIL),
     ).asJsonObject
 
     @Test

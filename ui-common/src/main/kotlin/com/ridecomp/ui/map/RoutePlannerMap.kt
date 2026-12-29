@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
@@ -34,9 +35,8 @@ import com.ridecomp.ui.theme.RideCompTheme
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import org.maplibre.android.MapLibre
-import org.maplibre.android.camera.CameraUpdateFactory
-import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
@@ -103,6 +103,10 @@ fun RoutePlannerMap(
     isLocating: Boolean = false,
     /** The place touched in the climb chart. */
     touched: MapPoint? = null,
+    /** Height of what covers the lower part; read while laying out. */
+    coveredPx: () -> Int = { 0 },
+    /** Four buttons above each other do not fit. */
+    isShort: Boolean = false,
 ) {
     val ready = rememberPreparedMap()
     if (ready == null) {
@@ -110,36 +114,61 @@ fun RoutePlannerMap(
         Box(modifier = modifier.semantics { contentDescription = description })
         return
     }
+    var map by remember { mutableStateOf<MapLibreMap?>(null) }
+    val covered by rememberUpdatedState(coveredPx)
+    val view = remember(map) { map?.let { PlannerView(it) { covered() } } }
+    var isTilted by rememberSaveable { mutableStateOf(false) }
     Box(modifier = modifier.semantics { contentDescription = description }) {
         PreparedPlannerMap(
-            ready,
-            drawing,
-            camera,
-            mapSource,
-            regionPaths,
-            actions,
-            touched,
-            Modifier.matchParentSize(),
+            prepared = ready,
+            drawing = drawing,
+            camera = camera,
+            mapSource = mapSource,
+            regionPaths = regionPaths,
+            actions = actions,
+            touched = touched,
+            map = map,
+            view = view,
+            onMap = { map = it },
+            isTilted = isTilted,
+            coveredPx = { covered() },
+            modifier = Modifier.matchParentSize(),
         )
-        MapCredits(
-            mapSource,
-            regionPaths.isNotEmpty(),
-            ready.labels,
-            // Clear of the position button, which would cover a second line.
-            Modifier.align(Alignment.BottomStart)
-                .padding(end = RideCompDimens.touchTargetMin + RideCompDimens.spacingS * 2),
-        )
-        Box(modifier = Modifier.align(Alignment.BottomEnd).padding(RideCompDimens.spacingS)) {
-            MapControlButton(stringResource(R.string.planner_map_locate), actions.onLocate) {
-                if (isLocating) {
-                    CircularProgressIndicator(
-                        color = RideCompTheme.colors.accent,
-                        modifier = Modifier.padding(PROGRESS_INSET),
-                    )
-                } else {
-                    MapControlIcon(R.drawable.ic_my_location)
-                }
-            }
+        Box(modifier = Modifier.matchParentSize().above { covered() }) {
+            val perRow = if (isShort) SHORT_ROW else 1
+            MapCredits(
+                mapSource,
+                regionPaths.isNotEmpty(),
+                ready.labels,
+                // Clear of the buttons, which would cover a second line.
+                Modifier.align(Alignment.BottomStart).padding(
+                    end = (RideCompDimens.touchTargetMin + RideCompDimens.spacingSm) * perRow,
+                ),
+            )
+            MapControls(
+                isTilted = isTilted,
+                onToggleTilt = {
+                    isTilted = !isTilted
+                    view?.tilt(tiltDeg(isTilted))
+                },
+                onZoom = { map?.zoom(it) },
+                perRow = perRow,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(RideCompDimens.spacingS),
+            ) { LocateButton(isLocating, actions.onLocate) }
+        }
+    }
+}
+
+@Composable
+private fun LocateButton(isLocating: Boolean, onLocate: () -> Unit) {
+    MapControlButton(stringResource(R.string.planner_map_locate), onLocate) {
+        if (isLocating) {
+            CircularProgressIndicator(
+                color = RideCompTheme.colors.accent,
+                modifier = Modifier.padding(PROGRESS_INSET),
+            )
+        } else {
+            MapControlIcon(R.drawable.ic_my_location)
         }
     }
 }
@@ -154,6 +183,11 @@ private fun PreparedPlannerMap(
     regionPaths: ImmutableList<String>,
     actions: PlannerMapActions,
     touched: MapPoint?,
+    map: MapLibreMap?,
+    view: PlannerView?,
+    onMap: (MapLibreMap?) -> Unit,
+    isTilted: Boolean,
+    coveredPx: () -> Int,
     modifier: Modifier,
 ) {
     val context = LocalContext.current
@@ -163,12 +197,11 @@ private fun PreparedPlannerMap(
     val io = LocalMapIoContext.current
     val labels = prepared.labels
     val styleJson = remember(mapSource, regionPaths, colors, labels) {
-        OfflineMapStyle.json(mapSource.isOnline, mapSource.isCached, regionPaths, colors, labels = labels)
+        OfflineMapStyle.json(mapSource.isOnline, mapSource.isCached, regionPaths, colors, MapUse.PLANNER, labels)
     }
     val pins = remember(colors, density) { PlannerPins(colors, density) }
     val currentActions by rememberUpdatedState(actions)
     val currentDrawing by rememberUpdatedState(drawing)
-    var map by remember { mutableStateOf<MapLibreMap?>(null) }
     var style by remember { mutableStateOf<Style?>(null) }
     // Where the finger holds the chosen point; null when nothing is dragged.
     var dragged by remember { mutableStateOf<MapPoint?>(null) }
@@ -191,12 +224,12 @@ private fun PreparedPlannerMap(
                 onDrag = { dragged = it },
                 onView = { savedView = it },
             )
-            map = loaded
+            onMap(loaded)
         }
         onDispose {
             lifecycle.removeObserver(observer)
             mapView.release(lifecycle.currentState)
-            map = null
+            onMap(null)
             style = null
         }
     }
@@ -207,24 +240,26 @@ private fun PreparedPlannerMap(
         loaded.setStyle(pins.addTo(mapStyle(styleJson, labels, colors.map, density, io))) { style = it }
     }
     WatchMapMotion(mapView, map, style, labels?.level)
-    LaunchedEffect(map, camera) {
-        val loaded = map ?: return@LaunchedEffect
+    LaunchedEffect(style, isTilted) { style?.showBuildings3d(isTilted) }
+    LaunchedEffect(view, camera) {
+        val ready = view ?: return@LaunchedEffect
         savedRequest = camera.request
         if (leftAt != null && !isRestored) {
             // Back from another screen, turned, or closed by Android: the map stays where the rider left it.
             isRestored = true
-            loaded.moveCamera(CameraUpdateFactory.newLatLngZoom(MapPoint(leftAt[0], leftAt[1]).toLatLng(), leftAt[2]))
+            ready.show(MapPoint(leftAt[0], leftAt[1]), leftAt[2], tiltDeg(isTilted))
         } else {
-            mapView.afterLayout { loaded.show(camera) }
+            mapView.afterLayout { ready.show(camera, tiltDeg(isTilted)) }
         }
     }
     var size by remember { mutableStateOf(IntSize.Zero) }
-    LaunchedEffect(map, drawing.selected, size) {
-        val at = drawing.selected?.let(drawing.points::getOrNull)
-        if (at != null) {
-            // The panel below may have resized the map just now; it follows a moment later.
+    LaunchedEffect(view, drawing.selected, drawing.candidate) {
+        snapshotFlow { coveredPx() to size }.collectLatest {
+            // Once the panel and the map have found their size.
             delay(RESIZE_MS)
-            map?.keepInView(at, size, with(density) { COVERED_TOP.toPx() }, with(density) { FINGER_RADIUS.toPx() })
+            view?.settle()
+            val at = currentDrawing.run { selected?.let(points::getOrNull) ?: candidate }
+            if (at != null) with(density) { view?.keepInView(at, COVERED_TOP.toPx(), FINGER_RADIUS.toPx()) }
         }
     }
     val hold = dragged?.let { at -> drawing.selected?.let { it to at } }
@@ -314,34 +349,6 @@ private fun MapLibreMap.configureForPlanner() {
     setMaxZoomPreference(OfflineMapZoom.MAX)
 }
 
-private fun MapLibreMap.show(camera: PlannerCamera) {
-    moveCamera(
-        when (camera) {
-            is PlannerCamera.Place -> CameraUpdateFactory.newLatLngZoom(camera.at.toLatLng(), START_ZOOM)
-            is PlannerCamera.Area -> CameraUpdateFactory.newLatLngBounds(
-                LatLngBounds.Builder().include(
-                    camera.southWest.toLatLng(),
-                ).include(camera.northEast.toLatLng()).build(),
-                // Clear of the header above and the button below.
-                (width * AREA_SIDE).toInt(),
-                (height * AREA_TOP).toInt(),
-                (width * AREA_SIDE).toInt(),
-                (height * AREA_SIDE).toInt(),
-            )
-            PlannerCamera.Country -> CameraUpdateFactory.newLatLngZoom(INDONESIA.toLatLng(), COUNTRY_ZOOM)
-        },
-    )
-}
-
-/** Moves the map when [at] lies outside it, or under what covers its top. */
-private fun MapLibreMap.keepInView(at: MapPoint, size: IntSize, coveredTopPx: Float, edgePx: Float) {
-    val point = projection.toScreenLocation(at.toLatLng())
-    val isVisible = point.x in edgePx..size.width - edgePx && point.y in coveredTopPx + edgePx..size.height - edgePx
-    if (isVisible) return
-    val middle = PointF(point.x, point.y - coveredTopPx / 2)
-    animateCamera(CameraUpdateFactory.newLatLng(projection.fromScreenLocation(middle)))
-}
-
 /** Length on the ground of [px] on the screen, at [at]. */
 private fun MapLibreMap.meters(at: MapPoint, px: Float): Double {
     val screen = projection.toScreenLocation(at.toLatLng())
@@ -349,12 +356,10 @@ private fun MapLibreMap.meters(at: MapPoint, px: Float): Double {
     return at.toLatLng().distanceTo(beside)
 }
 
-private const val START_ZOOM = 14.0
 private const val RESIZE_MS = 150L
-private const val AREA_SIDE = 0.12f
-private const val AREA_TOP = 0.28f
-private const val COUNTRY_ZOOM = 4.0
-private val INDONESIA = MapPoint(-2.5, 118.0)
+
+/** Buttons side by side on a low map. */
+private const val SHORT_ROW = 2
 
 /** The title and one line of text lie over the map. */
 private val COVERED_TOP = 116.dp
