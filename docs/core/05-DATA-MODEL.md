@@ -84,7 +84,7 @@ PK komposit `(activity_id, t)`. Insert batch tiap 5 detik.
 `activity_id, index, start_t, end_t, distance_m, moving_s, avg_speed, max_speed, avg_hr, max_hr, avg_cadence, avg_power, max_power, ascent_m, trigger` (`manual`/`distance`).
 
 ### `routes` & `route_points`
-- `routes`: `id, name, source_file, distance_m, ascent_m, created_at, source_ride_id?, plan_json?`. `plan_json` (v18) = titik ketukan rute buatan sendiri, NULL untuk rute lain (T31.5, D-268). Cara yang dipilih pengguna untuk satu potongan ikut di dalamnya (T41.7); tanpa pilihan, isinya sama seperti sebelumnya
+- `routes`: `id, name, source_file, distance_m, ascent_m, created_at, source_ride_id?, plan_json?`. `plan_json` (v18) = titik ketukan rute buatan sendiri, NULL untuk rute lain (T31.5, D-268). Cara yang dipilih pengguna untuk satu potongan ikut di dalamnya (T41.7), dan juga pilihan rutenya di kunci `s` (T41.4). Rute tanpa `s` dianggap Terpendek
 - `route_points`: `route_id, seq, lat, lon, ele?, cum_dist_m` (index `route_id, seq`)
 
 ### `settings` (key-value)

@@ -1,5 +1,6 @@
 package com.ridecomp.core.engine.planner
 
+import com.ridecomp.core.engine.elevation.RouteProfile
 import com.ridecomp.core.engine.geo.GeoMath
 import com.ridecomp.core.engine.map.MapBounds
 import com.ridecomp.core.engine.map.TrailPoint
@@ -35,6 +36,8 @@ public data class RouteLeg(
     val kind: LegKind,
     /** The wrong way on one-way roads: there the bicycle is pushed (T41.7). */
     val walkedM: Double = 0.0,
+    /** Over main roads (T41.4); null when unknown, e.g. of a saved route. */
+    val mainRoadM: Double? = null,
 )
 
 /**
@@ -121,13 +124,19 @@ public class LegFinder(
         return roads?.let { over(it.area, from, to, style) }?.takeIf { it.kind == LegKind.ROAD } ?: leg
     }
 
-    private fun over(roads: RoadArea, from: TrailPoint, to: TrailPoint, style: RouteStyle): RouteLeg {
-        val way = roads.way(from, to, style)
-        return when {
-            way != null -> RouteLeg(way, lengthM(way), LegKind.ROAD)
-            roads.isOnRoad(from) && roads.isOnRoad(to) -> straight(from, to, LegKind.NO_WAY)
-            else -> straight(from, to, LegKind.OFF_ROAD)
-        }
+    private fun over(roads: RoadArea, from: TrailPoint, to: TrailPoint, style: RouteStyle): RouteLeg =
+        roads.way(from, to, style) ?: straight(
+            from,
+            to,
+            if (roads.isOnRoad(from) && roads.isOnRoad(to)) LegKind.NO_WAY else LegKind.OFF_ROAD,
+        )
+
+    /** Which of the [routes] the rider can choose from (T41.4), always the [chosen] one; climbs as they are shown. */
+    internal suspend fun choices(routes: List<StyledRoute>, chosen: RouteStyle): List<RouteChoice> = search {
+        val ascents = runCatchingCancellable {
+            terrain.read { heights -> routes.associate { it.style to RouteProfile.of(it.line, heights).ascentM } }
+        }.getOrNull().orEmpty()
+        choicesFrom(routes, ascents, chosen)
     }
 
     public suspend fun release() {
@@ -155,7 +164,7 @@ public class LegFinder(
     }
 }
 
-private fun lengthM(way: List<TrailPoint>): Double = way.zipWithNext(::distanceM).sum()
+internal fun lengthM(way: List<TrailPoint>): Double = way.zipWithNext(::distanceM).sum()
 
 internal fun straight(from: TrailPoint, to: TrailPoint, kind: LegKind): RouteLeg =
     RouteLeg(listOf(from, to), distanceM(from, to), kind)

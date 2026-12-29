@@ -70,6 +70,7 @@ import com.ridecomp.ui.map.MapPoint
 import com.ridecomp.ui.map.MapSource
 import com.ridecomp.ui.map.PlannerDrawing
 import com.ridecomp.ui.map.PlannerMapActions
+import com.ridecomp.ui.map.PlannerWay
 import com.ridecomp.ui.map.RoutePlannerMap
 import com.ridecomp.ui.map.above
 import com.ridecomp.ui.preview.RideCompPreview
@@ -249,7 +250,7 @@ private fun PlannerMapArea(
                     selected = (state.panel as? PlannerPanel.Point)?.index,
                     candidate = (state.panel as? PlannerPanel.Insert)?.at,
                     position = state.position,
-                    other = state.wayNotTaken(),
+                    others = state.waysNotTaken(),
                 ),
                 camera = camera,
                 mapSource = mapSource,
@@ -260,6 +261,10 @@ private fun PlannerMapArea(
                     onMove = { index, to, radiusM -> onEvent(RoutePlannerUiEvent.Move(index, to, radiusM)) },
                     onDragging = { isDragging = it },
                     onLocate = onLocate,
+                    onWay = { index ->
+                        state.choices.filter { it.style != state.style }.getOrNull(index)
+                            ?.let { onEvent(RoutePlannerUiEvent.ChooseStyle(it.style)) }
+                    },
                 ),
                 modifier = Modifier.matchParentSize(),
                 isLocating = state.isLocating,
@@ -282,12 +287,22 @@ private fun PlannerMapArea(
     }
 }
 
-/** While the rider chooses a way: the open roads, or the straighter way when those are chosen. */
+/** The other routes to choose from, or for one leg the open roads or the straighter way. */
 @Composable
-private fun RoutePlannerUiState.wayNotTaken(): ImmutableList<MapPoint> = remember(options, panel) {
-    val options = options.takeIf { panel is PlannerPanel.Leg }
-    val way = if (options?.chosen == LegChoice.ROADS) options.direct else options?.roads
-    way?.points.orEmpty().map { MapPoint(it.latDeg, it.lonDeg) }.toImmutableList()
+private fun RoutePlannerUiState.waysNotTaken(): ImmutableList<PlannerWay> {
+    val names = choices.map { stringResource(it.style.nameRes) }
+    return remember(choices, style, options, panel, names) {
+        when (panel) {
+            PlannerPanel.Summary -> choices.zip(names)
+                .filter { (choice, _) -> choice.style != style }
+                .map { (choice, name) -> PlannerWay(choice.points, name, choice.nameAt) }
+            is PlannerPanel.Leg -> {
+                val way = if (options?.chosen == LegChoice.ROADS) options.direct else options?.roads
+                listOf(PlannerWay(way?.points.orEmpty().map { MapPoint(it.latDeg, it.lonDeg) }.toImmutableList()))
+            }
+            else -> emptyList()
+        }.toImmutableList()
+    }
 }
 
 /** The header with a tip below it, or the question about the missing map. */

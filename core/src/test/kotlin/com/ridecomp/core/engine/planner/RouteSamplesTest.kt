@@ -24,6 +24,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import org.junit.Assume.assumeTrue
 
 /**
@@ -59,15 +60,45 @@ class RouteSamplesTest {
             }
         forEachPlace("result.tsv", ::ride)
         forEachPlace("styles.tsv", ::rideStyles)
-        forEachPlace("climbs.tsv") { routes, tiles, write ->
-            val place = routes.first().place
+        fun withHeights(place: String, ride: (TerrainHeights) -> Unit) {
             val pack = File(folder, "elevation-${CITY_PACKS[place] ?: place}${ElevationPack.FILE_EXTENSION}")
             if (pack.exists()) {
                 RandomAccessFile(pack, "r").use { file ->
-                    val heights = ElevationPack.open { offset, length -> file.read(offset, length) }
-                    rideHills(routes, tiles, requireNotNull(heights), write)
+                    ride(requireNotNull(ElevationPack.open { offset, length -> file.read(offset, length) }))
                 }
             }
+        }
+        forEachPlace("climbs.tsv") { routes, tiles, write ->
+            withHeights(routes.first().place) { rideHills(routes, tiles, it, write) }
+        }
+        forEachPlace("choices.tsv") { routes, tiles, write ->
+            withHeights(routes.first().place) { offerChoices(routes, tiles, it, write) }
+        }
+    }
+
+    /** Place, time for the route and for the others, then of each choice: style, length, climb and line (T41.4). */
+    private fun offerChoices(
+        routes: List<Sample>,
+        tiles: RoadTiles,
+        heights: TerrainHeights,
+        write: (String) -> Unit,
+    ) = runTest(timeout = TIMEOUT) {
+        val planner = RoutePlanner(finder(tiles, heights))
+        for (route in routes) {
+            val plan = RoutePlan(listOf(route.road.first(), route.road.last()).map { (at, _) -> PlanPoint(at) })
+            val startNs = System.nanoTime()
+            while (planner.findNext(plan)) yield()
+            val foundNs = System.nanoTime()
+            while (planner.findOthers(plan)) yield()
+            val ms = listOf(foundNs - startNs, System.nanoTime() - foundNs).joinToString("\t") {
+                "%.2f".format(Locale.ROOT, it / 1e6)
+            }
+            val choices = planner.choices(plan).orEmpty().joinToString("\t") { (style, found) ->
+                val ascentM = RouteProfile.of(found.line(), heights).ascentM ?: 0.0
+                val line = found.line().joinToString(";") { "${it.latDeg},${it.lonDeg}" }
+                "$style\t${found.distanceM.toInt()}\t${ascentM.toInt()}\t$line"
+            }
+            write("${route.place}\t$ms\t$choices")
         }
     }
 
