@@ -16,7 +16,7 @@ public data class RouteChoice(val style: RouteStyle, val route: PlannedRoute, va
 
 /** The route of one style; [mainRoadM] = how much of it goes over main roads. */
 internal class StyledRoute(val style: RouteStyle, val route: PlannedRoute, val mainRoadM: Double) {
-    val line: List<TrailPoint> = route.line()
+    val line: List<TrailPoint> by lazy { route.line() }
 }
 
 /**

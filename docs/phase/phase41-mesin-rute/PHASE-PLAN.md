@@ -150,6 +150,8 @@ Percobaan awal dengan bobot sementara, 3.531 rute sampel dan data tanjakan:
 
 Di luar lingkup: jalur balik saat ride. Tanpa dependency baru.
 
+**Hasil 2026-12-29 (D-330):** semua pilihan hanya menambah 0,5–0,8 kali waktu satu rute, jadi tidak ada yang dikurangi. Jalan besar dan Jalan kecil ditawarkan kalau bagian jalan besarnya beda paling sedikit 10 poin persen. Berubah dari rencana: di atas 20 titik, Seimbang dan pilihan yang sedang dipakai tetap tampil, supaya pengguna bisa kembali ke Seimbang.
+
 ## Rencana T41.7 (disetujui pemilik 2026-12-29)
 Mockup: [rute-memutar.png](mockup/rute-memutar.png).
 

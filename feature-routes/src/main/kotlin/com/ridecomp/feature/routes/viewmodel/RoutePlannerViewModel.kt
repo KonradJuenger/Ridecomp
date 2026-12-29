@@ -541,7 +541,7 @@ class RoutePlannerViewModel(
         route = planned
         updateState {
             showing(plan, planned).copy(
-                choices = (planner.choices(plan)?.map { it.toOption() } ?: choices.map { RouteOption(it.style) })
+                choices = (planner.choices(plan)?.map { it.toOption() } ?: choices.searchedAgain(plan.style))
                     .toImmutableList(),
                 canUndo = history.canUndo,
                 note = planner.note(plan),
@@ -636,6 +636,10 @@ private fun RoutePlan.hasSameLegs(before: RoutePlan): Boolean =
     isLoop == before.isLoop && points.map { it.tap } == before.points.map { it.tap }
 
 private fun Double.toSnapM() = coerceIn(PlannerConfig.MIN_TO_ROAD_M, PlannerConfig.MAX_TO_ROAD_M)
+
+/** The row stays while the routes are searched again, as long as the chosen style is in it. */
+private fun List<RouteOption>.searchedAgain(chosen: RouteStyle): List<RouteOption> =
+    if (any { it.style == chosen }) map { RouteOption(it.style) } else emptyList()
 
 private fun RouteChoice.toOption() = RouteOption(
     style,

@@ -314,6 +314,15 @@ class RouteChoiceTest {
     }
 
     @Test
+    fun `without any road there is nothing to choose`() = runTest(timeout = 5.seconds) {
+        roads.tiles = null
+        assertEquals(emptyList(), planner().choicesOf(plan.choose(RouteStyle.SHORTEST)))
+        town(straight("residential"), beside("tertiary", 80))
+        val line = plan.choose(0, LegChoice.STRAIGHT).choose(RouteStyle.SMALL_ROADS)
+        assertEquals(emptyList(), planner().choicesOf(line))
+    }
+
+    @Test
     fun `climb data that arrives while the choices are made counts`() = runTest {
         var topM = 7.0
         var onRead: () -> Unit = {}

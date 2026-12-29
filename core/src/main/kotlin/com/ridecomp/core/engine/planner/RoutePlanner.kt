@@ -96,8 +96,9 @@ public class RoutePlanner(private val finder: LegFinder) {
         val routes = styles(plan).map { styled(plan, it) }
         // Without the map of a saved route the other ways are only straight lines.
         val isMapGone = routes.map { it.route.legs.map { leg -> leg?.isLost } }.distinct().size > 1
+        val isOverRoads = routes.any { it.route.legs.any { leg -> leg?.kind == LegKind.ROAD } }
         val heights = heightsVersion
-        val choices = if (isMapGone) emptyList() else finder.choices(routes, plan.style)
+        val choices = if (isMapGone || !isOverRoads) emptyList() else finder.choices(routes, plan.style)
         // Other heights meanwhile: once more.
         if (heights == heightsVersion) offer = Offer(balanced(plan), plan.style, choices)
     }

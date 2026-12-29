@@ -89,6 +89,24 @@ class RoutePlannerStyleTest : RoutePlannerTestBase() {
         }
 
     @Test
+    fun `T41_4 - a row without the chosen style is not kept`() = runTest(dispatcher) {
+        val planner = viewModel()
+        planner.onEvent(town(START))
+        planner.onEvent(town(END))
+        advanceUntilIdle()
+        planner.onEvent(RoutePlannerUiEvent.ChooseStyle(RouteStyle.GENTLE))
+        planner.onEvent(RoutePlannerUiEvent.ChooseStyle(RouteStyle.BALANCED))
+        planner.onEvent(RoutePlannerUiEvent.Move(0, MapPoint(LAT_DEG, NEARER), RADIUS_M))
+        advanceUntilIdle()
+        assertEquals(both, planner.state.choices.styles())
+        repeat(2) { planner.onEvent(RoutePlannerUiEvent.Undo) }
+        assertEquals(RouteStyle.GENTLE, planner.state.style)
+        assertTrue(planner.state.choices.isEmpty())
+        advanceUntilIdle()
+        assertTrue(RouteStyle.GENTLE in planner.state.choices.styles())
+    }
+
+    @Test
     fun `T41_4 - the route can be saved before the others are known`() = runTest(dispatcher) {
         val planner = viewModel()
         planner.onEvent(town(START))
