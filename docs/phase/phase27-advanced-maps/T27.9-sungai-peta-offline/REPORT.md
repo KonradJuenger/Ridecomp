@@ -1,6 +1,6 @@
 ---
 Phase: phase27-advanced-maps
-Status: in-progress
+Status: done
 Depends on: T3.3, T41.8 (temuan no. 9)
 Related: T27.4, T27.6
 ---
@@ -9,7 +9,7 @@ Related: T27.4, T27.6
 
 **Tanggal:** 2026-12-29
 **Branch:** `feature/T27.9-sungai-peta-offline`
-**Status:** Menunggu persetujuan pemilik
+**Status:** Diterima pemilik (2026-12-29)
 
 ## 1. Ringkasan
 Di peta offline, sungai dan selokan kecil tampil sebagai bidang biru lebar, misalnya di tengah Bandung dan Yogyakarta. Sekarang sungai kecil jadi garis tipis. Danau, waduk, laut, dan sungai lebar tetap bidang.
