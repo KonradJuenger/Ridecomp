@@ -26,7 +26,12 @@ public data class PlanPoint(
  * What the rider drew (T31.2): the taps in order, and whether the route returns to the first one. The line follows
  * from this, see [RoutePlanner]. An edit that makes no sense gives the same plan back.
  */
-public data class RoutePlan(val points: List<PlanPoint> = emptyList(), val isLoop: Boolean = false) {
+public data class RoutePlan(
+    val points: List<PlanPoint> = emptyList(),
+    val isLoop: Boolean = false,
+    /** Of the whole route (T41.4); where the rider chose the way from one point to the next, that counts. */
+    val style: RouteStyle = RouteStyle.BALANCED,
+) {
     public val isFull: Boolean get() = points.size >= PlannerConfig.MAX_POINTS
 
     /** At the end; on a loop that is before the way home. */
@@ -47,6 +52,8 @@ public data class RoutePlan(val points: List<PlanPoint> = emptyList(), val isLoo
     } else {
         copy(points = points.mapIndexed { i, point -> if (i == index) point.copy(onward = choice) else point })
     }
+
+    public fun choose(style: RouteStyle): RoutePlan = copy(style = style)
 
     /** Ignored when it ends on the point before or after it. */
     public fun move(index: Int, point: PlanPoint): RoutePlan {
@@ -92,12 +99,15 @@ public data class RoutePlan(val points: List<PlanPoint> = emptyList(), val isLoo
     /** Back to the start; a last point that is already there is not needed any more. */
     public fun closed(): RoutePlan {
         val isBack = points.size > 2 && isSamePlace(points.first(), points.last())
-        return if (points.size < 2) this else RoutePlan(if (isBack) points.dropLast(1) else points, isLoop = true)
+        return if (points.size < 2) this else copy(points = if (isBack) points.dropLast(1) else points, isLoop = true)
     }
 
     /** Nothing follows the last point any more. */
-    public fun opened(): RoutePlan = RoutePlan(
-        points.mapIndexed { i, point -> if (i == points.lastIndex) point.copy(onward = LegChoice.ROADS) else point },
+    public fun opened(): RoutePlan = copy(
+        points = points.mapIndexed { i, point ->
+            if (i == points.lastIndex) point.copy(onward = LegChoice.ROADS) else point
+        },
+        isLoop = false,
     )
 
     /** The point after [index]; -1 stands for the last one. Null when nothing follows. */

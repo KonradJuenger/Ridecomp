@@ -68,6 +68,10 @@ sealed interface PlannerCamera {
 @Immutable
 data class PlannerLine(val points: ImmutableList<MapPoint>, val isRoad: Boolean)
 
+/** A way not taken. A tap on its [name], at [nameAt], takes it. */
+@Immutable
+data class PlannerWay(val points: ImmutableList<MapPoint>, val name: String? = null, val nameAt: MapPoint? = null)
+
 /** What the planner's map draws. [selected] can be dragged. */
 @Immutable
 data class PlannerDrawing(
@@ -78,8 +82,8 @@ data class PlannerDrawing(
     /** Where a point may be inserted. */
     val candidate: MapPoint? = null,
     val position: MapPoint? = null,
-    /** The way not taken, thin below the others. */
-    val other: ImmutableList<MapPoint> = persistentListOf(),
+    /** Thin below the lines. */
+    val others: ImmutableList<PlannerWay> = persistentListOf(),
 )
 
 /** What the rider does on the planner's map; radii are what a finger covers there, in meters. */
@@ -89,6 +93,8 @@ class PlannerMapActions(
     val onMove: (index: Int, to: MapPoint, radiusM: Double) -> Unit,
     val onDragging: (Boolean) -> Unit,
     val onLocate: () -> Unit,
+    /** The name of number [index] of [PlannerDrawing.others] was tapped. */
+    val onWay: (index: Int) -> Unit = {},
 )
 
 /**
@@ -246,6 +252,7 @@ private fun PreparedPlannerMap(
             mapView.listen(
                 map = loaded,
                 radiusPx = with(density) { FINGER_RADIUS.toPx() },
+                wayAt = { pins.wayAt(loaded, it) },
                 drawing = { currentDrawing },
                 actions = { currentActions },
                 onDrag = { dragged = it },
@@ -313,7 +320,7 @@ private fun DrawPlan(
         pins.show(ready, drawing, hold)
         ready.geoJson(MapSourceIds.MARKER)?.setGeoJson(drawing.position.toPointCollection())
     }
-    LaunchedEffect(style, drawing.other) { style?.let { pins.showOther(it, drawing.other) } }
+    LaunchedEffect(style, drawing.others) { style?.let { pins.showOthers(it, drawing.others) } }
     LaunchedEffect(style, touched) { style?.let { pins.showTouched(it, touched) } }
 }
 
@@ -323,6 +330,7 @@ private fun DrawPlan(
 private fun MapView.listen(
     map: MapLibreMap,
     radiusPx: Float,
+    wayAt: (PointF) -> Int?,
     drawing: () -> PlannerDrawing,
     actions: () -> PlannerMapActions,
     onDrag: (MapPoint?) -> Unit,
@@ -342,7 +350,8 @@ private fun MapView.listen(
     setOnTouchListener { _, event -> drag.onTouch(event) }
     map.addOnMapClickListener { at ->
         val place = MapPoint(at.latitude, at.longitude)
-        actions().onTap(place, map.meters(place, radiusPx))
+        wayAt(map.projection.toScreenLocation(at))?.let { actions().onWay(it) }
+            ?: actions().onTap(place, map.meters(place, radiusPx))
         true
     }
     map.addOnCameraIdleListener {

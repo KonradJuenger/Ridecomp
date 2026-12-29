@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -35,6 +36,7 @@ import com.ridecomp.core.engine.elevation.RouteProfile
 import com.ridecomp.core.engine.planner.LegChoice
 import com.ridecomp.core.engine.planner.LegKind
 import com.ridecomp.core.engine.planner.PlannerConfig
+import com.ridecomp.core.engine.planner.RouteStyle
 import com.ridecomp.core.engine.route.ClimbConfig
 import com.ridecomp.core.model.UnitSystem
 import com.ridecomp.core.util.UnitFormatter
@@ -49,6 +51,8 @@ import com.ridecomp.ui.component.ClimbChart
 import com.ridecomp.ui.component.ClimbChartBracket
 import com.ridecomp.ui.component.ClimbChartData
 import com.ridecomp.ui.component.ClimbChartSection
+import com.ridecomp.ui.component.RadioTab
+import com.ridecomp.ui.component.RadioTabs
 import com.ridecomp.ui.component.climbChartHeight
 import com.ridecomp.ui.theme.RideCompColors
 import com.ridecomp.ui.theme.RideCompDimens
@@ -70,6 +74,7 @@ internal fun SummaryPanel(
     onEvent: (RoutePlannerUiEvent) -> Unit,
     onOpenOfflineMaps: () -> Unit,
 ) {
+    if (state.choices.isNotEmpty()) RouteChoices(state, format, onEvent)
     RouteNumbers(state, format, touch, onOpenOfflineMaps)
     state.note?.let { note ->
         LegNoteCard(note, state.endOfLeg(note.leg)) { onEvent(RoutePlannerUiEvent.ShowLeg(note.leg)) }
@@ -96,6 +101,40 @@ internal fun SummaryPanel(
         )
     }
 }
+
+/** Other ways between the same points (T41.4). */
+@Composable
+private fun RouteChoices(state: RoutePlannerUiState, format: UnitFormatter, onEvent: (RoutePlannerUiEvent) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingXs)) {
+        Text(
+            text = stringResource(R.string.planner_styles),
+            style = RideCompTheme.typography.navLabel,
+            color = RideCompTheme.colors.textSecondary,
+            modifier = Modifier.semantics { heading() },
+        )
+        RadioTabs(
+            tabs = state.choices.map { choice ->
+                val isChosen = choice.style == state.style
+                val distanceM = if (isChosen) state.distanceM else choice.distanceM
+                RadioTab(
+                    title = stringResource(choice.style.nameRes),
+                    value = distanceM?.let { "${format.distance(it)} ${format.distanceUnit}" } ?: SEARCHING,
+                )
+            }.toImmutableList(),
+            selectedIndex = state.choices.indexOfFirst { it.style == state.style },
+            onSelect = { onEvent(RoutePlannerUiEvent.ChooseStyle(state.choices[it].style)) },
+        )
+    }
+}
+
+internal val RouteStyle.nameRes: Int
+    get() = when (this) {
+        RouteStyle.BALANCED -> R.string.planner_style_balanced
+        RouteStyle.SHORTEST -> R.string.planner_style_shortest
+        RouteStyle.GENTLE -> R.string.planner_style_gentle
+        RouteStyle.MAIN_ROADS -> R.string.planner_style_main_roads
+        RouteStyle.SMALL_ROADS -> R.string.planner_style_small_roads
+    }
 
 @Composable
 private fun LoopButton(state: RoutePlannerUiState, onEvent: (RoutePlannerUiEvent) -> Unit, modifier: Modifier) {

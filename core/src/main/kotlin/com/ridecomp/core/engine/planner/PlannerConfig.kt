@@ -41,8 +41,29 @@ public object PlannerConfig {
     /** Lines this close are one road ridden twice. */
     internal const val SAME_LINE_M = 5.0
 
-    /** Places and legs kept in memory; a whole plan always fits, with two ways for each of its legs. */
-    internal const val MAX_KEPT = 300
+    /** Routes to choose from (T41.4): at most this many, with the balanced one, up to so many points. */
+    internal const val MAX_CHOICES = 3
+    internal const val MAX_CHOICE_POINTS = 20
+
+    /** Two routes are different when this much of one, and this part of it, is so far from the other. */
+    internal const val MIN_APART_M = 300.0
+    internal const val MIN_APART_PART = 0.2
+    internal const val APART_M = 40.0
+
+    /** A choice keeps what its name promises: so much shorter, or so much less climb, than the balanced route. */
+    internal const val MIN_SHORTER_M = 100.0
+    internal const val MIN_SHORTER_PART = 0.03
+    internal const val MIN_GENTLER_M = 10.0
+    internal const val MIN_GENTLER_PART = 0.1
+
+    /** Or so much more, or less, of the route over main roads. */
+    internal const val MIN_MAIN_ROAD_PART = 0.1
+
+    /**
+     * Places and legs kept in memory; a whole plan always fits, with a straighter and a balanced way for each of its
+     * legs, or up to [MAX_CHOICE_POINTS] points with a way for each style.
+     */
+    internal const val MAX_KEPT = 400
 
     /** Roads are read this far beside the straight line, or this part of its length: room for a detour. */
     internal const val MIN_MARGIN_M = 1_000.0

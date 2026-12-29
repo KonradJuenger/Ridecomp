@@ -14,6 +14,9 @@ internal enum class RoadKind(private vararg val details: String) {
     SERVICE,
     ;
 
+    /** Roads that lead somewhere else, not only to the houses along them. */
+    val isMain: Boolean get() = this == NATIONAL || this == PROVINCIAL || this == MIDDLE
+
     companion object {
         private val byDetail = entries.flatMap { kind -> kind.details.map { it to kind } }.toMap()
 

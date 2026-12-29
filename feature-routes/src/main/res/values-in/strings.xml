@@ -64,6 +64,12 @@
     <string name="planner_straight_too_far">Titik %1$d dan %2$d terlalu jauh. Tambah titik di antaranya.</string>
     <string name="planner_sheet_open">Buka panel</string>
     <string name="planner_sheet_shrink">Kecilkan panel</string>
+    <string name="planner_styles">Pilih rute</string>
+    <string name="planner_style_balanced">Seimbang</string>
+    <string name="planner_style_shortest">Terpendek</string>
+    <string name="planner_style_gentle">Landai</string>
+    <string name="planner_style_main_roads">Jalan besar</string>
+    <string name="planner_style_small_roads">Jalan kecil</string>
     <string name="planner_distance">Jarak</string>
     <string name="planner_ascent">Total nanjak</string>
     <string name="planner_ascent_partial">Nanjak, belum lengkap</string>

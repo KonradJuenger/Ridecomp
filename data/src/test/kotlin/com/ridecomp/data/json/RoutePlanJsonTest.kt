@@ -5,6 +5,7 @@ import com.ridecomp.core.engine.planner.LegChoice
 import com.ridecomp.core.engine.planner.LegKind
 import com.ridecomp.core.engine.planner.PlanPoint
 import com.ridecomp.core.engine.planner.RoutePlan
+import com.ridecomp.core.engine.planner.RouteStyle
 import com.ridecomp.core.engine.planner.SavedLeg
 import com.ridecomp.core.engine.planner.SavedPlan
 import kotlin.test.Test
@@ -43,11 +44,25 @@ class RoutePlanJsonTest {
 
         val before = """{"v":1,"loop":false,"p":[[-7.5,110.25,60],[-7.25,110.5,60]],"l":[["road",12]]}"""
         val plan = SavedPlan(
-            RoutePlan(listOf(PlanPoint(TrailPoint(-7.5, 110.25)), PlanPoint(TrailPoint(-7.25, 110.5)))),
+            RoutePlan(
+                listOf(PlanPoint(TrailPoint(-7.5, 110.25)), PlanPoint(TrailPoint(-7.25, 110.5))),
+                style = RouteStyle.SHORTEST,
+            ),
             listOf(SavedLeg(LegKind.ROAD, 12)),
         )
         assertEquals(plan, RoutePlanJson.decode(before))
         assertEquals(JSONObject(before).toString(), JSONObject(RoutePlanJson.encode(plan)).toString())
+    }
+
+    @Test
+    fun `T41_4 - the style comes back, an unknown one is no plan`() {
+        for (style in RouteStyle.entries) {
+            val styled = saved.copy(plan = saved.plan.choose(style))
+            assertEquals(styled, RoutePlanJson.decode(RoutePlanJson.encode(styled)))
+        }
+        val json = RoutePlanJson.encode(saved)
+        assertNull(RoutePlanJson.decode(json.replace("\"balanced\"", "\"scenic\"")))
+        assertNull(RoutePlanJson.decode(json.replace("\"balanced\"", "null")))
     }
 
     @Test

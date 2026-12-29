@@ -64,6 +64,12 @@
     <string name="planner_straight_too_far">Straight line, too far apart. Add a point between: points %1$d–%2$d</string>
     <string name="planner_sheet_open">Open the panel</string>
     <string name="planner_sheet_shrink">Make the panel smaller</string>
+    <string name="planner_styles">Choose a route</string>
+    <string name="planner_style_balanced">Balanced</string>
+    <string name="planner_style_shortest">Shortest</string>
+    <string name="planner_style_gentle">Flatter</string>
+    <string name="planner_style_main_roads">Main roads</string>
+    <string name="planner_style_small_roads">Small roads</string>
     <string name="planner_distance">Distance</string>
     <string name="planner_ascent">Total climb</string>
     <string name="planner_ascent_partial">Climb, incomplete</string>

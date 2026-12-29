@@ -54,8 +54,11 @@ internal class RoadArea private constructor(
         network.otherSideOf(plane.spot(place), PlannerConfig.MAX_TO_OTHER_SIDE_M)?.let { plane.point(it.x, it.y) }
 
     /** Along the roads, from and to places from [placeNear]; null when no road leads there. */
-    fun way(from: TrailPoint, to: TrailPoint, style: RouteStyle): List<TrailPoint>? =
-        way(RoadTrip(network, plane.spot(from), plane.spot(to), climbs), style)?.line(from, to)
+    fun way(from: TrailPoint, to: TrailPoint, style: RouteStyle): RouteLeg? {
+        val way = way(RoadTrip(network, plane.spot(from), plane.spot(to), climbs), style) ?: return null
+        val line = way.line(from, to)
+        return RouteLeg(line, lengthM(line), LegKind.ROAD, mainRoadM = way.mainRoadM)
+    }
 
     /** The shortest way, also against one-way roads, and how far that is; null when no road leads there. */
     fun wayOnFoot(from: TrailPoint, to: TrailPoint): Pair<List<TrailPoint>, Double>? =

@@ -13,6 +13,9 @@ internal class RoadWay(val spots: List<Spot>, val parts: List<Pair<RoadNetwork.E
 
     /** The wrong way on one-way roads. */
     val againstM: Double = parts.sumOf { (edge, part) -> if (edge.isAgainst) edge.lengthM * part else 0.0 }
+
+    /** Over main roads. */
+    val mainRoadM: Double = parts.sumOf { (edge, part) -> if (edge.kind.isMain) edge.lengthM * part else 0.0 }
 }
 
 /** Ways between two places on the [roads]; without [climbs] they count as flat. */
