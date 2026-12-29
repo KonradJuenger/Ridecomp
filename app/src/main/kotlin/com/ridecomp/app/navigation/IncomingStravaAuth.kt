@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * The OAuth redirect from Strava (T5.2). Only `ridecomp://localhost/strava-auth` exactly is accepted
+ * The OAuth redirect from Strava (T5.2). Only `ridecomp-konradjuenger://localhost/strava-auth` exactly is accepted
  * (SEC-AUTH-03); its values are untrusted and length-limited. Any web page could send such a link, so the
  * Strava screen accepts it only with the `state` of an authorization the rider started (SEC-AUTH-02).
  */

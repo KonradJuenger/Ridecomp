@@ -25,7 +25,7 @@ public object StravaConfig {
         LocalDate.of(2027, 1, 4).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
 
     /** Redirect back into the app; the host must equal the app's Authorization Callback Domain. */
-    public const val REDIRECT_SCHEME: String = "ridecomp"
+    public const val REDIRECT_SCHEME: String = "ridecomp-konradjuenger"
     public const val REDIRECT_HOST: String = "localhost"
     public const val REDIRECT_PATH: String = "/strava-auth"
     public const val REDIRECT_URI: String = "$REDIRECT_SCHEME://$REDIRECT_HOST$REDIRECT_PATH"
