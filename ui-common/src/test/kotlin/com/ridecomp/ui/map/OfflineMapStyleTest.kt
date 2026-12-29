@@ -42,6 +42,25 @@ class OfflineMapStyleTest {
         }
     }
 
+    @Test
+    fun `T27_9 - rivers of an offline map are lines and never filled`() {
+        val region = JsonParser.parseString(
+            OfflineMapStyle.json(isOnline = false, isCached = false, listOf("/diy.pmtiles"), DarkRideCompColors),
+        ).asJsonObject.getAsJsonArray("layers").map { it.asJsonObject }
+        // The packs hold rivers and cliffs as lines among the areas; a fill would close each into a wide area.
+        val shapes = region.filter { it.get("source-layer")?.asString in setOf("earth", "water") }
+            .map { it.get("type").asString to it.get("filter")?.toString() }
+
+        assertEquals(
+            listOf(
+                "fill" to """["==","${'$'}type","Polygon"]""",
+                "fill" to """["==","${'$'}type","Polygon"]""",
+                "line" to """["==","${'$'}type","LineString"]""",
+            ),
+            shapes,
+        )
+    }
+
     private companion object {
         const val EQUATOR_M = 40_075_016.7
         const val DEFAULT_TOLERANCE = 0.375
