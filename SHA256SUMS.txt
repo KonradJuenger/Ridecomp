@@ -1,0 +1,2 @@
+c913968c0ae63ee5a36317dbcd12546b6bf43aa19a24a7c73a4fcaff8b02d728  RideComp-Fork-0.13.1.337-arm64-v8a.apk
+58d5d77358ef7cb83908f66918b0a9d035d912a2e37b9f9199914d83bd40e39c  RideComp-Fork-0.13.1.337-armeabi-v7a.apk
