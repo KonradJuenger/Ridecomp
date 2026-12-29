@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -188,26 +189,24 @@ private fun RouteStats(state: RoutePlannerUiState, format: UnitFormatter) {
 internal fun SmallSummary(state: RoutePlannerUiState, onOpen: () -> Unit) {
     val format = remember(state.unitSystem) { UnitFormatter(state.unitSystem) }
     val colors = RideCompTheme.colors
-    Row(
+    // A large font takes a second line.
+    FlowRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClickLabel = stringResource(R.string.planner_sheet_open), onClick = onOpen)
             .padding(RideCompDimens.spacingM),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingS),
+        horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingM),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        // A large font takes a second line.
-        FlowRow(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingM)) {
-            state.numbers(format).forEach { number ->
-                Text(
-                    text = number.text(),
-                    style = RideCompTheme.typography.title,
-                    color = colors.textPrimary,
-                    modifier = Modifier.semantics {
-                        contentDescription = "${number.label} ${number.value} ${number.unit}"
-                    },
-                )
-            }
+        state.numbers(format).forEach { number ->
+            Text(
+                text = number.text(),
+                style = RideCompTheme.typography.title,
+                color = colors.textPrimary,
+                modifier = Modifier.semantics {
+                    contentDescription = "${number.label} ${number.value} ${number.unit}"
+                },
+            )
         }
         if (state.note?.choice == LegChoice.ROADS) {
             Text(
@@ -215,6 +214,8 @@ internal fun SmallSummary(state: RoutePlannerUiState, onOpen: () -> Unit) {
                 style = RideCompTheme.typography.bodyStrong,
                 color = colors.textPrimary,
                 modifier = Modifier
+                    .weight(1f)
+                    .wrapContentWidth(Alignment.End)
                     .clip(RoundedCornerShape(RideCompDimens.cornerRadiusSmall))
                     .background(colors.surfaceRaised)
                     .padding(horizontal = RideCompDimens.spacingSm, vertical = RideCompDimens.spacingXs),

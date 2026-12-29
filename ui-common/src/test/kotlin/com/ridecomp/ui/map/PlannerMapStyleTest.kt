@@ -1,5 +1,6 @@
 package com.ridecomp.ui.map
 
+import androidx.compose.ui.unit.dp
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.ridecomp.ui.theme.DarkRideCompColors
@@ -38,5 +39,13 @@ class PlannerMapStyleTest {
         assertTrue("online_buildings_3d" in ids)
         assertTrue("endpoint" !in ids)
         assertEquals(ids.size, ids.toSet().size)
+    }
+
+    @Test
+    fun `T41_8 - the buttons never reach the header or the tip`() {
+        assertEquals(1, buttonsPerRow(500.dp), "a normal phone")
+        assertEquals(2, buttonsPerRow(330.dp))
+        assertEquals(0, buttonsPerRow(220.dp), "a small phone with the panel open")
+        assertEquals(0, buttonsPerRow(0.dp))
     }
 }

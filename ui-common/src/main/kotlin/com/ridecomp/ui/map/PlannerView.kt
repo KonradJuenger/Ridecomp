@@ -1,6 +1,7 @@
 package com.ridecomp.ui.map
 
 import android.graphics.PointF
+import androidx.compose.ui.unit.IntSize
 import kotlin.math.abs
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
@@ -12,7 +13,12 @@ import org.maplibre.android.maps.MapLibreMap
  * Where the planner's map looks (T41.8). A panel covers the lower [coveredPx] of the map without resizing it, so the
  * map stays in place when the panel moves. The middle of the view is that of the part above the panel.
  */
-internal class PlannerView(private val map: MapLibreMap, private val coveredPx: () -> Int) {
+internal class PlannerView(
+    private val map: MapLibreMap,
+    private val coveredPx: () -> Int,
+    /** In the corner right above the panel. */
+    private val buttonsPx: () -> IntSize,
+) {
     fun show(camera: PlannerCamera, tiltDeg: Double) {
         when (camera) {
             is PlannerCamera.Place -> show(camera.at, START_ZOOM, tiltDeg)
@@ -30,12 +36,12 @@ internal class PlannerView(private val map: MapLibreMap, private val coveredPx: 
             .include(area.northEast.toLatLng())
             .build()
         val heightPx = map.height - coveredPx()
-        // Clear of the header above and the buttons below.
+        // Clear of the header above and the buttons at the right.
         val side = (map.width * AREA_SIDE).toInt()
         val margins = intArrayOf(
             side,
             (heightPx * AREA_TOP).toInt(),
-            side,
+            buttonsPx().width + side / 2,
             (heightPx * AREA_SIDE).toInt() + coveredPx(),
         )
         map.getCameraForLatLngBounds(bounds, margins, NORTH_DEG, tiltDeg)?.let {
@@ -64,12 +70,15 @@ internal class PlannerView(private val map: MapLibreMap, private val coveredPx: 
         map.moveCamera(CameraUpdateFactory.newCameraPosition(from(same).build()))
     }
 
-    /** Moves the map when [at] lies outside it, or under what covers its top or bottom. */
+    /** Moves the map when [at] lies outside it, or under what covers its top or bottom or the buttons. */
     fun keepInView(at: MapPoint, coveredTopPx: Float, edgePx: Float) {
         val point = map.projection.toScreenLocation(at.toLatLng())
         val bottomPx = map.height - coveredPx()
-        val isVisible = point.x in edgePx..map.width - edgePx && point.y in coveredTopPx + edgePx..bottomPx - edgePx
-        if (isVisible) return
+        val isInside = point.x in edgePx..map.width - edgePx && point.y in coveredTopPx + edgePx..bottomPx - edgePx
+        val buttons = buttonsPx()
+        val isUnderButtons =
+            point.x > map.width - buttons.width - edgePx && point.y > bottomPx - buttons.height - edgePx
+        if (isInside && !isUnderButtons) return
         val target = map.projection.fromScreenLocation(PointF(point.x, point.y - coveredTopPx / 2))
         map.animateCamera(CameraUpdateFactory.newCameraPosition(from(target).build()))
     }

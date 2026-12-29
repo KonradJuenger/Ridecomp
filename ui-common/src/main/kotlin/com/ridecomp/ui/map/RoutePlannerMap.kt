@@ -3,12 +3,14 @@ package com.ridecomp.ui.map
 import android.annotation.SuppressLint
 import android.graphics.PointF
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +27,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -105,8 +109,6 @@ fun RoutePlannerMap(
     touched: MapPoint? = null,
     /** Height of what covers the lower part; read while laying out. */
     coveredPx: () -> Int = { 0 },
-    /** Four buttons above each other do not fit. */
-    isShort: Boolean = false,
 ) {
     val ready = rememberPreparedMap()
     if (ready == null) {
@@ -116,9 +118,16 @@ fun RoutePlannerMap(
     }
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
     val covered by rememberUpdatedState(coveredPx)
-    val view = remember(map) { map?.let { PlannerView(it) { covered() } } }
+    var buttons by remember { mutableStateOf(IntSize.Zero) }
+    val view = remember(map) { map?.let { PlannerView(it, { covered() }, { buttons }) } }
     var isTilted by rememberSaveable { mutableStateOf(false) }
-    Box(modifier = modifier.semantics { contentDescription = description }) {
+    var heightPx by remember { mutableIntStateOf(0) }
+    val density = LocalDensity.current
+    val perRow by remember(density) {
+        derivedStateOf { buttonsPerRow(with(density) { (heightPx - covered()).toDp() }) }
+    }
+    val box = modifier.onSizeChanged { heightPx = it.height }
+    Box(modifier = box.semantics { contentDescription = description }) {
         PreparedPlannerMap(
             prepared = ready,
             drawing = drawing,
@@ -134,28 +143,46 @@ fun RoutePlannerMap(
             coveredPx = { covered() },
             modifier = Modifier.matchParentSize(),
         )
-        Box(modifier = Modifier.matchParentSize().above { covered() }) {
-            val perRow = if (isShort) SHORT_ROW else 1
+        // Moved, not measured again, with every frame of a moving panel.
+        Box(modifier = Modifier.matchParentSize().offset { IntOffset(0, -covered()) }) {
             MapCredits(
                 mapSource,
                 regionPaths.isNotEmpty(),
                 ready.labels,
                 // Clear of the buttons, which would cover a second line.
                 Modifier.align(Alignment.BottomStart).padding(
-                    end = (RideCompDimens.touchTargetMin + RideCompDimens.spacingSm) * perRow,
+                    end = (RideCompDimens.touchTargetMin + RideCompDimens.spacingSm) * perRow.coerceAtLeast(1),
                 ),
             )
-            MapControls(
-                isTilted = isTilted,
-                onToggleTilt = {
-                    isTilted = !isTilted
-                    view?.tilt(tiltDeg(isTilted))
-                },
-                onZoom = { map?.zoom(it) },
-                perRow = perRow,
-                modifier = Modifier.align(Alignment.BottomEnd).padding(RideCompDimens.spacingS),
-            ) { LocateButton(isLocating, actions.onLocate) }
+            val corner = Modifier.align(Alignment.BottomEnd)
+                .onSizeChanged { buttons = it }
+                .padding(RideCompDimens.spacingS)
+            if (perRow == 0) {
+                Box(modifier = corner) { LocateButton(isLocating, actions.onLocate) }
+            } else {
+                MapControls(
+                    isTilted = isTilted,
+                    onToggleTilt = {
+                        isTilted = !isTilted
+                        view?.tilt(tiltDeg(isTilted))
+                    },
+                    onZoom = { map?.zoom(it) },
+                    perRow = perRow,
+                    modifier = corner,
+                ) { LocateButton(isLocating, actions.onLocate) }
+            }
         }
+    }
+}
+
+/** How the map's buttons fit in [free], below the header and a tip; 0 = only the one for the position. */
+internal fun buttonsPerRow(free: Dp): Int {
+    fun height(rows: Int) = RideCompDimens.touchTargetMin * rows + RideCompDimens.spacingSm * (rows - 1)
+    val left = free - COVERED_TOP - RideCompDimens.spacingS * 2
+    return when {
+        left >= height(MAP_CONTROLS) -> 1
+        left >= height(MAP_CONTROLS / 2) -> 2
+        else -> 0
     }
 }
 
@@ -357,9 +384,6 @@ private fun MapLibreMap.meters(at: MapPoint, px: Float): Double {
 }
 
 private const val RESIZE_MS = 150L
-
-/** Buttons side by side on a low map. */
-private const val SHORT_ROW = 2
 
 /** The title and one line of text lie over the map. */
 private val COVERED_TOP = 116.dp

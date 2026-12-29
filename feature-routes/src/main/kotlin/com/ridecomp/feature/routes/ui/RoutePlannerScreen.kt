@@ -172,7 +172,6 @@ fun RoutePlannerScreen(
             onEvent = onEvent,
             onLocate = onLocate,
             coveredPx = { if (isLandscape) 0 else pull.heightPx },
-            isShort = (if (isLandscape) windowHeight else windowHeight - maxPanelHeight) < MIN_MAP_FOR_COLUMN,
             modifier = it,
         )
     }
@@ -188,18 +187,15 @@ fun RoutePlannerScreen(
                 modifier = panelModifier,
             )
         } else {
-            PlannerPanelContent(state, touch, onEvent, onOpenOfflineMaps, panelModifier)
+            PlannerPanelContent(state, touch, onEvent, onOpenOfflineMaps, isSmall, panelModifier)
         }
     }
-    val background = modifier.fillMaxSize().background(RideCompTheme.colors.bg)
-    if (isLandscape) {
-        Row(modifier = background) {
-            map(Modifier.weight(1f).fillMaxHeight())
-            panel(Modifier.weight(1f).fillMaxHeight())
-        }
-    } else {
-        Box(modifier = background) {
-            map(Modifier.matchParentSize())
+    Box(modifier = modifier.fillMaxSize().background(RideCompTheme.colors.bg)) {
+        // One place for the map in both: turning the phone keeps what it shows.
+        map(Modifier.align(Alignment.TopStart).fillMaxWidth(if (isLandscape) HALF else 1f).fillMaxHeight())
+        if (isLandscape) {
+            panel(Modifier.align(Alignment.TopEnd).fillMaxWidth(HALF).fillMaxHeight())
+        } else {
             PlannerSheet(
                 isSmall = isSmall,
                 pull = pull,
@@ -241,7 +237,6 @@ private fun PlannerMapArea(
     onEvent: (RoutePlannerUiEvent) -> Unit,
     onLocate: () -> Unit,
     coveredPx: () -> Int,
-    isShort: Boolean,
     modifier: Modifier,
 ) {
     var isDragging by remember { mutableStateOf(false) }
@@ -270,7 +265,6 @@ private fun PlannerMapArea(
                 isLocating = state.isLocating,
                 touched = touchedM?.let { state.profile?.at(it) }?.let { MapPoint(it.latDeg, it.lonDeg) },
                 coveredPx = coveredPx,
-                isShort = isShort,
             )
         }
         val isAsking = state.isMapMissing && !state.isRiding
@@ -282,7 +276,9 @@ private fun PlannerMapArea(
             isDragging -> stringResource(R.string.planner_tip_drop)
             else -> state.tip()
         }
-        MapOverlay(state, tip, isAsking, onEvent, Modifier.matchParentSize().above(coveredPx))
+        // Only the question needs to know where the panel is; the rest hangs at the top.
+        val overlay = if (isAsking) Modifier.above(coveredPx) else Modifier
+        MapOverlay(state, tip, isAsking, onEvent, Modifier.matchParentSize().then(overlay))
     }
 }
 
@@ -488,8 +484,8 @@ private val PANEL_MIN_HEIGHT = RideCompDimens.chartHeight + RideCompDimens.touch
 /** On a low screen the panel scrolls, the map stays usable. */
 private const val PANEL_MAX_PART = 0.5f
 
-/** Header, tip and four map buttons above each other. */
-private val MIN_MAP_FOR_COLUMN = RideCompDimens.touchTargetMin * 7
+/** Beside each other in landscape. */
+private const val HALF = 0.5f
 
 @ThemePreviews
 @Composable

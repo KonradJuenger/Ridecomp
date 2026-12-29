@@ -162,8 +162,10 @@ internal fun PlannerSheet(
         val smallPart = smalls.map { it.measure(loose) }
         val handle = handles.map { it.measure(loose) }
         pull.measured(top + openPart.maxOf { it.height }, top + smallPart.maxOf { it.height })
+        // Not under a finger: what is taken away there never hears that the finger lets go.
+        val isSmallShown = canShrink && pull.part == 1f && !pull.isHeld
         layout(constraints.maxWidth, if (canShrink) pull.heightPx else openPart.maxOf { it.height }) {
-            (if (canShrink && pull.part == 1f) smallPart else openPart).forEach { it.place(0, top) }
+            (if (isSmallShown) smallPart else openPart).forEach { it.place(0, top) }
             if (canShrink) handle.forEach { it.place(0, 0) }
         }
     }
