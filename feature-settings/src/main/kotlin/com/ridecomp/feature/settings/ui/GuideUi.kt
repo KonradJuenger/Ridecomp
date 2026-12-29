@@ -268,6 +268,11 @@ internal val GUIDE_TEXTS: Map<GuideTopic, GuideTexts> = mapOf(
         R.string.guide_routes_gpx_summary,
         R.string.guide_routes_gpx_body,
     ),
+    GuideTopic.CREATE_ROUTE to GuideTexts(
+        R.string.guide_create_route_title,
+        R.string.guide_create_route_summary,
+        R.string.guide_create_route_body,
+    ),
     GuideTopic.NAVIGATION to GuideTexts(
         R.string.guide_navigation_title,
         R.string.guide_navigation_summary,

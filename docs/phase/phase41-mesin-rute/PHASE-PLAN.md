@@ -186,3 +186,13 @@ Mockup: [panel-geser.png](mockup/panel-geser.png). Diminta pemilik 2026-12-29.
 7. Di Buat rute, garis rute digambar di atas nama jalan (D-326).
 
 Tanpa dependency baru.
+
+## Rencana T41.5 (keputusan didelegasikan pemilik 2026-12-30)
+1. Ukur ulang semua sasaran fase dengan mesin final di keempat set rute sampel (29.810 rute), dan bandingkan dengan hasil tiap task.
+2. Memori dan waktu di emulator, termasuk pencarian semua pilihan rute, dengan heap 48 MB.
+3. Uji 13 kasus di atas di emulator dengan build release, ditambah pembaruan dari 0.13.1, jalur balik saat ride, dan backup.
+4. Panduan di app: topik baru "Buat rute sendiri" (Indonesia dan Inggris). README ikut diperbarui.
+5. Perbaiki angka ketinggian yang bertumpuk di grafik tanjakan ([T41.9](T41.9-jalan-lebih-pendek/BUGS.md) nomor 1). Temuan terbuka lain tidak dikerjakan di sini: mengisi tanjakan rute lama ([T41.2](T41.2-tanjakan/BUGS.md) nomor 6) mengubah rute yang sudah tersimpan, jadi butuh rencana sendiri.
+6. Pemeriksaan akhir fase: CVE, lisensi, manifest release, threat model.
+
+Tidak dikerjakan tanpa perintah pemilik: push, rilis, dan memasang alat baru di Mac.

@@ -215,16 +215,16 @@ internal fun List<ChartValue>.heightAt(x: Double): Double? {
 
 private fun DrawScope.drawAxes(plot: ClimbPlot, texts: ClimbChartTexts, gap: Float, colors: RideCompColors) {
     val line = colors.textTertiary.copy(alpha = GRID_ALPHA)
+    var freeY = size.height
     texts.y.forEach { (value, text) ->
         val y = plot.y(value)
+        val top = y - text.size.height / 2f
         drawLine(line, Offset(plot.left, y), Offset(plot.right, y), RideCompDimens.borderThin.toPx())
-        drawText(
-            text,
-            topLeft = Offset(
-                plot.left - STOP_RADIUS.toPx() - gap - text.size.width,
-                y - text.size.height / 2f,
-            ),
-        )
+        // Large text on a low chart: a number that would cover the one below it is left out.
+        if (top + text.size.height <= freeY) {
+            drawText(text, topLeft = Offset(plot.left - STOP_RADIUS.toPx() - gap - text.size.width, top))
+            freeY = top
+        }
     }
     var free = plot.left
     texts.x.forEach { (value, text) ->
