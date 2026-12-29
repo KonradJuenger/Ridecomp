@@ -68,7 +68,7 @@ Urutan pengerjaan seperti di bawah. T41.6 dan T41.7 ditambahkan setelah T41.1 (D
 - [x] T41.2 Tanjakan ikut dihitung kalau paketnya ada.
 - [x] T41.9 Jalan yang jauh lebih pendek selalu disebut dan bisa dipilih di kartu "memutar". Ditambahkan 2026-12-29 dari temuan T41.2.
 - [x] T41.3 Mockup pilihan rute. Butuh persetujuan pemilik.
-- [ ] T41.4 Pilihan rute di Buat rute, ikut tersimpan, bisa diurungkan.
+- [x] T41.4 Pilihan rute di Buat rute, ikut tersimpan, bisa diurungkan.
 - [ ] T41.5 Uji menyeluruh di emulator dengan build release, panduan pengguna, dan laporan.
 
 ## Sasaran

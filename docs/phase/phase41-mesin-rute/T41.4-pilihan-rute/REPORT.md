@@ -1,6 +1,6 @@
 ---
 Phase: phase41-mesin-rute
-Status: in-progress
+Status: done
 Depends on: T41.3
 Related: T41.1, T41.2, T41.7, D-329, D-330
 ---
@@ -9,7 +9,7 @@ Related: T41.1, T41.2, T41.7, D-329, D-330
 
 **Tanggal:** 2026-12-29
 **Branch:** `feature/T41.4-pilihan-rute`
-**Status:** Menunggu pemilik
+**Status:** Diterima pemilik 2026-12-30
 
 ## 1. Ringkasan
 Di Buat rute sekarang ada tab "Pilih rute" kalau ada jalan lain yang cukup berbeda. Paling banyak tiga: Seimbang, lalu dua yang paling beda dari Terpendek, Landai, Jalan besar, dan Jalan kecil. Rute lain tampil abu-abu di peta dengan label nama. Memilih bisa dari tab atau dari label.
