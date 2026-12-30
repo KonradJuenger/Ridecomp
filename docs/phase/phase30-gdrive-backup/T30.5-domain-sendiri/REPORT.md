@@ -1,6 +1,6 @@
 ---
 Phase: phase30-gdrive-backup
-Status: in-progress
+Status: done
 Depends on: [T30.0](../T30.0-pembuktian-drive/REPORT.md)
 Related: [Panduan Google Cloud](../PANDUAN-GOOGLE-CLOUD.md), [Fase 39](../../phase39-event-aplikasi/PHASE-PLAN.md)
 ---
@@ -9,7 +9,7 @@ Related: [Panduan Google Cloud](../PANDUAN-GOOGLE-CLOUD.md), [Fase 39](../../pha
 
 **Tanggal:** 2026-12-30
 **Branch:** `feature/T30.5-domain-sendiri`
-**Status:** Menunggu review pemilik
+**Status:** Diterima pemilik 2026-12-30
 
 ## Ringkasan
 Halaman depan dan kebijakan privasi sekarang ada di https://ridecomp.ai.id/. Alamat lama `wahyurama-creator.github.io/Ridecomp/` dialihkan ke sana. Isi halamannya tidak berubah. Kode app tidak disentuh, tidak ada dependency baru.
@@ -40,6 +40,16 @@ Nameserver tetap bawaan Rumahweb. Domain habis 30 Desember 2027 dan perpanjangan
 
 Sertifikat mencakup `ridecomp.ai.id` dan `www.ridecomp.ai.id`, berlaku sampai 30 Maret 2027 dan diperpanjang GitHub.
 
-## Belum selesai
-1. Buktikan `ridecomp.ai.id` di Search Console, ganti alamat di Google Cloud, lalu kirim ulang verifikasi merek ([Panduan](../PANDUAN-GOOGLE-CLOUD.md)).
-2. Alasan penolakan Google belum dibaca. Kalau bukan hanya soal domain, halamannya perlu diperbaiki dulu.
+## Verifikasi merek Google (2026-12-30)
+Penolakan pertama: "Your home page website is not registered to you." Langkah kebijakan privasi ikut error, tanpa keterangan. Keduanya ditinjau Google 2026-12-29.
+
+| Langkah | Hasil |
+|---|---|
+| Search Console, properti Domain `ridecomp.ai.id` | "Kepemilikan telah diverifikasi", lewat TXT `google-site-verification=…` di Rumahweb. Jangan dihapus. |
+| Google Cloud, Branding | Home page, privacy policy, dan authorized domain diganti ke `ridecomp.ai.id`. Tetap sama setelah dimuat ulang. |
+| Google Cloud, Verification Center | Permintaan diperbarui. Homepage, privacy policy, dan branding: "in progress". |
+
+Menurut Google, email pertama datang dalam 3 sampai 5 hari dan peninjauan bisa sampai 4 sampai 6 minggu.
+
+## Menunggu
+Hasil peninjauan Google, lewat email kontak proyek. Backup Google Drive tetap jalan selama menunggu.
