@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Home screen widget (T9.2). -->
+    <!-- Home screen widget (T33.6). Text sizes are in WidgetSize. -->
     <dimen name="widget_padding">14dp</dimen>
-    <dimen name="widget_gap">6dp</dimen>
-    <dimen name="widget_corner_radius">20dp</dimen>
-    <dimen name="widget_button_radius">14dp</dimen>
-    <dimen name="widget_button_height">44dp</dimen>
-    <dimen name="widget_title_size">13sp</dimen>
-    <dimen name="widget_line1_size">16sp</dimen>
-    <dimen name="widget_line2_size">13sp</dimen>
-    <dimen name="widget_button_size">15sp</dimen>
+    <dimen name="widget_padding_vertical">10dp</dimen>
+    <dimen name="widget_square_gap">4dp</dimen>
+    <dimen name="widget_gap">8dp</dimen>
+    <dimen name="widget_art_gap">14dp</dimen>
+    <dimen name="widget_corner_radius">24dp</dimen>
+    <dimen name="widget_button_height">48dp</dimen>
+    <dimen name="widget_button_padding">20dp</dimen>
+    <dimen name="widget_bar_height">6dp</dimen>
 </resources>

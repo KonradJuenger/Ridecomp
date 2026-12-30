@@ -17,7 +17,7 @@ Dipecah per fase (164 keputusan, D-01–D-164) agar tiap file tetap ringkas. **T
 | 5 — Strava API | [decisions/phase05-strava.md](decisions/phase05-strava.md) | D-79–D-85 |
 | 7 — Fitur lanjutan | [decisions/phase07-advanced-features.md](decisions/phase07-advanced-features.md) | D-91–D-94 |
 | 9 — Trainer & widget | [decisions/phase09-trainer-widget.md](decisions/phase09-trainer-widget.md) | D-95–D-96 |
-| 10 — Rilis beta & masukan pengguna (termasuk Fase 8) | [decisions/phase10-beta-release.md](decisions/phase10-beta-release.md) | D-97–D-108, D-265, D-269–D-270 |
+| 10 — Rilis beta & masukan pengguna (termasuk Fase 8) | [decisions/phase10-beta-release.md](decisions/phase10-beta-release.md) | D-97–D-108, D-265, D-269–D-270, D-332 |
 | 11 — Analisa ride, usaha terbaik, tema & peta offline | [decisions/phase11-ux-analysis-maps.md](decisions/phase11-ux-analysis-maps.md) | D-109–D-133 |
 | 12 — Detak jantung dari smartwatch | [decisions/phase12-smartwatch-hr.md](decisions/phase12-smartwatch-hr.md) | D-114–D-139 |
 | 13 — Tampilan responsif layar kecil | [decisions/phase13-small-screen.md](decisions/phase13-small-screen.md) | D-124–D-147 |
@@ -36,8 +36,13 @@ Dipecah per fase (164 keputusan, D-01–D-164) agar tiap file tetap ringkas. **T
 | 28 — Baterai adaptif ride panjang | [decisions/phase28-adaptive-battery.md](decisions/phase28-adaptive-battery.md) | D-235–D-240 |
 | 29 — Analisis lanjutan | [decisions/phase29-advanced-analysis.md](decisions/phase29-advanced-analysis.md) | D-220–D-234 |
 | 30 — Backup Google Drive | [decisions/phase30-gdrive-backup.md](decisions/phase30-gdrive-backup.md) | D-279–D-287 |
-| 31 — Buat rute sendiri | [decisions/phase31-route-builder.md](decisions/phase31-route-builder.md) | D-266–D-268 |
-| 32 — Arah jalan satu arah | [decisions/phase32-road-direction.md](decisions/phase32-road-direction.md) | D-288 |
+| 31 — Buat rute sendiri | [decisions/phase31-route-builder.md](decisions/phase31-route-builder.md) | D-266–D-268, D-333 |
+| 32 — Arah jalan satu arah | [decisions/phase32-road-direction.md](decisions/phase32-road-direction.md) | D-288, D-315–D-318 |
+| 33 — Tampilan pembaruan, widget, notifikasi | [decisions/phase33-tampilan.md](decisions/phase33-tampilan.md) | D-289–D-295 |
+| 34 — Redesign kartu share | [decisions/phase34-kartu-share.md](decisions/phase34-kartu-share.md) | D-296–D-303 |
+| 35 — Redesign segmen dan bottom nav | [decisions/phase35-segmen-nav.md](decisions/phase35-segmen-nav.md) | D-304–D-306 |
+| 36 — Modernisasi halaman | [decisions/phase36-modernisasi.md](decisions/phase36-modernisasi.md) | D-307 |
+| 41 — Mesin rute lebih pintar | [decisions/phase41-mesin-rute.md](decisions/phase41-mesin-rute.md) | D-319 sampai D-331 |
 | Lintas-fase & lainnya | [decisions/cross-cutting.md](decisions/cross-cutting.md) | U0–U3a, TB/TL/TM/TU.*, bugfix lintas-fase, dll. |
 
 Rentang D- di atas **tumpang tindih antar fase** (fix/keputusan belakangan kadang menyebut task fase sebelumnya) — cari nomor spesifik dengan `grep -rn "D-NNN" docs/reports/decisions/` bila tidak yakin filenya.

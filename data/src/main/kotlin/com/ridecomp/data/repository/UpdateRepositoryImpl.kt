@@ -27,6 +27,7 @@ class UpdateRepositoryImpl(private val dao: SettingsDao) : UpdateRepository {
                 SettingEntity(SettingsKeys.UPDATE_LAST_CHECK_MS, atMs.toString()),
                 SettingEntity(SettingsKeys.UPDATE_LATEST_VERSION, latest.version),
                 SettingEntity(SettingsKeys.UPDATE_LATEST_URL, latest.pageUrl),
+                SettingEntity(SettingsKeys.UPDATE_LATEST_NOTES, latest.notes),
             ),
         )
     }
@@ -38,10 +39,11 @@ class UpdateRepositoryImpl(private val dao: SettingsDao) : UpdateRepository {
     private fun parse(rows: Map<String, String?>): UpdatePreferences {
         val version = rows[SettingsKeys.UPDATE_LATEST_VERSION]
         val url = rows[SettingsKeys.UPDATE_LATEST_URL]
+        val notes = rows[SettingsKeys.UPDATE_LATEST_NOTES].orEmpty()
         return UpdatePreferences(
             isAutoCheckEnabled = rows[SettingsKeys.UPDATE_AUTO_CHECK]?.toBooleanStrictOrNull() ?: true,
             lastCheckMs = rows[SettingsKeys.UPDATE_LAST_CHECK_MS]?.toLongOrNull(),
-            latest = if (version != null && url != null) AppRelease(version, url) else null,
+            latest = if (version != null && url != null) AppRelease(version, url, notes) else null,
             dismissedVersion = rows[SettingsKeys.UPDATE_DISMISSED_VERSION],
         )
     }

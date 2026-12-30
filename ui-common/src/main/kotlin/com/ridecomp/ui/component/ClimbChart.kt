@@ -149,10 +149,13 @@ fun ClimbChart(
     }
 }
 
-/** Lower at 320 dp, where the map needs the room. */
+/** Lower at 320 dp, where the map needs the room. Large text gets room of its own, or the hills would be flat. */
 @Composable
-fun climbChartHeight(): Dp =
-    if (RideCompTheme.widthClass == WindowWidthClass.COMPACT) COMPACT_HEIGHT else RideCompDimens.chartHeight
+fun climbChartHeight(): Dp {
+    val isNarrow = RideCompTheme.widthClass == WindowWidthClass.COMPACT
+    val height = if (isNarrow) COMPACT_HEIGHT else RideCompDimens.chartHeight
+    return height + TEXT_HEIGHT * (LocalDensity.current.fontScale - 1).coerceAtLeast(0f)
+}
 
 /** Measured once per route, not per frame. */
 private class ClimbChartTexts(
@@ -215,16 +218,16 @@ internal fun List<ChartValue>.heightAt(x: Double): Double? {
 
 private fun DrawScope.drawAxes(plot: ClimbPlot, texts: ClimbChartTexts, gap: Float, colors: RideCompColors) {
     val line = colors.textTertiary.copy(alpha = GRID_ALPHA)
+    var freeY = size.height
     texts.y.forEach { (value, text) ->
         val y = plot.y(value)
+        val top = y - text.size.height / 2f
         drawLine(line, Offset(plot.left, y), Offset(plot.right, y), RideCompDimens.borderThin.toPx())
-        drawText(
-            text,
-            topLeft = Offset(
-                plot.left - STOP_RADIUS.toPx() - gap - text.size.width,
-                y - text.size.height / 2f,
-            ),
-        )
+        // Large text on a low chart: a number that would cover the one below it is left out.
+        if (top + text.size.height <= freeY) {
+            drawText(text, topLeft = Offset(plot.left - STOP_RADIUS.toPx() - gap - text.size.width, top))
+            freeY = top
+        }
     }
     var free = plot.left
     texts.x.forEach { (value, text) ->
@@ -298,6 +301,9 @@ private fun format(value: Double, decimals: Int, locale: Locale): String =
 private const val X_TICKS = 4
 private const val Y_TICKS = 3
 private val COMPACT_HEIGHT = 108.dp
+
+/** The text above and below the hills, at the normal size. */
+private val TEXT_HEIGHT = 32.dp
 private val BRACKET = 8.dp
 private val STOP_RADIUS = 9.dp
 

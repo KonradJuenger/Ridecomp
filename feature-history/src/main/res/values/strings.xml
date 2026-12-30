@@ -5,8 +5,7 @@
     <string name="history_tab_segments">Segments</string>
     <string name="history_title">History</string>
     <string name="history_empty">Your first ride will show up here, with its stats and FIT file.</string>
-    <string name="history_empty_action">START FIRST RIDE</string>
-    <string name="history_item_subtitle">%1$s · %2$s · %3$s</string>
+    <string name="history_empty_action">Start first ride</string>
     <string name="history_fit_exported">FIT exported</string>
 
     <string name="detail_title">Ride</string>
@@ -24,18 +23,24 @@
     <string name="detail_export_failed">Could not create the file. Check free storage and try again.</string>
     <string name="detail_saved_copy">File saved.</string>
 
-    <string name="strava_title">Upload to Strava</string>
-    <string name="strava_intro">Strava accepts the FIT file from RideComp. Upload is free and manual:</string>
-    <string name="strava_step_1">1. Open the ride in RideComp and tap EXPORT FIT. Choose Strava if it is offered, or save the file (Drive or Downloads).</string>
-    <string name="strava_step_2">2. In a browser go to strava.com, sign in, and open “Upload activity” (on a phone, switch the browser to “Desktop site” if the page is missing).</string>
-    <string name="strava_step_3">3. Choose “File”, select the .fit file and save. Speed, distance, elevation and (from Phase 2) heart rate, cadence and power appear in Strava.</string>
-    <string name="strava_note">Automatic upload via the Strava API is an optional later feature and needs a Strava subscription.</string>
-    <string name="strava_open">OPEN STRAVA UPLOAD PAGE</string>
-    <string name="history_month_summary_title">This month\'s summary</string>
+    <string name="strava_help_title">Upload to Strava</string>
+    <string name="strava_help_connect_title">Easiest: link Strava</string>
+    <string name="strava_help_connect_body">Only once. After that an upload is one tap, or automatic.</string>
+    <string name="strava_help_connect">Link Strava</string>
+    <string name="strava_help_manual_or">Or upload the file yourself</string>
+    <string name="strava_help_manual">Upload the file yourself</string>
+    <string name="strava_help_step_1">Tap Save FIT file on the ride page</string>
+    <string name="strava_help_step_1_detail">Save it to Drive or Downloads</string>
+    <string name="strava_help_step_2_detail">Log in to Strava in the browser first. Use Desktop site if the menu is missing</string>
+    <string name="strava_help_step_3">Choose File, then the .fit file</string>
+    <string name="strava_help_step_3_detail">Heart rate, cadence and power show up if they were recorded</string>
+    <string name="strava_help_open">Open Strava upload page</string>
     <string name="history_month">This month</string>
     <string name="history_month_rides">Rides</string>
     <string name="history_month_ascent">Climbing</string>
     <string name="history_challenges_title">Monthly challenge</string>
+    <string name="history_challenges_done">Achieved %1$d of %2$d</string>
+    <string name="history_all_rides">All rides · %1$d</string>
     <string name="history_challenge_distance">Distance</string>
     <string name="history_challenge_ascent">Climbing</string>
     <string name="history_challenge_rides">Rides</string>
@@ -44,9 +49,7 @@
     <string name="history_challenge_achieved">Achieved</string>
     <string name="history_moving">moving</string>
     <string name="year_in_ride_entry_title">Year in Ride</string>
-    <string name="year_in_ride_entry_subtitle">See your recap for the year</string>
     <string name="heatmap_title">All rides on the map</string>
-    <string name="heatmap_entry_subtitle">Every road you have ridden</string>
     <string name="heatmap_loading">Loading rides…</string>
     <string name="heatmap_empty">No ride with GPS yet</string>
     <string name="heatmap_failed">Some rides could not be read</string>
@@ -74,10 +77,13 @@
     </plurals>
     <string name="history_ascent_unit">%1$s ↑</string>
     <string name="history_track_description">Ride track</string>
-    <string name="history_today">Today</string>
-    <string name="history_yesterday">Yesterday</string>
     <string name="history_when">%1$s · %2$s</string>
     <string name="history_empty_title">No rides yet</string>
+    <string name="history_damage_title">Some ride data was damaged</string>
+    <string name="history_damage_all_title">Your ride data was damaged</string>
+    <string name="history_damage_text">Everything that could still be read was saved. Missing rides can be restored if you have a backup.</string>
+    <string name="history_damage_restore">Restore backup</string>
+    <string name="history_damage_close">Close</string>
     <string name="history_empty_restore">Have a backup? Restore from file</string>
     <string name="detail_back">Back</string>
     <string name="detail_lap_fastest">Fastest</string>
@@ -88,7 +94,7 @@
     <string name="detail_unit_watt">W</string>
     <string name="detail_unit_kcal">kcal</string>
     <string name="detail_share_card_title">Share as an image</string>
-    <string name="detail_share_card_subtitle">Poster, photo or sticker for Story and WhatsApp</string>
+    <string name="detail_share_card_subtitle">Card, glass, photo or sticker for Story and WhatsApp</string>
     <string name="detail_stat_avg">Average</string>
     <string name="detail_moving">Moving</string>
     <string name="detail_stopped">Stopped</string>

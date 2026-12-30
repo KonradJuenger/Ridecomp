@@ -17,7 +17,9 @@ object RideCompDimens {
     // Screen layout (13-UI-SCREENS §1.1)
     val screenPaddingHorizontal = 20.dp
     val screenPaddingTop = 24.dp
-    val screenPaddingBottom = 24.dp
+
+    /** Also keeps the end of a page clear of the raised Ride button. */
+    val screenPaddingBottom = 32.dp
     val blockGap = 16.dp
     val cardGap = 10.dp
     val cardPaddingHorizontal = 16.dp
@@ -25,7 +27,6 @@ object RideCompDimens {
 
     // Touch targets (UI-07): usable with gloves. UI-07 (56 dp) wins over the design's 44 dp icon buttons (D-54).
     val touchTargetMin = 56.dp
-    val touchTargetPrimary = 72.dp
     val touchTargetIncident = 96.dp
 
     // Button heights (13-UI-SCREENS §1.4)
@@ -62,12 +63,14 @@ object RideCompDimens {
     val borderPreview = 3.dp
 
     // Ride screen chrome (02-DESIGN §3.4, 13-UI-SCREENS §2)
+    val navBarHeight = 68.dp
+    val navRideSize = 64.dp
+    val navRideIconSize = 36.dp
     val rideTopBarHeight = 40.dp
     val statusIconSize = 16.dp
     val recDotSize = 8.dp
     val pageDotSize = 6.dp
     val pageDotActiveWidth = 20.dp
-    val rideBottomBarHeight = 64.dp
 
     val dividerThickness = 1.dp
     val dividerThicknessLight = 2.dp
@@ -85,14 +88,16 @@ object RideCompDimens {
     /** Bar of a zone in ZoneBars (T11.5). */
     val zoneBarHeight = 10.dp
 
-    /** Number columns of ZoneBars: "100%" and "1:23:45" fit at the largest font scale the app supports. */
+    /** Number column of ZoneBars: "100%" fits at the largest font scale the app supports. */
     val zonePercentWidth = 44.dp
-    val zoneDurationWidth = 60.dp
     val chartLabelGap = 6.dp
     val chartBarRadius = 3.dp
     val iconTileSize = 40.dp
     val formatBadgeWidth = 44.dp
-    val stepBadgeSize = 24.dp
+    val stepBadgeSize = 28.dp
+    val rankBadgeSize = 28.dp
+    val rideSketchSize = 72.dp
+    val planBarsHeight = 40.dp
     val linkBadgeSize = 64.dp
     val linkDotSize = 6.dp
     val avatarSizeLarge = 56.dp
@@ -187,17 +192,30 @@ object RideCompDimens {
     /** Label column of the zone bars ("Z1"…"Z5", Training tab). */
     val zoneLabelWidth = 28.dp
 
-    /** Share card preview (13-UI-SCREENS #21): the 9:16 card is fitted into this height. */
-    val shareCardPreviewHeight = 440.dp
+    // Share page (Phase 34)
+    val shareTileMinWidth = 130.dp
+    val shareTileRadius = 18.dp
+    val shareRoundButton = 48.dp
+    val shareSheetRadius = 28.dp
+
+    /** How far each card behind the front one sticks out above it. */
+    val shareStackPeek = 14.dp
+    val shareStackMargin = 40.dp
+
+    /** The settings scroll inside this, so the card stays visible on small screens. */
+    val shareTabMaxHeight = 240.dp
+    val shareTabUnderline = 3.dp
+
+    /** Picture of a saved look. */
+    val shareSavedWidth = 72.dp
+    val sliderThumb = 24.dp
+    val sliderTrack = 5.dp
 
     /** Checkerboard behind a transparent card in the preview (never exported). */
     val checkerCell = 12.dp
 
-    /** Colour swatch of the poster palette under the share preview. */
-    val swatchSize = 32.dp
-
-    /** Check mark on the chosen card of the share gallery (T10.6). */
-    val selectedBadgeSize = 24.dp
+    /** Colour swatches of the share page. */
+    val swatchSize = 44.dp
     val routeMapHeight = 220.dp
 
     /** Map detail (T27.7): the picture in the Maps screen's row, and the labels in the level's card. */

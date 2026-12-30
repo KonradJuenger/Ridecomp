@@ -9,6 +9,7 @@ import com.ridecomp.core.engine.planner.legsIn
 import com.ridecomp.core.engine.route.ClimbDetector
 import com.ridecomp.core.engine.route.NewRoute
 import com.ridecomp.core.engine.route.RouteConfig
+import com.ridecomp.core.engine.route.RoutePoint
 import com.ridecomp.core.repository.RouteRepository
 import com.ridecomp.core.source.Clock
 import com.ridecomp.core.source.DispatcherProvider
@@ -77,16 +78,37 @@ public class ShareDrawnRouteUseCase(
     private val logger: Logger,
 ) {
     public suspend operator fun invoke(drawn: DrawnRoute, name: String): Boolean = runCatchingCancellable {
-        val path = store.stream(ExportFileNames.DRAWN_ROUTE) { sink ->
-            val writer = GpxWriter(sink)
-            writer.beginRoute(name.trim().take(RouteConfig.MAX_NAME_LENGTH))
-            drawn.points.forEach(writer::addPoint)
-            writer.end()
-        }
-        handler.share(ExportedFile(path, ExportFileNames.DRAWN_ROUTE, ExportFormat.GPX))
+        handler.share(store.writeRoute(name, drawn.points))
     }.onFailure { logger.error(TAG, it) { "Drawn route not shared" } }.isSuccess
 
     private companion object {
         const val TAG = "ShareDrawnRoute"
     }
+}
+
+/** Copies a saved route as GPX to a place the rider picked (T31.7). False when it is gone or could not be written. */
+public class SaveRouteGpxUseCase(
+    private val routes: RouteRepository,
+    private val store: ExportFileStore,
+    private val handler: ExportedFileHandler,
+    private val logger: Logger,
+) {
+    public suspend operator fun invoke(routeId: Long, destinationUri: String): Boolean = runCatchingCancellable {
+        val route = routes.observe(routeId).first()
+        route != null && handler.copyTo(store.writeRoute(route.name, routes.getPoints(routeId)), destinationUri)
+    }.onFailure { logger.error(TAG, it) { "Route not saved as GPX" } }.getOrDefault(false)
+
+    private companion object {
+        const val TAG = "SaveRouteGpx"
+    }
+}
+
+private suspend fun ExportFileStore.writeRoute(name: String, points: List<RoutePoint>): ExportedFile {
+    val path = stream(ExportFileNames.DRAWN_ROUTE) { sink ->
+        val writer = GpxWriter(sink)
+        writer.beginRoute(name.trim().take(RouteConfig.MAX_NAME_LENGTH))
+        points.forEach(writer::addPoint)
+        writer.end()
+    }
+    return ExportedFile(path, ExportFileNames.DRAWN_ROUTE, ExportFormat.GPX)
 }

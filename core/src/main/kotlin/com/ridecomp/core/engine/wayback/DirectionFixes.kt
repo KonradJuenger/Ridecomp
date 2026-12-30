@@ -8,9 +8,10 @@ import java.util.zip.GZIPInputStream
 internal data class Corner(val x: Int, val y: Int)
 
 /**
- * The part of a line from its corner [start] on to [end], [steps] further, runs the wrong way. Tiles leave out corners
- * on straight stretches, also where two roads were joined: then the wrong part starts at [first], after [start], or
- * stops at [last], before [end].
+ * The part of a line from its corner [start] on to [end], [steps] further, is [real] and not as [drawn]: a one-way road
+ * that runs the wrong way, or a roundabout drawn as a road for both ways. Tiles leave out corners on straight
+ * stretches, also where two roads were joined: then the wrong part starts at [first], after [start], or stops at
+ * [last], before [end].
  */
 internal data class DirectionFix(
     val start: Corner,
@@ -18,11 +19,14 @@ internal data class DirectionFix(
     val end: Corner,
     val first: Corner? = null,
     val last: Corner? = null,
+    val drawn: RoadDirection = RoadDirection.FORWARD,
+    val real: RoadDirection = RoadDirection.BACKWARD,
 )
 
 /**
- * One-way roads that run the wrong way in the map packs (T32.3, D-288); written by `scripts/maps/build-oneway-fixes`.
- * A fix names the corners in the wrong order, so it does nothing in a map that has the road right.
+ * One-way roads that run the wrong way in the map packs (T32.3, D-288), and roundabouts that are two-way in them
+ * (T32.7); written by `scripts/maps/build-oneway-fixes`. A fix names the corners and the direction that are wrong, so
+ * it does nothing in a map that has the road right.
  */
 public class DirectionFixes private constructor(private val byTile: Map<Int, List<DirectionFix>>) {
     public val isEmpty: Boolean get() = byTile.isEmpty()
@@ -32,6 +36,8 @@ public class DirectionFixes private constructor(private val byTile: Map<Int, Lis
     public companion object {
         private const val HAS_FIRST = 1
         private const val HAS_LAST = 2
+        private const val IS_DRAWN_TWO_WAY = 4
+        private const val IS_FORWARD = 8
         private const val TILES_PER_SIDE = 1 shl PmTilesReader.ZOOM
 
         /** Name and version of the format. */
@@ -64,10 +70,12 @@ public class DirectionFixes private constructor(private val byTile: Map<Int, Lis
                 if (steps < 1) throw TileFormatException("Empty part")
                 fun corner() = Corner(start.x + reader.zigzag(), start.y + reader.zigzag())
                 val end = corner()
-                val seams = reader.varint().toInt()
-                val first = if (seams and HAS_FIRST != 0) corner() else null
-                val last = if (seams and HAS_LAST != 0) corner() else null
-                add(DirectionFix(start, steps, end, first, last))
+                val marks = reader.varint().toInt()
+                val first = if (marks and HAS_FIRST != 0) corner() else null
+                val last = if (marks and HAS_LAST != 0) corner() else null
+                val drawn = if (marks and IS_DRAWN_TWO_WAY != 0) RoadDirection.BOTH else RoadDirection.FORWARD
+                val real = if (marks and IS_FORWARD != 0) RoadDirection.FORWARD else RoadDirection.BACKWARD
+                add(DirectionFix(start, steps, end, first, last, drawn, real))
             }
         }
     }

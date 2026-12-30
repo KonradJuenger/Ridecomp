@@ -19,7 +19,8 @@ import java.util.UUID
  * internal storage (SEC-STO-01).
  */
 class AndroidBackupFiles(private val context: Context) : BackupFiles {
-    private val exportDir = File(context.filesDir, ExportPaths.EXPORT_DIRECTORY)
+    // Lazy: filesDir touches the disk, and this class is made while the first screen is drawn.
+    private val exportDir by lazy { File(context.filesDir, ExportPaths.EXPORT_DIRECTORY) }
 
     override val appVersion: String by lazy {
         try {

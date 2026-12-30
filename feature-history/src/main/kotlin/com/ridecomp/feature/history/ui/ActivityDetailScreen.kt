@@ -30,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -62,6 +61,7 @@ import com.ridecomp.ui.component.BannerAction
 import com.ridecomp.ui.component.CardTone
 import com.ridecomp.ui.component.ConfirmDialog
 import com.ridecomp.ui.component.ErrorState
+import com.ridecomp.ui.component.FoldIcon
 import com.ridecomp.ui.component.IconTile
 import com.ridecomp.ui.component.ListCard
 import com.ridecomp.ui.component.ListCardRow
@@ -557,16 +557,7 @@ private fun FormatHelp() {
         hasDivider = false,
         hasChevron = false,
         leading = { IconTile(UiR.drawable.ic_help, tint = colors.ok) },
-        trailing = {
-            Icon(
-                painter = painterResource(UiR.drawable.ic_chevron_down),
-                contentDescription = null,
-                tint = colors.textSecondary,
-                modifier = Modifier
-                    .size(RideCompDimens.iconSize)
-                    .rotate(if (isOpen) HALF_TURN_DEG else 0f),
-            )
-        },
+        trailing = { FoldIcon(isOpen) },
     )
     if (isOpen) {
         Column(
@@ -612,8 +603,6 @@ private fun FormatInfo(name: String, text: String) {
         )
     }
 }
-
-private const val HALF_TURN_DEG = 180f
 
 @Composable
 private fun MoreSection(onEvent: (ActivityDetailUiEvent) -> Unit, onCreateSegment: (() -> Unit)?) {

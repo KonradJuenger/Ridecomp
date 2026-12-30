@@ -33,4 +33,17 @@
     <string name="weather_rain_at">Rain is likely around %1$s</string>
     <string name="weather_source">Weather data by Open-Meteo.com (CC BY 4.0)</string>
     <string name="planner_map_locate">My location</string>
+
+    <!-- Relative day of a ride (Riwayat, Segmen) -->
+    <string name="day_today">Today</string>
+    <string name="day_yesterday">Yesterday</string>
+
+    <!-- Three-dot menu button -->
+    <string name="menu_more">More options</string>
+    <string name="sheet_cancel">Cancel</string>
+    <string name="date_picker_title">Target date</string>
+    <string name="date_picker_previous">Previous month</string>
+    <string name="date_picker_next">Next month</string>
+    <string name="time_picker_hour">Hour</string>
+    <string name="time_picker_minute">Minute</string>
 </resources>

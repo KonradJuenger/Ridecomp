@@ -12,4 +12,4 @@
 | 8 | Membuka file yang sudah hilang membuat crash. | Tinjauan kode | fixed | Menjadi pesan. |
 | 9 | Kebijakan privasi tidak menyebut tanda acak HP. | Tinjauan kode | fixed | Ditambahkan, juga di halaman publik. |
 | 10 | Pesan "kata sandi salah" tetap tampil setelah berhasil, judul restore keliru, pesan offline kurang pas. | Emulator | fixed | Teks diperbaiki. |
-| 11 | App lain mungkin bisa membuka layar restore lewat tautan internal navigasi. | Tinjauan kode | open | Belum dibuktikan. Restore tetap butuh dua kali konfirmasi. |
+| 11 | App lain mungkin bisa membuka layar restore lewat tautan internal navigasi. | Tinjauan kode | wontfix | Tidak berlaku. Tujuh cara membuka layar itu dari luar dicoba 2026-12-28, semuanya berakhir di Beranda ([T36.10](../../phase36-modernisasi-halaman/T36.10-bug-tersisa/REPORT.md)). |

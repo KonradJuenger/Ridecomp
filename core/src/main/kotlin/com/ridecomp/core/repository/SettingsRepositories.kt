@@ -8,6 +8,7 @@ import com.ridecomp.core.engine.route.Route
 import com.ridecomp.core.engine.route.RouteClimb
 import com.ridecomp.core.engine.route.RoutePoint
 import com.ridecomp.core.engine.route.RouteTurn
+import com.ridecomp.core.engine.share.SavedShareStyle
 import com.ridecomp.core.model.ActivePlanState
 import com.ridecomp.core.model.ActivityProfile
 import com.ridecomp.core.model.AppTheme
@@ -232,4 +233,14 @@ public interface RouteRepository {
     public suspend fun rename(id: Long, name: String)
 
     public suspend fun delete(id: Long)
+}
+
+/** The rider's own share styles, "Gayaku" (T34.3), oldest first. */
+public interface ShareStyleRepository {
+    public fun observe(): Flow<List<SavedShareStyle>>
+
+    /** Adds the style, or replaces the one with the same name; the oldest makes room when full. */
+    public suspend fun save(style: SavedShareStyle)
+
+    public suspend fun delete(name: String)
 }

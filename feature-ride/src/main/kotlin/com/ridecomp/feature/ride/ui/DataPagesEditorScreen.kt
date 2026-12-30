@@ -14,11 +14,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,6 +52,7 @@ import com.ridecomp.ui.component.Choice
 import com.ridecomp.ui.component.ChoiceChips
 import com.ridecomp.ui.component.DataGrid
 import com.ridecomp.ui.component.LinkText
+import com.ridecomp.ui.component.ListCard
 import com.ridecomp.ui.component.ListCardRow
 import com.ridecomp.ui.component.RideCompBottomSheet
 import com.ridecomp.ui.component.ScreenScaffold
@@ -119,11 +119,13 @@ fun DataPagesEditorScreen(
                 horizontalPadding = RideCompDimens.none,
                 columns = FIELD_COUNT_COLUMNS,
             )
-            SwitchRow(
-                label = stringResource(R.string.data_pages_first_full_width),
-                isChecked = page.isFirstFullWidth,
-                onCheckedChange = { onEvent(DataPagesEditorUiEvent.SetFirstFullWidth(it)) },
-            )
+            ListCard {
+                SwitchRow(
+                    label = stringResource(R.string.data_pages_first_full_width),
+                    isChecked = page.isFirstFullWidth,
+                    onCheckedChange = { onEvent(DataPagesEditorUiEvent.SetFirstFullWidth(it)) },
+                )
+            }
             Text(
                 text = stringResource(R.string.data_pages_tap_hint),
                 style = RideCompTheme.typography.body,
@@ -145,7 +147,12 @@ fun DataPagesEditorScreen(
             text = stringResource(R.string.data_pages_save),
             onClick = { onEvent(DataPagesEditorUiEvent.Save) },
             size = BigButtonSize.SECONDARY,
-            modifier = Modifier.padding(RideCompDimens.screenPaddingHorizontal),
+            modifier = Modifier.padding(
+                start = RideCompDimens.screenPaddingHorizontal,
+                top = RideCompDimens.screenPaddingHorizontal,
+                end = RideCompDimens.screenPaddingHorizontal,
+                bottom = RideCompDimens.screenPaddingBottom,
+            ),
         )
     }
     state.pickingField?.let { field -> MetricSheet(field, state.page?.fields?.getOrNull(field), onEvent) }
@@ -193,6 +200,7 @@ private const val PLUS = "+"
 @Composable
 private fun PagePreview(page: DataPageLayout, selected: Int?, onPick: (Int) -> Unit) {
     val colors = RideCompTheme.colors
+    val shape = RoundedCornerShape(RideCompDimens.cornerRadiusCard)
     DataGrid(
         count = page.fields.size,
         isFirstFullWidth = page.isFirstFullWidth,
@@ -204,8 +212,14 @@ private fun PagePreview(page: DataPageLayout, selected: Int?, onPick: (Int) -> U
         val isSelected = index == selected
         Box(
             modifier = cellModifier
-                .background(if (isSelected) colors.accentTint else colors.bg)
-                .then(if (isSelected) Modifier.border(RideCompDimens.borderSelected, colors.accent) else Modifier)
+                .then(
+                    if (isSelected) {
+                        Modifier.background(colors.accentTint)
+                            .border(RideCompDimens.borderSelected, colors.accent, shape)
+                    } else {
+                        Modifier
+                    },
+                )
                 .clickable(role = Role.Button) { onPick(index) },
             contentAlignment = Alignment.Center,
         ) {
@@ -221,7 +235,6 @@ private fun PagePreview(page: DataPageLayout, selected: Int?, onPick: (Int) -> U
 }
 
 /** "Ganti metrik kotak n": category chips, then the metrics of that category (13-UI-SCREENS #24). */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MetricSheet(field: Int, currentKey: String?, onEvent: (DataPagesEditorUiEvent) -> Unit) {
     val current = currentKey?.let(RideMetricKeys::metricOf)
@@ -229,14 +242,9 @@ private fun MetricSheet(field: Int, currentKey: String?, onEvent: (DataPagesEdit
     RideCompBottomSheet(
         onDismissRequest = { onEvent(DataPagesEditorUiEvent.DismissPicker) },
         title = stringResource(R.string.data_pages_change_field, field + 1),
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        // Raised above the chips' `surface` so unselected chips stay visible (13-UI-SCREENS #24).
-        containerColor = RideCompTheme.colors.surfaceRaised,
     ) {
         Column(
-            modifier = Modifier
-                .padding(bottom = RideCompDimens.screenPaddingBottom)
-                .verticalScroll(rememberScrollState()),
+            modifier = Modifier.verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm),
         ) {
             ChoiceChips(

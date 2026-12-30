@@ -12,6 +12,7 @@ import com.ridecomp.core.repository.BestEffortRepository
 import com.ridecomp.core.repository.BikeComponentRepository
 import com.ridecomp.core.repository.BikeRepository
 import com.ridecomp.core.repository.DailyPlanRepository
+import com.ridecomp.core.repository.DamageNoticeRepository
 import com.ridecomp.core.repository.GuideRepository
 import com.ridecomp.core.repository.HeatmapRepository
 import com.ridecomp.core.repository.IncidentRepository
@@ -23,6 +24,7 @@ import com.ridecomp.core.repository.RouteRideRepository
 import com.ridecomp.core.repository.SafetyRepository
 import com.ridecomp.core.repository.SegmentRepository
 import com.ridecomp.core.repository.SettingsRepository
+import com.ridecomp.core.repository.ShareStyleRepository
 import com.ridecomp.core.repository.StravaUploadRepository
 import com.ridecomp.core.repository.TrainingGoalRepository
 import com.ridecomp.core.repository.TrainingPlanRepository
@@ -45,6 +47,7 @@ import com.ridecomp.data.repository.BestEffortRepositoryImpl
 import com.ridecomp.data.repository.BikeComponentRepositoryImpl
 import com.ridecomp.data.repository.BikeRepositoryImpl
 import com.ridecomp.data.repository.DailyPlanRepositoryImpl
+import com.ridecomp.data.repository.DamageNoticeRepositoryImpl
 import com.ridecomp.data.repository.GuideRepositoryImpl
 import com.ridecomp.data.repository.HeatmapRepositoryImpl
 import com.ridecomp.data.repository.IncidentRepositoryImpl
@@ -57,6 +60,7 @@ import com.ridecomp.data.repository.SafetyRepositoryImpl
 import com.ridecomp.data.repository.SegmentRepositoryImpl
 import com.ridecomp.data.repository.SensorRepositoryImpl
 import com.ridecomp.data.repository.SettingsRepositoryImpl
+import com.ridecomp.data.repository.ShareStyleRepositoryImpl
 import com.ridecomp.data.repository.StravaUploadRepositoryImpl
 import com.ridecomp.data.repository.TrainingGoalRepositoryImpl
 import com.ridecomp.data.repository.TrainingPlanRepositoryImpl
@@ -94,10 +98,12 @@ val dataModule = module {
     single<RouteRideRepository> { RouteRideRepositoryImpl(get()) }
     single<ActivityYearRepository> { ActivityYearRepositoryImpl(get()) }
     single<WeatherRepository> { WeatherRepositoryImpl(get()) }
+    single<DamageNoticeRepository> { DamageNoticeRepositoryImpl(androidContext(), get(), get()) }
     single<HeatmapRepository> { HeatmapRepositoryImpl(get(), get()) }
     single<ActivityRoutePreviewRepository> { ActivityRoutePreviewRepositoryImpl(get()) }
     single<ProfileRepository> { ProfileRepositoryImpl(get()) }
     single<SettingsRepository> { SettingsRepositoryImpl(get(), phoneModel = Build.MODEL.orEmpty()) }
+    single<ShareStyleRepository> { ShareStyleRepositoryImpl(get()) }
     single<MapPackStateRepository> { MapPackStateRepositoryImpl(get()) }
     single<RidePositionRepository> { RidePositionRepositoryImpl(get()) }
     single<SensorRepository> { SensorRepositoryImpl(get()) }

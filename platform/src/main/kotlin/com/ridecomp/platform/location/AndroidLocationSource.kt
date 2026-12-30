@@ -5,11 +5,11 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Location
-import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Looper
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
+import androidx.core.location.LocationListenerCompat
 import com.ridecomp.core.model.LocationFix
 import com.ridecomp.core.source.Clock
 import com.ridecomp.core.source.LocationSource
@@ -40,7 +40,8 @@ class AndroidLocationSource(private val context: Context, private val clock: Clo
         // STB-04: permission is checked every time; a revoked permission closes the flow with an error
         // that the service handles (retry + warning), never a crash.
         if (!isPermissionGranted()) throw SecurityException("Location permission not granted")
-        val listener = LocationListener { location -> trySend(location.toFix()) }
+        // Compat: before Android 11 the plain listener has no default methods and crashes when GPS is switched off.
+        val listener = LocationListenerCompat { location -> trySend(location.toFix()) }
         manager.requestLocationUpdates(
             LocationManager.GPS_PROVIDER,
             intervalMs,

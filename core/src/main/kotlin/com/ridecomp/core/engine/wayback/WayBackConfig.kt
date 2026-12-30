@@ -11,11 +11,20 @@ public object WayBackConfig {
     /** Added to the distance from the route, so there is room for a detour. */
     internal const val RADIUS_MARGIN_M = 700.0
 
-    /** Roads that end this close to another road meet it. */
-    internal const val JOIN_END_M = 3.0
+    /**
+     * Roads that end this close to another road meet it. As much as rounding and simplifying move a line; what is
+     * farther apart and still meets is in [RoadLinks] (T32.6). `scripts/maps/links.py` uses the same distance.
+     */
+    internal const val JOIN_END_M = 1.5
 
     /** Points inside a road line: closer, or the two lanes of a divided road would be joined. */
     internal const val JOIN_MIDDLE_M = 1.2
+
+    /**
+     * Each tile simplifies its roads by itself, so the two parts of a road may miss each other at the edge (T32.5).
+     * Measured in all 38 provinces: up to here both parts are the same road, or meet in OpenStreetMap.
+     */
+    internal const val JOIN_EDGE_M = 10.0
 
     /** No road this close to the rider: no way back is offered. */
     internal const val MAX_TO_ROAD_M = 60.0
@@ -39,6 +48,7 @@ public object WayBackConfig {
     internal const val MAX_NUMBERS_PER_TILE = 400_000
     internal const val MAX_PIECES = 200_000
     internal const val MAX_PIECES_PER_SQUARE = 1_000
+    internal const val MAX_EDGE_ENDS_PER_SQUARE = 50
 
     /** Nothing left to show. */
     internal const val ARRIVED_M = 5.0

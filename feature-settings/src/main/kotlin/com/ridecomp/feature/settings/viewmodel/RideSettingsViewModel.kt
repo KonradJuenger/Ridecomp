@@ -34,6 +34,8 @@ sealed interface RideSettingsUiEvent {
 
     data class VolumeButtons(val isEnabled: Boolean) : RideSettingsUiEvent
 
+    data class WidgetLine(val isEnabled: Boolean) : RideSettingsUiEvent
+
     data class Units(val system: UnitSystem) : RideSettingsUiEvent
 
     /** Voice announcements every N km/mi; null = off (T7.1). */
@@ -78,6 +80,7 @@ class RideSettingsViewModel(
             is RideSettingsUiEvent.Screen -> currentState.copy(screenMode = event.mode)
             is RideSettingsUiEvent.BatterySaver -> currentState.copy(isBatterySaverEnabled = event.isEnabled)
             is RideSettingsUiEvent.VolumeButtons -> currentState.copy(isVolumeButtonsEnabled = event.isEnabled)
+            is RideSettingsUiEvent.WidgetLine -> currentState.copy(isWidgetLineEnabled = event.isEnabled)
             is RideSettingsUiEvent.Units -> currentState.copy(unitSystem = event.system)
             is RideSettingsUiEvent.VoiceEvery -> currentState.copy(
                 voice = currentState.voice.copy(everyUnits = event.units),

@@ -6,6 +6,17 @@ import androidx.compose.ui.graphics.toArgb
 import com.ridecomp.ui.theme.MapColors
 import com.ridecomp.ui.theme.RideCompColors
 
+/** Which layers a map has beside the usual ones. */
+internal enum class MapUse(val has3dBuildings: Boolean) {
+    OVERVIEW(has3dBuildings = false),
+
+    /** The speed line and the ends of a ride. */
+    DETAIL(has3dBuildings = true),
+
+    /** The lines lie above every name: a name on them would look like a gap in the route (D-326). */
+    PLANNER(has3dBuildings = true),
+}
+
 /**
  * MapLibre style in RideComp's dark map colors for either the online OpenFreeMap tiles (OpenMapTiles
  * schema: water, landcover, park, building, transportation; D-90) or offline PMTiles regions (Protomaps
@@ -19,6 +30,10 @@ internal object OfflineMapStyle {
     private const val BUILDINGS_MIN_ZOOM = 14
     private const val ONLINE_BUILDINGS_MIN_ZOOM = 13
     private const val KIND = "kind"
+
+    /** The region packs mix rivers and cliffs, drawn as lines, with areas: a fill would close each line (T27.9). */
+    private const val AREAS = "[\"==\",\"\$type\",\"Polygon\"]"
+    private const val LINES = "[\"==\",\"\$type\",\"LineString\"]"
     private const val CLASS = "class"
     private val ONLINE_MINOR_ROADS = listOf("minor", "service", "track", "path", "busway")
     private val ONLINE_MAJOR_ROADS = listOf("motorway", "trunk", "primary", "secondary", "tertiary")
@@ -63,10 +78,11 @@ internal object OfflineMapStyle {
         isCached: Boolean,
         regionPaths: List<String>,
         colors: RideCompColors,
-        isDetail: Boolean = false,
+        use: MapUse = MapUse.OVERVIEW,
         labels: MapLabelSources? = null,
     ): String {
         val map = colors.map
+        val isDetail = use == MapUse.DETAIL
         val regions = if (isOnline) emptyList() else regionPaths
         val usesOnlineTiles = isOnline || isCached
         val sources = buildList {
@@ -88,11 +104,12 @@ internal object OfflineMapStyle {
             add("{\"id\":\"background\",\"type\":\"background\",\"paint\":{\"background-color\":${hex(background)}}}")
             if (usesOnlineTiles) addAll(onlineLayers(colors))
             regions.indices.forEach { index -> addAll(regionLayers("$SOURCE_PREFIX$index", colors)) }
-            if (isDetail) addAll(extrusionLayers(usesOnlineTiles, regions.indices.toList(), colors))
+            if (use.has3dBuildings) addAll(extrusionLayers(usesOnlineTiles, regions.indices.toList(), colors))
             val named = labelledMaps(usesOnlineTiles, regions.size)
-            if (labels != null) addAll(MapLabelStyle.underRoute(labels, named, map))
-            addAll(lines(colors, isDetail))
-            if (labels != null) addAll(MapLabelStyle.aboveRoute(labels, named, map))
+            val under = labels?.let { MapLabelStyle.underRoute(it, named, map) }.orEmpty()
+            val above = labels?.let { MapLabelStyle.aboveRoute(it, named, map) }.orEmpty()
+            val lines = lines(colors, isDetail)
+            addAll(under + if (use == MapUse.PLANNER) above + lines else lines + above)
             addAll(points(colors, isDetail))
         }
         val glyphs = if (labels != null) ",\"glyphs\":\"${MapLabelStyle.GLYPHS_URL}\"" else ""
@@ -114,9 +131,10 @@ internal object OfflineMapStyle {
     private fun regionLayers(source: String, colors: RideCompColors): List<String> {
         val map = colors.map
         return listOf(
-            fill("${source}_earth", source, "earth", map.land),
+            fill("${source}_earth", source, "earth", map.land, AREAS),
             fill("${source}_park", source, "landuse", map.park, inFilter(KIND, GREEN_LANDUSE)),
-            fill("${source}_water", source, "water", map.water),
+            fill("${source}_water", source, "water", map.water, AREAS),
+            line("${source}_river", source, "water", map.water, byZoom(RIVER_WIDTHS), LINES),
             buildings(source, "buildings", BUILDINGS_MIN_ZOOM, map),
         ) + roadLayers(source, "roads", inFilter(KIND, MINOR_ROADS), inFilter(KIND, MAJOR_ROADS), map)
     }
@@ -324,6 +342,9 @@ internal object OfflineMapStyle {
     /** Dash and space of a line without GPS, in line widths. */
     private const val GAP_DASH = 1f
     private const val GAP_SPACE = 1.5f
+
+    /** Only the narrow ones are lines; wide rivers are areas. */
+    private val RIVER_WIDTHS = mapOf(10 to 0.8f, 13 to 1.5f, 16 to 4f, 18 to 9f)
 
     /** Road widths by zoom; the map follows the rider at 15.5. */
     private val MINOR_ROAD_WIDTHS = mapOf(10 to 0.5f, 13 to 1f, 16 to 5f, 18 to 12f)

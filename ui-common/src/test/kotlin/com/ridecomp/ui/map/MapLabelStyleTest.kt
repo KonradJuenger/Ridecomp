@@ -25,7 +25,7 @@ class MapLabelStyleTest {
         isOnline: Boolean = true,
         regionPaths: List<String> = emptyList(),
     ): JsonObject = JsonParser.parseString(
-        OfflineMapStyle.json(isOnline, isCached = false, regionPaths, DarkRideCompColors, isDetail = true, labels),
+        OfflineMapStyle.json(isOnline, isCached = false, regionPaths, DarkRideCompColors, MapUse.DETAIL, labels),
     ).asJsonObject
 
     private fun labels(level: MapLabelLevel, vararg places: PlaceSource) =

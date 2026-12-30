@@ -32,6 +32,7 @@ Status & checklist: [STATUS.md](STATUS.md) · Indeks: [../../MEMORY.md](../../ME
 - [x] T27.6 Jalan kecil dan bangunan di peta lebih jelas (permintaan pemilik 2026-12-24). Setelah T27.4. Gaya sudah disetujui: [PLAN](T27.6-peta-lebih-jelas/PLAN.md).
 - [x] T27.7 Nama daerah dan tempat di peta (masukan pengguna 2026-12-25). Setelah T27.6. [Rancangan](T27.7-nama-tempat-peta/DESIGN.md).
 - [x] T27.8 Jarak saat GPS melaporkan kecepatan 0, dan peta kosong di Indonesia (temuan T27.7 no. 6 dan 11).
+- [x] T27.9 Sungai kecil tampil seperti danau di peta offline (temuan T41.8 no. 9).
 
 ## DoD
 (Disempurnakan per sub-fitur saat masing-masing dimulai.)

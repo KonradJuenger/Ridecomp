@@ -76,6 +76,8 @@ data class MapColors(
     val label: Color,
     /** Edge around the letters: names also cross roads and water. */
     val labelHalo: Color,
+    /** Routes the rider did not choose: clearer than the roads, less than the route. */
+    val otherRoute: Color,
     val placeIcons: PlaceIconColors,
     /** Edges of the roads; null where the road itself stands out from the land. */
     val roadMinorEdge: Color? = null,
@@ -129,6 +131,7 @@ private object Palette {
     val SurfaceRaisedLight = Color(0xFFDDDDDD)
     val TextTertiary = Color(0xFFC8C8C8)
     val TextTertiaryLight = Color(0xFF2E2E2E)
+    val MapOtherRouteLight = Color(0xFF707070)
     val Disabled = Color(0xFF6E6E6E)
     val DisabledLight = Color(0xFF8A8A8A)
     val IndicatorInactive = Color(0xFF4A4A4A)
@@ -234,6 +237,7 @@ private val DarkMapColors = MapColors(
     labelArea = Palette.White,
     label = Palette.TextTertiary,
     labelHalo = Palette.MapLand,
+    otherRoute = Palette.TextTertiary,
     placeIcons = PlaceIcons,
 )
 
@@ -248,6 +252,7 @@ private val LightMapColors = MapColors(
     labelArea = Palette.Black,
     label = Palette.TextTertiaryLight,
     labelHalo = Palette.White,
+    otherRoute = Palette.MapOtherRouteLight,
     placeIcons = PlaceIcons,
     roadMinorEdge = Palette.MapRoadMinorEdgeLight,
     roadMajorEdge = Palette.MapRoadMajorEdgeLight,
@@ -346,24 +351,21 @@ val LightRideCompColors = RideCompColors(
 
 val LocalRideCompColors = staticCompositionLocalOf { DarkRideCompColors }
 
-/**
- * Colours of share card images (T4.5b), not of the app screens: poster gradients, the dark checkerboard shown
- * behind transparent cards in the preview only, and the shadow that keeps sticker text readable on any photo.
- */
-object ShareCardColors {
-    val SunsetTop = Color(0xFFFF6A13)
-    val SunsetBottom = Color(0xFF6A1B9A)
-    val OceanTop = Color(0xFF00B4DB)
-    val OceanBottom = Color(0xFF0D3B66)
-    val ForestTop = Color(0xFF2ECC71)
-    val ForestBottom = Color(0xFF0B3D2E)
-    val NightTop = Color(0xFF3A3D40)
-    val NightBottom = Color(0xFF0B0F14)
-    val PosterText = Color(0xFFFFFFFF)
-    val PosterSoftText = Color(0xCCFFFFFF)
-    val PosterTrack = Color(0x33FFFFFF)
-    val PhotoScrim = Color(0x99000000)
-    val TextShadow = Color(0xB3000000)
+/** The share page around the cards (Phase 34); the cards themselves have the rider's colours. */
+object SharePageColors {
+    /** The page behind a transparent card. */
+    val Page = Color(0xFF0E1116)
+
+    /** Round buttons and hints on top of a coloured page or card. */
+    val Overlay = Color(0x73000000)
+
+    /** Behind a hint on top of any photo. */
+    val Hint = Color(0xB3000000)
+
+    /** Thin line that keeps cards of the same colour apart in the pile; never exported. */
+    val CardEdge = Color(0x2EFFFFFF)
+
+    /** Checkerboard behind a transparent card, never exported. */
     val CheckerDark = Color(0xFF1E1E1E)
     val CheckerLight = Color(0xFF2E2E2E)
 }

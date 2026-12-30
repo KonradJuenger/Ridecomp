@@ -14,12 +14,33 @@ enum class TopLevelDestination(
     val route: String,
     @param:StringRes val labelRes: Int,
     @param:DrawableRes val iconRes: Int,
+    @param:DrawableRes val selectedIconRes: Int = iconRes,
 ) {
-    HOME(route = "home", labelRes = R.string.nav_home, iconRes = UiR.drawable.ic_play),
-    HISTORY(route = "history", labelRes = R.string.nav_history, iconRes = UiR.drawable.ic_nav_history),
-    TRAINING(route = "training", labelRes = R.string.nav_training, iconRes = UiR.drawable.ic_nav_training),
-    ROUTES(route = "routes", labelRes = R.string.nav_routes, iconRes = UiR.drawable.ic_nav_routes),
-    SETTINGS(route = "settings", labelRes = R.string.nav_settings, iconRes = UiR.drawable.ic_nav_settings),
+    HOME(route = "home", labelRes = R.string.nav_home, iconRes = UiR.drawable.ic_nav_gauge),
+    HISTORY(
+        route = "history",
+        labelRes = R.string.nav_history,
+        iconRes = UiR.drawable.ic_nav_history,
+        selectedIconRes = UiR.drawable.ic_nav_history_filled,
+    ),
+    TRAINING(
+        route = "training",
+        labelRes = R.string.nav_training,
+        iconRes = UiR.drawable.ic_nav_training,
+        selectedIconRes = UiR.drawable.ic_nav_training_filled,
+    ),
+    ROUTES(
+        route = "routes",
+        labelRes = R.string.nav_routes,
+        iconRes = UiR.drawable.ic_nav_routes,
+        selectedIconRes = UiR.drawable.ic_nav_routes_filled,
+    ),
+    SETTINGS(
+        route = "settings",
+        labelRes = R.string.nav_settings,
+        iconRes = UiR.drawable.ic_nav_settings,
+        selectedIconRes = UiR.drawable.ic_nav_settings_filled,
+    ),
     ;
 
     companion object {

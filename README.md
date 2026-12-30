@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="../../releases"><img src="https://img.shields.io/github/v/release/wahyurama-creator/Ridecomp?include_prereleases&filter=v*&label=release" alt="Latest release"></a>
-  <a href="../../releases"><img src="https://img.shields.io/badge/APK_downloads-1.6k%2B-FC6A1E" alt="More than 1,600 APK downloads"></a>
+  <a href="../../releases"><img src="https://img.shields.io/badge/APK_downloads-1.9k%2B-FC6A1E" alt="More than 1,900 APK downloads"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/wahyurama-creator/Ridecomp" alt="License"></a>
   <a href="#installation-apk"><img src="https://img.shields.io/badge/platform-Android%208.0%2B-3DDC84?logo=android&logoColor=white" alt="Platform"></a>
   <a href="../../stargazers"><img src="https://img.shields.io/github/stars/wahyurama-creator/Ridecomp?style=social" alt="Stars"></a>
@@ -28,7 +28,7 @@
 </p>
 
 <!-- Counted by hand per release: .apk files only. The automatic GitHub total also counts map files. -->
-<p align="center"><b>Downloaded more than 1,600 times</b> since the first beta (APK files, all versions, 27 December 2026).</p>
+<p align="center"><b>Downloaded more than 1,900 times</b> since the first beta (APK files, all versions, 30 December 2026).</p>
 
 > [!NOTE]
 > RideComp is in beta and is distributed as an APK on [GitHub Releases](../../releases), not on the Play Store yet. The app is available in Indonesian and English.
@@ -57,12 +57,12 @@
 | 🔴 **Ride recording** | GPS keeps recording with the screen off. Auto-pause, laps, and recovery after the phone kills the app. |
 | 📡 **Bluetooth sensors** | Heart rate, speed/cadence, power meter and **smart trainer (FTMS, ERG mode)**. |
 | 📊 **Data pages** | Customisable data fields, activity profiles, **saved bikes** with component wear reminders. |
-| 🧭 **Navigation** | **Draw your own route** on the map or import a GPX file. Turn and climb guidance, a way back when you leave the route, and **back to start**. |
+| 🧭 **Navigation** | **Draw your own route** on the map and pick from up to three ways to get there, or import a GPX file. Save any route as GPX. Turn and climb guidance, a way back when you leave the route, and **back to start**. |
 | 🗺️ **Maps** | Online map (OpenFreeMap), **offline maps and climb data for all 38 Indonesian provinces**, names of streets and places such as bike shops and tyre repair, and a map of every ride you made. |
 | 🎯 **Training** | A daily target from your goal and form, **training plans**, **interval workouts** with live guidance, records, segments and training load. |
 | 👻 **Compare** | Ride against an earlier ride on the same route, or put two rides side by side. |
 | 🛟 **Safety** | **Voice announcements**, drink/eat and light reminders, optional rain warnings, crash detection with an optional emergency SMS. |
-| 📤 **Sharing** | FIT/GPX export, a share card, and optional **Strava upload**. |
+| 📤 **Sharing** | FIT/GPX export, **share cards** you can restyle with your own photo and colours, and optional **Strava upload**. |
 | ☁️ **Backup** | Optional **automatic backup to your own Google Drive**, locked with your password, or a backup file you keep yourself. |
 | 📱 **Other** | Indonesian and English, light and dark theme, a **home screen widget** and a Quick Settings tile. |
 
@@ -96,9 +96,9 @@ An APK signed with a different key is not an official build.
 3. **Pair sensors (optional).** Go to **Sensors → Scan** and tap **Pair** next to your heart rate strap, speed/cadence sensor, power meter or smart trainer.
 4. **Ride.** Tap **Start ride** on the **Ride** tab, then **Start**. Swipe between data pages, map and route. Recording keeps going with the screen off. **Pause** and **Lap** are always on screen. Tap **Finish** to save.
 5. **Afterwards.** Open **History** for the activity, map, charts and records. Export a **FIT** or **GPX** file or upload to **Strava** (connect it in Settings).
-6. **Routes.** Under **Routes**, tap **Create route** and tap the map to draw one, or import a GPX file. Open the route and tap **Ride this route** to get turn guidance. Lines follow roads once the map of the province is downloaded.
+6. **Routes.** Under **Routes**, tap **Create route** and tap the map to draw one, or import a GPX file. Open the route and tap **Ride this route** to get turn guidance. Lines follow roads once the map of the province is downloaded. If there are other good ways, you can choose: balanced, shortest, flatter, main roads or small roads.
 7. **Training.** Set a goal in the **Training** tab to get a target for every day, or pick a training plan there. Today's session sets the target zone during the ride, and with a smart trainer it can also set ERG power.
-8. **Widget.** Long-press the home screen, choose **Widgets → RideComp** to see today's session, your weekly total and a quick Start button.
+8. **Widget.** Long-press the home screen, choose **Widgets → RideComp** to see today's session or the ride being recorded, with a quick Start button. Resize it from 2×2 to the full width.
 
 > [!TIP]
 > Some phones (Xiaomi, Oppo, Vivo, Samsung) stop apps in the background. If recording stops, set RideComp's battery mode to **"No restrictions"**. The app shows a reminder for this.
@@ -166,7 +166,7 @@ Issues and pull requests are welcome. Please:
 4. Ketuk **Mulai** untuk merekam. Ketuk **Selesai** untuk menyimpan.
 5. Lihat hasilnya di **Riwayat**. Dari sana Anda bisa export FIT/GPX atau upload ke Strava.
 6. Aktifkan backup otomatis di **Setelan → Backup & export data** (opsional), lalu catat kata sandinya. Di HP baru, ketuk **Sudah punya backup?** di layar pertama.
-7. Buat rute sendiri di menu **Rute** dengan mengetuk peta, atau import file GPX. Unduh peta provinsi di **Setelan** supaya peta dan garis rute tetap mengikuti jalan tanpa internet.
+7. Buat rute sendiri di menu **Rute** dengan mengetuk peta, atau import file GPX. Unduh peta provinsi di **Setelan** supaya peta dan garis rute tetap mengikuti jalan tanpa internet. Kalau ada jalan lain yang cukup beda, pilih di **Pilih rute**: Seimbang, Terpendek, Landai, Jalan besar, atau Jalan kecil. Rute yang sudah disimpan bisa diambil sebagai file dengan **Simpan file GPX**.
 
 Bila rekaman berhenti sendiri, ubah mode baterai RideComp menjadi **"Tanpa batasan"**.
 

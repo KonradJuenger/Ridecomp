@@ -323,7 +323,7 @@ class RecordingService : LifecycleService() {
         val live = output.live.copy(incident = deps.incidentManager.state.value, target = voiceCoach.target)
         deps.stateHolder.publish(live, session?.activityId)
         notification.update(live, formatter)
-        widget.onRideUpdate()
+        widget.onRideUpdate(live)
     }
 
     private fun enterForeground(live: LiveRide) {

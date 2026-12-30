@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,17 +48,21 @@ internal fun PlannerPanelContent(
     touch: ChartTouch,
     onEvent: (RoutePlannerUiEvent) -> Unit,
     onOpenOfflineMaps: () -> Unit,
+    isSmall: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val format = remember(state.unitSystem) { UnitFormatter(state.unitSystem) }
+    // Each panel opens at its title, also when it or the one before it was scrolled.
+    val scroll = key(state.panel::class, isSmall) { rememberScrollState() }
     Column(
-        modifier = modifier.verticalScroll(rememberScrollState()).padding(RideCompDimens.spacingM),
+        modifier = modifier.verticalScroll(scroll).padding(RideCompDimens.spacingM),
         verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm),
     ) {
         when (val panel = state.panel) {
             PlannerPanel.Summary -> SummaryPanel(state, format, touch, onEvent, onOpenOfflineMaps)
             is PlannerPanel.Point -> PointPanel(panel.index, state, format, onEvent)
-            is PlannerPanel.Insert -> InsertPanel(panel.index + 1, onEvent)
+            is PlannerPanel.Insert -> InsertPanel(panel.index, state, onEvent)
+            is PlannerPanel.Leg -> state.options?.let { LegPanel(it, state, format, onEvent) }
             PlannerPanel.Points -> PointsPanel(state, format, onEvent)
         }
     }
@@ -143,9 +148,9 @@ private fun RoutePlannerUiState.pointText(index: Int, format: UnitFormatter): St
 }
 
 @Composable
-private fun InsertPanel(number: Int, onEvent: (RoutePlannerUiEvent) -> Unit) {
+private fun InsertPanel(index: Int, state: RoutePlannerUiState, onEvent: (RoutePlannerUiEvent) -> Unit) {
     PanelTitle(stringResource(R.string.planner_insert_title))
-    PanelText(stringResource(R.string.planner_insert_text, number))
+    PanelText(stringResource(R.string.planner_insert_text, index + 1))
     Row(horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm)) {
         BigButton(
             text = stringResource(R.string.planner_cancel),
@@ -161,6 +166,12 @@ private fun InsertPanel(number: Int, onEvent: (RoutePlannerUiEvent) -> Unit) {
             modifier = Modifier.weight(1f),
         )
     }
+    val leg = index - 1
+    BigButton(
+        text = stringResource(R.string.planner_leg_edit, leg + 1, state.endOfLeg(leg)),
+        onClick = { onEvent(RoutePlannerUiEvent.ShowLeg(leg)) },
+        style = BigButtonStyle.TEXT,
+    )
 }
 
 @Composable
@@ -282,7 +293,7 @@ internal fun UndoButton(canUndo: Boolean, onEvent: (RoutePlannerUiEvent) -> Unit
 }
 
 @Composable
-private fun PanelTitle(text: String, modifier: Modifier = Modifier, textAlign: TextAlign = TextAlign.Start) {
+internal fun PanelTitle(text: String, modifier: Modifier = Modifier, textAlign: TextAlign = TextAlign.Start) {
     Text(
         text = text,
         style = RideCompTheme.typography.title,

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""List of one-way roads that run the wrong way in RideComp's map packs (T32.2, D-288).
+"""List of roads with the wrong direction in RideComp's map packs: one-way roads that run the wrong way (T32.2, D-288)
+and roundabouts that are drawn as roads for both ways (T32.7).
 
 Runs on the owner's Mac, never in the app. Compares every pack with OpenStreetMap data of the same day and writes
 app/src/main/assets/maps/oneway-fixes.bin. The rules are in oneway.py. Run it again whenever the packs are rebuilt.
@@ -19,7 +20,8 @@ from pathlib import Path
 
 import osmium
 
-from oneway import EXTENT, Roads, encode, fixes, one_way_lines, tiles_of_pack, world
+from links import ways_of
+from oneway import EXTENT, Roads, encode, fixes, rideable_lines, tiles_of_pack, world
 
 ROOT = Path(__file__).resolve().parents[2]
 PROVINCES = ROOT / "scripts" / "maps" / "provinces.json"
@@ -29,24 +31,36 @@ WITH_LINE = {"yes", "true", "1"}
 AGAINST_LINE = {"-1", "reverse"}
 
 
-def one_way_roads(path):
-    """OpenStreetMap's one-way roads as lists of world positions in riding order."""
-    ways, nodes = [], set()
-    roads = osmium.FileProcessor(path, osmium.osm.WAY).with_filter(osmium.filter.KeyFilter("highway"))
-    for way in roads:
-        one_way = way.tags.get("oneway", "yes" if way.tags.get("junction") in ("roundabout", "circular") else "no")
-        if one_way in WITH_LINE or one_way in AGAINST_LINE:
+def highways(path):
+    return osmium.FileProcessor(path, osmium.osm.WAY).with_filter(osmium.filter.KeyFilter("highway"))
+
+
+def roads_of(path):
+    """OpenStreetMap's roads as lists of world positions in riding order: all one-way roads, the roundabouts among them
+    without a tag that says so, and the roads for both ways that meet those."""
+    one_way, circles, two_way = [], [], []
+    for way in highways(path):
+        tag = way.tags.get("oneway")
+        is_circle = tag is None and way.tags.get("junction") in ("roundabout", "circular")
+        if is_circle or tag in WITH_LINE or tag in AGAINST_LINE:
             ids = [node.ref for node in way.nodes]
-            ways.append(array("q", ids if one_way in WITH_LINE else reversed(ids)))
-            nodes.update(ids)
-    print(f"{len(ways):,} one-way roads", flush=True)
+            one_way.append(array("q", reversed(ids) if tag in AGAINST_LINE else ids))
+            if is_circle and ways_of(way.tags):
+                circles.append(one_way[-1])
+    on_circle = {node for way in circles for node in way}
+    for way in highways(path):
+        if ways_of(way.tags) == (True, True) and any(node.ref in on_circle for node in way.nodes):
+            two_way.append(array("q", (node.ref for node in way.nodes)))
+    print(f"{len(one_way):,} one-way roads, {len(circles):,} roundabouts without a tag", flush=True)
+
     spots = {}
-    wanted = osmium.filter.IdFilter(nodes)
+    wanted = osmium.filter.IdFilter({node for ways in (one_way, two_way) for way in ways for node in way})
     for node in osmium.FileProcessor(path, osmium.osm.NODE).with_filter(wanted):
         if node.location.valid():
             spots[node.id] = world(node.location.lat, node.location.lon)
-    lines = ([spots[node] for node in way if node in spots] for way in ways)
-    return [line for line in lines if len(line) > 1]
+    for ways in (one_way, circles, two_way):
+        lines = ([spots[node] for node in way if node in spots] for way in ways)
+        yield [line for line in lines if len(line) > 1]
 
 
 def by_tile(lines):
@@ -75,26 +89,33 @@ def main():
     if missing:
         sys.exit(f"Missing packs: {', '.join(missing)}")
 
-    roads = one_way_roads(str(args.osm))
-    near = by_tile(roads)
-    found, seen, doubts, lines = {}, set(), [], 0
+    kinds = [(roads, by_tile(roads)) for roads in roads_of(str(args.osm))]
+    found, seen, doubts, lines, circles = {}, set(), [], 0, 0
     for name in provinces:
         before = sum(map(len, found.values()))
         for x, y, tile in tiles_of_pack(args.packs / f"{name}.pmtiles"):
             if (x, y) in seen:
                 continue
             seen.add((x, y))
-            numbers = near.get((x, y))
-            if not numbers:
-                continue
-            here = one_way_lines(tile)
-            if not here:
-                continue
-            lines += len(here)
             left, top = x * EXTENT, y * EXTENT
-            around = Roads([[(a - left, b - top) for a, b in roads[number]] for number in sorted(numbers)])
+            one_way, rings, two_way = (
+                [[(a - left, b - top) for a, b in roads[number]] for number in sorted(near.get((x, y), ()))]
+                for roads, near in kinds
+            )
+            if not one_way:
+                continue
+            drawn = rideable_lines(tile)
             unsure = []
-            items = [fix for line in here for fix in fixes(line, around, unsure)]
+            one_way_lines = [line for tags, line in drawn if tags.get("oneway") == "yes"]
+            around = Roads(one_way) if one_way_lines else None
+            items = [fix for line in one_way_lines for fix in fixes(line, around, unsure, one_way_lines)]
+            lines += len(one_way_lines)
+            if rings:
+                around = Roads(rings, two_way)
+                both_ways = [line for tags, line in drawn if tags.get("oneway") not in ("yes", "-1")]
+                turned = [fix for line in both_ways for fix in fixes(line, around, unsure, both_ways)]
+                items += turned
+                circles += len(turned)
             doubts += [(x, y, line) for line in unsure]
             if items:
                 found[x, y] = items
@@ -105,6 +126,7 @@ def main():
         args.doubts.write_text("".join(f"{doubt}\n" for doubt in doubts))
     total = sum(map(len, found.values()))
     print(f"{total:,} fixes in {len(found):,} tiles, {lines:,} one-way lines, {len(doubts):,} left alone")
+    print(f"{circles:,} of the fixes are parts of roundabouts")
     print(f"{args.out}: {len(content):,} bytes")
 
 

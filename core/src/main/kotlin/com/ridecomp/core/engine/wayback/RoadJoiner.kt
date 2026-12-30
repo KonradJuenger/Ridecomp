@@ -7,6 +7,8 @@ import kotlin.math.min
 /**
  * Finds where roads meet. Tiles hold lines only, no junctions: lines on the same level that cross are joined, ends
  * within [WayBackConfig.JOIN_END_M] of a road are joined to it, and bridges and tunnels only meet others at their ends.
+ * A road cut off by the edge of a tile goes on in the next one ([TileEdges]). [RoadLinks] join whatever is at their
+ * ends, bridges too.
  */
 internal class RoadJoiner(private val pieces: List<RoadPiece>) {
     /** Points along each piece, with their place on it (0..1): a junction may lie between its ends. */
@@ -25,13 +27,14 @@ internal class RoadJoiner(private val pieces: List<RoadPiece>) {
             addNode(piece.to.x, piece.to.y)
         }
         PieceGrid(pieces).forEachPair(::meet)
+        TileEdges(pieces).forEachPair(::unite)
         val edges = RoadNetwork.Builder(xs.toArray(), ys.toArray())
         pieces.forEachIndexed { i, piece ->
             var last = root(2 * i)
             val between = stops[i].orEmpty().sortedBy { it.part }.map { it.node }
             (between + (2 * i + 1)).forEach { node ->
                 val next = root(node)
-                if (next != last) edges.add(last, next, piece.direction)
+                if (next != last) edges.add(last, next, piece.direction, piece.kind ?: RoadKind.MIDDLE)
                 last = next
             }
         }
@@ -41,10 +44,11 @@ internal class RoadJoiner(private val pieces: List<RoadPiece>) {
     private fun meet(i: Int, j: Int) {
         val a = pieces[i]
         val b = pieces[j]
-        if (a.level == b.level && cross(i, j)) return
+        val hasLink = a.isLink || b.isLink
+        if (!hasLink && a.level == b.level && cross(i, j)) return
         for (end in 0..1) {
-            reach(i, end, j)
-            reach(j, end, i)
+            if (a.isLink || !hasLink) reach(i, end, j)
+            if (b.isLink || !hasLink) reach(j, end, i)
         }
     }
 
@@ -73,6 +77,7 @@ internal class RoadJoiner(private val pieces: List<RoadPiece>) {
         val spot = pieces[i].end(end)
         val other = pieces[j]
         val limit = if (spot.isLineEnd) WayBackConfig.JOIN_END_M else WayBackConfig.JOIN_MIDDLE_M
+        val isSameLevel = pieces[i].isLink || pieces[i].level == other.level
         val part = partNearest(spot.x, spot.y, other.from.x, other.from.y, other.to.x, other.to.y)
         val x = other.from.x + part * (other.to.x - other.from.x)
         val y = other.from.y + part * (other.to.y - other.from.y)
@@ -80,14 +85,12 @@ internal class RoadJoiner(private val pieces: List<RoadPiece>) {
         val node = 2 * i + end
         val nearEnd = if (part < HALF) 0 else 1
         when {
-            part == 0.0 || part == 1.0 -> if (isSameLevel(i, j) || spot.isLineEnd) unite(node, 2 * j + nearEnd)
-            isSameLevel(i, j) -> unite(node, addStop(j, part, x, y))
+            part == 0.0 || part == 1.0 -> if (isSameLevel || spot.isLineEnd) unite(node, 2 * j + nearEnd)
+            isSameLevel -> unite(node, addStop(j, part, x, y))
             spot.isLineEnd && other.end(nearEnd).let { hypot(it.x - spot.x, it.y - spot.y) } <= limit ->
                 unite(node, 2 * j + nearEnd)
         }
     }
-
-    private fun isSameLevel(i: Int, j: Int) = pieces[i].level == pieces[j].level
 
     private fun addStop(piece: Int, part: Double, x: Double, y: Double): Int {
         val node = addNode(x, y)

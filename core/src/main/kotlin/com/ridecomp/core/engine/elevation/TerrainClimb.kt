@@ -62,7 +62,7 @@ private class TerrainWalk(capacity: Int, private val heights: TerrainHeights) {
 }
 
 /** Heights along a way without gaps, by distance. */
-private class Stretch(capacity: Int) {
+internal class Stretch(capacity: Int) {
     private val distancesM = DoubleArray(capacity)
     private val heightsM = DoubleArray(capacity)
     private var size = 0

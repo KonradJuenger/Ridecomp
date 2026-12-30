@@ -1,0 +1,79 @@
+# Rencana Fase 37 — Lanjutkan ride
+
+Status & checklist: [STATUS.md](STATUS.md) · Indeks: [../../MEMORY.md](../../MEMORY.md)
+
+**Judul di roadmap:** Fase 37 — Lanjutkan ride
+
+**Hasil/tujuan:** Ride yang tidak sengaja diakhiri bisa dilanjutkan tanpa kehilangan data.
+**Status saat dokumen ini dibuat:** ⬜ Belum mulai. Urutan fase disetujui pemilik 2026-12-28 (D-314). Rencana ini menunggu persetujuan pemilik.
+
+**Terkait:** pemulihan setelah app mati ([03-ARCHITECTURE](../../core/03-ARCHITECTURE.md) §4.5), [upload Strava](../phase05-strava/PHASE-PLAN.md).
+
+
+## Keadaan sekarang
+- App ter-kill: sudah tertangani. Data ditulis tiap 5 detik. Saat app dibuka muncul Lanjutkan, Simpan, Buang. Kalau sistem menghidupkan lagi service, rekaman lanjut sendiri.
+- SELESAI ditekan: `RideStateMachine` hanya mengizinkan Simpan atau Buang dari keadaan selesai. Layar ringkasan juga hanya punya dua tombol itu.
+- Sudah disimpan: tidak ada jalan kembali.
+
+## Yang dilihat pengguna
+1. **Layar ringkasan:** tombol ketiga, **Lanjutkan ride**, tanpa dialog. Ride langsung merekam lagi.
+2. **Detail ride:** menu titik tiga berisi **Lanjutkan ride ini**, dengan satu konfirmasi. Hanya untuk ride terakhir, paling lama 12 jam setelah disimpan, dan saat tidak ada ride lain yang berjalan.
+
+Waktu di antara selesai dan lanjut dihitung berhenti. Jarak tidak ditarik lurus dari titik terakhir ke titik baru.
+
+## Cara kerja
+Kedua pintu memakai jalur pemulihan yang sudah ada (`RecordingSession.resume`). Jalur itu sudah mengembalikan total, sensor, lap terakhir, dan langkah workout. Tidak ada jalur kedua.
+
+- Dari ringkasan: data sudah ditulis saat SELESAI, jadi service menutup sesi di memori tanpa menyimpan, lalu memulihkan ride yang sama sebagai RECORDING.
+- Dari detail ride: status ride diubah dari FINISHED ke RECORDING, lalu dipulihkan. Kalau app mati setelah itu, kartu pemulihan yang lama tetap bekerja.
+- `ended_at` tidak dihapus saat ride dibuka lagi. Ride belum selesai yang punya `ended_at` berarti ride lama yang dibuka lagi. **Tidak perlu mengubah skema DB.**
+
+**Alternatif yang ditolak:** membuat ride baru lalu menggabungkannya. Butuh penggabung lap, event, dan total, dan hasil akhirnya sama.
+
+## Bahaya utama
+**Buang pada ride yang dibuka lagi akan menghapus seluruh ride lama.** Karena itu Buang tidak ditampilkan untuk ride seperti ini, baik di ringkasan, layar jeda, maupun kartu pemulihan, dan `:core` ikut menolaknya. Yang tersedia hanya Lanjutkan dan Simpan. Menghapus tetap bisa dari Riwayat.
+
+## Ride yang sudah di Strava
+API Strava tidak bisa mengganti isi aktivitas yang sudah terkirim.
+
+| Pilihan | Kelebihan | Kekurangan |
+|---|---|---|
+| **A. Tetap boleh dilanjutkan (usulan)** | Berguna juga untuk pengguna upload otomatis | Pengguna harus menghapus aktivitas lama di Strava sendiri, lalu kirim ulang |
+| B. Tidak boleh kalau sudah terkirim | Paling sederhana | Dengan upload otomatis, fitur ini hampir tidak pernah tersedia |
+
+Dengan A, app memberi tahu sebelum melanjutkan dan menampilkan langkahnya setelah disimpan. Kiriman yang masih antre dibatalkan dulu.
+
+## Daftar task
+- [ ] T37.1 Mockup: ringkasan dengan tiga tombol, menu detail ride, konfirmasi, dan pemberitahuan Strava. Butuh persetujuan pemilik.
+- [ ] T37.2 Lanjutkan dari ringkasan.
+- [ ] T37.3 Lanjutkan ride yang sudah disimpan: syarat 12 jam, larangan Buang, dan hitung ulang data turunan (rekor, segmen, beban latihan, jarak komponen sepeda, file FIT).
+- [ ] T37.4 Aturan Strava sesuai pilihan pemilik.
+- [ ] T37.5 Uji menyeluruh, laporan, dan panduan pengguna.
+
+## Kasus yang harus benar
+| # | Kasus | Yang terjadi |
+|---|---|---|
+| 1 | Selesai, 10 menit kemudian lanjut dari tempat lain | Waktu bergerak dan jarak tidak bertambah selama jeda. |
+| 2 | Selesai lalu lanjut di tengah lap | Lap yang sama berlanjut, tidak terpotong. |
+| 3 | Selesai lalu lanjut saat workout | Langkah workout tetap. |
+| 4 | Lanjut, lalu app dimatikan paksa | Kartu pemulihan muncul, data lama dan baru utuh. |
+| 5 | Ride lama dibuka lagi | Buang tidak ada di mana pun. |
+| 6 | Ride lama dibuka lagi lalu langsung disimpan | Total sama seperti sebelumnya. |
+| 7 | Ride dilanjutkan dan memecahkan rekor | Rekor, segmen, dan beban latihan dihitung sekali, tidak dobel. |
+| 8 | Lebih dari 12 jam, atau bukan ride terakhir | Menu tidak muncul. |
+| 9 | Jam HP dimundurkan | Menu tidak muncul, app tidak crash. |
+| 10 | Upload Strava sedang antre | Kiriman lama tidak terkirim setengah jadi. |
+| 11 | Backup dibuat saat ride lama sedang dibuka | Ride tidak hilang dari backup. |
+| 12 | GPS dan sensor setelah lanjut | Menyala lagi. Setelah simpan, semuanya mati. |
+
+## Di luar lingkup
+Menggabungkan dua ride yang sudah disimpan, memotong ride, melanjutkan ride yang lebih lama dari 12 jam.
+
+## Keputusan yang ditunggu
+1. Strava: A atau B.
+2. Batas 12 jam cukup?
+
+## DoD
+- Semua kasus di atas punya unit test atau bukti uji, dicatat per nomor di laporan task.
+- `./gradlew ktlintCheck detekt lint test koverVerify` lulus.
+- Kasus 1, 4, 5, dan 12 diuji di perangkat atau emulator dengan build release.

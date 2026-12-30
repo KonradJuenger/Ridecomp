@@ -13,7 +13,9 @@ import com.ridecomp.core.model.RideStatus
 import com.ridecomp.core.model.RideTotals
 import com.ridecomp.core.model.TrainingGoal
 import com.ridecomp.core.model.TrainingGoalType
+import com.ridecomp.core.repository.ActivityRoutePreviewRepository
 import com.ridecomp.core.repository.NewActivity
+import com.ridecomp.core.repository.RoutePoint
 import com.ridecomp.core.testing.FakeActivityProfileRepository
 import com.ridecomp.core.testing.FakeActivityRepository
 import com.ridecomp.core.testing.FakeAppInfoSource
@@ -31,6 +33,7 @@ import com.ridecomp.core.testing.FakeSettingsRepository
 import com.ridecomp.core.testing.FakeTrainingGoalRepository
 import com.ridecomp.core.testing.FakeTrainingRepository
 import com.ridecomp.core.testing.FakeUpdateRepository
+import com.ridecomp.core.usecase.BackupReminder
 import com.ridecomp.core.usecase.CheckForUpdateUseCase
 import com.ridecomp.core.usecase.CheckGpsAvailabilityUseCase
 import com.ridecomp.core.usecase.DismissUpdateUseCase
@@ -38,6 +41,7 @@ import com.ridecomp.core.usecase.GenerateDailyPlanUseCase
 import com.ridecomp.core.usecase.GetRecoverableRideUseCase
 import com.ridecomp.core.usecase.GetTrainingDashboardUseCase
 import com.ridecomp.core.usecase.HandleRecoveredRideUseCase
+import com.ridecomp.core.usecase.LoadRoutePreviewUseCase
 import com.ridecomp.core.usecase.ObserveAvailableUpdateUseCase
 import com.ridecomp.core.usecase.ObserveBackupReminderUseCase
 import com.ridecomp.core.usecase.ObserveHistoryPageUseCase
@@ -55,8 +59,11 @@ import com.ridecomp.feature.ride.model.TrainingTarget
 import com.ridecomp.feature.ride.model.todayTarget
 import com.ridecomp.feature.ride.viewmodel.HomeDeviceUseCases
 import com.ridecomp.feature.ride.viewmodel.HomeEffect
+import com.ridecomp.feature.ride.viewmodel.HomeLastRideUseCases
+import com.ridecomp.feature.ride.viewmodel.HomeNotice
 import com.ridecomp.feature.ride.viewmodel.HomeTrainingUseCases
 import com.ridecomp.feature.ride.viewmodel.HomeUiEvent
+import com.ridecomp.feature.ride.viewmodel.HomeUiState
 import com.ridecomp.feature.ride.viewmodel.HomeUpdateUseCases
 import com.ridecomp.feature.ride.viewmodel.HomeUseCases
 import com.ridecomp.feature.ride.viewmodel.HomeViewModel
@@ -87,6 +94,11 @@ class HomeViewModelTest {
     private val dailyPlans = FakeDailyPlanRepository()
     private val trainingCalendar = TrainingCalendar(FakeClock())
 
+    private val previews = object : ActivityRoutePreviewRepository {
+        override suspend fun getRoutePreview(activityId: Long, maxPoints: Int): List<RoutePoint> =
+            listOf(RoutePoint(latDeg = activityId.toDouble(), lonDeg = 107.0))
+    }
+
     @BeforeTest
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -97,11 +109,29 @@ class HomeViewModelTest {
         Dispatchers.resetMain()
     }
 
+    private fun trainingUseCases() = HomeTrainingUseCases(
+        ObserveProfileChoiceUseCase(profiles, bikes),
+        ObserveTrainingGoalUseCase(goals),
+        GetTrainingDashboardUseCase(
+            dailyPlans,
+            ReviewTrainingDayUseCase(repository, dailyPlans, trainingCalendar),
+            trainingCalendar,
+        ),
+        GenerateDailyPlanUseCase(
+            profiles,
+            goals,
+            FakeTrainingRepository(repository),
+            dailyPlans,
+            repository,
+            trainingCalendar,
+        ),
+    )
+
     private fun homeViewModel() = HomeViewModel(
         HomeUseCases(
             GetRecoverableRideUseCase(repository),
             HandleRecoveredRideUseCase(controller, repository),
-            ObserveHistoryPageUseCase(repository),
+            HomeLastRideUseCases(ObserveHistoryPageUseCase(repository), LoadRoutePreviewUseCase(previews)),
             ObserveLiveRideUseCase(controller),
             ObserveRideSettingsUseCase(settings),
             ObserveBackupReminderUseCase(backupState, repository, FakeClock(), FakeDriveBackupStore()),
@@ -111,23 +141,7 @@ class HomeViewModelTest {
                 ObserveSavedSensorsUseCase(FakeSensorRepository()),
                 CheckGpsAvailabilityUseCase(FakeLocationSource()),
             ),
-            HomeTrainingUseCases(
-                ObserveProfileChoiceUseCase(profiles, bikes),
-                ObserveTrainingGoalUseCase(goals),
-                GetTrainingDashboardUseCase(
-                    dailyPlans,
-                    ReviewTrainingDayUseCase(repository, dailyPlans, trainingCalendar),
-                    trainingCalendar,
-                ),
-                GenerateDailyPlanUseCase(
-                    profiles,
-                    goals,
-                    FakeTrainingRepository(repository),
-                    dailyPlans,
-                    repository,
-                    trainingCalendar,
-                ),
-            ),
+            trainingUseCases(),
             HomeUpdateUseCases(
                 CheckForUpdateUseCase(updates, releases, FakeAppInfoSource("0.9.1"), FakeClock()),
                 ObserveAvailableUpdateUseCase(updates, FakeAppInfoSource("0.9.1")),
@@ -135,6 +149,7 @@ class HomeViewModelTest {
             ),
             emptyHomeMapUseCases(controller),
         ),
+        FakeClock(),
     )
 
     @Test
@@ -142,6 +157,7 @@ class HomeViewModelTest {
         releases.release = AppRelease("0.9.2", UPDATE_PAGE)
         val viewModel = homeViewModel()
         assertEquals("0.9.2", viewModel.uiState.value.update?.version)
+        assertEquals("0.9.1", viewModel.uiState.value.installedVersion)
         assertEquals(1, releases.requests)
 
         viewModel.effects.test {
@@ -152,6 +168,31 @@ class HomeViewModelTest {
         assertEquals(null, viewModel.uiState.value.update)
         homeViewModel()
         assertEquals(1, releases.requests)
+    }
+
+    @Test
+    fun `home shows one notice at a time, the most urgent first`() {
+        val ride = Activity(1, "u", "Ride", ActivityStatus.RECORDING, 0, null, RideTotals(), 0)
+        val all = HomeUiState(
+            recoverable = ride,
+            backupReminder = BackupReminder.DrivePassword,
+            update = AppRelease("0.9.2", UPDATE_PAGE),
+        )
+        assertEquals(HomeNotice.RECOVERY, all.notice)
+        assertEquals(HomeNotice.BACKUP, all.copy(recoverable = null).notice)
+        assertEquals(HomeNotice.UPDATE, all.copy(recoverable = null, backupReminder = null).notice)
+        assertNull(HomeUiState().notice)
+    }
+
+    @Test
+    fun `home loads the line of the last ride and of a newer one`() = runTest {
+        val viewModel = homeViewModel()
+        assertNull(viewModel.uiState.value.lastRidePoints)
+        listOf("a", "b").forEachIndexed { index, uuid ->
+            val id = repository.create(NewActivity(uuid, "Ride", startedAtMs = index.toLong()))
+            repository.finish(id, "Ride", RideTotals(), endedAtMs = index + 1L)
+            assertEquals(id.toDouble(), viewModel.uiState.value.lastRidePoints?.single()?.latDeg)
+        }
     }
 
     @Test

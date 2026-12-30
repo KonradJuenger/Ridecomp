@@ -40,6 +40,9 @@ enum class BigButtonStyle {
     /** Secondary action on a card: surface fill. */
     SECONDARY,
 
+    /** Quiet main action on a card (Unduh on Home): accent text on its tint, so MULAI RIDE stays the loudest. */
+    TINT,
+
     /** Outlined in the text color (SELESAI & SIMPAN, LAP, Export FIT). */
     OUTLINE,
 
@@ -78,7 +81,7 @@ enum class BigButtonSize(val height: Dp) {
     SECONDARY(RideCompDimens.buttonHeightSecondary),
     TERTIARY(RideCompDimens.buttonHeightTertiary),
 
-    /** Small actions off the ride screen (share page). */
+    /** Small actions off the ride screen (share page, update card). */
     COMPACT(RideCompDimens.buttonHeightCompact),
     INCIDENT(RideCompDimens.buttonHeightIncident),
 }
@@ -153,6 +156,7 @@ fun IconSquareButton(
     modifier: Modifier = Modifier,
     tint: Color = RideCompTheme.colors.textSecondary,
     isEnabled: Boolean = true,
+    containerColor: Color = RideCompTheme.colors.surfaceRaised,
 ) {
     val colors = RideCompTheme.colors
     Button(
@@ -162,9 +166,9 @@ fun IconSquareButton(
         shape = RoundedCornerShape(RideCompDimens.cornerRadiusSmall),
         contentPadding = ButtonDefaults.TextButtonContentPadding,
         colors = ButtonDefaults.buttonColors(
-            containerColor = colors.surfaceRaised,
+            containerColor = containerColor,
             contentColor = tint,
-            disabledContainerColor = colors.surfaceRaised,
+            disabledContainerColor = containerColor,
         ),
     ) {
         Icon(
@@ -180,6 +184,7 @@ private data class ButtonLook(val container: Color, val content: Color, val bord
 private fun BigButtonStyle.look(colors: RideCompColors): ButtonLook = when (this) {
     BigButtonStyle.PRIMARY -> ButtonLook(colors.accent, colors.onAccent)
     BigButtonStyle.SECONDARY -> ButtonLook(colors.surface, colors.textPrimary)
+    BigButtonStyle.TINT -> ButtonLook(colors.accentTint, colors.accent)
     BigButtonStyle.OUTLINE -> ButtonLook(Color.Transparent, colors.textPrimary, colors.textPrimary)
     BigButtonStyle.DANGER -> ButtonLook(colors.danger, colors.onDanger)
     BigButtonStyle.DANGER_OUTLINE -> ButtonLook(Color.Transparent, colors.danger, colors.danger)

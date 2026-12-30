@@ -8,6 +8,7 @@ import com.ridecomp.feature.history.viewmodel.HistoryViewModel
 import com.ridecomp.feature.history.viewmodel.RideComparisonViewModel
 import com.ridecomp.feature.history.viewmodel.RideHeatmapViewModel
 import com.ridecomp.feature.history.viewmodel.RoutePreviewViewModel
+import com.ridecomp.feature.history.viewmodel.StravaHelpViewModel
 import com.ridecomp.feature.history.viewmodel.WorkoutResultViewModel
 import com.ridecomp.feature.history.viewmodel.YearInRideViewModel
 import org.koin.core.module.dsl.viewModel
@@ -21,11 +22,12 @@ val historyFeatureModule = module {
             get(), get(), get(),
         )
     }
-    viewModel { HistoryViewModel(get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { HistoryViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     factory { ActivityStravaUseCases(get(), get(), get()) }
     viewModel { params ->
         ActivityDetailViewModel(activityId = params.get(), useCases = get(), strava = get(), dispatchers = get())
     }
+    viewModel { StravaHelpViewModel(get()) }
     viewModel { params -> RoutePreviewViewModel(activityId = params.get(), loadPreview = get()) }
     viewModel { params -> ActivityMapDetailViewModel(params.get(), get(), get(), get(), get()) }
     viewModel { params -> WorkoutResultViewModel(params.get(), get(), get(), get(), get()) }

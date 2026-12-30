@@ -6,10 +6,13 @@ import com.ridecomp.core.model.StravaUploadState
 import com.ridecomp.core.repository.NewActivity
 import com.ridecomp.core.testing.FakeActivityRepository
 import com.ridecomp.core.testing.FakeClock
+import com.ridecomp.core.testing.FakeDamageNoticeRepository
 import com.ridecomp.core.testing.FakeNetworkStatusSource
 import com.ridecomp.core.testing.FakeOfflineMapRepository
 import com.ridecomp.core.testing.FakeSettingsRepository
 import com.ridecomp.core.testing.FakeStravaUploadRepository
+import com.ridecomp.core.usecase.DismissDamageNoticeUseCase
+import com.ridecomp.core.usecase.HasDamageNoticeUseCase
 import com.ridecomp.core.usecase.ObserveHistoryCountUseCase
 import com.ridecomp.core.usecase.ObserveHistoryPageUseCase
 import com.ridecomp.core.usecase.ObserveMapTilesUseCase
@@ -22,6 +25,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -37,6 +41,7 @@ class HistoryListViewModelTest {
     private val repository = FakeActivityRepository()
     private val settings = FakeSettingsRepository()
     private val stravaUploads = FakeStravaUploadRepository()
+    private val damageNotice = FakeDamageNoticeRepository()
 
     @BeforeTest
     fun setUp() {
@@ -54,15 +59,7 @@ class HistoryListViewModelTest {
             val id = repository.create(NewActivity("u$startedAt", "Ride $startedAt", startedAt))
             repository.finish(id, "Ride $startedAt", RideTotals(distanceM = 1_000.0), startedAt + 1_000)
         }
-        val viewModel = HistoryViewModel(
-            ObserveHistoryPageUseCase(repository),
-            ObserveHistoryCountUseCase(repository),
-            ObserveRideSettingsUseCase(settings),
-            ObserveMonthTotalsUseCase(repository, FakeClock()),
-            FakeClock(),
-            ObserveRidesOnStravaUseCase(stravaUploads),
-            ObserveMapTilesUseCase(FakeNetworkStatusSource(), settings, FakeOfflineMapRepository()),
-        )
+        val viewModel = viewModel()
         stravaUploads.save(StravaUpload(3, StravaUploadState.DONE, 1, 2))
         stravaUploads.save(StravaUpload(4, StravaUploadState.QUEUED))
 
@@ -76,4 +73,40 @@ class HistoryListViewModelTest {
         assertEquals(45, viewModel.uiState.value.rides.size)
         assertTrue(!viewModel.uiState.value.hasMore)
     }
+
+    @Test
+    fun `the notice of a damaged database goes away for good when closed`() = runTest {
+        damageNotice.isPending = true
+        val viewModel = viewModel()
+        assertTrue(viewModel.uiState.value.hasDamageNotice)
+
+        viewModel.onEvent(HistoryUiEvent.DismissDamageNotice)
+
+        assertFalse(viewModel.uiState.value.hasDamageNotice)
+        assertFalse(viewModel().uiState.value.hasDamageNotice)
+    }
+
+    @Test
+    fun `a new ride in the list leaves the notice`() = runTest {
+        damageNotice.isPending = true
+        val viewModel = viewModel()
+
+        val id = repository.create(NewActivity("u1", "Ride 1", 1))
+        repository.finish(id, "Ride 1", RideTotals(distanceM = 1_000.0), 1_000)
+
+        assertEquals(1, viewModel.uiState.value.rides.size)
+        assertTrue(viewModel.uiState.value.hasDamageNotice)
+    }
+
+    private fun viewModel() = HistoryViewModel(
+        ObserveHistoryPageUseCase(repository),
+        ObserveHistoryCountUseCase(repository),
+        ObserveRideSettingsUseCase(settings),
+        ObserveMonthTotalsUseCase(repository, FakeClock()),
+        FakeClock(),
+        ObserveRidesOnStravaUseCase(stravaUploads),
+        ObserveMapTilesUseCase(FakeNetworkStatusSource(), settings, FakeOfflineMapRepository()),
+        HasDamageNoticeUseCase(damageNotice),
+        DismissDamageNoticeUseCase(damageNotice),
+    )
 }

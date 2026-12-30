@@ -9,11 +9,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -23,6 +27,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
@@ -40,10 +45,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -64,17 +69,25 @@ import com.ridecomp.feature.history.viewmodel.HistoryUiState
 import com.ridecomp.feature.history.viewmodel.HistoryViewModel
 import com.ridecomp.feature.history.viewmodel.RoutePreviewViewModel
 import com.ridecomp.ui.R as UiR
+import com.ridecomp.ui.component.AlertBanner
+import com.ridecomp.ui.component.AlertSeverity
 import com.ridecomp.ui.component.Badge
 import com.ridecomp.ui.component.BadgeTone
+import com.ridecomp.ui.component.BannerAction
 import com.ridecomp.ui.component.BigButton
 import com.ridecomp.ui.component.BigButtonSize
+import com.ridecomp.ui.component.FoldIcon
 import com.ridecomp.ui.component.LinkText
+import com.ridecomp.ui.component.ListCard
+import com.ridecomp.ui.component.ListCardRow
 import com.ridecomp.ui.component.RideCompCard
 import com.ridecomp.ui.component.ScreenScaffold
+import com.ridecomp.ui.component.SectionHeader
 import com.ridecomp.ui.component.SegmentedTabs
 import com.ridecomp.ui.component.StatGrid
 import com.ridecomp.ui.component.StatItem
 import com.ridecomp.ui.component.TrackSketch
+import com.ridecomp.ui.component.relativeDay
 import com.ridecomp.ui.map.MapSource
 import com.ridecomp.ui.map.rememberRouteSnapshot
 import com.ridecomp.ui.preview.RideCompPreview
@@ -84,9 +97,6 @@ import com.ridecomp.ui.theme.RideCompTheme
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
-import java.time.format.TextStyle
-import java.time.temporal.ChronoUnit
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import org.koin.androidx.compose.koinViewModel
@@ -123,6 +133,7 @@ fun HistoryRoute(
         onOpenHeatmap = onOpenHeatmap,
         recordsContent = recordsContent,
         segmentsContent = segmentsContent,
+        onDismissDamageNotice = { viewModel.onEvent(HistoryUiEvent.DismissDamageNotice) },
         modifier = modifier,
     )
 }
@@ -152,6 +163,7 @@ fun HistoryScreen(
     onOpenHeatmap: () -> Unit = {},
     recordsContent: (@Composable () -> Unit)? = null,
     segmentsContent: (@Composable () -> Unit)? = null,
+    onDismissDamageNotice: () -> Unit = {},
 ) {
     var tab by rememberSaveable { mutableStateOf(HistoryTab.ACTIVITIES) }
     ScreenScaffold(modifier = modifier, title = stringResource(R.string.history_title)) {
@@ -178,6 +190,7 @@ fun HistoryScreen(
                 onRestore,
                 onOpenYearInRide,
                 onOpenHeatmap,
+                onDismissDamageNotice,
             )
             HistoryTab.RECORDS -> recordsContent?.invoke()
             HistoryTab.SEGMENTS -> segmentsContent?.invoke()
@@ -196,9 +209,15 @@ private fun ActivitiesTab(
     onRestore: () -> Unit,
     onOpenYearInRide: () -> Unit,
     onOpenHeatmap: () -> Unit,
+    onDismissDamageNotice: () -> Unit,
 ) {
+    val damageNotice: (@Composable () -> Unit)? = if (state.hasDamageNotice) {
+        { DamageNotice(isAllLost = state.rides.isEmpty(), onRestore, onDismissDamageNotice) }
+    } else {
+        null
+    }
     if (state.isLoaded && state.rides.isEmpty()) {
-        EmptyHistory(onStartRide, onRestore)
+        EmptyHistory(onStartRide, onRestore, damageNotice)
     } else {
         val listState = rememberLazyListState()
         val isNearEnd by remember {
@@ -218,12 +237,17 @@ private fun ActivitiesTab(
             ),
             verticalArrangement = Arrangement.spacedBy(RideCompDimens.cardGap),
         ) {
+            if (damageNotice != null) item { damageNotice() }
             item { MonthCard(state.month, formatter) }
-            item { MonthlyChallengesCard(state.month, formatter) }
-            item {
-                EntryCard(R.string.year_in_ride_entry_title, R.string.year_in_ride_entry_subtitle, onOpenYearInRide)
+            item { EntryCards(onOpenYearInRide, onOpenHeatmap) }
+            if (state.isLoaded) {
+                item {
+                    SectionHeader(
+                        stringResource(R.string.history_all_rides, state.totalCount),
+                        horizontalPadding = 0.dp,
+                    )
+                }
             }
-            item { EntryCard(R.string.heatmap_title, R.string.heatmap_entry_subtitle, onOpenHeatmap) }
             items(state.rides, key = { it.id }) { ride ->
                 ActivityCard(
                     ride,
@@ -240,19 +264,14 @@ private fun ActivitiesTab(
 }
 
 /**
- * "BULAN INI · RIDE · TANJAKAN" (13-UI-SCREENS #11, T18.2 lanjutan — redesign: [StatGrid] (sama
- * komponen dipakai di Latihan "MINGGU INI") menggantikan `Row`+label/value ad hoc, biar konsisten
- * 1 sistem dan unit satuan tidak lagi disambung manual ke teks (celah pembungkusan di layar sempit
- * dari audit T13.1 #2 — [StatGrid]'s `unit` sudah menangani ini).
+ * "BULAN INI · RIDE · TANJAKAN" (13-UI-SCREENS #11) with the monthly challenges (T22.4) folded into one row: on a
+ * small phone everything above the rides hid them all (T10.22). The challenges derive from [month], nothing is stored.
  */
 @Composable
 private fun MonthCard(month: PeriodTotals, format: UnitFormatter) {
-    Column(verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingXs)) {
-        Text(
-            text = stringResource(R.string.history_month_summary_title).uppercase(),
-            style = RideCompTheme.typography.dataLabel,
-            color = RideCompTheme.colors.textSecondary,
-        )
+    var isOpen by rememberSaveable { mutableStateOf(false) }
+    val challenges = remember(month) { monthlyChallengeProgress(month) }
+    ListCard {
         StatGrid(
             items = persistentListOf(
                 StatItem(
@@ -267,29 +286,31 @@ private fun MonthCard(month: PeriodTotals, format: UnitFormatter) {
                     unit = format.elevationUnit,
                 ),
             ),
-            columns = MONTH_STAT_COLUMNS,
         )
-    }
-}
-
-private const val MONTH_STAT_COLUMNS = 3
-
-/**
- * Progress toward this month's fixed distance/elevation/ride-count targets, badge once each is reached
- * (T22.4, mockup T22.0; Strava Challenges/Garmin Badges-style). Derived from [state.month] (no DB, no
- * migration): the targets never change, so there is nothing to persist beyond the ride data already saved.
- */
-@Composable
-private fun MonthlyChallengesCard(month: PeriodTotals, format: UnitFormatter) {
-    val progress = remember(month) { monthlyChallengeProgress(month) }
-    RideCompCard {
-        Column(verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm)) {
-            Text(
-                text = stringResource(R.string.history_challenges_title).uppercase(),
-                style = RideCompTheme.typography.dataLabel,
-                color = RideCompTheme.colors.textSecondary,
-            )
-            progress.forEach { challenge -> ChallengeRow(challenge, format) }
+        HorizontalDivider(thickness = RideCompDimens.dividerThickness, color = RideCompTheme.colors.divider)
+        ListCardRow(
+            title = stringResource(R.string.history_challenges_title),
+            value = stringResource(
+                R.string.history_challenges_done,
+                challenges.count { it.isAchieved },
+                challenges.size,
+            ),
+            onClick = { isOpen = !isOpen },
+            hasDivider = false,
+            hasChevron = false,
+            trailing = { FoldIcon(isOpen) },
+        )
+        if (isOpen) {
+            Column(
+                modifier = Modifier.padding(
+                    start = RideCompDimens.cardPaddingHorizontal,
+                    end = RideCompDimens.cardPaddingHorizontal,
+                    bottom = RideCompDimens.cardPaddingVertical,
+                ),
+                verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm),
+            ) {
+                challenges.forEach { challenge -> ChallengeRow(challenge, format) }
+            }
         }
     }
 }
@@ -346,33 +367,37 @@ private fun ChallengeRow(challenge: ChallengeProgress, format: UnitFormatter) {
     }
 }
 
-/** Entry to another page: the "Year in Ride" recap (T22.3, mockup T22.0), the map of all rides (T27.1). */
+/** Side by side: the "Year in Ride" recap (T22.3) and the map of all rides (T27.1). */
 @Composable
-private fun EntryCard(@StringRes titleRes: Int, @StringRes subtitleRes: Int, onClick: () -> Unit) {
-    RideCompCard(onClick = onClick) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm),
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(titleRes),
-                    style = RideCompTheme.typography.cardTitle,
-                    color = RideCompTheme.colors.textPrimary,
-                )
-                Text(
-                    text = stringResource(subtitleRes),
-                    style = RideCompTheme.typography.caption,
-                    color = RideCompTheme.colors.textSecondary,
-                )
-            }
-            Icon(
-                painter = painterResource(UiR.drawable.ic_chevron_right),
-                contentDescription = null,
-                tint = RideCompTheme.colors.textSecondary,
-                modifier = Modifier.size(RideCompDimens.iconSize),
-            )
-        }
+private fun EntryCards(onOpenYearInRide: () -> Unit, onOpenHeatmap: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(RideCompDimens.cardGap),
+    ) {
+        EntryCard(R.string.year_in_ride_entry_title, onOpenYearInRide)
+        EntryCard(R.string.heatmap_title, onOpenHeatmap)
+    }
+}
+
+@Composable
+private fun RowScope.EntryCard(@StringRes titleRes: Int, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxHeight()
+            .heightIn(min = RideCompDimens.touchTargetMin)
+            .clip(RoundedCornerShape(RideCompDimens.cornerRadiusCard))
+            .background(RideCompTheme.colors.surface)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = RideCompDimens.spacingSm, vertical = RideCompDimens.spacingS),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = stringResource(titleRes),
+            style = RideCompTheme.typography.bodyStrong,
+            color = RideCompTheme.colors.textPrimary,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -537,26 +562,33 @@ private fun CardStat(value: String, unit: String) {
 /** "Hari ini · 05:31", "Kemarin · 16:40", "Selasa · 16:40" within a week, then the date. */
 @Composable
 private fun relativeTime(startedAtMs: Long, nowMs: Long): String {
-    val zone = ZoneId.systemDefault()
-    val locale = LocalConfiguration.current.locales[0]
-    val start = Instant.ofEpochMilli(startedAtMs).atZone(zone)
-    val days = ChronoUnit.DAYS.between(start.toLocalDate(), Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate())
-    val day = when {
-        days == 0L -> stringResource(R.string.history_today)
-        days == 1L -> stringResource(R.string.history_yesterday)
-        days in 2 until DAYS_PER_WEEK -> start.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
-        else -> DATE_FORMAT.withLocale(locale).format(start)
-    }
-    return stringResource(R.string.history_when, day, TIME_FORMAT.format(start))
+    val time = TIME_FORMAT.format(Instant.ofEpochMilli(startedAtMs).atZone(ZoneId.systemDefault()))
+    return stringResource(R.string.history_when, relativeDay(startedAtMs, nowMs), time)
 }
 
-private const val DAYS_PER_WEEK = 7L
-private val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
 private val TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+
+/** Once after the database was found damaged (T10.22): what was saved, and the way back for the rest. */
+@Composable
+private fun DamageNotice(isAllLost: Boolean, onRestore: () -> Unit, onDismiss: () -> Unit) {
+    AlertBanner(
+        title = stringResource(if (isAllLost) R.string.history_damage_all_title else R.string.history_damage_title),
+        message = stringResource(R.string.history_damage_text),
+        severity = AlertSeverity.WARN,
+        actions = listOf(
+            BannerAction(stringResource(R.string.history_damage_restore)) {
+                onDismiss()
+                onRestore()
+            },
+            BannerAction(stringResource(R.string.history_damage_close), onDismiss),
+        ),
+        horizontalMargin = 0.dp,
+    )
+}
 
 /** Empty history (13-UI-SCREENS #28): bike drawing, first-ride button, restore link. */
 @Composable
-private fun EmptyHistory(onStartRide: () -> Unit, onRestore: () -> Unit) {
+private fun EmptyHistory(onStartRide: () -> Unit, onRestore: () -> Unit, damageNotice: (@Composable () -> Unit)?) {
     val colors = RideCompTheme.colors
     Column(
         // Centred when it fits, scrolls when it does not (small screen, large text).
@@ -564,10 +596,15 @@ private fun EmptyHistory(onStartRide: () -> Unit, onRestore: () -> Unit) {
             .fillMaxSize()
             .wrapContentHeight()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = RideCompDimens.screenPaddingHorizontal),
+            .padding(
+                start = RideCompDimens.screenPaddingHorizontal,
+                end = RideCompDimens.screenPaddingHorizontal,
+                bottom = RideCompDimens.screenPaddingBottom,
+            ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(RideCompDimens.blockGap),
     ) {
+        damageNotice?.invoke()
         Icon(
             painter = painterResource(UiR.drawable.ic_empty_bike),
             contentDescription = null,

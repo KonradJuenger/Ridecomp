@@ -175,17 +175,23 @@ fun PreRideScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = RideCompDimens.screenPaddingHorizontal),
         ) {
-            if (state.isProfileMissing && !isProfileHintClosed) {
-                ProfileHint(onOpenProfile = onOpenProfile, onClose = { isProfileHintClosed = true })
+            val isWaiting = gps is GpsStatus.Searching && !isChecklistShown
+            val profileHint = @Composable { hintModifier: Modifier ->
+                if (state.isProfileMissing && !isProfileHintClosed) {
+                    ProfileHint(onOpenProfile, onClose = { isProfileHintClosed = true }, hintModifier)
+                }
             }
+            if (!isWaiting) profileHint(Modifier.padding(bottom = RideCompDimens.blockGap))
             // A chosen workout is why the rider is here: on top, whatever the GPS does.
             if (state.workout != null) {
                 WorkoutPicker(state, onEvent, onChooseWorkout, Modifier.padding(bottom = RideCompDimens.blockGap))
             }
-            if (gps is GpsStatus.Searching && !isChecklistShown) {
+            if (isWaiting) {
                 // On top like the workout: the ride may start from here, and no race may come as a surprise.
                 ghost(Modifier.padding(bottom = RideCompDimens.blockGap))
                 GpsWaiting(gps, onShowOptions = { isChecklistShown = true })
+                // Below: on a small phone it would push the GPS status off the screen.
+                profileHint(Modifier.padding(top = RideCompDimens.blockGap))
             } else {
                 Checklist(
                     gps,
@@ -249,10 +255,10 @@ private fun GhostSection(
  * link, close button) so an optional reminder never outshouts the ride checks. Defaults are used meanwhile.
  */
 @Composable
-private fun ProfileHint(onOpenProfile: () -> Unit, onClose: () -> Unit) {
+private fun ProfileHint(onOpenProfile: () -> Unit, onClose: () -> Unit, modifier: Modifier) {
     val colors = RideCompTheme.colors
     val closeLabel = stringResource(R.string.pre_ride_profile_later)
-    RideCompCard(modifier = Modifier.padding(bottom = RideCompDimens.blockGap)) {
+    RideCompCard(modifier = modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm)) {
             Box(
                 modifier = Modifier

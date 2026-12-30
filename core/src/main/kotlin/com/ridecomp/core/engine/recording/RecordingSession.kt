@@ -87,8 +87,6 @@ public class RecordingSession(
 
     public val status: RideStatus get() = recorder?.currentStatus ?: RideStatus.IDLE
 
-    public val pointsDropped: Int get() = buffer.droppedCount
-
     /** Starts a new ride and creates its activity row. */
     public suspend fun start(setup: RideSetup, nowMs: Long): Outcome<RecorderOutput, SessionError> {
         if (recorder != null) return SessionError.AlreadyRecording.asFailure()

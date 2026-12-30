@@ -8,14 +8,20 @@ import com.ridecomp.core.engine.map.OfflineMap
 import com.ridecomp.core.engine.map.TrailPoint
 import com.ridecomp.core.engine.map.covering
 import com.ridecomp.core.engine.planner.DrawnRoute
+import com.ridecomp.core.engine.planner.LegChoice
 import com.ridecomp.core.engine.planner.LegKind
+import com.ridecomp.core.engine.planner.LegNote
+import com.ridecomp.core.engine.planner.LegOptions
 import com.ridecomp.core.engine.planner.PlanHistory
 import com.ridecomp.core.engine.planner.PlanPoint
 import com.ridecomp.core.engine.planner.PlannedRoute
 import com.ridecomp.core.engine.planner.PlannerConfig
+import com.ridecomp.core.engine.planner.RouteChoice
 import com.ridecomp.core.engine.planner.RoutePlan
 import com.ridecomp.core.engine.planner.RoutePlanner
+import com.ridecomp.core.engine.planner.RouteStyle
 import com.ridecomp.core.engine.planner.TapTarget
+import com.ridecomp.core.engine.planner.isAgainst
 import com.ridecomp.core.model.UnitSystem
 import com.ridecomp.core.usecase.EditableRoute
 import com.ridecomp.core.usecase.FindPositionUseCase
@@ -58,6 +64,9 @@ sealed interface PlannerPanel {
     data class Insert(val index: Int, val at: MapPoint, val snapM: Double) : PlannerPanel
 
     data object Points : PlannerPanel
+
+    /** How to go from point [index] to the next one (T41.7). */
+    data class Leg(val index: Int) : PlannerPanel
 }
 
 /** One line above the map, until the next action. */
@@ -82,6 +91,16 @@ sealed interface PlannerNotice {
 @Immutable
 data class StraightLeg(val fromNumber: Int, val toNumber: Int, val kind: LegKind)
 
+/** One of the routes to choose from (T41.4); only the [style] is known while it is searched again. */
+@Immutable
+data class RouteOption(
+    val style: RouteStyle,
+    val distanceM: Double? = null,
+    val points: ImmutableList<MapPoint> = persistentListOf(),
+    /** Where its name goes on the map. */
+    val nameAt: MapPoint? = null,
+)
+
 @Immutable
 data class RoutePlannerUiState(
     val points: ImmutableList<MapPoint> = persistentListOf(),
@@ -96,8 +115,19 @@ data class RoutePlannerUiState(
     val isMeasuring: Boolean = false,
     val usualSpeedMps: Double? = null,
     val isLoop: Boolean = false,
+    val style: RouteStyle = RouteStyle.BALANCED,
+    /** The one of [style] is among them; empty when there is nothing to choose. */
+    val choices: ImmutableList<RouteOption> = persistentListOf(),
     val canUndo: Boolean = false,
     val straight: StraightLeg? = null,
+    /** Any straight line, also a chosen one. */
+    val hasStraightLine: Boolean = false,
+    /** A leg that goes round, or a way the rider chose. */
+    val note: LegNote? = null,
+    /** For [PlannerPanel.Leg]. */
+    val options: LegOptions? = null,
+    /** The part where the bicycle is pushed. */
+    val walkedM: Double = 0.0,
     val isTooLong: Boolean = false,
     val panel: PlannerPanel = PlannerPanel.Summary,
     val notice: PlannerNotice? = null,
@@ -135,6 +165,14 @@ sealed interface RoutePlannerUiEvent {
     data object Insert : RoutePlannerUiEvent
 
     data object ShowPoints : RoutePlannerUiEvent
+
+    /** How to go from point [index] to the next one. */
+    data class ShowLeg(val index: Int) : RoutePlannerUiEvent
+
+    data class Choose(val choice: LegChoice) : RoutePlannerUiEvent
+
+    /** Of the whole route. */
+    data class ChooseStyle(val style: RouteStyle) : RoutePlannerUiEvent
 
     data object ClosePanel : RoutePlannerUiEvent
 
@@ -231,6 +269,7 @@ class RoutePlannerViewModel(
         viewModelScope.launch {
             loading.join()
             useCases.getProfile.observeData().drop(1).collect {
+                planner.onNewHeights()
                 measured = null
                 findRoads()
             }
@@ -313,6 +352,7 @@ class RoutePlannerViewModel(
             is RoutePlannerUiEvent.Remove -> remove(event.index)
             RoutePlannerUiEvent.Insert -> insert()
             RoutePlannerUiEvent.Reverse -> edit { it.reversed() }
+            is RoutePlannerUiEvent.ChooseStyle -> edit { it.choose(event.style) }
             RoutePlannerUiEvent.ToggleLoop -> edit { if (it.isLoop) it.opened() else it.closed() }
             RoutePlannerUiEvent.Clear -> edit(PlannerNotice.Cleared) { RoutePlan() }
             RoutePlannerUiEvent.Undo -> {
@@ -331,6 +371,9 @@ class RoutePlannerViewModel(
             is RoutePlannerUiEvent.Select ->
                 if (event.index in history.plan.points.indices) open(PlannerPanel.Point(event.index))
             RoutePlannerUiEvent.ShowPoints -> open(PlannerPanel.Points)
+            is RoutePlannerUiEvent.ShowLeg -> showLeg(event.index)
+            is RoutePlannerUiEvent.Choose ->
+                (currentState.panel as? PlannerPanel.Leg)?.let { leg -> edit { it.choose(leg.index, event.choice) } }
             RoutePlannerUiEvent.ClosePanel -> open(PlannerPanel.Summary)
             RoutePlannerUiEvent.UseStraightLines -> {
                 savedState[KEY_STRAIGHT] = true
@@ -424,6 +467,13 @@ class RoutePlannerViewModel(
 
     private fun open(panel: PlannerPanel) = updateState { copy(panel = panel) }
 
+    private fun showLeg(index: Int) {
+        if (index !in route.legs.indices) return
+        open(PlannerPanel.Leg(index))
+        show()
+        findRoads()
+    }
+
     private fun edit(notice: PlannerNotice? = null, change: (RoutePlan) -> RoutePlan) {
         val next = history.edit(change)
         if (next == history) return
@@ -436,10 +486,7 @@ class RoutePlannerViewModel(
     private fun changed(before: RoutePlan) {
         savedState.writePlan(history.plan)
         show()
-        // After undo or reverse the number may be another point's, or nobody's.
-        val panel = currentState.panel
-        val isOtherPoint = panel is PlannerPanel.Point && !history.plan.hasSamePoint(before, panel.index)
-        if (isOtherPoint || panel is PlannerPanel.Insert || history.plan.points.isEmpty()) open(PlannerPanel.Summary)
+        if (!history.plan.fits(currentState.panel, before)) open(PlannerPanel.Summary)
         findRoads()
     }
 
@@ -453,11 +500,27 @@ class RoutePlannerViewModel(
                     planner.retryStraight()
                     measured = null
                 }
-                val isFound = planner.findNext(history.plan)
+                var isFound = planner.findNext(history.plan)
                 show()
-                if (!isFound && !isMapsChanged) measure()
+                if (!isFound && !isMapsChanged) {
+                    // The heights first: the route can then be saved while the rest is still searched.
+                    measure()
+                    isFound = findMore()
+                }
             } while (isFound || isMapsChanged || measured != history.plan)
         }
+    }
+
+    /** Why legs go round, then the other routes to choose from. */
+    private suspend fun findMore(): Boolean {
+        if (planner.findReason(history.plan, (currentState.panel as? PlannerPanel.Leg)?.index)) {
+            show()
+            return true
+        }
+        val isFound = planner.findOthers(history.plan)
+        // All at once: one after the other they would move the panel each time.
+        if (isFound && planner.choices(history.plan) != null) show()
+        return isFound
     }
 
     /** The heights of the whole route; [findRoads] comes back when it was changed meanwhile. */
@@ -476,27 +539,13 @@ class RoutePlannerViewModel(
         val plan = history.plan
         val planned = planner.now(plan)
         route = planned
-        val distances = planned.legs.runningFold(0.0 as Double?) { sum, leg ->
-            if (sum == null || leg == null) null else sum + leg.distanceM
-        }
-        val straight = planned.legs.indexOfLast { it != null && it.kind != LegKind.ROAD }
         updateState {
-            copy(
-                points = planned.places.map { it.toMapPoint() }.toImmutableList(),
-                lines = planned.legs.map { leg ->
-                    PlannerLine(
-                        points = leg?.points.orEmpty().map { it.toMapPoint() }.toImmutableList(),
-                        isRoad = leg?.kind == LegKind.ROAD,
-                    )
-                }.toImmutableList(),
-                distancesM = distances.take(plan.points.size).toImmutableList(),
-                distanceM = distances.last(),
-                isLoop = plan.isLoop,
+            showing(plan, planned).copy(
+                choices = (planner.choices(plan)?.map { it.toOption() } ?: choices.searchedAgain(plan.style))
+                    .toImmutableList(),
                 canUndo = history.canUndo,
-                straight = planned.legs.getOrNull(straight)?.let {
-                    StraightLeg(straight + 1, (straight + 1) % plan.points.size + 1, it.kind)
-                },
-                isTooLong = planned.isTooLong,
+                note = planner.note(plan),
+                options = (panel as? PlannerPanel.Leg)?.let { planner.options(plan, it.index) },
                 isMeasuring = !isMeasured(),
                 canStore = isMeasured() && planned.canSave,
             )
@@ -510,19 +559,7 @@ class RoutePlannerViewModel(
         updateState { copy(isLocating = true) }
         locating = viewModelScope.launch {
             val result = useCases.findPosition()
-            updateState {
-                when (result) {
-                    is PositionResult.Found -> {
-                        val at = result.at.toMapPoint()
-                        // Also when the position is the same as before: the map may have been moved away.
-                        val request = camera?.request ?: 0
-                        copy(isLocating = false, position = at, camera = PlannerCamera.Place(at, request + 1))
-                    }
-                    PositionResult.NoPermission -> copy(isLocating = false, notice = PlannerNotice.NoPermission)
-                    PositionResult.GpsOff -> copy(isLocating = false, notice = PlannerNotice.GpsOff)
-                    PositionResult.NotFound -> copy(isLocating = false, notice = PlannerNotice.NoPosition)
-                }
-            }
+            updateState { located(result) }
         }
     }
 
@@ -538,6 +575,54 @@ class RoutePlannerViewModel(
     }
 }
 
+private fun RoutePlannerUiState.located(result: PositionResult): RoutePlannerUiState = when (result) {
+    is PositionResult.Found -> {
+        val at = result.at.toMapPoint()
+        // Also when the position is the same as before: the map may have been moved away.
+        val request = camera?.request ?: 0
+        copy(isLocating = false, position = at, camera = PlannerCamera.Place(at, request + 1))
+    }
+    PositionResult.NoPermission -> copy(isLocating = false, notice = PlannerNotice.NoPermission)
+    PositionResult.GpsOff -> copy(isLocating = false, notice = PlannerNotice.GpsOff)
+    PositionResult.NotFound -> copy(isLocating = false, notice = PlannerNotice.NoPosition)
+}
+
+/** The state with what is known of the [plan]. */
+private fun RoutePlannerUiState.showing(plan: RoutePlan, planned: PlannedRoute): RoutePlannerUiState {
+    val distances = planned.legs.runningFold(0.0 as Double?) { sum, leg ->
+        if (sum == null || leg == null) null else sum + leg.distanceM
+    }
+    val straight = planned.legs.indexOfLast { it != null && it.kind.isStraight && it.kind != LegKind.CHOSEN }
+    return copy(
+        points = planned.places.map { it.toMapPoint() }.toImmutableList(),
+        lines = planned.legs.map { leg ->
+            PlannerLine(
+                points = leg?.points.orEmpty().map { it.toMapPoint() }.toImmutableList(),
+                isRoad = leg != null && !leg.kind.isStraight && !leg.isAgainst,
+            )
+        }.toImmutableList(),
+        distancesM = distances.take(plan.points.size).toImmutableList(),
+        distanceM = distances.last(),
+        isLoop = plan.isLoop,
+        style = plan.style,
+        straight = planned.legs.getOrNull(straight)?.let {
+            StraightLeg(straight + 1, (straight + 1) % plan.points.size + 1, it.kind)
+        },
+        hasStraightLine = planned.legs.any { it?.kind?.isStraight == true },
+        walkedM = planned.legs.sumOf { it?.walkedM ?: 0.0 },
+        isTooLong = planned.isTooLong,
+    )
+}
+
+/** True when an open [panel] is still about the same thing after an edit; undo and reverse change the numbers. */
+private fun RoutePlan.fits(panel: PlannerPanel, before: RoutePlan): Boolean = points.isNotEmpty() &&
+    when (panel) {
+        PlannerPanel.Summary, PlannerPanel.Points -> true
+        is PlannerPanel.Insert -> false
+        is PlannerPanel.Point -> hasSamePoint(before, panel.index)
+        is PlannerPanel.Leg -> hasSameLegs(before)
+    }
+
 /** True when number [index] is still the same point, perhaps moved. */
 private fun RoutePlan.hasSamePoint(before: RoutePlan, index: Int): Boolean {
     val now = points.getOrNull(index) ?: return false
@@ -546,7 +631,22 @@ private fun RoutePlan.hasSamePoint(before: RoutePlan, index: Int): Boolean {
     return now == before.points.getOrNull(index) || isOnlyOneMoved
 }
 
+/** True when only the ways between the points may have changed. */
+private fun RoutePlan.hasSameLegs(before: RoutePlan): Boolean =
+    isLoop == before.isLoop && points.map { it.tap } == before.points.map { it.tap }
+
 private fun Double.toSnapM() = coerceIn(PlannerConfig.MIN_TO_ROAD_M, PlannerConfig.MAX_TO_ROAD_M)
+
+/** The row stays while the routes are searched again, as long as the chosen style is in it. */
+private fun List<RouteOption>.searchedAgain(chosen: RouteStyle): List<RouteOption> =
+    if (any { it.style == chosen }) map { RouteOption(it.style) } else emptyList()
+
+private fun RouteChoice.toOption() = RouteOption(
+    style,
+    route.distanceM,
+    route.line().map { it.toMapPoint() }.toImmutableList(),
+    nameAt?.toMapPoint(),
+)
 
 private fun TrailPoint.toMapPoint() = MapPoint(latDeg, lonDeg)
 
@@ -567,16 +667,24 @@ private fun PlannerStart?.toCamera(): PlannerCamera = when (this) {
 /** The plan as plain numbers: it survives when Android closes the app (T31.3); the undo steps do not. */
 private fun SavedStateHandle.writePlan(plan: RoutePlan) {
     this[KEY_POINTS] = plan.points.flatMap { listOf(it.tap.latDeg, it.tap.lonDeg, it.snapM) }.toDoubleArray()
+    this[KEY_CHOICES] = plan.points.map { it.onward.name }.toTypedArray()
     this[KEY_LOOP] = plan.isLoop
+    this[KEY_STYLE] = plan.style.name
 }
 
-private fun SavedStateHandle.readPlan(): RoutePlan = RoutePlan(
-    points = get<DoubleArray>(KEY_POINTS)?.toList().orEmpty().chunked(NUMBERS_PER_POINT) { (lat, lon, snapM) ->
-        PlanPoint(TrailPoint(lat, lon), snapM)
-    },
-    isLoop = get<Boolean>(KEY_LOOP) == true,
-)
+private fun SavedStateHandle.readPlan(): RoutePlan {
+    val choices = get<Array<String>>(KEY_CHOICES)
+    val numbers = get<DoubleArray>(KEY_POINTS)?.toList().orEmpty()
+    val points = numbers.chunked(NUMBERS_PER_POINT).mapIndexed { i, (lat, lon, snapM) ->
+        val choice = LegChoice.entries.firstOrNull { it.name == choices?.getOrNull(i) } ?: LegChoice.ROADS
+        PlanPoint(TrailPoint(lat, lon), snapM, choice)
+    }
+    val style = RouteStyle.entries.firstOrNull { it.name == get<String>(KEY_STYLE) } ?: RouteStyle.BALANCED
+    return RoutePlan(points, isLoop = get<Boolean>(KEY_LOOP) == true, style)
+}
 
 private const val KEY_POINTS = "points"
+private const val KEY_CHOICES = "choices"
 private const val KEY_LOOP = "loop"
+private const val KEY_STYLE = "style"
 private const val NUMBERS_PER_POINT = 3

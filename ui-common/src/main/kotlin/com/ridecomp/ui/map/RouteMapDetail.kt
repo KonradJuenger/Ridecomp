@@ -1,9 +1,6 @@
 package com.ridecomp.ui.map
 
-import android.content.res.Configuration
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -16,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -34,12 +30,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -52,6 +45,7 @@ import com.ridecomp.ui.preview.ThemePreviews
 import com.ridecomp.ui.theme.RideCompColors
 import com.ridecomp.ui.theme.RideCompDimens
 import com.ridecomp.ui.theme.RideCompTheme
+import com.ridecomp.ui.util.isLandscape
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.withContext
@@ -120,9 +114,6 @@ internal fun MapPage(
     }
 }
 
-@Composable
-private fun isLandscape(): Boolean = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-
 /** A line of text on top of the map. */
 @Composable
 private fun MapNote(text: String) {
@@ -180,7 +171,7 @@ private fun PreparedDetailMap(
     val density = LocalDensity.current
     val labels = prepared.labels
     val styleJson = remember(mapSource, regionPaths, colors, labels) {
-        OfflineMapStyle.json(mapSource.isOnline, mapSource.isCached, regionPaths, colors, isDetail = true, labels)
+        OfflineMapStyle.json(mapSource.isOnline, mapSource.isCached, regionPaths, colors, MapUse.DETAIL, labels)
     }
     val route = lines.route
     val stops = remember(route, lines.speedsMps) { SpeedGradient.stops(route, lines.speedsMps) }
@@ -247,79 +238,28 @@ private fun PreparedDetailMap(
             mapSource,
             regionPaths.isNotEmpty(),
             labels,
-            // Beside the buttons (a row in landscape, else a column), also when a large font needs more lines.
+            // Beside the buttons (a row in landscape, else a column), also when a large font needs more lines;
+            // above the raised Ride button, which would hide the names.
             Modifier.align(Alignment.BottomStart).padding(
-                end = (RideCompDimens.touchTargetMin + RideCompDimens.spacingSm) * if (isCompact) CONTROLS else 1,
+                bottom = RideCompDimens.screenPaddingBottom,
+                end = (RideCompDimens.touchTargetMin + RideCompDimens.spacingSm) * if (isCompact) MAP_CONTROLS else 1,
             ),
         )
         if (stops != null) SpeedLegend(colors, Modifier.align(Alignment.TopStart).padding(RideCompDimens.spacingSm))
         MapControls(
             isTilted = isTilted,
             onToggleTilt = { isTilted = !isTilted },
-            onRecenter = { map?.fitTo(lines.focus, tiltDeg(isTilted), insets, animate = true) },
-            onZoomIn = { map?.animateCamera(CameraUpdateFactory.zoomIn()) },
-            onZoomOut = { map?.animateCamera(CameraUpdateFactory.zoomOut()) },
-            isCompact = isCompact,
-            modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = RideCompDimens.spacingL),
-        )
-    }
-}
-
-@Composable
-private fun MapControls(
-    isTilted: Boolean,
-    onToggleTilt: () -> Unit,
-    onRecenter: () -> Unit,
-    onZoomIn: () -> Unit,
-    onZoomOut: () -> Unit,
-    isCompact: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val gap = Arrangement.spacedBy(RideCompDimens.spacingSm)
-    val buttons: @Composable () -> Unit = {
-        MapControlButton(
-            label = stringResource(if (isTilted) R.string.map_detail_to_2d else R.string.map_detail_to_3d),
-            onClick = onToggleTilt,
+            onZoom = { map?.zoom(it) },
+            perRow = if (isCompact) MAP_CONTROLS else 1,
+            modifier = Modifier.align(Alignment.BottomEnd)
+                .padding(end = RideCompDimens.spacingSm, bottom = RideCompDimens.spacingL),
         ) {
-            Text(
-                text = stringResource(if (isTilted) R.string.map_detail_mode_3d else R.string.map_detail_mode_2d),
-                style = RideCompTheme.typography.bodyStrong,
-                color = RideCompTheme.colors.textPrimary,
-            )
-        }
-        MapControlButton(stringResource(R.string.map_detail_recenter), onRecenter) {
-            MapControlIcon(R.drawable.ic_my_location)
-        }
-        MapControlButton(stringResource(R.string.map_detail_zoom_in), onZoomIn) { MapControlIcon(R.drawable.ic_plus) }
-        MapControlButton(stringResource(R.string.map_detail_zoom_out), onZoomOut) {
-            MapControlIcon(R.drawable.ic_minus)
+            MapControlButton(
+                label = stringResource(R.string.map_detail_recenter),
+                onClick = { map?.fitTo(lines.focus, tiltDeg(isTilted), insets, animate = true) },
+            ) { MapControlIcon(R.drawable.ic_my_location) }
         }
     }
-    val padded = modifier.padding(end = RideCompDimens.spacingSm)
-    if (isCompact) {
-        Row(modifier = padded, horizontalArrangement = gap) { buttons() }
-    } else {
-        Column(modifier = padded, verticalArrangement = gap) { buttons() }
-    }
-}
-
-@Composable
-internal fun MapControlIcon(drawable: Int) {
-    Icon(painter = painterResource(drawable), contentDescription = null, tint = RideCompTheme.colors.textPrimary)
-}
-
-@Composable
-internal fun MapControlButton(label: String, onClick: () -> Unit, content: @Composable () -> Unit) {
-    Box(
-        modifier = Modifier
-            .size(RideCompDimens.touchTargetMin)
-            .clip(CircleShape)
-            .background(RideCompTheme.colors.surface)
-            .border(RideCompDimens.borderThin, RideCompTheme.colors.divider, CircleShape)
-            .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = label },
-        contentAlignment = Alignment.Center,
-    ) { content() }
 }
 
 /** Slow to fast bar and the start/finish dots. */
@@ -369,21 +309,15 @@ private fun LegendDot(color: Color, label: String) {
     }
 }
 
-/** Buttons in [MapControls]. */
-private const val CONTROLS = 4
-
 private val LEGEND_BAR_WIDTH = 120.dp
 private val LEGEND_BAR_HEIGHT = 8.dp
 private val LEGEND_DOT_SIZE = 10.dp
-private const val TILT_3D_DEG = 60.0
 private const val DETAIL_PADDING_PX = 64
 private const val TILTED_PADDING_FACTOR = 2
 private const val SHORT_PADDING_PX = 24
 private const val MID_LEVEL = 0.5f
 private const val COUNTRY_MIN_ZOOM = 1.0
 private val INDONESIA_CORNERS = listOf(MapPoint(-11.0, 95.0), MapPoint(6.0, 141.0))
-
-private fun tiltDeg(isTilted: Boolean): Double = if (isTilted) TILT_3D_DEG else 0.0
 
 /** Free pan, zoom, rotate and tilt; our own attribution and zoom buttons replace MapLibre's. */
 private fun MapLibreMap.configureForDetail() {
@@ -481,18 +415,6 @@ private fun List<MapPoint>.endpoints(): FeatureCollection {
     return FeatureCollection.fromFeatures(
         listOf(point(first, MapSourceIds.KIND_START), point(last, MapSourceIds.KIND_FINISH)),
     )
-}
-
-/** 3D buildings replace the flat ones while tilted. */
-private fun Style.showBuildings3d(isTilted: Boolean) {
-    layers.forEach { layer ->
-        when {
-            layer.id.endsWith(MapLayerIds.BUILDINGS_3D_SUFFIX) ->
-                layer.setProperties(PropertyFactory.visibility(if (isTilted) Property.VISIBLE else Property.NONE))
-            layer.id.endsWith(MapLayerIds.BUILDINGS_FLAT_SUFFIX) ->
-                layer.setProperties(PropertyFactory.visibility(if (isTilted) Property.NONE else Property.VISIBLE))
-        }
-    }
 }
 
 @ThemePreviews

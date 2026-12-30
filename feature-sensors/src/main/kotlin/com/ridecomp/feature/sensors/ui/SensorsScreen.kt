@@ -55,11 +55,10 @@ import com.ridecomp.ui.component.BigButton
 import com.ridecomp.ui.component.BigButtonSize
 import com.ridecomp.ui.component.BigButtonStyle
 import com.ridecomp.ui.component.ConfirmDialog
-import com.ridecomp.ui.component.EmptyState
 import com.ridecomp.ui.component.IconSquareButton
+import com.ridecomp.ui.component.IconTile
 import com.ridecomp.ui.component.ListCard
 import com.ridecomp.ui.component.ListCardRow
-import com.ridecomp.ui.component.RideCompCard
 import com.ridecomp.ui.component.ScreenScaffold
 import com.ridecomp.ui.component.SectionHeader
 import com.ridecomp.ui.component.SwitchRow
@@ -67,6 +66,8 @@ import com.ridecomp.ui.preview.RideCompPreview
 import com.ridecomp.ui.preview.ThemePreviews
 import com.ridecomp.ui.theme.RideCompDimens
 import com.ridecomp.ui.theme.RideCompTheme
+import com.ridecomp.ui.util.isLandscape
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.koin.androidx.compose.koinViewModel
 
@@ -132,38 +133,46 @@ fun SensorsScreen(
         backLabel = stringResource(R.string.sensors_back),
         banner = { SensorsBanner(state, onFixBlocker, onOpenWatchGuide) },
     ) {
-        val isEmpty = state.saved.isEmpty() && state.discovered.isEmpty() && !state.isScanning
+        // On its side the phone is too low for a button that stays.
+        val isLow = isLandscape()
         LazyColumn(
             modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(horizontal = RideCompDimens.screenPaddingHorizontal),
+            contentPadding = PaddingValues(
+                start = RideCompDimens.screenPaddingHorizontal,
+                end = RideCompDimens.screenPaddingHorizontal,
+                bottom = RideCompDimens.spacingM,
+            ),
             verticalArrangement = Arrangement.spacedBy(RideCompDimens.cardGap),
         ) {
             tipContent?.let { tip -> item(key = TIP_KEY) { tip() } }
-            if (isEmpty) {
-                item(key = EMPTY_KEY) { EmptyState(message = stringResource(R.string.sensors_empty)) }
-            }
-            savedSection(state, onForget = { onEvent(SensorsUiEvent.AskForget(it)) })
-            item(key = WIDE_SCAN_KEY) {
-                WideScanSwitch(state.isWideScan, onOpenWatchGuide) { onEvent(SensorsUiEvent.WideScan(it)) }
-            }
+            if (isLow) item(key = SCAN_KEY) { ScanButton(state, onEvent, onFixBlocker) }
+            // First while searching: that is what the rider is waiting for.
             discoveredSection(state, onPair)
-            item(key = INFO_KEY) { BleInfo() }
+            if (state.isLoaded) {
+                item(key = SAVED_KEY) { SavedSensors(state.saved) { onEvent(SensorsUiEvent.AskForget(it)) } }
+            }
+            item(key = HELP_KEY) { Help(state.isWideScan, onOpenWatchGuide) { onEvent(SensorsUiEvent.WideScan(it)) } }
+            item(key = INFO_KEY) {
+                Text(
+                    text = stringResource(R.string.sensors_ble_info),
+                    style = RideCompTheme.typography.caption,
+                    color = RideCompTheme.colors.textSecondary,
+                )
+            }
         }
-        BigButton(
-            text = stringResource(if (state.isScanning) R.string.sensors_stop_scan else R.string.sensors_scan_action),
-            onClick = {
-                val blocker = state.blocker
-                when {
-                    state.isScanning -> onEvent(SensorsUiEvent.StopScan)
-                    // Straight to the system question instead of a banner first (novice test, D-86).
-                    blocker != null -> onFixBlocker(blocker)
-                    else -> onEvent(SensorsUiEvent.StartScan)
-                }
-            },
-            style = BigButtonStyle.SECONDARY,
-            size = BigButtonSize.TERTIARY,
-            modifier = Modifier.padding(RideCompDimens.screenPaddingHorizontal),
-        )
+        if (!isLow) {
+            ScanButton(
+                state,
+                onEvent,
+                onFixBlocker,
+                Modifier.padding(
+                    start = RideCompDimens.screenPaddingHorizontal,
+                    top = RideCompDimens.spacingSm,
+                    end = RideCompDimens.screenPaddingHorizontal,
+                    bottom = RideCompDimens.screenPaddingBottom,
+                ),
+            )
+        }
     }
     state.forgetCandidate?.let { sensor ->
         ConfirmDialog(
@@ -175,6 +184,30 @@ fun SensorsScreen(
             onDismiss = { onEvent(SensorsUiEvent.DismissForget) },
         )
     }
+}
+
+@Composable
+private fun ScanButton(
+    state: SensorsUiState,
+    onEvent: (SensorsUiEvent) -> Unit,
+    onFixBlocker: (ScanBlocker) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    BigButton(
+        text = stringResource(if (state.isScanning) R.string.sensors_stop_scan else R.string.sensors_scan_action),
+        onClick = {
+            val blocker = state.blocker
+            when {
+                state.isScanning -> onEvent(SensorsUiEvent.StopScan)
+                // Straight to the system question instead of a banner first (novice test, D-86).
+                blocker != null -> onFixBlocker(blocker)
+                else -> onEvent(SensorsUiEvent.StartScan)
+            }
+        },
+        style = if (state.isScanning) BigButtonStyle.SECONDARY else BigButtonStyle.PRIMARY,
+        size = BigButtonSize.SECONDARY,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -215,26 +248,44 @@ private fun SensorsBanner(state: SensorsUiState, onFixBlocker: (ScanBlocker) -> 
     }
 }
 
-private fun LazyListScope.savedSection(state: SensorsUiState, onForget: (SavedSensor) -> Unit) {
-    if (state.saved.isEmpty()) return
-    item(key = SAVED_HEADER_KEY) {
+/**
+ * The saved sensors, then the kinds the rider does not have yet, so all three kinds always show. Saved
+ * sensors connect when a ride starts; scans leave them out, so no live status here (D-60).
+ */
+@Composable
+private fun SavedSensors(saved: ImmutableList<SavedSensor>, onForget: (SavedSensor) -> Unit) {
+    val missing = SensorKind.entries - saved.flatMap { it.kinds }.toSet()
+    Column(verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingS)) {
         SectionHeader(stringResource(R.string.sensors_saved), horizontalPadding = RideCompDimens.none)
-    }
-    // Saved sensors connect when a ride starts; scans leave them out, so no live status here (D-60).
-    items(state.saved, key = { SAVED_KEY_PREFIX + it.address }) { sensor ->
-        SensorCard(
-            iconKind = sensor.kinds.firstOrNull(),
-            // A GloryFit watch is a watch whatever its name (T12.5b).
-            isWatch = sensor.isGloryFitWatch || isLikelyWatch(sensor.name),
-            title = sensor.name,
-            subtitle = savedSubtitle(sensor),
-            isOutlined = false,
-        ) {
-            IconSquareButton(
-                iconRes = UiR.drawable.ic_trash,
-                contentDescription = stringResource(R.string.sensors_forget_label, sensor.name),
-                onClick = { onForget(sensor) },
-            )
+        ListCard {
+            saved.forEachIndexed { index, sensor ->
+                // A GloryFit watch is a watch whatever its name (T12.5b).
+                val isWatch = sensor.isGloryFitWatch || isLikelyWatch(sensor.name)
+                val kind = sensor.kinds.firstOrNull()
+                ListCardRow(
+                    title = sensor.name,
+                    subtitle = savedSubtitle(sensor),
+                    hasDivider = missing.isNotEmpty() || index < saved.lastIndex,
+                    leading = { IconTile(if (isWatch) UiR.drawable.ic_watch else kind.iconRes(), tint = kind.tint()) },
+                    trailing = {
+                        IconSquareButton(
+                            iconRes = UiR.drawable.ic_trash,
+                            contentDescription = stringResource(R.string.sensors_forget_label, sensor.name),
+                            onClick = { onForget(sensor) },
+                        )
+                    },
+                )
+            }
+            missing.forEachIndexed { index, kind ->
+                ListCardRow(
+                    title = stringResource(kind.labelRes()),
+                    subtitle = stringResource(
+                        if (kind == SensorKind.POWER) R.string.sensors_no_power else R.string.sensors_no_sensor,
+                    ),
+                    hasDivider = index < missing.lastIndex,
+                    leading = { IconTile(kind.iconRes(), tint = RideCompTheme.colors.textSecondary) },
+                )
+            }
         }
     }
 }
@@ -269,14 +320,13 @@ private fun FoundHeader(isScanning: Boolean) {
 /** At or above this the sensor is near the phone ("sinyal kuat"). */
 private const val STRONG_SIGNAL_DBM = -70
 
-/** Sensor card: type icon, name, details, trailing status/actions (13-UI-SCREENS #4). */
+/** Card of a found device: type icon, name, details, trailing status/actions (13-UI-SCREENS #4). */
 @Composable
 private fun SensorCard(
     iconKind: SensorKind?,
     isWatch: Boolean,
     title: String,
     subtitle: String,
-    isOutlined: Boolean,
     trailing: @Composable () -> Unit,
 ) {
     val colors = RideCompTheme.colors
@@ -285,8 +335,8 @@ private fun SensorCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(if (isOutlined) colors.bg else colors.surface)
-            .border(RideCompDimens.borderThin, if (isOutlined) colors.divider else colors.surface, shape)
+            .background(colors.bg)
+            .border(RideCompDimens.borderThin, colors.divider, shape)
             .padding(horizontal = RideCompDimens.cardPaddingHorizontal, vertical = RideCompDimens.cardPaddingVertical),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm),
@@ -303,25 +353,6 @@ private fun SensorCard(
             Text(text = subtitle, style = RideCompTheme.typography.caption, color = colors.textSecondary)
         }
         trailing()
-    }
-}
-
-/** "Only Bluetooth (BLE)…" note (13-UI-SCREENS #4). */
-@Composable
-private fun BleInfo() {
-    RideCompCard(modifier = Modifier.padding(top = RideCompDimens.spacingS)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(RideCompDimens.cardGap)) {
-            Icon(
-                painterResource(UiR.drawable.ic_info),
-                contentDescription = null,
-                tint = RideCompTheme.colors.textSecondary,
-            )
-            Text(
-                text = stringResource(R.string.sensors_ble_info),
-                style = RideCompTheme.typography.caption,
-                color = RideCompTheme.colors.textTertiary,
-            )
-        }
     }
 }
 
@@ -397,7 +428,6 @@ private fun FoundSensorCard(sensor: DiscoveredSensor, probingAddress: String?, o
             kinds,
             stringResource(if (isStrong) R.string.sensors_signal_strong else R.string.sensors_signal_weak),
         ),
-        isOutlined = true,
     ) {
         BigButton(
             text = stringResource(
@@ -421,31 +451,26 @@ private fun FoundSensorCard(sensor: DiscoveredSensor, probingAddress: String?, o
     }
 }
 
-/** "Show all Bluetooth devices" (T12.2): for watches that share heart rate without advertising it. */
+/** Always here, at every rider level: which heart rate source works and how (T12.3), and the wide scan (T12.2). */
 @Composable
-private fun WideScanSwitch(isOn: Boolean, onOpenWatchGuide: () -> Unit, onChange: (Boolean) -> Unit) {
-    ListCard {
-        SwitchRow(
-            label = stringResource(R.string.sensors_wide_scan),
-            description = stringResource(R.string.sensors_wide_scan_hint),
-            isChecked = isOn,
-            onCheckedChange = onChange,
-        )
-        // Always here, at every rider level: which heart rate source works and how (T12.3).
-        ListCardRow(
-            title = stringResource(R.string.sensors_hr_guide),
-            subtitle = stringResource(R.string.sensors_hr_guide_hint),
-            onClick = onOpenWatchGuide,
-            hasDivider = false,
-            leading = {
-                Icon(
-                    painterResource(UiR.drawable.ic_help),
-                    contentDescription = null,
-                    tint = RideCompTheme.colors.textSecondary,
-                    modifier = Modifier.size(RideCompDimens.iconSize),
-                )
-            },
-        )
+private fun Help(isWideScan: Boolean, onOpenWatchGuide: () -> Unit, onWideScan: (Boolean) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingS)) {
+        SectionHeader(stringResource(R.string.sensors_help), horizontalPadding = RideCompDimens.none)
+        ListCard {
+            ListCardRow(
+                title = stringResource(R.string.sensors_hr_guide),
+                subtitle = stringResource(R.string.sensors_hr_guide_hint),
+                onClick = onOpenWatchGuide,
+                leading = { IconTile(UiR.drawable.ic_help, tint = RideCompTheme.colors.textSecondary) },
+            )
+            SwitchRow(
+                label = stringResource(R.string.sensors_wide_scan),
+                description = stringResource(R.string.sensors_wide_scan_hint),
+                isChecked = isWideScan,
+                onCheckedChange = onWideScan,
+                leading = { IconTile(UiR.drawable.ic_bluetooth, tint = RideCompTheme.colors.textSecondary) },
+            )
+        }
     }
 }
 
@@ -468,13 +493,12 @@ private fun ScanBlocker.actionRes(): Int = when (this) {
     ScanBlocker.BLUETOOTH_OFF -> R.string.sensors_blocker_bluetooth_action
 }
 
-private const val SAVED_HEADER_KEY = "saved_header"
-private const val EMPTY_KEY = "empty"
+private const val SAVED_KEY = "saved"
+private const val SCAN_KEY = "scan"
 private const val TIP_KEY = "tip"
 private const val INFO_KEY = "info"
-private const val WIDE_SCAN_KEY = "wide_scan"
+private const val HELP_KEY = "help"
 private const val FOUND_HEADER_KEY = "found_header"
-private const val SAVED_KEY_PREFIX = "saved_"
 private const val FOUND_KEY_PREFIX = "found_"
 
 private val previewSaved = SavedSensor("AA:BB", "HRM-Dual", setOf(SensorKind.HEART_RATE), lastBatteryPercent = 12)

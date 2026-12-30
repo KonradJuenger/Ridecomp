@@ -36,4 +36,13 @@ class LicenseFilesTest {
     fun `the font license is the one shipped with the font`() {
         assertEquals(File("../ui-common/src/main/assets/fonts/OFL.txt").readText(), raw("license_noto_sans"))
     }
+
+    @Test
+    fun `the font of the share cards has its own license entry`() {
+        val text = raw("license_outfit")
+
+        assertTrue(OssComponent.entries.any { it.textRes == R.raw.license_outfit })
+        assertTrue(text.startsWith("Copyright 2021 The Outfit Project Authors"))
+        assertTrue(text.contains("SIL OPEN FONT LICENSE Version 1.1"))
+    }
 }

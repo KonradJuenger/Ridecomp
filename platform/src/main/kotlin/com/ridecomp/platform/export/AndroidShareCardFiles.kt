@@ -1,13 +1,15 @@
 package com.ridecomp.platform.export
 
 import android.content.ClipData
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.MediaStore
+import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import com.ridecomp.core.engine.share.ShareCardConfig
-import com.ridecomp.core.engine.share.ShareTarget
 import com.ridecomp.core.source.DispatcherProvider
 import com.ridecomp.core.usecase.ShareCardFiles
 import com.ridecomp.core.util.runCatchingCancellable
@@ -30,28 +32,40 @@ class AndroidShareCardFiles(private val context: Context, private val dispatcher
         File(directory, fileName).apply { writeBytes(png) }.absolutePath
     }
 
-    override suspend fun share(path: String, fileName: String, target: ShareTarget) {
+    override suspend fun share(path: String, fileName: String) {
         val uri = withContext(dispatchers.io) { FileProvider.getUriForFile(context, authority, File(path)) }
         val send = Intent(Intent.ACTION_SEND)
             .setType(ShareCardConfig.MIME_TYPE)
             .putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         send.clipData = ClipData.newRawUri(fileName, uri)
-        // A direct target opens that app's own "share to" screen (story, post or chat); the rest get the sheet.
-        val intent = target.packageName()?.let { send.setPackage(it) } ?: Intent.createChooser(send, fileName)
+        val intent = Intent.createChooser(send, fileName)
         context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION))
     }
 
-    /** Needs the `<queries>` entries of these packages in the manifest (package visibility, Android 11+). */
-    override fun installedTargets(): Set<ShareTarget> = ShareTarget.entries.filter { target ->
-        target.packageName()?.let(::isInstalled) == true
-    }.toSet()
+    @get:ChecksSdkIntAtLeast(api = Build.VERSION_CODES.Q)
+    override val canSaveToGallery: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
 
-    private fun isInstalled(packageName: String): Boolean = try {
-        context.packageManager.getPackageInfo(packageName, 0)
-        true
-    } catch (_: PackageManager.NameNotFoundException) {
-        false
+    /** Hidden from the gallery until it is written completely; removed again when that fails. */
+    override suspend fun saveToGallery(fileName: String, png: ByteArray): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+        return withContext(dispatchers.io) {
+            val resolver = context.contentResolver
+            val entry = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
+                put(MediaStore.MediaColumns.MIME_TYPE, ShareCardConfig.MIME_TYPE)
+                put(MediaStore.MediaColumns.RELATIVE_PATH, ExportPaths.GALLERY_DIRECTORY)
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            }
+            val pictures = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+            val uri = runCatchingCancellable { resolver.insert(pictures, entry) }.getOrNull()
+                ?: return@withContext false
+            runCatchingCancellable {
+                requireNotNull(resolver.openOutputStream(uri)) { "Cannot open picture" }.use { it.write(png) }
+                val done = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
+                check(resolver.update(uri, done, null, null) > 0) { "Cannot show picture" }
+            }.onFailure { runCatchingCancellable { resolver.delete(uri, null, null) } }.isSuccess
+        }
     }
 
     override suspend fun saveTo(destinationUri: String, png: ByteArray): Boolean = withContext(dispatchers.io) {
@@ -68,11 +82,4 @@ class AndroidShareCardFiles(private val context: Context, private val dispatcher
             directory.listFiles()?.filter { it.name.startsWith(ShareCardConfig.FILE_PREFIX) }?.forEach { it.delete() }
         }
     }
-}
-
-/** The app a direct target opens; null for the share sheet. */
-private fun ShareTarget.packageName(): String? = when (this) {
-    ShareTarget.INSTAGRAM -> ExportPaths.INSTAGRAM_PACKAGE
-    ShareTarget.WHATSAPP -> ExportPaths.WHATSAPP_PACKAGE
-    ShareTarget.OTHER -> null
 }

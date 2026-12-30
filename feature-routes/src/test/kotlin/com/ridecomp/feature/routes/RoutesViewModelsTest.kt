@@ -14,6 +14,8 @@ import com.ridecomp.core.model.UnitSystem
 import com.ridecomp.core.testing.FakeActivityAnalysisRepository
 import com.ridecomp.core.testing.FakeActivityRepository
 import com.ridecomp.core.testing.FakeClock
+import com.ridecomp.core.testing.FakeExportFileStore
+import com.ridecomp.core.testing.FakeExportedFileHandler
 import com.ridecomp.core.testing.FakeGpxDocumentSource
 import com.ridecomp.core.testing.FakeNetworkStatusSource
 import com.ridecomp.core.testing.FakeOfflineMapRepository
@@ -21,6 +23,7 @@ import com.ridecomp.core.testing.FakeRideController
 import com.ridecomp.core.testing.FakeRouteRepository
 import com.ridecomp.core.testing.FakeSegmentRepository
 import com.ridecomp.core.testing.FakeSettingsRepository
+import com.ridecomp.core.testing.RecordingLogger
 import com.ridecomp.core.testing.TestDispatcherProvider
 import com.ridecomp.core.usecase.AnalysisRequests
 import com.ridecomp.core.usecase.CreateSegmentFromClimbUseCase
@@ -38,7 +41,9 @@ import com.ridecomp.core.usecase.ObserveRoutesUseCase
 import com.ridecomp.core.usecase.RenameRouteUseCase
 import com.ridecomp.core.usecase.RequestReanalysisUseCase
 import com.ridecomp.core.usecase.ReverseRouteUseCase
+import com.ridecomp.core.usecase.SaveRouteGpxUseCase
 import com.ridecomp.core.util.Outcome
+import com.ridecomp.feature.routes.viewmodel.GpxSave
 import com.ridecomp.feature.routes.viewmodel.RouteDetailEffect
 import com.ridecomp.feature.routes.viewmodel.RouteDetailUiEvent
 import com.ridecomp.feature.routes.viewmodel.RouteDetailUseCases
@@ -52,6 +57,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -68,6 +74,7 @@ class RoutesViewModelsTest {
     private val settings = FakeSettingsRepository()
     private val clock = FakeClock()
     private val rides = FakeRideController()
+    private val files = FakeExportedFileHandler()
     private val gpx = """<gpx><rte><name>Loop</name><rtept lat="0" lon="0"><ele>10</ele></rtept>
         <rtept lat="0.01" lon="0"><ele>40</ele></rtept></rte></gpx>"""
 
@@ -103,6 +110,7 @@ class RoutesViewModelsTest {
             ),
             ObserveMapTilesUseCase(FakeNetworkStatusSource(), settings, FakeOfflineMapRepository()),
             GetEditableRouteUseCase(routes),
+            SaveRouteGpxUseCase(routes, FakeExportFileStore(), files, RecordingLogger()),
         ),
         TestDispatcherProvider(dispatcher),
     )
@@ -170,5 +178,23 @@ class RoutesViewModelsTest {
         }
         assertTrue(canEdit(endIndex = 1))
         assertFalse(canEdit(endIndex = 9))
+    }
+
+    @Test
+    fun `saving the GPX tells how it went until the message is closed`() = runTest {
+        val points = listOf(RoutePoint(0.0, 0.0, null, 0.0), RoutePoint(0.01, 0.0, null, 1_112.0))
+        val viewModel = detailViewModel(routes.save(NewRoute("Sore", null, points, 1_112.0, 0.0, 0)))
+        assertNull(viewModel.uiState.value.gpxSave)
+
+        viewModel.onEvent(RouteDetailUiEvent.SaveGpx("content://picked"))
+        assertEquals(GpxSave.SAVED, viewModel.uiState.value.gpxSave)
+        assertEquals("content://picked", files.copied.single().second)
+
+        viewModel.onEvent(RouteDetailUiEvent.GpxMessageShown)
+        assertNull(viewModel.uiState.value.gpxSave)
+
+        files.isCopyFailing = true
+        viewModel.onEvent(RouteDetailUiEvent.SaveGpx("content://picked"))
+        assertEquals(GpxSave.FAILED, viewModel.uiState.value.gpxSave)
     }
 }

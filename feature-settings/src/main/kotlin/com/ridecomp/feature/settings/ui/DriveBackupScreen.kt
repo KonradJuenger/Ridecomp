@@ -29,6 +29,7 @@ import com.ridecomp.feature.settings.viewmodel.DriveBackupPage
 import com.ridecomp.feature.settings.viewmodel.DriveBackupUiEvent
 import com.ridecomp.feature.settings.viewmodel.DriveBackupUiState
 import com.ridecomp.feature.settings.viewmodel.DriveBackupViewModel
+import com.ridecomp.ui.R as UiR
 import com.ridecomp.ui.component.AlertBanner
 import com.ridecomp.ui.component.AlertSeverity
 import com.ridecomp.ui.component.BannerAction
@@ -351,12 +352,13 @@ private fun Dialogs(dialog: DriveBackupDialog?, onEvent: (DriveBackupUiEvent) ->
     when (dialog) {
         null -> Unit
         DriveBackupDialog.MOBILE_DATA -> RideCompDialog(
-            onDismissRequest = { onEvent(DriveBackupUiEvent.DialogDismissed) },
             title = stringResource(R.string.drive_mobile_ask),
             confirmLabel = stringResource(R.string.drive_mobile_yes),
+            subtitle = stringResource(R.string.drive_mobile_ask_text),
             onConfirm = { onEvent(DriveBackupUiEvent.UseMobileDataOnce) },
+            onDismiss = { onEvent(DriveBackupUiEvent.DialogDismissed) },
             dismissLabel = stringResource(R.string.drive_mobile_no),
-            content = { BackupText(stringResource(R.string.drive_mobile_ask_text)) },
+            iconRes = UiR.drawable.ic_cloud,
         )
         DriveBackupDialog.DISCONNECT -> ConfirmDialog(
             title = stringResource(R.string.drive_disconnect_ask),
@@ -365,6 +367,7 @@ private fun Dialogs(dialog: DriveBackupDialog?, onEvent: (DriveBackupUiEvent) ->
             dismissLabel = stringResource(R.string.backup_cancel),
             onConfirm = { onEvent(DriveBackupUiEvent.Disconnect) },
             onDismiss = { onEvent(DriveBackupUiEvent.DialogDismissed) },
+            iconRes = UiR.drawable.ic_warning,
         )
     }
 }

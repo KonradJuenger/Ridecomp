@@ -1,10 +1,12 @@
 package com.ridecomp.feature.training
 
 import app.cash.turbine.test
+import com.ridecomp.core.engine.segments.SegmentMatch
 import com.ridecomp.core.model.Activity
 import com.ridecomp.core.model.ActivityStatus
 import com.ridecomp.core.model.RideSample
 import com.ridecomp.core.model.RideTotals
+import com.ridecomp.core.repository.SegmentEffort
 import com.ridecomp.core.testing.FakeActivityAnalysisRepository
 import com.ridecomp.core.testing.FakeActivityRepository
 import com.ridecomp.core.testing.FakeClock
@@ -26,6 +28,7 @@ import com.ridecomp.core.usecase.ReadRideTrackUseCase
 import com.ridecomp.core.usecase.RequestReanalysisUseCase
 import com.ridecomp.feature.training.viewmodel.SegmentDetailEffect
 import com.ridecomp.feature.training.viewmodel.SegmentDetailUiEvent
+import com.ridecomp.feature.training.viewmodel.SegmentDetailUseCases
 import com.ridecomp.feature.training.viewmodel.SegmentDetailViewModel
 import com.ridecomp.feature.training.viewmodel.SegmentDraft
 import com.ridecomp.feature.training.viewmodel.SegmentEditorEffect
@@ -171,13 +174,7 @@ class SegmentViewModelsTest {
     fun `deleting a segment asks first, then leaves the screen`() = runTest(dispatcher) {
         editor().apply { onEvent(SegmentEditorUiEvent.Save) }
         val id = segments.segments.value.keys.single()
-        val viewModel = SegmentDetailViewModel(
-            id,
-            ObserveSegmentUseCase(segments),
-            ObserveSegmentEffortsUseCase(segments),
-            settings,
-            DeleteSegmentUseCase(segments),
-        )
+        val viewModel = detail(id)
 
         viewModel.onEvent(SegmentDetailUiEvent.AskDelete)
         assertTrue(viewModel.uiState.value.isDeleteAsked)
@@ -187,6 +184,85 @@ class SegmentViewModelsTest {
         }
         assertTrue(segments.segments.value.isEmpty())
     }
+
+    @Test
+    fun `the detail has the last pass, the gap to the record and the line on a map`() = runTest(dispatcher) {
+        editor().apply { onEvent(SegmentEditorUiEvent.Save) }
+        val id = segments.segments.value.keys.single()
+        listOf(2L to 200L, 3L to 100L).forEach { (rideId, startedAtMs) -> putRide(rideId, startedAtMs) }
+        // Ride 2 is the last one: two laps, the second (slower) one counts.
+        segments.efforts.value = listOf(
+            effort(id, rideId = 3, startMs = 0, elapsedS = 522.4),
+            effort(id, rideId = 2, startMs = 0, elapsedS = 530.0),
+            effort(id, rideId = 2, startMs = 900_000, elapsedS = 535.9),
+        )
+
+        val state = detail(id).uiState.value
+
+        assertEquals(535.9, state.lastEffort?.effort?.match?.elapsedS)
+        assertEquals(13_000L, state.lastGapMs)
+        assertFalse(state.isNewRecord)
+        assertEquals(listOf(522.4, 530.0, 535.9), state.trend.map { it.effort.match.elapsedS })
+        assertEquals(segments.segments.value.getValue(id).points.size, state.points.size)
+        assertTrue(state.hasMap)
+    }
+
+    @Test
+    fun `one pass has no gap, a last pass that beat the rest is a new record`() = runTest(dispatcher) {
+        editor().apply { onEvent(SegmentEditorUiEvent.Save) }
+        val id = segments.segments.value.keys.single()
+        putRide(2, startedAtMs = 200)
+        val first = effort(id, rideId = 1, startMs = 0, elapsedS = 540.0, isPr = true)
+        segments.efforts.value = listOf(first)
+        val viewModel = detail(id)
+        assertEquals(null, viewModel.uiState.value.lastGapMs)
+        assertFalse(viewModel.uiState.value.isNewRecord)
+
+        segments.efforts.value = listOf(first, effort(id, rideId = 2, startMs = 0, elapsedS = 520.0, isPr = true))
+
+        assertEquals(0L, viewModel.uiState.value.lastGapMs)
+        assertTrue(viewModel.uiState.value.isNewRecord)
+    }
+
+    private fun effort(segmentId: Long, rideId: Long, startMs: Long, elapsedS: Double, isPr: Boolean = false) =
+        SegmentEffort(
+            segmentId = segmentId,
+            activityId = rideId,
+            match = SegmentMatch(
+                startMs = startMs,
+                endMs = startMs + (elapsedS * 1_000).toLong(),
+                elapsedS = elapsedS,
+                avgSpeedMps = 4.0,
+                avgHeartRateBpm = null,
+                avgPowerW = null,
+            ),
+            isPr = isPr,
+        )
+
+    private fun detail(id: Long) = SegmentDetailViewModel(
+        id,
+        SegmentDetailUseCases(
+            ObserveSegmentUseCase(segments),
+            ObserveSegmentEffortsUseCase(segments),
+            settings,
+            ObserveMapTilesUseCase(FakeNetworkStatusSource(), FakeSettingsRepository(), FakeOfflineMapRepository()),
+            DeleteSegmentUseCase(segments),
+        ),
+        FakeClock(),
+    )
+
+    private fun putRide(id: Long, startedAtMs: Long) = activities.put(
+        Activity(
+            id = id,
+            uuid = "u$id",
+            name = "Ride $id",
+            status = ActivityStatus.FINISHED,
+            startedAtMs = startedAtMs,
+            endedAtMs = null,
+            totals = RideTotals(),
+            lastCheckpointAtMs = 0,
+        ),
+    )
 
     private companion object {
         const val DELTA = 1e-6

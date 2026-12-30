@@ -27,6 +27,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -34,6 +35,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
@@ -43,6 +45,7 @@ import com.ridecomp.ui.preview.ThemePreviews
 import com.ridecomp.ui.theme.RideCompColors
 import com.ridecomp.ui.theme.RideCompDimens
 import com.ridecomp.ui.theme.RideCompTheme
+import com.ridecomp.ui.util.isNarrow
 import com.ridecomp.ui.util.thenIf
 import kotlinx.collections.immutable.ImmutableList
 
@@ -163,8 +166,12 @@ fun ListCardRow(
     isDestructive: Boolean = false,
     /** Under the subtitle: a progress bar or a [LinkText]. */
     footer: (@Composable () -> Unit)? = null,
+    /** Small green word after the title ("Baru"). */
+    titleNote: String? = null,
 ) {
     val colors = RideCompTheme.colors
+    // Beside a value the title would break letter by letter: the value goes under it.
+    val isNarrow = isNarrow()
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -178,37 +185,52 @@ fun ListCardRow(
             leading?.invoke()
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = title,
+                    text = buildAnnotatedString {
+                        append(title)
+                        if (titleNote != null) {
+                            append("  ")
+                            withStyle(SpanStyle(fontSize = RideCompDimens.captionSize, color = colors.ok)) {
+                                append(titleNote)
+                            }
+                        }
+                    },
                     style = RideCompTheme.typography.bodyStrong,
                     color = if (isDestructive) colors.danger else colors.textPrimary,
                 )
                 if (subtitle != null) {
                     Text(text = subtitle, style = RideCompTheme.typography.caption, color = colors.textSecondary)
                 }
+                if (value != null && isNarrow) RowValue(value, valueTone)
                 footer?.invoke()
             }
-            if (value != null) {
+            if (value != null && !isNarrow) {
                 // A long value wraps instead of squeezing the title to nothing (Setelan "Peta", 360 dp).
                 val widthPx = LocalWindowInfo.current.containerSize.width
                 val maxValueWidth = with(LocalDensity.current) { (widthPx * VALUE_MAX_WIDTH_FRACTION).toDp() }
-                Text(
-                    text = value,
-                    textAlign = TextAlign.End,
-                    modifier = Modifier.widthIn(max = maxValueWidth),
-                    style = RideCompTheme.typography.caption,
-                    color = when (valueTone) {
-                        ValueTone.NORMAL -> colors.textSecondary
-                        ValueTone.OK -> colors.ok
-                        ValueTone.WARN -> colors.warnText
-                        ValueTone.DANGER -> colors.danger
-                    },
-                )
+                RowValue(value, valueTone, Modifier.widthIn(max = maxValueWidth), TextAlign.End)
             }
             trailing?.invoke()
             if (onClick != null && hasChevron) ChevronIcon()
         }
         if (hasDivider) HorizontalDivider(thickness = RideCompDimens.dividerThickness, color = colors.divider)
     }
+}
+
+@Composable
+private fun RowValue(value: String, tone: ValueTone, modifier: Modifier = Modifier, align: TextAlign? = null) {
+    val colors = RideCompTheme.colors
+    Text(
+        text = value,
+        textAlign = align,
+        modifier = modifier,
+        style = RideCompTheme.typography.caption,
+        color = when (tone) {
+            ValueTone.NORMAL -> colors.textSecondary
+            ValueTone.OK -> colors.ok
+            ValueTone.WARN -> colors.warnText
+            ValueTone.DANGER -> colors.danger
+        },
+    )
 }
 
 /** Small statistic card (pause screen, summary): uppercase label, big value with its unit. */
@@ -246,7 +268,7 @@ data class StatItem(
 
 /** Statistics grid with 1 dp dividers inside a rounded `surface` card (13-UI-SCREENS #10). */
 @Composable
-fun StatGrid(items: ImmutableList<StatItem>, modifier: Modifier = Modifier, columns: Int = STAT_GRID_COLUMNS) {
+fun StatGrid(items: ImmutableList<StatItem>, modifier: Modifier = Modifier, columns: Int = statColumns()) {
     val colors = RideCompTheme.colors
     Column(
         modifier = modifier
@@ -274,21 +296,7 @@ fun StatGrid(items: ImmutableList<StatItem>, modifier: Modifier = Modifier, colu
                             style = RideCompTheme.typography.navLabel,
                             color = if (item.isLabelWarn) colors.warnText else colors.textSecondary,
                         )
-                        Text(
-                            text = buildAnnotatedString {
-                                append(item.value)
-                                item.unit?.let { unit ->
-                                    withStyle(
-                                        SpanStyle(fontSize = RideCompDimens.captionSize, color = colors.textSecondary),
-                                    ) {
-                                        append(" ")
-                                        append(unit)
-                                    }
-                                }
-                            },
-                            style = RideCompTheme.typography.statValue,
-                            color = colors.textPrimary,
-                        )
+                        ValueWithUnit(item.value, item.unit)
                         item.caption?.let {
                             Text(text = it, style = RideCompTheme.typography.navLabel, color = colors.textSecondary)
                         }
@@ -303,6 +311,35 @@ fun StatGrid(items: ImmutableList<StatItem>, modifier: Modifier = Modifier, colu
 }
 
 private const val STAT_GRID_COLUMNS = 3
+private const val STAT_GRID_NARROW_COLUMNS = 2
+
+@Composable
+private fun statColumns(): Int = if (isNarrow()) STAT_GRID_NARROW_COLUMNS else STAT_GRID_COLUMNS
+
+/** A big number with its unit small after it. */
+@Composable
+fun ValueWithUnit(
+    value: String,
+    unit: String?,
+    modifier: Modifier = Modifier,
+    style: TextStyle = RideCompTheme.typography.statValue,
+) {
+    val colors = RideCompTheme.colors
+    Text(
+        text = buildAnnotatedString {
+            append(value)
+            if (unit != null) {
+                withStyle(SpanStyle(fontSize = RideCompDimens.captionSize, color = colors.textSecondary)) {
+                    append(" ")
+                    append(unit)
+                }
+            }
+        },
+        style = style,
+        color = colors.textPrimary,
+        modifier = modifier,
+    )
+}
 
 /** Decorative chevron of a clickable row or card (its text is the label). */
 @Composable
@@ -314,6 +351,19 @@ private fun ChevronIcon() {
         modifier = Modifier.size(RideCompDimens.iconSize),
     )
 }
+
+/** Trailing icon of a row that opens in place: points down when closed, up when open. */
+@Composable
+fun FoldIcon(isOpen: Boolean) {
+    Icon(
+        painter = painterResource(R.drawable.ic_chevron_down),
+        contentDescription = null,
+        tint = RideCompTheme.colors.textSecondary,
+        modifier = Modifier.size(RideCompDimens.iconSize).rotate(if (isOpen) HALF_TURN_DEG else 0f),
+    )
+}
+
+private const val HALF_TURN_DEG = 180f
 
 @ThemePreviews
 @Composable

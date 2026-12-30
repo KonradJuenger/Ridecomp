@@ -29,7 +29,9 @@ import com.ridecomp.core.model.UnitSystem
 import com.ridecomp.core.model.Workout
 import com.ridecomp.core.model.WorkoutItem
 import com.ridecomp.core.model.WorkoutStep
+import com.ridecomp.core.repository.ActivityRoutePreviewRepository
 import com.ridecomp.core.repository.NewActivity
+import com.ridecomp.core.repository.RoutePoint
 import com.ridecomp.core.repository.WorkoutRepository
 import com.ridecomp.core.testing.FakeActivityProfileRepository
 import com.ridecomp.core.testing.FakeActivityRepository
@@ -58,6 +60,7 @@ import com.ridecomp.core.usecase.GetRoutePointsUseCase
 import com.ridecomp.core.usecase.GetWeatherUseCase
 import com.ridecomp.core.usecase.GpsStatus
 import com.ridecomp.core.usecase.LoadRideTrailUseCase
+import com.ridecomp.core.usecase.LoadRoutePreviewUseCase
 import com.ridecomp.core.usecase.LoadRouteTimelineUseCase
 import com.ridecomp.core.usecase.ObserveActivePlanUseCase
 import com.ridecomp.core.usecase.ObserveActivityProfilesUseCase
@@ -438,8 +441,15 @@ class RideViewModelsTest {
             ObserveRideSettingsUseCase(settings),
             RenameActivityUseCase(repository),
             PerformRideActionUseCase(controller),
+            LoadRoutePreviewUseCase(
+                object : ActivityRoutePreviewRepository {
+                    override suspend fun getRoutePreview(activityId: Long, maxPoints: Int) =
+                        if (activityId == id) listOf(RoutePoint(-6.9, 107.6), RoutePoint(-6.8, 107.7)) else emptyList()
+                },
+            ),
         )
         assertEquals("Morning ride", viewModel.uiState.value.name)
+        assertEquals(2, viewModel.uiState.value.points?.size)
 
         viewModel.effects.test {
             viewModel.onEvent(SummaryUiEvent.NameChanged("Kaliurang"))

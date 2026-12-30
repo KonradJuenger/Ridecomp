@@ -39,6 +39,7 @@ enum class OssComponent(
     OPEN_METEO(R.string.licenses_open_meteo, R.string.licenses_cc_by_4, R.raw.license_open_meteo),
     PLAY_SERVICES(R.string.licenses_play_services, R.string.licenses_android_sdk, R.raw.license_play_services),
     NOTO_SANS(R.string.licenses_noto_sans, R.string.licenses_ofl, R.raw.license_noto_sans),
+    OUTFIT(R.string.licenses_outfit, R.string.licenses_ofl, R.raw.license_outfit),
 }
 
 /** Reads a bundled text resource; blocking, call on the IO dispatcher. */
