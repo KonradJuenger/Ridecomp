@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Recording notification during an incident (T33.5): white on red. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/notification_title"
+        style="@style/Notification.IncidentTitle" />
+
+    <TextView
+        android:id="@+id/notification_note"
+        style="@style/Notification.IncidentHint" />
+</LinearLayout>

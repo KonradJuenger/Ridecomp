@@ -53,6 +53,15 @@ Mulai dari [MEMORY.md](MEMORY.md) (status & cara baca). Nomor file (`08-CODING-R
 | phase/phase30-gdrive-backup | [PHASE-PLAN](phase/phase30-gdrive-backup/PHASE-PLAN.md) | [STATUS](phase/phase30-gdrive-backup/STATUS.md) |
 | phase/phase31-route-builder | [PHASE-PLAN](phase/phase31-route-builder/PHASE-PLAN.md) | [STATUS](phase/phase31-route-builder/STATUS.md) |
 | phase/phase32-road-direction | [PHASE-PLAN](phase/phase32-road-direction/PHASE-PLAN.md) | [STATUS](phase/phase32-road-direction/STATUS.md) |
+| phase/phase33-tampilan-pembaruan-widget-notifikasi | [PHASE-PLAN](phase/phase33-tampilan-pembaruan-widget-notifikasi/PHASE-PLAN.md) | [STATUS](phase/phase33-tampilan-pembaruan-widget-notifikasi/STATUS.md) |
+| phase/phase34-redesign-kartu-share | [PHASE-PLAN](phase/phase34-redesign-kartu-share/PHASE-PLAN.md) | [STATUS](phase/phase34-redesign-kartu-share/STATUS.md) |
+| phase/phase35-redesign-segmen | [PHASE-PLAN](phase/phase35-redesign-segmen/PHASE-PLAN.md) | [STATUS](phase/phase35-redesign-segmen/STATUS.md) |
+| phase/phase36-modernisasi-halaman | [PHASE-PLAN](phase/phase36-modernisasi-halaman/PHASE-PLAN.md) | [STATUS](phase/phase36-modernisasi-halaman/STATUS.md) |
+| phase/phase37-lanjutkan-ride | [PHASE-PLAN](phase/phase37-lanjutkan-ride/PHASE-PLAN.md) | [STATUS](phase/phase37-lanjutkan-ride/STATUS.md) |
+| phase/phase38-akurasi-sensor | [PHASE-PLAN](phase/phase38-akurasi-sensor/PHASE-PLAN.md) | [STATUS](phase/phase38-akurasi-sensor/STATUS.md) |
+| phase/phase39-event-aplikasi | [PHASE-PLAN](phase/phase39-event-aplikasi/PHASE-PLAN.md) | [STATUS](phase/phase39-event-aplikasi/STATUS.md) |
+| phase/phase40-live-gps | [PHASE-PLAN](phase/phase40-live-gps/PHASE-PLAN.md) | [STATUS](phase/phase40-live-gps/STATUS.md) |
+| phase/phase41-mesin-rute | [PHASE-PLAN](phase/phase41-mesin-rute/PHASE-PLAN.md) | [STATUS](phase/phase41-mesin-rute/STATUS.md) |
 
 ## Lainnya
 - [releases/](releases) — catatan rilis & [PRIVACY](releases/PRIVACY.md)
@@ -60,6 +69,7 @@ Mulai dari [MEMORY.md](MEMORY.md) (status & cara baca). Nomor file (`08-CODING-R
 - [reports/HISTORY.md](reports/HISTORY.md) — arsip catatan status lama dari MEMORY
 - [reports/security/](reports/security) — hasil scan CVE & pengukuran per fase
 - [templates/FEATURE_REPORT.md](templates/FEATURE_REPORT.md) — template laporan task
+- [templates/RELEASE_NOTES.md](templates/RELEASE_NOTES.md) — template catatan rilis; isinya dibaca app, cek dengan `scripts/check-release-notes.py`
 - [testing/field-tests.md](testing/field-tests.md) — catatan uji lapangan
 - [brand/](brand) — ikon, poster, gambar pratinjau sosial
 

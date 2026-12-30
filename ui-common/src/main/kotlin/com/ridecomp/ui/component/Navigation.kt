@@ -3,11 +3,13 @@ package com.ridecomp.ui.component
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,10 +18,11 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -61,6 +65,8 @@ fun TopBarBack(
     subtitle: String? = null,
     icon: TopBarIcon = TopBarIcon.BACK,
     note: String? = null,
+    /** A button at the end, e.g. an [OverflowMenu]. */
+    action: (@Composable () -> Unit)? = null,
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -96,21 +102,25 @@ fun TopBarBack(
                 modifier = Modifier.weight(1f, fill = false),
             )
         }
+        action?.invoke()
     }
 }
 
 /** Room for the title of a [TopBarBack] for each part its note gets. */
 private const val TITLE_TO_NOTE = 1.5f
 
-/** One destination of [RideCompBottomNav]. */
+/** One destination of [RideCompBottomNav]; [selectedIconRes] replaces the icon while its page is open. */
 @Immutable
-data class BottomNavItem(val label: String, @param:DrawableRes val iconRes: Int, val isSelected: Boolean)
+data class BottomNavItem(
+    val label: String,
+    @param:DrawableRes val iconRes: Int,
+    val isSelected: Boolean,
+    @param:DrawableRes val selectedIconRes: Int = iconRes,
+)
 
 /**
- * BottomNav (13-UI-SCREENS §2, redesigned T16.5, flattened T16.10/D-168): four regular tabs ([items]) plus
- * [centerItem] (Ride) sitting flush inside the bar like the others — a bold rounded-square accent button,
- * no label, no rise above the bar (D-168: the earlier bumped-up capsule read as awkward/unnatural, owner
- * feedback after seeing it on device).
+ * BottomNav (T35.3, D-305): a rounded card with four regular tabs ([items]) and [centerItem] (Ride) as a round
+ * button that rises above it. The rise lies over the page, so pages end with `screenPaddingBottom`.
  */
 @Composable
 fun RideCompBottomNav(
@@ -121,28 +131,46 @@ fun RideCompBottomNav(
     modifier: Modifier = Modifier,
 ) {
     val colors = RideCompTheme.colors
-    Column(modifier = modifier.fillMaxWidth().background(colors.surfaceAlt)) {
-        HorizontalDivider(thickness = RideCompDimens.dividerThickness, color = colors.divider)
-        FittingLabels(
-            labels = items.map { it.label },
-            // Bold is the widest: the size stays when another tab is chosen.
-            style = RideCompTheme.typography.navLabel.copy(fontWeight = FontWeight.Bold),
-            labelWidth = { it / (items.size + 1) - RideCompDimens.spacingXs },
-            modifier = Modifier.navigationBarsPadding(),
-        ) { labelStyle ->
+    val shape = RoundedCornerShape(RideCompDimens.cornerRadiusHero)
+    FittingLabels(
+        labels = items.map { it.label } + centerItem.label,
+        // Bold is the widest: the size stays when another tab is chosen.
+        style = RideCompTheme.typography.navLabel.copy(fontWeight = FontWeight.Bold),
+        labelWidth = { (it - RideCompDimens.spacingXs * 2) / (items.size + 1) - RideCompDimens.spacingXs },
+        modifier = modifier
+            .fillMaxWidth()
+            .background(colors.bg)
+            .navigationBarsPadding()
+            .padding(horizontal = RideCompDimens.spacingM)
+            .padding(bottom = RideCompDimens.spacingSm),
+    ) { labelStyle ->
+        Box {
             Row(
-                modifier = Modifier.fillMaxWidth().selectableGroup(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(colors.surface, shape)
+                    .border(RideCompDimens.borderThin, colors.divider, shape)
+                    .heightIn(min = RideCompDimens.navBarHeight)
+                    .padding(horizontal = RideCompDimens.spacingXs)
+                    .selectableGroup(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val half = items.size / 2
                 items.subList(0, half).forEachIndexed { index, item ->
                     NavTab(item, labelStyle, modifier = Modifier.weight(1f)) { onSelect(index) }
                 }
-                NavFabButton(centerItem, modifier = Modifier.weight(1f), onClick = onCenterClick)
+                Spacer(modifier = Modifier.weight(1f))
                 items.subList(half, items.size).forEachIndexed { offset, item ->
                     NavTab(item, labelStyle, modifier = Modifier.weight(1f)) { onSelect(half + offset) }
                 }
             }
+            NavRideButton(
+                item = centerItem,
+                labelStyle = labelStyle,
+                // Taller than the card: it sticks out at the top.
+                modifier = Modifier.matchParentSize().wrapContentSize(Alignment.BottomCenter, unbounded = true),
+                onClick = onCenterClick,
+            )
         }
     }
 }
@@ -153,50 +181,66 @@ private fun NavTab(item: BottomNavItem, labelStyle: TextStyle, modifier: Modifie
     val tint = if (item.isSelected) colors.accent else colors.textSecondary
     Column(
         modifier = modifier
+            .clip(RoundedCornerShape(RideCompDimens.cornerRadiusCard))
+            .background(if (item.isSelected) colors.accentTint else colors.surface)
             .heightIn(min = RideCompDimens.touchTargetMin)
             .selectable(selected = item.isSelected, role = Role.Tab, onClick = onClick)
-            .padding(vertical = RideCompDimens.spacingS),
+            .padding(vertical = RideCompDimens.spacingXs),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingXs),
+        verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingXs, Alignment.CenterVertically),
     ) {
         // Decorative: the label below names the tab.
-        Icon(painterResource(item.iconRes), contentDescription = null, tint = tint)
-        Text(
-            text = item.label,
-            style = labelStyle.copy(fontWeight = if (item.isSelected) FontWeight.Bold else FontWeight.SemiBold),
-            color = tint,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+        Icon(
+            painter = painterResource(if (item.isSelected) item.selectedIconRes else item.iconRes),
+            contentDescription = null,
+            tint = tint,
         )
+        NavLabel(item, labelStyle, tint)
     }
 }
 
-/**
- * The RIDE button (§3, flattened T16.10/D-168): a bold rounded-square `accent` button sitting flush in the
- * bar like [NavTab] — no label (the shape + color alone read as the primary action), so it needs its own
- * `contentDescription` for TalkBack instead of a visible label.
- */
+/** The Ride button: a disc with a ring in the page color, cut out of the card, and its label inside the card. */
 @Composable
-private fun NavFabButton(item: BottomNavItem, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun NavRideButton(item: BottomNavItem, labelStyle: TextStyle, modifier: Modifier, onClick: () -> Unit) {
     val colors = RideCompTheme.colors
-    Box(
+    Column(
         modifier = modifier
-            .heightIn(min = RideCompDimens.touchTargetMin)
-            .padding(vertical = RideCompDimens.spacingS),
-        contentAlignment = Alignment.Center,
+            .clip(RoundedCornerShape(topStartPercent = PERCENT_ROUND, topEndPercent = PERCENT_ROUND))
+            .selectable(selected = item.isSelected, role = Role.Tab, onClick = onClick)
+            .padding(bottom = RideCompDimens.spacingS),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
             modifier = Modifier
-                .size(RideCompDimens.touchTargetMin)
-                .clip(RoundedCornerShape(RideCompDimens.cornerRadiusButton))
-                .background(colors.accent)
-                .selectable(selected = item.isSelected, role = Role.Tab, onClick = onClick),
+                .background(colors.bg, CircleShape)
+                .padding(RideCompDimens.spacingXs)
+                .size(RideCompDimens.navRideSize)
+                .background(colors.accent, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(item.iconRes), contentDescription = item.label, tint = colors.bg)
+            Icon(
+                painter = painterResource(item.iconRes),
+                contentDescription = null,
+                tint = colors.onAccent,
+                modifier = Modifier.size(RideCompDimens.navRideIconSize),
+            )
         }
+        NavLabel(item, labelStyle, tint = if (item.isSelected) colors.accent else colors.textSecondary)
     }
 }
+
+@Composable
+private fun NavLabel(item: BottomNavItem, style: TextStyle, tint: Color) {
+    Text(
+        text = item.label,
+        style = style.copy(fontWeight = if (item.isSelected) FontWeight.Bold else FontWeight.SemiBold),
+        color = tint,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+private const val PERCENT_ROUND = 50
 
 /** SegmentedTabs (13-UI-SCREENS §2): `surface` track, the active tab white with dark text. */
 @Composable
@@ -333,13 +377,13 @@ private fun NavigationPreview() {
             Box(modifier = Modifier.size(RideCompDimens.spacingXs))
             RideCompBottomNav(
                 items = persistentListOf(
-                    BottomNavItem("Riwayat", R.drawable.ic_nav_history, isSelected = false),
+                    BottomNavItem("Riwayat", R.drawable.ic_nav_history, true, R.drawable.ic_nav_history_filled),
                     BottomNavItem("Latihan", R.drawable.ic_nav_training, isSelected = false),
                     BottomNavItem("Rute", R.drawable.ic_nav_routes, isSelected = false),
                     BottomNavItem("Setelan", R.drawable.ic_nav_settings, isSelected = false),
                 ),
                 onSelect = {},
-                centerItem = BottomNavItem("Ride", R.drawable.ic_play, isSelected = true),
+                centerItem = BottomNavItem("Ride", R.drawable.ic_nav_gauge, isSelected = false),
                 onCenterClick = {},
             )
         }

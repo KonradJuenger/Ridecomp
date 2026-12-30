@@ -2,6 +2,7 @@ package com.ridecomp.app
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -70,11 +71,11 @@ fun RideCompApp(modifier: Modifier = Modifier, viewModel: AppViewModel = koinVie
     LaunchedEffect(widgetTarget, done) {
         val target = widgetTarget ?: return@LaunchedEffect
         if (!done) return@LaunchedEffect
-        val destination = when (target) {
-            IncomingWidget.Target.PRE_RIDE -> AppRoutes.preRide()
-            IncomingWidget.Target.RIDE -> AppRoutes.RIDE
+        when (target) {
+            IncomingWidget.Target.PRE_RIDE -> navController.navigate(AppRoutes.preRide()) { launchSingleTop = true }
+            IncomingWidget.Target.RIDE -> navController.navigate(AppRoutes.RIDE) { launchSingleTop = true }
+            IncomingWidget.Target.TRAINING -> navController.navigateToTopLevel(TopLevelDestination.TRAINING)
         }
-        navController.navigate(destination) { launchSingleTop = true }
         IncomingWidget.consumed()
     }
     DebugScreenEffect(navController, isOnboardingDone = done)
@@ -84,7 +85,8 @@ fun RideCompApp(modifier: Modifier = Modifier, viewModel: AppViewModel = koinVie
         // Maps and sensors opened from onboarding must lead back to it, not to another tab.
         bottomBar = { if (done && route !in AppRoutes.FULL_SCREEN) RideCompBottomBar(navController, route) },
     ) { innerPadding ->
-        MapStutterHost(route = route, modifier = Modifier.padding(innerPadding)) {
+        // Consumed, so imePadding() on a page does not count the bottom bar a second time.
+        MapStutterHost(route = route, modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)) {
             RideCompNavHost(
                 navController = navController,
                 startDestination = if (done) TopLevelDestination.START.route else AppRoutes.ONBOARDING,
@@ -116,7 +118,12 @@ private fun MapStutterHost(
                     modifier = Modifier
                         .align(if (isPlanner) Alignment.TopCenter else Alignment.BottomCenter)
                         .fillMaxHeight(if (isPlanner) PLANNER_CARD_MAX_PART else 1f)
-                        .padding(RideCompDimens.spacingM),
+                        .padding(horizontal = RideCompDimens.spacingM)
+                        .padding(
+                            top = RideCompDimens.spacingM,
+                            // The planner has no bottom bar whose raised button must stay clear.
+                            bottom = if (isPlanner) RideCompDimens.spacingM else RideCompDimens.screenPaddingBottom,
+                        ),
                     contentAlignment = if (isPlanner) Alignment.TopCenter else Alignment.BottomCenter,
                 ) {
                     MapStutterCard(
@@ -160,7 +167,12 @@ private fun RideCompBottomBar(navController: NavHostController, route: String?) 
     val current = TopLevelDestination.fromRoute(route)
     val tabs = TopLevelDestination.TABS
     val items = tabs.map { destination ->
-        BottomNavItem(stringResource(destination.labelRes), destination.iconRes, isSelected = destination == current)
+        BottomNavItem(
+            label = stringResource(destination.labelRes),
+            iconRes = destination.iconRes,
+            isSelected = destination == current,
+            selectedIconRes = destination.selectedIconRes,
+        )
     }.toImmutableList()
     RideCompBottomNav(
         items = items,

@@ -1,0 +1,85 @@
+# Rencana Fase 38 — Akurasi sensor
+
+Status & checklist: [STATUS.md](STATUS.md) · Indeks: [../../MEMORY.md](../../MEMORY.md)
+
+**Judul di roadmap:** Fase 38 — Akurasi sensor
+
+**Hasil/tujuan:** Pembacaan sensor diaudit, POWER EST lebih dekat ke power meter asli dan terukur.
+**Status saat dokumen ini dibuat:** ⬜ Belum mulai. Urutan fase disetujui pemilik 2026-12-28 (D-314). Rencana ini menunggu persetujuan pemilik.
+
+**Terkait:** [Fase 14](../phase14-physics-accuracy/PHASE-PLAN.md) (D-152, D-153), [Fase 26 cuaca](../phase26-weather/PHASE-PLAN.md), [05-DATA-MODEL](../../core/05-DATA-MODEL.md) §3.
+
+
+## Dua hal yang berbeda
+- **POWER** berasal dari power meter. Akurasinya ditentukan alat. App hanya bisa membaca dengan benar dan membantu kalibrasi nol.
+- **POWER EST** dihitung app dari kecepatan, tanjakan, berat, dan udara. Ini yang bisa dibuat lebih akurat, tapi tetap estimasi.
+
+## Temuan audit awal
+| # | Temuan | Tempat | Akibat |
+|---|---|---|---|
+| 1 | Power meter yang terputus dihitung 0 watt | `PowerMetrics.addMovingSecond` | Rata-rata dan NP turun |
+| 2 | Setelah pemulihan, detik tanpa data power malah tidak dihitung | `SensorRideMetrics.restoreSecond` | Ride yang sama bisa punya rata-rata berbeda |
+| 3 | Paket dengan watt negatif ditolak seluruhnya, termasuk cadence di dalamnya | `CyclingPowerParser` | Data hilang sesaat |
+| 4 | Angin tidak dihitung. Ramalan punya kecepatan, belum punya arah | `WeatherForecast` | EST meleset saat angin kencang |
+| 5 | Hambatan ban hanya dua angka, hambatan udara hanya tiga | `EstimatedPowerConfig` | Sama untuk semua orang dan sepeda |
+| 6 | Tidak ada kalibrasi nol power meter | `:platform` BLE | Pengguna harus memakai app lain |
+| 7 | Hasil Fase 14 belum pernah dibandingkan dengan ride nyata | D-153 | Besar kesalahan sekarang tidak diketahui |
+
+## Urutan: ukur dulu
+Task pertama membuat alat ukur. Ride yang punya power meter dihitung ulang dengan rumus EST, lalu dibandingkan. Tiap perbaikan rumus harus menurunkan kesalahan di alat ini. Kalau tidak, perbaikan itu dibuang.
+
+**Target awal:** selisih rata-rata power per ride paling banyak 10% pada ride uji. Target ditinjau setelah angka awal diketahui.
+
+Butuh minimal 3 ride nyata dengan power meter: datar, menanjak, dan berangin. Kalau tidak ada, pilihannya data publik yang lisensinya mengizinkan.
+
+## Perbaikan
+**Sinyal putus (temuan 1 dan 2).** Terputus: detik itu tidak masuk rata-rata dan NP. Tersambung tapi diam karena kaki berhenti: tetap 0 watt. Aturan yang sama berlaku setelah pemulihan.
+
+**Watt negatif (3).** Nilai negatif jadi 0, cadence tetap dipakai. Nilai di atas batas tetap ditolak.
+
+**Angin (4).** Arah angin ditambahkan ke permintaan Open-Meteo yang sudah ada. Kecepatan angin 10 m diturunkan ke tinggi pengendara. Hanya bekerja kalau cuaca dinyalakan. Tanpa ramalan segar, hitungan kembali seperti sekarang.
+
+**Ban dan posisi (5).** Pilihan jenis ban per sepeda, dan nilai CdA yang bisa diisi sendiri oleh pengguna mahir. Angka bawaan tidak berubah untuk pengguna lama.
+
+**Kalibrasi nol (6).** Tombol di halaman Sensor memakai perintah standar Bluetooth (Cycling Power Control Point, `0x2A66`). Hanya tampil kalau alat mendukung, dan tidak bisa dipakai saat merekam.
+
+**Audit sensor lain.** Detak jantung, cadence, kecepatan roda, trainer, dan barometer diperiksa satu per satu: batas nilai, angka yang meluap, sambung ulang, dan nilai basi. Keliling roda dibandingkan dengan GPS di jalan lurus. Kalau selisihnya besar, app menyarankan angka baru dan tidak menggantinya sendiri.
+
+## Daftar task
+- [ ] T38.1 Alat ukur dan angka awal.
+- [ ] T38.2 Audit semua sensor. Hasilnya tabel temuan, disetujui pemilik sebelum perbaikan di luar daftar ini.
+- [ ] T38.3 Sinyal putus, pemulihan, dan watt negatif.
+- [ ] T38.4 Angin di POWER EST.
+- [ ] T38.5 Jenis ban, CdA, dan saran keliling roda, dengan mockup.
+- [ ] T38.6 Kalibrasi nol power meter, dengan mockup.
+- [ ] T38.7 Ukur ulang, uji menyeluruh, laporan, dan panduan pengguna.
+
+## Kasus yang harus benar
+| # | Kasus | Yang terjadi |
+|---|---|---|
+| 1 | Power meter putus 60 detik saat mengayuh | Rata-rata dan NP tidak turun karena putusnya. |
+| 2 | Kaki berhenti di turunan | Dihitung 0 watt. |
+| 3 | Ride dengan sinyal putus, dipulihkan di tengah | Rata-rata sama dengan ride tanpa pemulihan. |
+| 4 | Angin dari depan, belakang, samping | EST naik, turun, hampir tetap. |
+| 5 | Angin belakang lebih cepat dari sepeda | EST tidak negatif. |
+| 6 | Cuaca mati, tanpa internet, atau ramalan basi | EST sama seperti sebelum fase ini. |
+| 7 | Alat tidak mendukung, menolak, atau tidak menjawab kalibrasi | Pesan jelas, koneksi tidak menggantung. |
+| 8 | Paket sensor acak atau terpotong | Tidak crash. |
+| 9 | Ride lama | Angkanya tidak berubah. |
+| 10 | Ekspor FIT | EST tetap tidak ditulis ke field `power`. |
+
+## Dampak data
+Jenis ban dan CdA disimpan per sepeda, jadi ada migrasi skema DB (sekarang v18) dengan nilai bawaan setara angka lama. Tanpa migrasi destruktif.
+
+## Di luar lingkup
+Menghitung ulang ride lama, menyamakan angka dengan Strava, uji meluncur untuk mencari CdA, estimasi keseimbangan kaki.
+
+## Keputusan yang ditunggu
+1. Apakah Anda punya power meter, atau kenalan yang mau memberi file FIT?
+2. Aturan sinyal putus di atas. Alternatifnya tetap menghitung 0 watt seperti sekarang.
+
+## DoD
+- Semua kasus di atas punya unit test atau bukti uji, dicatat per nomor di laporan task.
+- `./gradlew ktlintCheck detekt lint test koverVerify` lulus.
+- Laporan T38.7 memuat angka sebelum dan sesudah per ride uji. Kalau target tidak tercapai, ditulis apa adanya.
+- Kalibrasi nol diuji dengan power meter asli, atau ditandai belum teruji.

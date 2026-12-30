@@ -11,8 +11,15 @@ import com.ridecomp.data.db.entity.SegmentEntity
 import com.ridecomp.data.db.entity.SegmentPointEntity
 import kotlinx.coroutines.flow.Flow
 
-/** A segment with its best time and effort count (segment list). */
-data class SegmentSummaryRow(@Embedded val segment: SegmentEntity, val bestElapsedS: Double?, val effortCount: Int)
+/** A segment with its best time, effort count and last effort (segment list). */
+data class SegmentSummaryRow(
+    @Embedded val segment: SegmentEntity,
+    val bestElapsedS: Double?,
+    val effortCount: Int,
+    val lastElapsedS: Double?,
+    val lastRiddenAt: Long?,
+    val isLastPr: Boolean,
+)
 
 /** An effort with its ride's name and start (segment detail). */
 data class SegmentEffortRow(@Embedded val effort: SegmentEffortEntity, val activityName: String, val startedAt: Long)
@@ -45,10 +52,17 @@ interface SegmentDao {
     @Query("DELETE FROM ${DbNames.TABLE_SEGMENTS} WHERE id = :id")
     suspend fun delete(id: Long)
 
+    /** Last ridden first, then the ones never ridden, newest first; a ride with two laps counts its second (T35.1). */
     @Query(
-        "SELECT s.*, MIN(e.elapsed_s) AS bestElapsedS, COUNT(e.id) AS effortCount " +
+        "SELECT s.*, MIN(e.elapsed_s) AS bestElapsedS, COUNT(e.id) AS effortCount, " +
+            "l.elapsed_s AS lastElapsedS, la.started_at AS lastRiddenAt, IFNULL(l.is_pr, 0) AS isLastPr " +
             "FROM ${DbNames.TABLE_SEGMENTS} s LEFT JOIN ${DbNames.TABLE_SEGMENT_EFFORTS} e ON e.segment_id = s.id " +
-            "GROUP BY s.id ORDER BY s.created_at DESC",
+            "LEFT JOIN ${DbNames.TABLE_SEGMENT_EFFORTS} l ON l.id = (" +
+            "SELECT o.id FROM ${DbNames.TABLE_SEGMENT_EFFORTS} o " +
+            "JOIN ${DbNames.TABLE_ACTIVITIES} oa ON oa.id = o.activity_id " +
+            "WHERE o.segment_id = s.id ORDER BY oa.started_at DESC, o.start_t DESC LIMIT 1) " +
+            "LEFT JOIN ${DbNames.TABLE_ACTIVITIES} la ON la.id = l.activity_id " +
+            "GROUP BY s.id ORDER BY la.started_at IS NULL, la.started_at DESC, s.created_at DESC",
     )
     fun observeSummaries(): Flow<List<SegmentSummaryRow>>
 

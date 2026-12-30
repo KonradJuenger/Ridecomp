@@ -1,6 +1,7 @@
 package com.ridecomp.feature.routes.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,7 +10,9 @@ import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,14 +23,20 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import com.ridecomp.core.config.Units
 import com.ridecomp.core.engine.elevation.ProfileSection
 import com.ridecomp.core.engine.elevation.RouteProfile
+import com.ridecomp.core.engine.planner.LegChoice
 import com.ridecomp.core.engine.planner.LegKind
+import com.ridecomp.core.engine.planner.PlannerConfig
+import com.ridecomp.core.engine.planner.RouteStyle
 import com.ridecomp.core.engine.route.ClimbConfig
 import com.ridecomp.core.model.UnitSystem
 import com.ridecomp.core.util.UnitFormatter
@@ -42,6 +51,8 @@ import com.ridecomp.ui.component.ClimbChart
 import com.ridecomp.ui.component.ClimbChartBracket
 import com.ridecomp.ui.component.ClimbChartData
 import com.ridecomp.ui.component.ClimbChartSection
+import com.ridecomp.ui.component.RadioTab
+import com.ridecomp.ui.component.RadioTabs
 import com.ridecomp.ui.component.climbChartHeight
 import com.ridecomp.ui.theme.RideCompColors
 import com.ridecomp.ui.theme.RideCompDimens
@@ -63,7 +74,11 @@ internal fun SummaryPanel(
     onEvent: (RoutePlannerUiEvent) -> Unit,
     onOpenOfflineMaps: () -> Unit,
 ) {
+    if (state.choices.isNotEmpty()) RouteChoices(state, format, onEvent)
     RouteNumbers(state, format, touch, onOpenOfflineMaps)
+    state.note?.let { note ->
+        LegNoteCard(note, state.endOfLeg(note.leg)) { onEvent(RoutePlannerUiEvent.ShowLeg(note.leg)) }
+    }
     // Three buttons do not fit at 320 dp.
     val isNarrow = RideCompTheme.widthClass == WindowWidthClass.COMPACT
     Row(horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm)) {
@@ -86,6 +101,40 @@ internal fun SummaryPanel(
         )
     }
 }
+
+/** Other ways between the same points (T41.4). */
+@Composable
+private fun RouteChoices(state: RoutePlannerUiState, format: UnitFormatter, onEvent: (RoutePlannerUiEvent) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingXs)) {
+        Text(
+            text = stringResource(R.string.planner_styles),
+            style = RideCompTheme.typography.navLabel,
+            color = RideCompTheme.colors.textSecondary,
+            modifier = Modifier.semantics { heading() },
+        )
+        RadioTabs(
+            tabs = state.choices.map { choice ->
+                val isChosen = choice.style == state.style
+                val distanceM = if (isChosen) state.distanceM else choice.distanceM
+                RadioTab(
+                    title = stringResource(choice.style.nameRes),
+                    value = distanceM?.let { "${format.distance(it)} ${format.distanceUnit}" } ?: SEARCHING,
+                )
+            }.toImmutableList(),
+            selectedIndex = state.choices.indexOfFirst { it.style == state.style },
+            onSelect = { onEvent(RoutePlannerUiEvent.ChooseStyle(state.choices[it].style)) },
+        )
+    }
+}
+
+internal val RouteStyle.nameRes: Int
+    get() = when (this) {
+        RouteStyle.BALANCED -> R.string.planner_style_balanced
+        RouteStyle.SHORTEST -> R.string.planner_style_shortest
+        RouteStyle.GENTLE -> R.string.planner_style_gentle
+        RouteStyle.MAIN_ROADS -> R.string.planner_style_main_roads
+        RouteStyle.SMALL_ROADS -> R.string.planner_style_small_roads
+    }
 
 @Composable
 private fun LoopButton(state: RoutePlannerUiState, onEvent: (RoutePlannerUiEvent) -> Unit, modifier: Modifier) {
@@ -113,7 +162,7 @@ internal fun RouteNumbers(
     if (profile != null && touchedM != null) {
         TouchedStats(profile, sections, touchedM, format)
     } else {
-        RouteStats(state, profile, format)
+        RouteStats(state, format)
     }
     Column(
         modifier = Modifier.heightIn(min = climbChartHeight()),
@@ -128,28 +177,28 @@ internal fun RouteNumbers(
     }
 }
 
+private class RouteNumber(val value: String, val unit: String, val label: String)
+
+/** Distance, climb and time. */
 @Composable
-private fun RouteStats(state: RoutePlannerUiState, profile: RouteProfile?, format: UnitFormatter) {
-    val distanceM = state.distanceM
-    val isPartial = profile?.isPartial == true
-    StatRow {
-        Stat(
-            value = if (distanceM == null) SEARCHING else format.distance(distanceM),
+private fun RoutePlannerUiState.numbers(format: UnitFormatter): List<RouteNumber> {
+    val shown = profile?.takeIf { points.size > 1 }
+    val minutes = minutes()
+    val isLong = minutes != null && minutes >= MINUTES_PER_HOUR
+    return listOf(
+        RouteNumber(
+            value = distanceM?.let(format::distance) ?: SEARCHING,
             unit = format.distanceUnit,
             label = stringResource(R.string.planner_distance),
-            modifier = Modifier.weight(1f),
-        )
-        Stat(
-            value = if (state.isMeasuring && state.points.size > 1) SEARCHING else format.elevation(profile?.ascentM),
+        ),
+        RouteNumber(
+            value = if (isMeasuring && points.size > 1) SEARCHING else format.elevation(shown?.ascentM),
             unit = format.elevationUnit,
-            label = stringResource(if (isPartial) R.string.planner_ascent_partial else R.string.planner_ascent),
-            modifier = Modifier.weight(1f),
-        )
-        val minutes = state.usualSpeedMps?.let { speed ->
-            distanceM?.let { (it / speed / Units.SECONDS_PER_MINUTE).roundToLong() }
-        }
-        val isLong = minutes != null && minutes >= MINUTES_PER_HOUR
-        Stat(
+            label = stringResource(
+                if (shown?.isPartial == true) R.string.planner_ascent_partial else R.string.planner_ascent,
+            ),
+        ),
+        RouteNumber(
             value = when {
                 minutes == null -> SEARCHING
                 isLong -> String.format(Locale.ROOT, "%d:%02d", minutes / MINUTES_PER_HOUR, minutes % MINUTES_PER_HOUR)
@@ -157,8 +206,72 @@ private fun RouteStats(state: RoutePlannerUiState, profile: RouteProfile?, forma
             },
             unit = stringResource(if (isLong) R.string.planner_hours else R.string.planner_minutes),
             label = stringResource(R.string.planner_time),
-            modifier = Modifier.weight(1f),
-        )
+        ),
+    )
+}
+
+private fun RoutePlannerUiState.minutes(): Long? {
+    val speedMps = usualSpeedMps ?: return null
+    return distanceM?.let {
+        val seconds = (it - walkedM) / speedMps + walkedM / PlannerConfig.WALK_SPEED_MPS
+        (seconds / Units.SECONDS_PER_MINUTE).roundToLong()
+    }
+}
+
+@Composable
+private fun RouteStats(state: RoutePlannerUiState, format: UnitFormatter) {
+    StatRow { state.numbers(format).forEach { Stat(it.value, it.unit, it.label, Modifier.weight(1f)) } }
+}
+
+/** All that is left of the panel while it is small (T41.8): the numbers on one line. */
+@Composable
+internal fun SmallSummary(state: RoutePlannerUiState, onOpen: () -> Unit) {
+    val format = remember(state.unitSystem) { UnitFormatter(state.unitSystem) }
+    val colors = RideCompTheme.colors
+    // A large font takes a second line.
+    FlowRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClickLabel = stringResource(R.string.planner_sheet_open), onClick = onOpen)
+            .padding(RideCompDimens.spacingM),
+        horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingM),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        state.numbers(format).forEach { number ->
+            Text(
+                text = number.text(),
+                style = RideCompTheme.typography.title,
+                color = colors.textPrimary,
+                modifier = Modifier.semantics {
+                    contentDescription = "${number.label} ${number.value} ${number.unit}"
+                },
+            )
+        }
+        if (state.note?.choice == LegChoice.ROADS) {
+            Text(
+                text = stringResource(R.string.planner_choice_round),
+                style = RideCompTheme.typography.bodyStrong,
+                color = colors.textPrimary,
+                modifier = Modifier
+                    .weight(1f)
+                    .wrapContentWidth(Alignment.End)
+                    .clip(RoundedCornerShape(RideCompDimens.cornerRadiusSmall))
+                    .background(colors.surfaceRaised)
+                    .padding(horizontal = RideCompDimens.spacingSm, vertical = RideCompDimens.spacingXs),
+            )
+        }
+    }
+}
+
+@Composable
+private fun RouteNumber.text(): AnnotatedString {
+    val unitStyle = SpanStyle(
+        fontSize = RideCompTheme.typography.caption.fontSize,
+        color = RideCompTheme.colors.textSecondary,
+    )
+    return buildAnnotatedString {
+        append(value)
+        withStyle(unitStyle) { append(" $unit") }
     }
 }
 
@@ -209,19 +322,13 @@ private fun StatRow(content: @Composable FlowRowScope.() -> Unit) {
 
 @Composable
 private fun Stat(value: String, unit: String, label: String, modifier: Modifier) {
-    val unitStyle = RideCompTheme.typography.caption
     Column(modifier = modifier.semantics(mergeDescendants = true) {}) {
         Text(
-            text = buildAnnotatedString {
-                append(value)
-                withStyle(SpanStyle(fontSize = unitStyle.fontSize, color = RideCompTheme.colors.textSecondary)) {
-                    append(" $unit")
-                }
-            },
+            text = RouteNumber(value, unit, label).text(),
             style = RideCompTheme.typography.statValue,
             color = RideCompTheme.colors.textPrimary,
         )
-        Text(text = label, style = unitStyle, color = RideCompTheme.colors.textSecondary)
+        Text(text = label, style = RideCompTheme.typography.caption, color = RideCompTheme.colors.textSecondary)
     }
 }
 

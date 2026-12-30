@@ -6,7 +6,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -57,6 +56,7 @@ import com.ridecomp.ui.component.BigButtonSize
 import com.ridecomp.ui.component.BigButtonStyle
 import com.ridecomp.ui.component.LinkText
 import com.ridecomp.ui.component.RideCompBottomSheet
+import com.ridecomp.ui.component.RideCompMark
 import com.ridecomp.ui.preview.RideCompPreview
 import com.ridecomp.ui.preview.ThemePreviews
 import com.ridecomp.ui.theme.RideCompDimens
@@ -188,14 +188,7 @@ private fun TourTopBar() {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm),
     ) {
-        Image(
-            // White needle on the dark theme, black on the light one (T11.10).
-            painter = painterResource(
-                if (RideCompTheme.colors.isDark) UiR.drawable.ic_ridecomp_mark else UiR.drawable.ic_ridecomp_mark_light,
-            ),
-            contentDescription = null,
-            modifier = Modifier.size(RideCompDimens.iconTileSize),
-        )
+        RideCompMark()
         Box(modifier = Modifier.weight(1f)) {
             // Below 360 dp the mark alone stands for the name: the language button needs the room.
             if (RideCompTheme.widthClass == WindowWidthClass.REGULAR) {

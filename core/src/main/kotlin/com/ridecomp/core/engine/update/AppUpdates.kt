@@ -14,6 +14,9 @@ public object UpdateConfig {
 
     /** The list of releases is small; a bigger reply is refused (SEC-IN). */
     public const val MAX_RESPONSE_BYTES: Int = 256 * 1_024
+
+    /** Kept of a release's text; the notes of 0.13.0 have about 3,000. */
+    public const val MAX_NOTES_CHARS: Int = 16_000
     public const val CONNECT_TIMEOUT_MS: Int = 10_000
     public const val READ_TIMEOUT_MS: Int = 15_000
 }
@@ -44,8 +47,8 @@ public class AppVersion private constructor(private val parts: List<Int>) : Comp
     }
 }
 
-/** A published release: its version and the page to download it from. */
-public data class AppRelease(val version: String, val pageUrl: String)
+/** A published release: its version, the page to download it from and its text, read by [ReleaseNotes.parse]. */
+public data class AppRelease(val version: String, val pageUrl: String, val notes: String = "")
 
 /** What the app remembers about update checks (settings rows). */
 public data class UpdatePreferences(

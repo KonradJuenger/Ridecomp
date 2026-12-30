@@ -29,7 +29,7 @@ import com.ridecomp.feature.ride.R
 import com.ridecomp.feature.ride.model.TrainingTarget
 import com.ridecomp.feature.ride.model.todayTarget
 import com.ridecomp.ui.R as UiR
-import com.ridecomp.ui.component.EmptyState
+import com.ridecomp.ui.component.IconTile
 import com.ridecomp.ui.component.ProgressRing
 import com.ridecomp.ui.component.RideCompCard
 import com.ridecomp.ui.preview.RideCompPreview
@@ -45,14 +45,42 @@ import java.time.LocalDate
 @Composable
 internal fun TrainingTodayCard(goal: TrainingGoal?, dashboard: TrainingDashboard?, onOpenTraining: () -> Unit) {
     if (goal == null) {
-        EmptyState(
-            message = stringResource(R.string.home_training_empty_body),
-            actionLabel = stringResource(R.string.home_training_empty_cta),
-            onAction = onOpenTraining,
-        )
+        GoalInvite(onOpenTraining)
     } else {
         val plan = dashboard?.todayPlan ?: return
         dashboard.todayTarget()?.let { TargetCard(plan, it, onOpenTraining) }
+    }
+}
+
+/** One quiet row: START RIDE is the button of this page. */
+@Composable
+private fun GoalInvite(onOpenTraining: () -> Unit) {
+    val colors = RideCompTheme.colors
+    RideCompCard(onClick = onOpenTraining) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm),
+        ) {
+            IconTile(UiR.drawable.ic_target, tint = colors.textSecondary)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.home_training_empty_cta),
+                    style = RideCompTheme.typography.cardTitle,
+                    color = colors.textPrimary,
+                )
+                Text(
+                    text = stringResource(R.string.home_training_empty_body),
+                    style = RideCompTheme.typography.caption,
+                    color = colors.textSecondary,
+                )
+            }
+            Icon(
+                painter = painterResource(UiR.drawable.ic_chevron_right),
+                contentDescription = null,
+                tint = colors.textSecondary,
+                modifier = Modifier.size(RideCompDimens.iconSize),
+            )
+        }
     }
 }
 

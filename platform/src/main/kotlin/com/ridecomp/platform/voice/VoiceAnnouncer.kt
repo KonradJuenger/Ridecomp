@@ -14,8 +14,10 @@ import java.util.Locale
  * Music is ducked while speaking (transient audio focus) and comes back after. Owned by the recording
  * service: [start] when a ride with announcements starts, [shutdown] when the pipeline stops (09 §1).
  */
-class VoiceAnnouncer(private val context: Context, private val logger: Logger) {
-    private val audio = context.getSystemService(AudioManager::class.java)
+class VoiceAnnouncer(context: Context, private val logger: Logger) {
+    // The speech service can hold on to this object for a while after shutdown: never keep the ride service in it.
+    private val context = context.applicationContext
+    private val audio = this.context.getSystemService(AudioManager::class.java)
     private val attributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
@@ -31,7 +33,7 @@ class VoiceAnnouncer(private val context: Context, private val logger: Logger) {
     @Synchronized
     fun start(locale: Locale) {
         if (tts != null) return
-        tts = TextToSpeech(context.applicationContext) { status -> onInit(status, locale) }
+        tts = TextToSpeech(context) { status -> onInit(status, locale) }
     }
 
     @Synchronized

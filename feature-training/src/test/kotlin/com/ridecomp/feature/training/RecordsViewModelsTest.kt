@@ -17,11 +17,13 @@ import com.ridecomp.core.repository.SegmentEffort
 import com.ridecomp.core.testing.FakeActivityProfileRepository
 import com.ridecomp.core.testing.FakeActivityRepository
 import com.ridecomp.core.testing.FakeBestEffortRepository
+import com.ridecomp.core.testing.FakeClock
 import com.ridecomp.core.testing.FakeSegmentRepository
 import com.ridecomp.core.testing.FakeSettingsRepository
 import com.ridecomp.core.testing.TestDispatcherProvider
 import com.ridecomp.core.usecase.EvaluateBestEffortsUseCase
 import com.ridecomp.core.usecase.GetActivityKindUseCase
+import com.ridecomp.core.usecase.ObserveHistoryPageUseCase
 import com.ridecomp.core.usecase.ObservePersonalRecordsUseCase
 import com.ridecomp.core.usecase.ObserveRecordKindsUseCase
 import com.ridecomp.core.usecase.ObserveRideResultsUseCase
@@ -77,13 +79,25 @@ class RecordsViewModelsTest {
 
     private fun effort(key: BestEffortKey, value: Double) = RideEffort(BestEffort(key, value, null, null), isPr = true)
 
+    private fun recordsViewModel() = RecordsViewModel(
+        ObservePersonalRecordsUseCase(efforts),
+        ObserveRecordKindsUseCase(efforts),
+        settings,
+        ObserveHistoryPageUseCase(activities),
+        FakeClock(),
+    )
+
+    @Test
+    fun `the last ride is known, so its records can be marked as new`() = runTest(dispatcher) {
+        put(1, 1_000)
+        put(2, 2_000)
+
+        assertEquals(2, recordsViewModel().uiState.value.lastRideId)
+    }
+
     @Test
     fun `no records shows the empty state`() {
-        val viewModel = RecordsViewModel(
-            ObservePersonalRecordsUseCase(efforts),
-            ObserveRecordKindsUseCase(efforts),
-            settings,
-        )
+        val viewModel = recordsViewModel()
 
         assertTrue(viewModel.uiState.value.isLoaded)
         assertTrue(viewModel.uiState.value.records.isEmpty())
@@ -95,11 +109,7 @@ class RecordsViewModelsTest {
         put(2, 2_000)
         efforts.replace(1, ActivityKind.ROAD, listOf(effort(BestEffortKey.LONGEST_RIDE, 40_000.0)))
         efforts.replace(2, ActivityKind.INDOOR, listOf(effort(BestEffortKey.POWER_5_S, 600.0)))
-        val viewModel = RecordsViewModel(
-            ObservePersonalRecordsUseCase(efforts),
-            ObserveRecordKindsUseCase(efforts),
-            settings,
-        )
+        val viewModel = recordsViewModel()
 
         assertEquals(ActivityKind.ROAD, viewModel.uiState.value.selectedKind)
         assertEquals(listOf(BestEffortKey.LONGEST_RIDE), viewModel.uiState.value.records.map { it.key })

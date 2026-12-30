@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ride_home_title">RideComp</string>
     <string name="ride_start_button">MULAI RIDE</string>
-    <string name="ride_home_no_last_ride">Belum ada ride. Ringkasan ride terakhir akan tampil di sini.</string>
-    <string name="ride_home_last_ride">Ride terakhir: %1$s</string>
     <string name="ride_home_in_progress">Ride sedang berjalan</string>
     <string name="ride_home_open_ride">BUKA RIDE</string>
     <string name="ride_recovery_message">Ride belum tersimpan ditemukan.</string>
@@ -19,7 +16,6 @@
     <string name="pre_ride_gps_ready_unknown">Siap</string>
     <string name="pre_ride_gps_no_permission">Belum diizinkan</string>
     <string name="pre_ride_gps_disabled">Lokasi mati</string>
-    <string name="pre_ride_battery">Baterai HP: %1$d %%</string>
     <string name="pre_ride_start">MULAI</string>
     <string name="pre_ride_start_without_fix">Mulai tanpa menunggu</string>
 
@@ -31,7 +27,6 @@
     <string name="ride_discard_title">Buang ride ini?</string>
     <string name="ride_discard_message">Semua yang terekam di ride ini akan dihapus.</string>
     <string name="ride_cancel">Batal</string>
-    <string name="ride_paused_title">Dijeda</string>
     <string name="ride_auto_paused">JEDA OTOMATIS</string>
     <string name="ride_status_rec">REC</string>
     <string name="ride_status_pause">JEDA</string>
@@ -117,8 +112,6 @@
     <string name="data_pages_choose_metric">Pilih metrik</string>
     <string name="data_pages_cancel">Batal</string>
     <string name="pre_ride_gps_not_used">Tidak dipakai (Indoor)</string>
-    <string name="pre_ride_route">Rute: %1$s</string>
-    <string name="pre_ride_route_hint">Peringatan keluar jalur, sisa jarak, dan halaman rute aktif.</string>
     <string name="pre_ride_route_clear">Tanpa rute</string>
     <string name="profile_kind_road">Road</string>
     <string name="profile_kind_gravel">Gravel</string>
@@ -128,15 +121,18 @@
     <string name="profile_kind_folding">Sepeda lipat</string>
     <string name="profile_kind_custom">Kustom</string>
     <string name="profiles_title">Profil aktivitas</string>
+    <string name="profiles_intro">Pengaturan ride per jenis sepeda.</string>
     <string name="profiles_copy_name">%1$s (salinan)</string>
     <string name="profiles_gps">Dengan GPS</string>
-    <string name="profiles_no_gps">Tanpa GPS (Indoor)</string>
+    <string name="profiles_no_gps">Tanpa GPS</string>
     <string name="profiles_duplicate">Duplikat</string>
     <string name="profiles_delete">Hapus</string>
     <string name="profiles_delete_title">Hapus %1$s?</string>
     <string name="profiles_delete_message">Ride yang sudah direkam tetap tersimpan.</string>
     <string name="profile_name">Nama</string>
+    <string name="profile_section_ride">Saat ride</string>
     <string name="profile_gps">GPS</string>
+    <string name="profile_section_power">Estimasi power</string>
     <string name="profile_gps_description">Matikan untuk ride indoor: kecepatan dan jarak dari sensor roda.</string>
     <string name="profile_general">Umum</string>
     <string name="profile_on">Aktif</string>
@@ -148,35 +144,44 @@
     <string name="profile_screen_always_on">Selalu menyala</string>
     <string name="profile_screen_auto_dim">Redup otomatis</string>
     <string name="profile_screen_off">Mati</string>
-    <string name="profile_surface">Permukaan (estimasi power)</string>
+    <string name="profile_surface">Permukaan</string>
     <string name="profile_surface_road">Aspal</string>
     <string name="profile_surface_gravel">Gravel</string>
-    <string name="profile_position">Posisi berkendara (estimasi power)</string>
+    <string name="profile_position">Posisi berkendara</string>
     <string name="profile_position_tops">Tops</string>
     <string name="profile_position_hoods">Hoods</string>
     <string name="profile_position_drops">Drops</string>
     <string name="profile_data_pages">Halaman data</string>
-    <string name="profile_pages_own">Halaman khusus profil ini</string>
-    <string name="profile_pages_general">Sama dengan halaman umum</string>
+    <string name="profile_pages_own">Khusus profil ini</string>
+    <string name="profile_pages_general">Sama dengan umum</string>
     <string name="profile_pages_use_general">Pakai halaman umum</string>
-    <plurals name="home_backup_never">
-        <item quantity="other">Belum ada backup · %1$d ride hanya ada di HP ini</item>
+    <plurals name="home_backup_rides">
+        <item quantity="other">%1$d ride belum di-backup</item>
     </plurals>
+    <string name="home_backup_never">Hanya ada di HP ini</string>
     <plurals name="home_backup_days">
         <item quantity="other">Backup terakhir %1$d hari lalu</item>
     </plurals>
-    <string name="home_backup_now">Buat sekarang</string>
+    <string name="home_backup_now">Backup</string>
     <string name="home_backup_see">Lihat</string>
     <string name="home_backup_check">Periksa</string>
     <string name="home_backup_password">Masih ingat kata sandi backup?</string>
-    <plurals name="home_backup_behind">
-        <item quantity="other">%1$d ride belum di-backup ke Google Drive</item>
-    </plurals>
+    <string name="home_backup_password_body">Backup hanya bisa dibuka dengan kata sandi itu</string>
+    <string name="home_backup_behind">Belum terkirim ke Google Drive</string>
     <string name="home_backup_later">Nanti</string>
-    <string name="home_update_title">Versi %1$s tersedia</string>
-    <string name="home_update_body">Pasang di atasnya, data aman.</string>
-    <string name="home_update_download">Unduh pembaruan</string>
+    <string name="home_update_title">Versi %1$s</string>
     <string name="home_update_new">Baru</string>
+    <string name="home_update_installed">Kamu pakai %1$s</string>
+    <string name="home_update_download">Unduh</string>
+    <string name="home_update_details">Lihat semua perubahan</string>
+    <string name="home_update_two">%1$s dan %2$s</string>
+    <string name="home_update_three">%1$s, %2$s, dan %3$s</string>
+    <plurals name="home_update_others">
+        <item quantity="other">%1$d\u00A0perubahan lain</item>
+    </plurals>
+    <plurals name="home_update_changes">
+        <item quantity="other">%1$d\u00A0perubahan</item>
+    </plurals>
     <string name="incident_question">Apakah kamu baik-baik saja?</string>
     <string name="incident_countdown_hint">Jika tidak dijawab, kontak darurat menerima SMS berisi lokasimu.</string>
     <string name="incident_ok">SAYA BAIK-BAIK SAJA</string>
@@ -281,21 +286,18 @@
     <string name="pre_ride_gps_tips">• Pindah ke area terbuka, jauh dari gedung tinggi\n• Pastikan lokasi HP mode \"Akurasi tinggi\"\n• Fix pertama setelah HP lama mati bisa 1–2 menit</string>
     <string name="pre_ride_show_options">Lihat pilihan ride</string>
     <string name="pre_ride_start_without_fix_hint">Rekaman mulai sekarang, posisi menyusul saat sinyal didapat</string>
-    <string name="summary_distance">Jarak</string>
     <string name="summary_moving">Bergerak</string>
-    <string name="summary_hms">j:m:d</string>
     <string name="summary_ascent">Tanjakan</string>
-    <string name="summary_speed">Avg / max</string>
-    <string name="summary_max">max %1$s %2$s</string>
-    <string name="summary_hr">Avg HR</string>
+    <string name="summary_avg_speed">Rata-rata</string>
+    <string name="summary_max_speed">Maks</string>
+    <string name="summary_track">Jalur ride</string>
+    <string name="summary_max">maks %1$s %2$s</string>
+    <string name="summary_hr">HR rata-rata</string>
     <string name="summary_cadence">Cadence</string>
-    <string name="summary_cadence_caption">rpm rata-rata</string>
     <string name="summary_power">Power</string>
     <string name="summary_power_estimate">Power EST</string>
-    <string name="summary_power_estimate_caption">W · estimasi dari kecepatan</string>
     <string name="summary_calories">Kalori</string>
     <string name="summary_laps">Lap</string>
-    <string name="summary_laps_caption">lap</string>
     <string name="summary_export_hint">Setelah disimpan: upload ke Strava, bagikan gambar, atau ekspor file dari halaman ride.</string>
     <string name="data_pages_change_field">Ganti metrik kotak %1$d</string>
     <string name="data_pages_current">Dipilih</string>
@@ -457,7 +459,7 @@
     <string name="home_training_minutes_left">mnt lagi</string>
     <string name="home_training_progress">Sudah %1$d dari %2$d menit.</string>
     <string name="home_training_reached">Target tercapai, %1$d menit.</string>
-    <string name="home_training_empty_body">Dapat rekomendasi harian dan pengingat sesuai objektifmu.</string>
+    <string name="home_training_empty_body">Rekomendasi harian sesuai objektifmu</string>
     <string name="home_training_empty_cta">Atur tujuan latihanmu</string>
     <string name="home_training_day_rest">Istirahat</string>
     <string name="home_training_day_easy">Easy ride</string>

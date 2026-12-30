@@ -59,23 +59,6 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import org.koin.androidx.compose.koinViewModel
 
-/** Entry on the Training tab to the workout list (T23.2b). */
-@Composable
-fun WorkoutsEntryCard(onOpen: () -> Unit) {
-    RideCompCard(onClick = onOpen) {
-        Text(
-            text = stringResource(R.string.workouts_title),
-            style = RideCompTheme.typography.cardTitle,
-            color = RideCompTheme.colors.textPrimary,
-        )
-        Text(
-            text = stringResource(R.string.workouts_entry_body),
-            style = RideCompTheme.typography.body,
-            color = RideCompTheme.colors.textSecondary,
-        )
-    }
-}
-
 @Composable
 fun WorkoutsRoute(
     onOpenWorkout: (Long) -> Unit,
@@ -134,8 +117,10 @@ fun WorkoutsScreen(
             size = BigButtonSize.TERTIARY,
             iconRes = UiR.drawable.ic_plus,
             modifier = Modifier.padding(
-                horizontal = RideCompDimens.screenPaddingHorizontal,
-                vertical = RideCompDimens.spacingSm,
+                start = RideCompDimens.screenPaddingHorizontal,
+                top = RideCompDimens.spacingSm,
+                end = RideCompDimens.screenPaddingHorizontal,
+                bottom = RideCompDimens.screenPaddingBottom,
             ),
         )
     }

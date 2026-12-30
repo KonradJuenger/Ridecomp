@@ -15,7 +15,6 @@ public object BackupArchiveConfig {
     public const val MANIFEST: String = "manifest.json"
     public const val DATABASE: String = "db/ridecomp.db"
     public const val FIT_DIR: String = "fit/"
-    public const val ROUTES_DIR: String = "routes/"
 
     /** Only these names can be extracted: no `..`, no absolute paths, no subfolders (zip slip). */
     public val ALLOWED_NAME: Regex =

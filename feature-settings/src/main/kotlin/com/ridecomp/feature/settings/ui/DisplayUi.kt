@@ -45,7 +45,7 @@ fun DisplayRoute(onBack: () -> Unit, modifier: Modifier = Modifier, viewModel: D
 @Composable
 fun ThemeChooser(selected: AppTheme, onSelect: (AppTheme) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(RideCompDimens.cardGap)) {
-        SectionHeader(text = stringResource(R.string.display_theme))
+        SectionHeader(text = stringResource(R.string.display_theme), horizontalPadding = RideCompDimens.none)
         THEMES.forEach { theme ->
             RideCompCard(
                 tone = if (theme == selected) CardTone.ACCENT else CardTone.NORMAL,

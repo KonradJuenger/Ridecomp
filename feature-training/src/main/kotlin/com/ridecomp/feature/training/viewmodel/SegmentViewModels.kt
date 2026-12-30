@@ -11,6 +11,8 @@ import com.ridecomp.core.engine.segments.TrackProfile
 import com.ridecomp.core.model.UnitSystem
 import com.ridecomp.core.repository.SegmentEffortView
 import com.ridecomp.core.repository.SegmentSummary
+import com.ridecomp.core.repository.segmentGapMs
+import com.ridecomp.core.source.Clock
 import com.ridecomp.core.usecase.CreateSegmentFromActivityUseCase
 import com.ridecomp.core.usecase.DeleteSegmentUseCase
 import com.ridecomp.core.usecase.LoadTrackOutlineUseCase
@@ -22,6 +24,7 @@ import com.ridecomp.core.usecase.ObserveSegmentUseCase
 import com.ridecomp.core.usecase.ObserveSegmentsUseCase
 import com.ridecomp.core.usecase.OutlinePoint
 import com.ridecomp.core.util.Outcome
+import com.ridecomp.ui.map.MapPoint
 import com.ridecomp.ui.map.MapSource
 import com.ridecomp.ui.udf.NoEffect
 import com.ridecomp.ui.udf.UdfViewModel
@@ -34,17 +37,22 @@ import kotlinx.coroutines.launch
 @Immutable
 data class SegmentsUiState(
     val segments: ImmutableList<SegmentSummary> = persistentListOf(),
+    /** For "today" and "yesterday". */
+    val nowMs: Long = 0,
     val unitSystem: UnitSystem = UnitSystem.METRIC,
     val isLoaded: Boolean = false,
 )
 
 /** Segments tab of History (T4.2, 12-FEATURE-SPECS §9.2): every segment with its record. */
-class SegmentsViewModel(observeSegments: ObserveSegmentsUseCase, observeSettings: ObserveRideSettingsUseCase) :
-    UdfViewModel<SegmentsUiState, Unit, NoEffect>(SegmentsUiState()) {
+class SegmentsViewModel(
+    observeSegments: ObserveSegmentsUseCase,
+    observeSettings: ObserveRideSettingsUseCase,
+    clock: Clock,
+) : UdfViewModel<SegmentsUiState, Unit, NoEffect>(SegmentsUiState()) {
     init {
         viewModelScope.launch {
             observeSegments().collect { segments ->
-                updateState { copy(segments = segments.toImmutableList(), isLoaded = true) }
+                updateState { copy(segments = segments.toImmutableList(), nowMs = clock.nowMs(), isLoaded = true) }
             }
         }
         viewModelScope.launch {
@@ -60,10 +68,33 @@ data class SegmentDetailUiState(
     val segment: Segment? = null,
     /** Fastest first. */
     val efforts: ImmutableList<SegmentEffortView> = persistentListOf(),
+    /** The same efforts in ride order; two laps in one ride in the order they were ridden. */
+    val trend: ImmutableList<SegmentEffortView> = persistentListOf(),
+    /** The segment's line, for the map or the sketch. */
+    val points: ImmutableList<MapPoint> = persistentListOf(),
+    val mapSource: MapSource = MapSource(),
+    val mapRegions: ImmutableList<String> = persistentListOf(),
+    /** Dates of this year are shown without the year. */
+    val nowMs: Long = 0,
     val unitSystem: UnitSystem = UnitSystem.METRIC,
     val isDeleteAsked: Boolean = false,
     val isLoaded: Boolean = false,
-)
+) {
+    val hasMap: Boolean get() = mapSource.hasTiles || mapRegions.isNotEmpty()
+
+    val lastEffort: SegmentEffortView? get() = trend.lastOrNull()
+
+    /** How much slower the last effort was than the record; null with fewer than two efforts. */
+    val lastGapMs: Long?
+        get() {
+            val last = lastEffort?.effort?.match?.elapsedS
+            val record = efforts.firstOrNull()?.effort?.match?.elapsedS
+            return if (efforts.size < 2 || last == null || record == null) null else segmentGapMs(last, record)
+        }
+
+    /** The last effort beat every earlier one and still stands. */
+    val isNewRecord: Boolean get() = lastEffort?.effort?.isPr == true && lastGapMs == 0L
+}
 
 sealed interface SegmentDetailUiEvent {
     data object AskDelete : SegmentDetailUiEvent
@@ -77,23 +108,49 @@ sealed interface SegmentDetailEffect {
     data object Deleted : SegmentDetailEffect
 }
 
-/** Segment detail (T4.2): record, best efforts, trend, delete with confirmation. */
-class SegmentDetailViewModel(
-    private val segmentId: Long,
-    observeSegment: ObserveSegmentUseCase,
-    observeEfforts: ObserveSegmentEffortsUseCase,
-    observeSettings: ObserveRideSettingsUseCase,
-    private val delete: DeleteSegmentUseCase,
-) : UdfViewModel<SegmentDetailUiState, SegmentDetailUiEvent, SegmentDetailEffect>(SegmentDetailUiState()) {
+/** Use cases of the segment detail, grouped to keep the constructor short (KT-05). */
+data class SegmentDetailUseCases(
+    val observeSegment: ObserveSegmentUseCase,
+    val observeEfforts: ObserveSegmentEffortsUseCase,
+    val observeSettings: ObserveRideSettingsUseCase,
+    val observeMapTiles: ObserveMapTilesUseCase,
+    val delete: DeleteSegmentUseCase,
+)
+
+/** Segment detail (T4.2, T35.2): line on the map, record, best efforts, trend, delete with confirmation. */
+class SegmentDetailViewModel(private val segmentId: Long, private val useCases: SegmentDetailUseCases, clock: Clock) :
+    UdfViewModel<SegmentDetailUiState, SegmentDetailUiEvent, SegmentDetailEffect>(SegmentDetailUiState()) {
     init {
         viewModelScope.launch {
-            observeSegment(segmentId).collect { segment -> updateState { copy(segment = segment, isLoaded = true) } }
+            useCases.observeSegment(segmentId).collect { segment ->
+                val points = segment?.points.orEmpty().map { MapPoint(it.latDeg, it.lonDeg) }.toImmutableList()
+                updateState { copy(segment = segment, points = points, isLoaded = true) }
+            }
         }
         viewModelScope.launch {
-            observeEfforts(segmentId).collect { efforts -> updateState { copy(efforts = efforts.toImmutableList()) } }
+            useCases.observeEfforts(segmentId).collect { efforts ->
+                val trend = efforts.sortedWith(compareBy({ it.startedAtMs }, { it.effort.match.startMs }))
+                updateState {
+                    copy(
+                        efforts = efforts.toImmutableList(),
+                        trend = trend.toImmutableList(),
+                        nowMs = clock.nowMs(),
+                    )
+                }
+            }
         }
         viewModelScope.launch {
-            observeSettings().collect { settings -> updateState { copy(unitSystem = settings.unitSystem) } }
+            useCases.observeMapTiles().collect { tiles ->
+                updateState {
+                    copy(
+                        mapSource = MapSource(isOnline = tiles.isOnline, isCached = tiles.hasCache),
+                        mapRegions = tiles.regionPaths.toImmutableList(),
+                    )
+                }
+            }
+        }
+        viewModelScope.launch {
+            useCases.observeSettings().collect { settings -> updateState { copy(unitSystem = settings.unitSystem) } }
         }
     }
 
@@ -104,7 +161,7 @@ class SegmentDetailViewModel(
             SegmentDetailUiEvent.ConfirmDelete -> {
                 updateState { copy(isDeleteAsked = false) }
                 viewModelScope.launch {
-                    delete(segmentId)
+                    useCases.delete(segmentId)
                     sendEffect(SegmentDetailEffect.Deleted)
                 }
             }

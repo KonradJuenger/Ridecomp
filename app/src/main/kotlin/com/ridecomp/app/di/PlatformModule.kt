@@ -157,7 +157,7 @@ val platformModule = module {
     single { AndroidPlacePackStore(androidContext(), get(), get()) }
     single<PlacePackRepository> { get<AndroidPlacePackStore>() }
     single<RoadTileSource> {
-        AndroidRoadTileSource(get(), { androidContext().assets.open(AndroidRoadTileSource.FIXES_ASSET) }, get(), get())
+        AndroidRoadTileSource(get(), { androidContext().assets.open(it) }, get(), get())
     }
     single<MapRegionIndexSource> { regionIndex(AndroidMapRegionIndexSource.MAPS_ASSET) }
     single<MapRegionIndexSource>(ELEVATION_INDEX) { regionIndex(AndroidMapRegionIndexSource.ELEVATION_ASSET) }

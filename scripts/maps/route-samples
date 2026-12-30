@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""Random routes in every province with their length according to OpenStreetMap (T32.5).
+
+RouteSamplesTest rides the same routes with the app's own route search and compares the lengths, so a road that is
+broken, missing or turned round in a map pack shows up before a rider finds it. Runs on the owner's Mac.
+
+  route-samples --packs DIR --osm FILE --area FILE --out samples.tsv [--long | --quiet]
+
+Each line: place, start, goal, length in metres and the road itself as "lat,lon,way" joined with ";".
+
+Needs pyosmium (in a venv). See scripts/maps/README.md.
+"""
+
+import argparse
+import heapq
+import json
+import math
+import random
+from collections import defaultdict
+from pathlib import Path
+from typing import NamedTuple
+
+import osmium
+
+from links import ways_of
+from oneway import SIDE, tiles_of_pack
+
+ROOT = Path(__file__).resolve().parents[2]
+PROVINCES = ROOT / "scripts" / "maps" / "provinces.json"
+CELL = 0.01  # degrees, about 1.1 km
+TIMOR_LESTE = (124.95, -9.6, 127.4, -8.1)  # in the outline and in Maluku's box, but another country
+MIN_ROADS = 20_000  # bytes of the unpacked tile: enough roads to ride around in
+CITIES = {
+    "unpad": (-6.93, 107.775),
+    "bandung": (-6.915, 107.61),
+    "jakarta": (-6.19, 106.83),
+    "yogyakarta": (-7.79, 110.37),
+}
+
+
+class Kind(NamedTuple):
+    """What the routes are like; the defaults are short ones where many roads are."""
+
+    places: int = 12  # in each province
+    pairs: int = 25  # in each place
+    min_m: int = 400
+    max_m: int = 3000
+    middle: int = 1  # routes start and end this many cells around the place
+    reach: int = 2  # and are looked for this many cells around it
+    roads: tuple = (MIN_ROADS, math.inf)
+    cities: bool = True
+
+
+NORMAL = Kind()
+LONG = Kind(places=1, pairs=15, min_m=4000, max_m=15_000, middle=6, reach=9, cities=False)
+QUIET = Kind(places=8, pairs=20, roads=(2_000, MIN_ROADS), cities=False)
+
+
+def cell(lat, lon):
+    return math.floor(lat / CELL), math.floor(lon / CELL)
+
+
+def middle_of_tile(x, y):
+    turn = math.pi * (1 - 2 * (y + 0.5) / SIDE)
+    return math.degrees(math.atan(math.sinh(turn))), (x + 0.5) / SIDE * 360 - 180
+
+
+def distance(a, b):
+    return math.hypot((a[0] - b[0]) * 110_574, (a[1] - b[1]) * 111_320 * math.cos(math.radians(a[0])))
+
+
+def outline(path):
+    """The first ring of a Geofabrik .poly file, as (lat, lon)."""
+    ring = []
+    for line in path.read_text().splitlines()[2:]:
+        if line.strip() == "END":
+            return ring
+        lon, lat = map(float, line.split())
+        ring.append((lat, lon))
+    return ring
+
+
+def is_inside(spot, ring):
+    lat, lon = spot
+    crossings = 0
+    for (lat_a, lon_a), (lat_b, lon_b) in zip(ring, ring[1:] + ring[:1]):
+        if (lat_a > lat) != (lat_b > lat) and lon < lon_a + (lat - lat_a) / (lat_b - lat_a) * (lon_b - lon_a):
+            crossings += 1
+    return crossings % 2 == 1
+
+
+def is_in_box(spot, box, margin=0.0):
+    lat, lon = spot
+    west, south, east, north = box
+    return west + margin <= lon <= east - margin and south + margin <= lat <= north - margin
+
+
+def pick_places(packs, ring, dice, kind):
+    places = [(name, *cell(*spot)) for name, spot in CITIES.items() if kind.cities]
+    margin = (kind.reach + 1) * CELL + 0.022  # the whole place and a tile around it, so no road leaves the pack
+    provinces = json.loads(PROVINCES.read_text())["provinces"]
+
+    def owners(spot):
+        """In how many packs: they are boxes, so Lampung's holds Jakarta and Kepulauan Riau's Singapore."""
+        return sum(is_in_box(spot, box) for box in boxes)
+
+    boxes = [province["bbox"] for province in provinces]
+    for province in provinces:
+        name = province["id"]
+        pack = tiles_of_pack(packs / f"{name}.pmtiles")
+        crowded = (middle_of_tile(x, y) for x, y, tile in pack if kind.roads[0] <= len(tile) < kind.roads[1])
+        tiles = [
+            spot
+            for spot in crowded
+            if is_inside(spot, ring)
+            and is_in_box(spot, province["bbox"], margin)
+            and not is_in_box(spot, TIMOR_LESTE)
+        ]
+        dice.shuffle(tiles)
+        # First the tiles no other pack has: those are surely in this province.
+        places += [(name, *cell(*spot)) for spot in sorted(tiles, key=owners)[: kind.places]]
+        print(f"{name}: {len(tiles):,} tiles to choose from", flush=True)
+    return places
+
+
+def read_roads(path, cells):
+    spots = {}
+    for node in osmium.FileProcessor(path, osmium.osm.NODE):
+        lat, lon = node.location.lat, node.location.lon
+        if (math.floor(lat / CELL), math.floor(lon / CELL)) in cells:
+            spots[node.id] = (lat, lon)
+    print(f"{len(spots):,} positions", flush=True)
+    roads = defaultdict(list)
+    for way in osmium.FileProcessor(path, osmium.osm.WAY).with_filter(osmium.filter.KeyFilter("highway")):
+        ids = [node.ref for node in way.nodes]
+        if not any(node in spots for node in ids):
+            continue
+        ridden = ways_of(way.tags)
+        if ridden is None:
+            continue
+        for a, b in zip(ids, ids[1:]):
+            if a in spots and b in spots:
+                metres = distance(spots[a], spots[b])
+                if ridden[0]:
+                    roads[a].append((b, metres, way.id))
+                if ridden[1]:
+                    roads[b].append((a, metres, way.id))
+    return spots, roads
+
+
+def lengths(roads, start, inside, limit):
+    """{node: (metres, node before it, way between them)}"""
+    done, queue = {}, [(0.0, start, start, 0)]
+    while queue:
+        metres, node, before, way = heapq.heappop(queue)
+        if node in done or metres > limit:
+            continue
+        done[node] = (metres, before, way)
+        for other, step, over in roads.get(node, ()):
+            if other not in done and other in inside:
+                heapq.heappush(queue, (metres + step, other, node, over))
+    return done
+
+
+def road_to(goal, start, reached, spots):
+    steps = []
+    while True:
+        _, before, way = reached[goal]
+        steps.append("%.7f,%.7f,%d" % (*spots[goal], way))
+        if goal == start:
+            return ";".join(reversed(steps))
+        goal = before
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--packs", type=Path, required=True, help="folder with <province>.pmtiles")
+    parser.add_argument("--osm", type=Path, required=True, help="Geofabrik extract of the day the packs were built")
+    parser.add_argument("--area", type=Path, required=True, help="Geofabrik's outline of that extract (.poly)")
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--seed", type=int, default=1)
+    which = parser.add_mutually_exclusive_group()
+    which.add_argument("--long", action="store_const", dest="kind", const=LONG, help="4 to 15 km apart")
+    which.add_argument("--quiet", action="store_const", dest="kind", const=QUIET, help="where few roads are")
+    parser.set_defaults(kind=NORMAL)
+    args = parser.parse_args()
+    kind = args.kind
+    dice = random.Random(args.seed)
+    places = pick_places(args.packs, outline(args.area), dice, kind)
+    around = range(-kind.reach, kind.reach + 1)
+    near = range(-kind.middle, kind.middle + 1)
+    cells = {(row + i, column + j) for _, row, column in places for i in around for j in around}
+    spots, roads = read_roads(str(args.osm), cells)
+    by_cell = defaultdict(list)
+    for node in roads:
+        by_cell[cell(*spots[node])].append(node)
+    rows = 0
+    with open(args.out, "w") as out:
+        for name, row, column in places:
+            inside = {node for i in around for j in around for node in by_cell[row + i, column + j]}
+            middle = [node for i in near for j in near for node in by_cell[row + i, column + j]]
+            wanted = kind.pairs * 20 if name in CITIES else kind.pairs
+            for _ in range(wanted * 4):
+                if wanted == 0 or len(middle) < 50:
+                    break
+                start = dice.choice(middle)
+                reached = lengths(roads, start, inside, 4 * kind.max_m)
+                goals = [n for n in middle if n in reached and kind.min_m <= distance(spots[start], spots[n]) <= kind.max_m]
+                if not goals:
+                    continue
+                goal = dice.choice(goals)
+                road = road_to(goal, start, reached, spots)
+                line = (name, *spots[start], *spots[goal], round(reached[goal][0]), road)
+                out.write("\t".join(map(str, line)) + "\n")
+                wanted -= 1
+                rows += 1
+    print(f"{rows:,} routes in {args.out}")
+
+
+if __name__ == "__main__":
+    main()

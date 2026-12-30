@@ -13,9 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -52,7 +50,6 @@ data class RidePickItem(
 data class RidePickTexts(val title: String, val text: String, val confirm: String)
 
 /** Picks an earlier ride on a route (T29.1b ghost, T29.2 comparison): the choice counts once it is confirmed. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RidePickSheet(
     rides: ImmutableList<RidePickItem>,
@@ -63,7 +60,6 @@ fun RidePickSheet(
 ) {
     RideCompBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         title = texts.title,
     ) {
         RidePickContent(rides, selectedId, texts, onSelect)

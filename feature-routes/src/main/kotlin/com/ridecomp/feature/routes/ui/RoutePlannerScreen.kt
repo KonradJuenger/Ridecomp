@@ -1,7 +1,6 @@
 package com.ridecomp.feature.routes.ui
 
 import android.Manifest
-import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -30,12 +29,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
@@ -53,6 +52,7 @@ import androidx.compose.ui.unit.Density
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ridecomp.core.engine.planner.LegChoice
 import com.ridecomp.core.engine.planner.LegKind
 import com.ridecomp.core.engine.planner.PlannerConfig
 import com.ridecomp.feature.routes.R
@@ -62,21 +62,27 @@ import com.ridecomp.feature.routes.viewmodel.RoutePlannerEffect
 import com.ridecomp.feature.routes.viewmodel.RoutePlannerUiEvent
 import com.ridecomp.feature.routes.viewmodel.RoutePlannerUiState
 import com.ridecomp.feature.routes.viewmodel.RoutePlannerViewModel
+import com.ridecomp.ui.R as UiR
+import com.ridecomp.ui.component.ConfirmDialog
 import com.ridecomp.ui.component.FittingLabels
-import com.ridecomp.ui.component.RideCompDialog
 import com.ridecomp.ui.map.LocalMapMotionWatch
 import com.ridecomp.ui.map.MapPoint
 import com.ridecomp.ui.map.MapSource
 import com.ridecomp.ui.map.PlannerDrawing
 import com.ridecomp.ui.map.PlannerMapActions
+import com.ridecomp.ui.map.PlannerWay
 import com.ridecomp.ui.map.RoutePlannerMap
+import com.ridecomp.ui.map.above
 import com.ridecomp.ui.preview.RideCompPreview
 import com.ridecomp.ui.preview.ThemePreviews
 import com.ridecomp.ui.theme.RideCompDimens
 import com.ridecomp.ui.theme.RideCompTheme
 import com.ridecomp.ui.theme.WindowWidthClass
 import com.ridecomp.ui.udf.ObserveEffects
+import com.ridecomp.ui.util.isLandscape
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -151,8 +157,24 @@ fun RoutePlannerScreen(
 ) {
     var touchedM by remember { mutableStateOf<Double?>(null) }
     val touch = ChartTouch(touchedM) { touchedM = it }
+    // As the rider left it: a panel about one point opens it, and leaves it small again.
+    var isShrunk by rememberSaveable { mutableStateOf(false) }
+    val canShrink = !state.isRiding && !state.isMapMissing
+    val isSmall = isShrunk && canShrink && state.panel == PlannerPanel.Summary
+    val pull = remember { SheetPull(isSmall) }
+    val isLandscape = isLandscape()
+    val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
+    val maxPanelHeight = windowHeight * PANEL_MAX_PART
     val map: @Composable (Modifier) -> Unit = {
-        PlannerMapArea(state, mapSource, touchedM, onEvent, onLocate, it)
+        PlannerMapArea(
+            state = state,
+            mapSource = mapSource,
+            touchedM = touchedM,
+            onEvent = onEvent,
+            onLocate = onLocate,
+            coveredPx = { if (isLandscape) 0 else pull.heightPx },
+            modifier = it,
+        )
     }
     val panel: @Composable (Modifier) -> Unit = { panelModifier ->
         if (state.isRiding) {
@@ -166,41 +188,46 @@ fun RoutePlannerScreen(
                 modifier = panelModifier,
             )
         } else {
-            PlannerPanelContent(state, touch, onEvent, onOpenOfflineMaps, panelModifier)
+            PlannerPanelContent(state, touch, onEvent, onOpenOfflineMaps, isSmall, panelModifier)
         }
     }
-    val background = modifier.fillMaxSize().background(RideCompTheme.colors.bg)
-    if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) {
-        Row(modifier = background) {
-            map(Modifier.weight(1f).fillMaxHeight())
-            panel(Modifier.weight(1f).fillMaxHeight())
-        }
-    } else {
-        Column(modifier = background) {
-            map(Modifier.weight(1f).fillMaxWidth())
-            // The same height for most panels: the map must not jump under the finger.
-            val maxHeight = with(LocalDensity.current) {
-                (LocalWindowInfo.current.containerSize.height * PANEL_MAX_PART).toDp()
+    Box(modifier = modifier.fillMaxSize().background(RideCompTheme.colors.bg)) {
+        // One place for the map in both: turning the phone keeps what it shows.
+        map(Modifier.align(Alignment.TopStart).fillMaxWidth(if (isLandscape) HALF else 1f).fillMaxHeight())
+        if (isLandscape) {
+            panel(Modifier.align(Alignment.TopEnd).fillMaxWidth(HALF).fillMaxHeight())
+        } else {
+            PlannerSheet(
+                isSmall = isSmall,
+                pull = pull,
+                onSmall = { small ->
+                    isShrunk = small
+                    if (small && state.panel != PlannerPanel.Summary) onEvent(RoutePlannerUiEvent.ClosePanel)
+                },
+                small = { SmallSummary(state) { isShrunk = false } },
+                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+                canShrink = canShrink,
+            ) {
+                // The same height for most panels: the buttons on the map must not jump under the finger.
+                val minHeight = minOf(PANEL_MIN_HEIGHT, maxPanelHeight)
+                panel(Modifier.fillMaxWidth().heightIn(min = minHeight, max = maxPanelHeight))
             }
-            panel(Modifier.fillMaxWidth().heightIn(min = minOf(PANEL_MIN_HEIGHT, maxHeight), max = maxHeight))
         }
     }
-    if (state.isLeaving) {
-        val isEdit = state.editedName != null
-        RideCompDialog(
-            onDismissRequest = { onEvent(RoutePlannerUiEvent.Stay) },
-            title = stringResource(if (isEdit) R.string.planner_leave_edit_title else R.string.planner_leave_title),
-            confirmLabel = stringResource(R.string.planner_discard),
-            onConfirm = { onEvent(RoutePlannerUiEvent.Discard) },
-            dismissLabel = stringResource(R.string.planner_stay),
-            isConfirmDestructive = true,
-        ) {
-            Text(
-                text = stringResource(if (isEdit) R.string.planner_leave_edit_text else R.string.planner_leave_text),
-                style = RideCompTheme.typography.body,
-            )
-        }
-    }
+    if (state.isLeaving) LeaveDialog(isEdit = state.editedName != null, onEvent)
+}
+
+@Composable
+private fun LeaveDialog(isEdit: Boolean, onEvent: (RoutePlannerUiEvent) -> Unit) {
+    ConfirmDialog(
+        title = stringResource(if (isEdit) R.string.planner_leave_edit_title else R.string.planner_leave_title),
+        message = stringResource(if (isEdit) R.string.planner_leave_edit_text else R.string.planner_leave_text),
+        confirmLabel = stringResource(R.string.planner_discard),
+        dismissLabel = stringResource(R.string.planner_stay),
+        onConfirm = { onEvent(RoutePlannerUiEvent.Discard) },
+        onDismiss = { onEvent(RoutePlannerUiEvent.Stay) },
+        iconRes = UiR.drawable.ic_warning,
+    )
 }
 
 @Composable
@@ -210,6 +237,7 @@ private fun PlannerMapArea(
     touchedM: Double?,
     onEvent: (RoutePlannerUiEvent) -> Unit,
     onLocate: () -> Unit,
+    coveredPx: () -> Int,
     modifier: Modifier,
 ) {
     var isDragging by remember { mutableStateOf(false) }
@@ -222,6 +250,7 @@ private fun PlannerMapArea(
                     selected = (state.panel as? PlannerPanel.Point)?.index,
                     candidate = (state.panel as? PlannerPanel.Insert)?.at,
                     position = state.position,
+                    others = state.waysNotTaken(),
                 ),
                 camera = camera,
                 mapSource = mapSource,
@@ -232,10 +261,15 @@ private fun PlannerMapArea(
                     onMove = { index, to, radiusM -> onEvent(RoutePlannerUiEvent.Move(index, to, radiusM)) },
                     onDragging = { isDragging = it },
                     onLocate = onLocate,
+                    onWay = { index ->
+                        state.choices.filter { it.style != state.style }.getOrNull(index)
+                            ?.let { onEvent(RoutePlannerUiEvent.ChooseStyle(it.style)) }
+                    },
                 ),
                 modifier = Modifier.matchParentSize(),
                 isLocating = state.isLocating,
                 touched = touchedM?.let { state.profile?.at(it) }?.let { MapPoint(it.latDeg, it.lonDeg) },
+                coveredPx = coveredPx,
             )
         }
         val isAsking = state.isMapMissing && !state.isRiding
@@ -247,7 +281,27 @@ private fun PlannerMapArea(
             isDragging -> stringResource(R.string.planner_tip_drop)
             else -> state.tip()
         }
-        MapOverlay(state, tip, isAsking, onEvent, Modifier.matchParentSize())
+        // Only the question needs to know where the panel is; the rest hangs at the top.
+        val overlay = if (isAsking) Modifier.above(coveredPx) else Modifier
+        MapOverlay(state, tip, isAsking, onEvent, Modifier.matchParentSize().then(overlay))
+    }
+}
+
+/** The other routes to choose from, or for one leg the open roads or the straighter way. */
+@Composable
+private fun RoutePlannerUiState.waysNotTaken(): ImmutableList<PlannerWay> {
+    val names = choices.map { stringResource(it.style.nameRes) }
+    return remember(choices, style, options, panel, names) {
+        when (panel) {
+            PlannerPanel.Summary -> choices.zip(names)
+                .filter { (choice, _) -> choice.style != style }
+                .map { (choice, name) -> PlannerWay(choice.points, name, choice.nameAt) }
+            is PlannerPanel.Leg -> {
+                val way = if (options?.chosen == LegChoice.ROADS) options.direct else options?.roads
+                listOf(PlannerWay(way?.points.orEmpty().map { MapPoint(it.latDeg, it.lonDeg) }.toImmutableList()))
+            }
+            else -> emptyList()
+        }.toImmutableList()
     }
 }
 
@@ -361,7 +415,7 @@ private fun RoutePlannerUiState.tip(): String? {
         isTooLong -> stringResource(R.string.planner_too_long)
         panel is PlannerPanel.Point -> stringResource(R.string.planner_tip_move, panel.index + 1)
         panel is PlannerPanel.Insert -> stringResource(R.string.planner_tip_line)
-        panel == PlannerPanel.Points -> null
+        panel == PlannerPanel.Points || panel is PlannerPanel.Leg -> null
         straight != null -> stringResource(straight.kind.straightRes(), straight.fromNumber, straight.toNumber)
         // At 320 dp the map needs the room; by then the rider knows.
         points.size > 1 && RideCompTheme.widthClass == WindowWidthClass.COMPACT -> null
@@ -382,7 +436,7 @@ private fun PlannerNotice.text(): String = when (this) {
 
 @StringRes
 private fun LegKind.straightRes(): Int = when (this) {
-    LegKind.ROAD, LegKind.NO_MAP -> R.string.planner_straight_no_map
+    LegKind.ROAD, LegKind.DIRECT, LegKind.CHOSEN, LegKind.NO_MAP -> R.string.planner_straight_no_map
     LegKind.OFF_ROAD -> R.string.planner_straight_off_road
     LegKind.NO_WAY -> R.string.planner_straight_no_way
     LegKind.TOO_FAR -> R.string.planner_straight_too_far
@@ -444,6 +498,9 @@ private val PANEL_MIN_HEIGHT = RideCompDimens.chartHeight + RideCompDimens.touch
 
 /** On a low screen the panel scrolls, the map stays usable. */
 private const val PANEL_MAX_PART = 0.5f
+
+/** Beside each other in landscape. */
+private const val HALF = 0.5f
 
 @ThemePreviews
 @Composable

@@ -8,6 +8,7 @@ import com.ridecomp.core.engine.update.AppRelease
 import com.ridecomp.core.model.Activity
 import com.ridecomp.core.model.TrainingGoal
 import com.ridecomp.core.model.UnitSystem
+import com.ridecomp.core.source.Clock
 import com.ridecomp.core.usecase.BackupReminder
 import com.ridecomp.core.usecase.CheckForUpdateUseCase
 import com.ridecomp.core.usecase.CheckGpsAvailabilityUseCase
@@ -18,6 +19,7 @@ import com.ridecomp.core.usecase.GetRecoverableRideUseCase
 import com.ridecomp.core.usecase.GetTrainingDashboardUseCase
 import com.ridecomp.core.usecase.GpsAvailability
 import com.ridecomp.core.usecase.HandleRecoveredRideUseCase
+import com.ridecomp.core.usecase.LoadRoutePreviewUseCase
 import com.ridecomp.core.usecase.MapRegionOffer
 import com.ridecomp.core.usecase.ObserveAvailableUpdateUseCase
 import com.ridecomp.core.usecase.ObserveBackupReminderUseCase
@@ -33,6 +35,7 @@ import com.ridecomp.core.usecase.RecoveryChoice
 import com.ridecomp.core.usecase.SnoozeBackupReminderUseCase
 import com.ridecomp.core.usecase.TrainingDashboard
 import com.ridecomp.core.usecase.isRideInProgress
+import com.ridecomp.ui.map.MapPoint
 import com.ridecomp.ui.udf.UdfViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -40,14 +43,22 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+/** What Home asks for, the most urgent first; one at a time, so START RIDE stays on the screen (T36.1). */
+enum class HomeNotice { RECOVERY, BACKUP, UPDATE, MAP }
 
 @Immutable
 data class HomeUiState(
     /** A ride interrupted by a crash/kill, offered for resume/save/discard (T1.6). */
     val recoverable: Activity? = null,
     val lastRide: Activity? = null,
+    /** The last ride's line; null while it loads, empty without GPS. */
+    val lastRidePoints: ImmutableList<MapPoint>? = null,
+    val nowMs: Long = 0,
     val isRideInProgress: Boolean = false,
     val unitSystem: UnitSystem = UnitSystem.METRIC,
     /** "Last backup N days ago" card (12-FEATURE-SPECS §12.4); null when not due. */
@@ -64,9 +75,19 @@ data class HomeUiState(
     val trainingDashboard: TrainingDashboard? = null,
     /** A newer RideComp release to download (T10.9); null = none or put off. */
     val update: AppRelease? = null,
+    val installedVersion: String = "",
     /** "Download your region's map" (T11.12): the region of the last ride when not installed. */
     val mapOffer: MapRegionOffer? = null,
-)
+) {
+    val notice: HomeNotice?
+        get() = when {
+            recoverable != null -> HomeNotice.RECOVERY
+            backupReminder != null -> HomeNotice.BACKUP
+            update != null -> HomeNotice.UPDATE
+            mapOffer != null -> HomeNotice.MAP
+            else -> null
+        }
+}
 
 sealed interface HomeUiEvent {
     data object StartRide : HomeUiEvent
@@ -108,7 +129,7 @@ sealed interface HomeEffect {
 data class HomeUseCases(
     val getRecoverable: GetRecoverableRideUseCase,
     val handleRecovered: HandleRecoveredRideUseCase,
-    val observeHistory: ObserveHistoryPageUseCase,
+    val lastRide: HomeLastRideUseCases,
     val observeLive: ObserveLiveRideUseCase,
     val observeSettings: ObserveRideSettingsUseCase,
     val observeBackupReminder: ObserveBackupReminderUseCase,
@@ -118,6 +139,9 @@ data class HomeUseCases(
     val updates: HomeUpdateUseCases,
     val maps: HomeMapUseCases,
 )
+
+/** The last ride and its line. */
+data class HomeLastRideUseCases(val observeHistory: ObserveHistoryPageUseCase, val loadPreview: LoadRoutePreviewUseCase)
 
 /** Today's training recommendation on Home (T16.7, Fase 16 §4). */
 data class HomeTrainingUseCases(
@@ -144,7 +168,7 @@ data class HomeDeviceUseCases(
     val checkGps: CheckGpsAvailabilityUseCase,
 )
 
-class HomeViewModel(private val useCases: HomeUseCases) :
+class HomeViewModel(private val useCases: HomeUseCases, private val clock: Clock) :
     UdfViewModel<HomeUiState, HomeUiEvent, HomeEffect>(HomeUiState()) {
     /** Bumped when today's plan or minutes may have changed: a ride saved or deleted, the app opened again. */
     private val trainingRefreshes = MutableStateFlow(0)
@@ -167,6 +191,7 @@ class HomeViewModel(private val useCases: HomeUseCases) :
         }
         // Opening the app checks for a new release at most once a day, when the rider allows it (D-103).
         viewModelScope.launch { useCases.updates.check() }
+        updateState { copy(installedVersion = useCases.updates.observe.installedVersion) }
         viewModelScope.launch { useCases.updates.observe().collect { updateState { copy(update = it) } } }
         viewModelScope.launch { useCases.maps.observeOffer().collect { updateState { copy(mapOffer = it) } } }
         viewModelScope.launch {
@@ -176,7 +201,15 @@ class HomeViewModel(private val useCases: HomeUseCases) :
             useCases.device.observeSensors().collect { updateState { copy(sensors = it.toImmutableList()) } }
         }
         viewModelScope.launch {
-            val history = useCases.observeHistory(page = 0, pageSize = 1)
+            uiState.map { it.lastRide?.id }.distinctUntilChanged().collectLatest { id ->
+                updateState { copy(lastRidePoints = null) }
+                if (id == null) return@collectLatest
+                val points = useCases.lastRide.loadPreview(id).map { MapPoint(it.latDeg, it.lonDeg) }.toImmutableList()
+                updateState { copy(lastRidePoints = points) }
+            }
+        }
+        viewModelScope.launch {
+            val history = useCases.lastRide.observeHistory(page = 0, pageSize = 1)
             combine(useCases.observeLive(), history, useCases.observeSettings()) { live, last, settings ->
                 Triple(live.isRideInProgress(), last.firstOrNull(), settings.unitSystem)
             }.collect { (inProgress, last, units) ->
@@ -219,9 +252,11 @@ class HomeViewModel(private val useCases: HomeUseCases) :
         }
     }
 
-    /** Battery and GPS permission/switch can change while away (settings, charging): re-read on resume. */
+    /** Battery, GPS permission/switch and the day can change while away (settings, charging): re-read on resume. */
     private fun refreshDevice() {
-        updateState { copy(battery = useCases.device.readBattery(), gps = useCases.device.checkGps()) }
+        updateState {
+            copy(battery = useCases.device.readBattery(), gps = useCases.device.checkGps(), nowMs = clock.nowMs())
+        }
     }
 
     private fun recover(choice: RecoveryChoice) {

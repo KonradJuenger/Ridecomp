@@ -8,9 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +26,7 @@ import com.ridecomp.core.engine.map.ProvinceDownload
 import com.ridecomp.feature.settings.R
 import com.ridecomp.ui.R as UiR
 import com.ridecomp.ui.component.BigButton
+import com.ridecomp.ui.component.RadioCard
 import com.ridecomp.ui.component.RideCompBottomSheet
 import com.ridecomp.ui.preview.RideCompPreview
 import com.ridecomp.ui.preview.ThemePreviews
@@ -35,15 +34,9 @@ import com.ridecomp.ui.theme.RideCompDimens
 import com.ridecomp.ui.theme.RideCompTheme
 
 /** Map with climb data, or one of them (T27.4, D-258): shown when a province has nothing on the phone yet. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ProvinceDownloadSheet(province: Province, onDownload: (ProvinceDownload) -> Unit, onDismiss: () -> Unit) {
-    RideCompBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-    ) {
-        ProvinceDownloadContent(province, onDownload)
-    }
+    RideCompBottomSheet(onDismissRequest = onDismiss) { ProvinceDownloadContent(province, onDownload) }
 }
 
 @Composable

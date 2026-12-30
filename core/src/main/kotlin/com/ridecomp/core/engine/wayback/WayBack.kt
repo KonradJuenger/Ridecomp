@@ -84,7 +84,7 @@ internal class WayBackFinder private constructor(
             val y = plane.y(latDeg)
             val radiusM = radiusFor(fromRouteM)
             val pieces = plane.tilesAround(x, y, radiusM).flatMap { (tileX, tileY) ->
-                plane.pieces(tileX, tileY, tiles.roads(tileX, tileY))
+                plane.pieces(tileX, tileY, tiles)
             }
             return WayBackFinder(plane, RoadJoiner(pieces.take(WayBackConfig.MAX_PIECES)).join(), x, y, radiusM)
         }

@@ -26,6 +26,7 @@ import com.ridecomp.core.usecase.ObserveRouteUseCase
 import com.ridecomp.core.usecase.ObserveRoutesUseCase
 import com.ridecomp.core.usecase.RenameRouteUseCase
 import com.ridecomp.core.usecase.ReverseRouteUseCase
+import com.ridecomp.core.usecase.SaveRouteGpxUseCase
 import com.ridecomp.core.util.Outcome
 import com.ridecomp.core.util.downsample
 import com.ridecomp.ui.component.ChartValue
@@ -122,7 +123,10 @@ data class RouteDetailUseCases(
     val makeSegment: CreateSegmentFromClimbUseCase,
     val observeMapTiles: ObserveMapTilesUseCase,
     val getEditable: GetEditableRouteUseCase,
+    val saveGpx: SaveRouteGpxUseCase,
 )
+
+enum class GpxSave { SAVING, SAVED, FAILED }
 
 @Immutable
 data class RouteDetailUiState(
@@ -142,6 +146,8 @@ data class RouteDetailUiState(
     val unitSystem: UnitSystem = UnitSystem.METRIC,
     /** Climbs already turned into a segment on this screen ("Jadikan segmen", T4.2). */
     val segmentClimbs: ImmutableSet<Int> = persistentSetOf(),
+    /** "Simpan file GPX" (T31.7); null before it and once its message is closed. */
+    val gpxSave: GpxSave? = null,
 )
 
 sealed interface RouteDetailUiEvent {
@@ -154,6 +160,11 @@ sealed interface RouteDetailUiEvent {
 
     /** "Jadikan segmen" on a climb (T4.2); [name] is the localized default name. */
     data class MakeSegment(val climb: RouteClimb, val name: String) : RouteDetailUiEvent
+
+    /** The rider picked where the GPX goes (T31.7). */
+    data class SaveGpx(val destinationUri: String) : RouteDetailUiEvent
+
+    data object GpxMessageShown : RouteDetailUiEvent
 }
 
 sealed interface RouteDetailEffect {
@@ -228,6 +239,14 @@ class RouteDetailViewModel(
                     updateState { copy(segmentClimbs = (segmentClimbs + event.climb.index).toImmutableSet()) }
                 }
             }
+            is RouteDetailUiEvent.SaveGpx -> {
+                updateState { copy(gpxSave = GpxSave.SAVING) }
+                viewModelScope.launch {
+                    val isSaved = useCases.saveGpx(routeId, event.destinationUri)
+                    updateState { copy(gpxSave = if (isSaved) GpxSave.SAVED else GpxSave.FAILED) }
+                }
+            }
+            RouteDetailUiEvent.GpxMessageShown -> updateState { copy(gpxSave = null) }
         }
     }
 

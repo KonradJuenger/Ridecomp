@@ -2,14 +2,11 @@
 <resources>
     <string name="settings_title">Setelan</string>
     <string name="settings_profile">Profil pengendara</string>
-    <string name="settings_profile_subtitle">Berat badan, HR max, FTP</string>
     <string name="settings_data_pages">Halaman data</string>
     <string name="settings_activity_profiles">Profil aktivitas</string>
-    <string name="settings_activity_profiles_subtitle">Road, Gravel, MTB, Indoor, Commute</string>
     <string name="settings_screen_battery">Layar &amp; baterai</string>
     <string name="settings_safety">Keselamatan &amp; kontak darurat</string>
     <string name="settings_offline_maps">Peta</string>
-    <string name="settings_units">Satuan</string>
     <string name="settings_display">Tampilan</string>
     <string name="settings_language">Bahasa</string>
     <string name="settings_backup">Backup &amp; export data</string>
@@ -29,7 +26,7 @@
     <string name="profile_estimate_hr_max">Isi HR max dari umur (220 − umur)</string>
     <string name="profile_estimate_hr_max_needs_year">Isi tahun lahir untuk memperkirakan HR max dari umur (220 − umur).</string>
     <string name="profile_hr_max_estimated">Hanya perkiraan — uji lapangan lebih akurat.</string>
-    <string name="profile_save">SIMPAN</string>
+    <string name="profile_save">Simpan</string>
     <string name="profile_error_invalid">Periksa nilai ini</string>
     <string name="unit_kg">kg</string>
     <string name="unit_bpm">bpm</string>
@@ -53,11 +50,9 @@
     <string name="ride_settings_light_reminder_description">Sekali per ride, mendekati atau setelah matahari terbenam.</string>
     <string name="ride_settings_light_reminder_minutes">Menit sebelum matahari terbenam</string>
     <string name="ride_settings_weather">Ramalan cuaca</string>
-    <string name="ride_settings_weather_description">Tampil sebelum ride dan di Latihan, dan satu peringatan saat ride bila mungkin hujan. Perkiraan lokasi (±1 km) dikirim ke Open-Meteo saat kamu menyiapkan ride atau membuka Latihan, dan sekitar sekali per jam selama ride.</string>
+    <string name="ride_settings_weather_description">Sebelum ride dan di Latihan, plus satu peringatan hujan saat ride. Perkiraan lokasi (±1 km) dikirim ke Open-Meteo, saat ride sekitar sekali per jam.</string>
     <string name="ride_settings_minutes">%1$d mnt</string>
-    <string name="ride_settings_reminder_by_time">Waktu</string>
-    <string name="ride_settings_reminder_by_distance">Jarak</string>
-    <string name="ride_settings_reminder_interval">Interval</string>
+    <string name="ride_settings_reminder_interval">Tiap sekian menit, atau tiap sekian km.</string>
     <string name="ride_settings_screen">Layar saat ride</string>
     <string name="ride_settings_screen_always_on">Selalu nyala</string>
     <string name="ride_settings_screen_auto_dim">Redup otomatis</string>
@@ -67,6 +62,8 @@
     <string name="ride_settings_long_ride">Ride panjang</string>
     <string name="ride_settings_long_ride_description">Perkiraan lama ride. Kalau baterai tidak akan cukup, GPS dibaca tiap 3–5 detik. Jejak di tikungan jadi lebih kasar dan waktu segmen bisa meleset beberapa detik. Berlaku mulai ride berikutnya.</string>
     <string name="ride_settings_hours">%1$d jam</string>
+    <string name="ride_settings_widget_line">Garis rute di widget</string>
+    <string name="ride_settings_widget_line_description">Bentuk rute atau ride terakhir di layar utama, tanpa peta dan nama tempat.</string>
     <string name="ride_settings_volume_buttons">Tombol volume</string>
     <string name="ride_settings_volume_buttons_description">Saat ride: Volume Atas = lap, Volume Bawah = jeda/lanjut.</string>
     <string name="ride_settings_units">Satuan</string>
@@ -78,25 +75,62 @@
     <string name="onboarding_notifications_title">Notifikasi</string>
 
     <string name="battery_help_title">HP saya mematikan app</string>
-    <string name="battery_help_intro">HP kamu: %1$s. Lakukan langkah di bawah sekali saja agar ride panjang tidak terhenti.</string>
+    <string name="battery_help_intro">Cukup sekali, supaya ride panjang tidak terhenti</string>
     <string name="battery_help_xiaomi">Setelan → Aplikasi → RideComp → Penghemat baterai: Tanpa batasan. Lalu Mulai otomatis: aktif. Kunci RideComp di aplikasi terbaru.</string>
     <string name="battery_help_oppo">Setelan → Baterai → Manajemen baterai aplikasi → RideComp: izinkan aktivitas latar dan peluncuran otomatis.</string>
     <string name="battery_help_vivo">Setelan → Baterai → Konsumsi daya latar belakang → RideComp: izinkan. Aktifkan juga Mulai otomatis di i Manager.</string>
     <string name="battery_help_transsion">Phone Master → Manajemen aplikasi → Mulai otomatis: RideComp aktif. Baterai → RideComp: tanpa batasan.</string>
     <string name="battery_help_samsung">Setelan → Baterai → Batas penggunaan latar → keluarkan RideComp dari aplikasi tidur. Baterai aplikasi: Tidak dibatasi.</string>
-    <string name="battery_help_generic">Setelan → Aplikasi → RideComp → Baterai: Tidak dibatasi / Jangan optimalkan.</string>
-    <string name="battery_help_more">BANTUAN LAIN UNTUK HP KAMU</string>
+    <string name="battery_help_more">Bantuan lain untuk HP kamu</string>
+    <string name="battery_help_no_settings">Setelan tidak bisa dibuka dari sini. Ikuti langkah di atas.</string>
+    <string name="battery_help_phone">HP kamu: %1$s</string>
+    <string name="battery_help_steps">Langkah</string>
+    <string name="battery_help_open_app">Buka setelan RideComp</string>
+    <string name="battery_help_open_phone">Buka setelan HP</string>
+    <!-- One step per item; the text after \n is its detail. Keep in line with battery_help_*. -->
+    <string-array name="battery_steps_xiaomi">
+        <item>Buka setelan RideComp\nSetelan → Aplikasi → RideComp</item>
+        <item>Penghemat baterai: Tanpa batasan</item>
+        <item>Mulai otomatis: aktif</item>
+        <item>Kunci RideComp di aplikasi terbaru</item>
+    </string-array>
+    <string-array name="battery_steps_oppo">
+        <item>Buka manajemen baterai aplikasi\nSetelan → Baterai → Manajemen baterai aplikasi</item>
+        <item>Pilih RideComp</item>
+        <item>Izinkan aktivitas latar dan peluncuran otomatis</item>
+    </string-array>
+    <string-array name="battery_steps_vivo">
+        <item>Buka konsumsi daya latar belakang\nSetelan → Baterai → Konsumsi daya latar belakang</item>
+        <item>Izinkan RideComp</item>
+        <item>Aktifkan Mulai otomatis\nDi aplikasi i Manager</item>
+    </string-array>
+    <string-array name="battery_steps_transsion">
+        <item>Buka RideComp di setelan baterai\nBaterai → RideComp</item>
+        <item>Pilih tanpa batasan</item>
+        <item>Aktifkan Mulai otomatis untuk RideComp\nPhone Master → Manajemen aplikasi → Mulai otomatis</item>
+    </string-array>
+    <string-array name="battery_steps_samsung">
+        <item>Buka batas penggunaan latar\nSetelan → Baterai → Batas penggunaan latar</item>
+        <item>Keluarkan RideComp dari aplikasi tidur</item>
+        <item>Baterai aplikasi: Tidak dibatasi\nSetelan → Aplikasi → RideComp → Baterai</item>
+    </string-array>
+    <string-array name="battery_steps_generic">
+        <item>Buka setelan RideComp\nSetelan → Aplikasi → RideComp</item>
+        <item>Ketuk Baterai</item>
+        <item>Pilih Tidak dibatasi\nDi sebagian HP: Jangan optimalkan</item>
+    </string-array>
     <string name="safety_title">Keselamatan</string>
     <string name="safety_disclaimer">Deteksi insiden membantu, tetapi tidak menjamin semua kecelakaan terdeteksi dan bisa memberi alarm palsu. SMS butuh sinyal seluler dan pulsa. Saat ride, hitung mundur 30 detik memberi kesempatan membatalkan sebelum SMS dikirim.</string>
     <string name="safety_enabled">Deteksi insiden</string>
-    <string name="safety_enabled_description">Butuh minimal satu kontak dan izin SMS.</string>
-    <string name="safety_rider_name">Nama pengendara (untuk isi SMS)</string>
-    <string name="safety_contacts">Kontak darurat (maks 3)</string>
-    <string name="safety_pick_contact">+ Tambah kontak dari buku telepon</string>
+    <string name="safety_enabled_description">Butuh minimal satu kontak dan izin SMS</string>
+    <string name="safety_rider_name">Nama pengendara</string>
+    <string name="safety_contacts">Kontak darurat · %1$d dari %2$d</string>
+    <string name="safety_new_contact">Tambah kontak</string>
+    <string name="safety_new_contact_hint">Dari buku telepon atau ketik nomor</string>
+    <string name="safety_pick_contact">Pilih dari buku telepon</string>
     <string name="safety_contact_name">Nama kontak</string>
     <string name="safety_contact_phone">Nomor HP</string>
     <string name="safety_add_contact">Tambah nomor</string>
-    <string name="safety_remove">Hapus</string>
     <string name="safety_send_test">Kirim SMS uji</string>
     <plurals name="safety_test_sent">
         <item quantity="other">SMS uji terkirim ke %1$d kontak.</item>
@@ -104,12 +138,11 @@
     <string name="safety_ok">OK</string>
     <string name="safety_error_no_contacts">Tambahkan kontak darurat dulu.</string>
     <string name="safety_error_permission">Izin SMS diperlukan untuk pesan darurat.</string>
+    <string name="safety_error_permission_phone">Izin SMS dan Telepon diperlukan untuk pesan darurat di Android 8.0.</string>
     <string name="safety_error_phone">Nomor HP tidak valid.</string>
     <string name="safety_error_too_many">Maksimal 3 kontak.</string>
     <string name="safety_error_too_soon">Tunggu satu menit sebelum SMS uji berikutnya.</string>
     <string name="safety_error_send_failed">SMS gagal dikirim. Periksa sinyal dan pulsa.</string>
-    <string name="settings_safety_subtitle">Deteksi insiden, kontak darurat</string>
-    <string name="settings_backup_subtitle">Simpan ride kamu di luar HP ini</string>
     <string name="backup_title">Backup &amp; restore</string>
     <string name="backup_last">Backup terakhir: %1$s</string>
     <string name="backup_never">Belum ada backup. Semua ride hanya ada di HP ini.</string>
@@ -124,7 +157,6 @@
     <plurals name="backup_created">
         <item quantity="other">Backup dibuat berisi %1$d ride.</item>
     </plurals>
-    <string name="backup_restore_header">RESTORE</string>
     <string name="backup_restore_hint">Restore mengganti semua data di HP ini. Kontak darurat perlu diisi ulang sesudahnya.</string>
     <string name="backup_undo_restore">Batalkan restore terakhir</string>
     <string name="backup_undo_restore_text">Kembali ke data sebelum restore, disimpan %1$s</string>
@@ -186,8 +218,6 @@
     <string name="settings_auto_pause_on">Aktif · diam %1$d dtk</string>
     <string name="settings_off">Nonaktif</string>
     <string name="settings_reminders_value">%1$s / %2$s</string>
-    <string name="settings_units_metric">Metrik</string>
-    <string name="settings_units_imperial">Imperial</string>
     <string name="settings_backup_value">Google Drive atau file</string>
     <string name="settings_screen_off">Mati</string>
     <plurals name="settings_activity_profiles_value">
@@ -197,7 +227,7 @@
         <item quantity="other">Aktif · %1$d kontak</item>
     </plurals>
     <string name="safety_remove_contact">Hapus kontak %1$s</string>
-    <string name="safety_sms_example_title">Contoh SMS</string>
+    <string name="safety_sms_example_title">Pesan yang dikirim</string>
     <string name="safety_sms_example">RideComp: %1$s mungkin mengalami kecelakaan saat bersepeda pada 07:12. Lokasi terakhir: maps.google.com/?q=… (akurasi ±6 m). Pesan otomatis.</string>
     <string name="safety_sms_rider_unknown">pesepeda</string>
     <string name="backup_included_title">Termasuk</string>
@@ -226,7 +256,6 @@
     <string name="offline_maps_error_too_large">File peta lebih besar dari 2 GB.</string>
     <string name="offline_maps_error_no_space">Ruang penyimpanan HP tidak cukup.</string>
     <string name="offline_maps_error_read">File peta tidak bisa dibaca.</string>
-    <string name="settings_offline_maps_none">Belum ada</string>
     <plurals name="settings_offline_maps_value">
         <item quantity="other">%1$d area · %2$s</item>
     </plurals>
@@ -241,6 +270,7 @@
     <string name="licenses_overture">Nama tempat Overture Maps</string>
     <string name="licenses_play_services">Layanan Google Play (login Google Drive)</string>
     <string name="licenses_noto_sans">Noto Sans, huruf di peta</string>
+    <string name="licenses_outfit">Outfit, font di kartu share</string>
     <string name="licenses_copernicus">Data tanjakan Copernicus</string>
     <string name="licenses_open_meteo">Data cuaca Open-Meteo</string>
     <string name="licenses_various">BSD, MIT, Boost, FreeType, dan lainnya</string>
@@ -251,6 +281,9 @@
     <string name="guide_routes_gpx_title">Rute &amp; file GPX</string>
     <string name="guide_routes_gpx_summary">Apa itu GPX dan cara memasukkannya.</string>
     <string name="guide_routes_gpx_body" formatted="false">GPX adalah file berisi garis rute (jalur yang akan kamu lewati). Kamu bisa membuatnya di Strava, Komoot, RideWithGPS, atau mendapatkannya dari teman/komunitas.\n1. Unduh atau simpan file .gpx ke HP (misalnya dari email atau WhatsApp).\n2. Buka tab Rute, tekan Import GPX, lalu pilih filenya. Bisa juga: buka file .gpx dari file manager → pilih RideComp.\n3. Rute muncul di daftar dengan jarak, tanjakan, dan profil elevasi.\n4. Tekan rute → Ride rute ini untuk mulai mengikuti rute tersebut.\nTanjakan dan belokan tajam pada rute dideteksi otomatis saat import.</string>
+    <string name="guide_create_route_title">Buat rute sendiri</string>
+    <string name="guide_create_route_summary">Gambar rute dengan mengetuk peta.</string>
+    <string name="guide_create_route_body" formatted="false">Ketuk peta, dan garisnya mengikuti jalan. Tanpa internet juga bisa setelah peta provinsinya diunduh.\n1. Buka tab Rute, tekan Buat rute.\n2. Ketuk peta untuk titik awal, lalu ketuk tempat yang mau dilewati sampai tujuan.\n3. Tekan Simpan, beri nama, lalu tekan Simpan rute.\nMengubah rute\n• Geser titik untuk memindahkannya, atau ketuk titiknya lalu Hapus titik.\n• Ketuk garis untuk menyisipkan titik di antaranya.\n• Balik ke awal membuat rute kembali ke titik 1.\n• Rute yang sudah disimpan bisa diubah lagi: buka rutenya, tekan ⋮, lalu Ubah rute.\nPilih rute\nKalau ada jalan lain yang cukup beda, muncul sampai tiga pilihan. Ketuk tabnya, atau ketuk namanya di peta.\n• Seimbang: jalan yang nyaman untuk sepeda, tanpa memutar jauh.\n• Terpendek: jaraknya paling pendek, tapi bisa lewat gang.\n• Landai: tanjakannya lebih sedikit. Butuh data tanjakan provinsinya.\n• Jalan besar: lebih banyak lewat jalan utama.\n• Jalan kecil: lebih sedikit lewat jalan utama.\nKalau rute memutar\nRideComp memberi tahu alasannya, misalnya jalannya satu arah. Tekan Ubah, lalu pilih Lewat jalan lurus atau Garis lurus. Kalau melawan arah, tuntun sepeda di pinggir jalan.\nJalan di peta bisa keliru atau sedang ditutup, jadi cek rutenya sebelum berangkat.\nSudah punya file GPX? Baca topik Rute &amp; file GPX.</string>
     <string name="guide_navigation_title">Mengikuti rute</string>
     <string name="guide_navigation_summary">Peringatan keluar jalur, belokan, dan tanjakan.</string>
     <string name="guide_navigation_body" formatted="false">Saat mengikuti rute, halaman Peta menunjukkan rute (oranye), bagian yang sudah dilalui (biru), dan posisimu.\n• Keluar jalur lebih dari ~50 m selama 10 detik: HP bergetar panjang dan berbunyi, muncul banner merah. Saat kembali ke rute: getar dua kali.\n• Belokan tajam: peringatan sekitar 150 m dan 30 m sebelumnya.\n• Tanjakan: peringatan 500 m sebelumnya, lalu halaman tanjakan menunjukkan sisa jarak, sisa naik, dan grade.\nGeser peta untuk melihat sekitar; tekan tombol posisi untuk kembali mengikuti.</string>
@@ -277,7 +310,10 @@
     <string name="guide_training_body" formatted="false">Tab Latihan memperkirakan seberapa berat latihanmu dari detak jantung (atau power meter + FTP).\n• Fitness: rata-rata beban 6 minggu — naik bila latihan rutin.\n• Kelelahan: beban 7 hari terakhir.\n• Form: fitness dikurangi kelelahan — positif berarti segar, negatif berarti lelah.\nAgar terisi: pakai sensor detak jantung dan isi HR maks (atau tahun lahir) di Setelan → Profil pengendara. Ini perkiraan untuk tren, bukan nilai medis.</string>
     <string name="guide_share_card_title">Kartu share</string>
     <string name="guide_share_card_summary">Bagikan ride ke WhatsApp atau Instagram.</string>
-    <string name="guide_share_card_body" formatted="false">1. Buka ride di Riwayat → Bagikan kartu.\n2. Pilih Story (9:16) atau Kotak (1:1), statistik yang ingin ditampilkan (maks 4), dan tema.\n3. \"Sembunyikan awal &amp; akhir rute\" aktif secara default agar lokasi rumahmu tidak terlihat.\n4. Tekan Bagikan dan pilih WhatsApp, Instagram, atau aplikasi lain.\nKartu tidak memuat peta atau koordinat, hanya bentuk garis rute.</string>
+    <string name="guide_share_card_body" formatted="false">Buka ride di Riwayat → Bagikan sebagai gambar, lalu pilih desain.\n• Geser kartu ke kiri atau kanan untuk ganti desain.\n• Foto: pasang fotomu di belakang kartu, geser dan cubit untuk atur posisinya. Tanpa foto, desain Transparan tetap tembus pandang, siap ditempel di Instagram Story.\n• Elemen: sentuh satu elemen untuk menggesernya, tarik sudutnya untuk ukuran dan putaran, atau sembunyikan lewat tombolnya.\n• Teks, Warna, Sudut, Data, dan Ukuran mengatur sisanya. Panah di atas untuk mengurungkan dan mengulangi.\n• Gayaku: simpan tampilan untuk dipakai di ride berikutnya.\nSimpan menaruh gambar di HP, Bagikan mengirimnya ke WhatsApp, Instagram, atau aplikasi lain.\n\"Sembunyikan awal &amp; akhir rute\" di Data aktif sejak awal supaya lokasi rumahmu tidak terlihat. Hanya desain Peta yang memperlihatkan lokasi asli.</string>
+    <string name="guide_widget_title">Widget &amp; notifikasi</string>
+    <string name="guide_widget_summary">Lihat latihan dan ride tanpa membuka app.</string>
+    <string name="guide_widget_body" formatted="false">Widget\n1. Tekan lama area kosong di layar utama HP, pilih Widget, lalu cari RideComp.\n2. Seret ke layar utama. Tekan lama widgetnya untuk mengubah ukuran, dari 2 × 2 sampai selebar layar.\nIsinya mengikuti keadaan: latihan hari ini, ride terakhir, atau ride yang sedang direkam. Saat ride, waktu berjalan terus dan jarak diperbarui tiap menit. Ketuk widget untuk membuka app; widget tidak bisa menjeda atau menyimpan ride.\nTidak mau bentuk rutemu terlihat di layar utama? Matikan di Setelan → Ride, layar &amp; baterai → Garis rute di widget.\nNotifikasi saat ride\n• Tarik panel notifikasi untuk melihat jarak, waktu, dan kecepatan, juga sisa rute kalau kamu mengikuti rute.\n• Kuning berarti ride dijeda. Merah berarti RideComp menduga kamu jatuh: jawab sebelum SMS darurat dikirim.\n• Di Android 16 ke atas, jarak juga bisa tampil di bagian atas layar.</string>
     <string name="guide_safety_title">Keselamatan &amp; deteksi jatuh</string>
     <string name="guide_safety_summary">SMS darurat bila kamu jatuh.</string>
     <string name="guide_safety_body" formatted="false">Bila diaktifkan, RideComp mendeteksi benturan keras saat ride.\n1. Setelan → Keselamatan → tambah hingga 3 kontak darurat → aktifkan Deteksi insiden.\n2. Bila terdeteksi jatuh, alarm berbunyi dan hitung mundur 30 detik muncul. Tekan SAYA BAIK-BAIK SAJA bila tidak apa-apa.\n3. Bila tidak ditekan, SMS berisi lokasimu dikirim ke kontak darurat.\nKirim SMS uji dulu agar kontak tahu. Deteksi ini tidak sempurna; tetap berhati-hati.</string>
@@ -302,7 +338,7 @@
     <string name="guide_tip_learn_more">Pelajari</string>
     <string name="guide_tip_close">Tutup tips</string>
     <string name="guide_tip_first_ride">Tekan MULAI RIDE. Rekaman tetap berjalan walau layar mati; jeda dan simpan saat selesai.</string>
-    <string name="guide_tip_routes">File GPX adalah garis rute yang dibuat di Strava, Komoot, atau sejenisnya. Import di sini dan RideComp akan memandumu.</string>
+    <string name="guide_tip_routes">Ketuk peta untuk menggambar rute, atau import file GPX dari Strava atau Komoot.</string>
     <string name="guide_tip_sensors">Sensor detak jantung, cadence, kecepatan, dan power tersambung lewat Bluetooth. Nyalakan sensor, lalu ketuk di daftar untuk dipasangkan sekali.</string>
     <string name="guide_tip_export">Ketuk Upload ke Strava di bawah; tautkan akun sekali di Setelan → Strava. Untuk aplikasi lain, kirim file FIT.</string>
     <string name="guide_tip_backup">Hubungkan Google Drive sekali, lalu setiap ride baru di-backup sendiri. Atau buat file backup sendiri sesekali.</string>
@@ -453,14 +489,25 @@
     <string name="ride_settings_voice_laps">Umumkan lap</string>
     <string name="ride_settings_voice_description">HP menyebutkan jarak, waktu, kecepatan rata-rata, dan detak jantung, juga pengingat minum/makan. Musik dipelankan saat bicara. Memakai suara bawaan HP, tanpa internet.</string>
     <string name="update_title">Pembaruan aplikasi</string>
-    <string name="update_installed">Versi terpasang</string>
+    <string name="update_version">Versi %1$s</string>
+    <string name="update_installed">Terpasang %1$s</string>
+    <string name="update_news">Yang baru</string>
+    <string name="update_fixes">Perbaikan</string>
     <string name="update_auto">Cek pembaruan otomatis</string>
-    <string name="update_auto_hint">Saat aplikasi dibuka, paling sering sekali sehari. Hanya bertanya ke GitHub; tidak ada data Anda yang dikirim.</string>
-    <string name="update_check_now">Cek sekarang</string>
+    <string name="update_auto_hint">Saat aplikasi dibuka, paling sering sekali sehari. Hanya bertanya ke GitHub; tidak ada datamu yang dikirim.</string>
+    <string name="update_checking_title">Mengecek versi baru…</string>
     <string name="update_checking">Mengecek…</string>
-    <string name="update_up_to_date">Anda sudah memakai versi terbaru.</string>
-    <string name="update_failed">Gagal mengecek. Pastikan ada internet lalu coba lagi.</string>
-    <string name="update_download">Unduh versi %1$s</string>
+    <string name="update_failed_title">Belum bisa mengecek</string>
+    <string name="update_failed">Pastikan HP online, lalu coba lagi.</string>
+    <string name="update_retry">Coba lagi</string>
+    <string name="update_never_title">Belum pernah dicek</string>
+    <string name="update_check_now">Cek sekarang</string>
+    <string name="update_up_to_date">Kamu pakai versi terbaru</string>
+    <string name="update_checked_title">Terakhir dicek</string>
+    <string name="update_checked_at">%1$s, %2$s</string>
+    <string name="update_latest_at">%1$s · dicek %2$s</string>
+    <string name="update_check_again">Cek lagi</string>
+    <string name="update_download">Unduh</string>
     <string name="update_how">Pasang APK baru di atas aplikasi ini: ride, sepeda, dan pengaturan tetap ada. Jangan uninstall dulu.</string>
     <string name="settings_update">Pembaruan aplikasi</string>
     <string name="welcome_sample_speed_unit">km/j</string>

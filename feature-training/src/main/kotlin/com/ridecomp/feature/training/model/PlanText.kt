@@ -27,6 +27,14 @@ fun BuiltInPlan.descriptionRes(): Int = when (this) {
     BuiltInPlan.GRAN_FONDO -> R.string.plan_gran_fondo_description
 }
 
+/** One line, for the list of plans. */
+@StringRes
+fun BuiltInPlan.shortDescriptionRes(): Int = when (this) {
+    BuiltInPlan.ZONE2_BASE -> R.string.plan_zone2_base_short
+    BuiltInPlan.RACE_PREP -> R.string.plan_race_prep_short
+    BuiltInPlan.GRAN_FONDO -> R.string.plan_gran_fondo_short
+}
+
 /** Localized name of a ready-made plan, the rider's name of their own (or "My plan"). */
 @Composable
 fun TrainingPlan.displayName(): String = when (val ref = ref) {

@@ -5,25 +5,27 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.lifecycle.viewModelScope
-import com.ridecomp.core.engine.share.ShareBackdrop
+import com.ridecomp.core.engine.share.EditHistory
+import com.ridecomp.core.engine.share.PacedLine
+import com.ridecomp.core.engine.share.SavedShareStyle
 import com.ridecomp.core.engine.share.ShareCardConfig
 import com.ridecomp.core.engine.share.ShareCardLine
-import com.ridecomp.core.engine.share.ShareDetail
-import com.ridecomp.core.engine.share.ShareDetails
-import com.ridecomp.core.engine.share.ShareFormat
-import com.ridecomp.core.engine.share.SharePalette
-import com.ridecomp.core.engine.share.SharePoint
+import com.ridecomp.core.engine.share.ShareCategory
+import com.ridecomp.core.engine.share.ShareDesign
+import com.ridecomp.core.engine.share.ShareElement
+import com.ridecomp.core.engine.share.ShareNeed
+import com.ridecomp.core.engine.share.SharePhoto
 import com.ridecomp.core.engine.share.ShareStat
-import com.ridecomp.core.engine.share.ShareTarget
-import com.ridecomp.core.engine.share.ShareTemplate
-import com.ridecomp.core.model.RideTotals
+import com.ridecomp.core.engine.share.ShareStyle
 import com.ridecomp.core.model.UnitSystem
 import com.ridecomp.core.source.DispatcherProvider
-import com.ridecomp.core.usecase.GetShareTargetsUseCase
+import com.ridecomp.core.usecase.DeleteShareStyleUseCase
 import com.ridecomp.core.usecase.LoadShareCardUseCase
 import com.ridecomp.core.usecase.ObserveMapTilesUseCase
 import com.ridecomp.core.usecase.ObserveRideSettingsUseCase
+import com.ridecomp.core.usecase.ObserveShareStylesUseCase
 import com.ridecomp.core.usecase.SaveShareCardUseCase
+import com.ridecomp.core.usecase.SaveShareStyleUseCase
 import com.ridecomp.core.usecase.ShareCardData
 import com.ridecomp.core.usecase.ShareCardImageUseCase
 import com.ridecomp.core.util.runCatchingCancellable
@@ -32,145 +34,192 @@ import com.ridecomp.ui.udf.NoEffect
 import com.ridecomp.ui.udf.UdfViewModel
 import java.io.ByteArrayOutputStream
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.collections.immutable.toImmutableSet
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** What happens with the captured card. */
+/** What happens with the finished card. */
 sealed interface ShareAction {
-    /** To one app (Instagram, WhatsApp) or the share sheet. */
-    data class Share(val target: ShareTarget = ShareTarget.OTHER) : ShareAction
+    /** The Android share sheet. */
+    data object Share : ShareAction
 
-    /** "Simpan gambar": the SAF document the rider picked. */
-    data class SaveTo(val uri: String) : ShareAction
+    /** "Simpan": the document the rider picked, or straight to the gallery when null (Android 10+). */
+    data class Save(val uri: String? = null) : ShareAction
 }
 
-/** Loads the rider's photo for the photo template, scaled down to about [maxSidePx] (memory, MEM-06). */
+/** Shown once above the buttons. */
+enum class ShareMessage { SAVED, FAILED, PHOTO_FAILED }
+
+/** Loads the rider's photo upright, its longest side at most [maxSidePx] (memory, MEM-06). */
 fun interface SharePhotoLoader {
     suspend fun load(uri: String, maxSidePx: Int): ImageBitmap?
 }
 
+/** The ride's line as drawn, and with its coordinates to place the map; both without the hidden ends. */
+@Immutable
+data class ShareLine(
+    val line: PacedLine = PacedLine(emptyList()),
+    val trail: ImmutableList<MapPoint> = persistentListOf(),
+)
+
 @Immutable
 data class ShareCardUiState(
     val data: ShareCardData? = null,
-    val template: ShareTemplate = ShareTemplate.POSTER,
-    val palette: SharePalette = SharePalette.SUNSET,
-    val format: ShareFormat = ShareFormat.STORY,
-    val isDark: Boolean = true,
-    /** Classic and poster without a background: a transparent PNG (the sticker always is). */
-    val isBackgroundTransparent: Boolean = false,
-    /** Privacy (§11): first and last 500 m hidden, on by default. */
-    val isEndsHidden: Boolean = true,
-    val isTrackShown: Boolean = true,
-    val stats: ImmutableList<ShareStat> = persistentListOf(),
-    val details: ImmutableSet<ShareDetail> = persistentSetOf(),
-    /** The line as drawn, already trimmed and projected. */
-    val line: ImmutableList<SharePoint> = persistentListOf(),
-    val photo: ImageBitmap? = null,
     val unitSystem: UnitSystem = UnitSystem.METRIC,
-    /** Map for the map cards (T10.6): online tiles when allowed, else offline regions. */
+    /** Privacy (§11): the line without its first and last 500 m, and the whole line. */
+    val trimmedLine: ShareLine = ShareLine(),
+    val wholeLine: ShareLine = ShareLine(),
+    /** Online tiles when allowed, else offline regions. */
     val isMapOnline: Boolean = false,
     val mapRegions: ImmutableList<String> = persistentListOf(),
-    /** The trimmed line with its coordinates, used only to place the map cards (privacy as [line]). */
-    val trail: ImmutableList<MapPoint> = persistentListOf(),
-    /** Share buttons: installed direct apps, then the share sheet. */
-    val targets: ImmutableList<ShareTarget> = persistentListOf(ShareTarget.OTHER),
-    /** The card is being captured for this action; options are locked meanwhile. */
+    /** The gallery's filter; null = all. */
+    val category: ShareCategory? = null,
+    /** The design being edited; null = the gallery. */
+    val design: ShareDesign? = null,
+    /** Undo steps of every design opened while this page is open. */
+    val edits: Map<ShareDesign, EditHistory<ShareStyle>> = emptyMap(),
+    /** What a design that was not opened yet takes over: format, title, privacy and photo. */
+    val lastStyle: ShareStyle = ShareStyle(),
+    val photo: ImageBitmap? = null,
+    val photoUri: String? = null,
+    val selected: ShareElement? = null,
+    val savedStyles: ImmutableList<SavedShareStyle> = persistentListOf(),
+    /** The card is being drawn for this action; nothing can change meanwhile. */
     val pending: ShareAction? = null,
-    /** The last share or save failed (out of memory, storage, no app to share with…). */
-    val isShareFailed: Boolean = false,
-    val isSaved: Boolean = false,
+    val message: ShareMessage? = null,
+    /** Android 10+: "Simpan" needs no question where to. */
+    val canSaveToGallery: Boolean = false,
     val isMissing: Boolean = false,
 ) {
-    val isSharing: Boolean get() = pending != null
+    val isBusy: Boolean get() = pending != null
 
-    /** True when the exported PNG has no background (preview shows a dark checkerboard behind it). */
-    val isTransparent: Boolean
-        get() = template.backdrop == ShareBackdrop.TRANSPARENT ||
-            (isBackgroundTransparent && (template == ShareTemplate.CLASSIC || template == ShareTemplate.POSTER))
+    /** The look asks for another photo than the one in memory. */
+    val isPhotoLoading: Boolean get() = style.photo?.let { it.uri != photoUri } == true
 
-    /** The map cards need a line and a map (online, or an offline region). */
-    val hasMap: Boolean get() = trail.size >= 2 && (isMapOnline || mapRegions.isNotEmpty())
+    /** The designs this ride has the data for. */
+    val available: ImmutableList<ShareDesign>
+        get() = data?.let { ShareDesign.available(needs(it)) }.orEmpty().toImmutableList()
 
-    /** Cards of the gallery in the owner's reference order (T10.6); map cards only when there is a map. */
-    val templates: ImmutableList<ShareTemplate>
-        get() = GALLERY_ORDER.filter { hasMap || it.backdrop != ShareBackdrop.MAP }.toImmutableList()
+    /** [available] within the chosen category. */
+    val designs: ImmutableList<ShareDesign>
+        get() = available.filter { category == null || it.category == category }.toImmutableList()
 
-    /** Statistics this ride has data for, in display order. */
-    val availableStats: ImmutableList<ShareStat>
-        get() = data?.activity?.totals?.let(::available).orEmpty().toImmutableList()
+    val stats: List<ShareStat> get() = data?.shareStats().orEmpty()
 
-    /** Details this ride has data for. */
-    val availableDetails: ImmutableList<ShareDetail>
-        get() = data?.details?.let(::availableDetails).orEmpty().toImmutableList()
+    val style: ShareStyle get() = design?.let(::styleOf) ?: lastStyle
+    val canUndo: Boolean get() = edits[design]?.canUndo == true
+    val canRedo: Boolean get() = edits[design]?.canRedo == true
+
+    fun styleOf(design: ShareDesign): ShareStyle = edits[design]?.present ?: lastStyle.inheritedBy(design)
+
+    fun lineOf(style: ShareStyle): ShareLine = if (style.isEndsHidden) trimmedLine else wholeLine
+
+    /** The [count] designs after [from] in the pile; the pile goes round. */
+    fun following(from: ShareDesign, count: Int): List<ShareDesign> {
+        val pile = designs
+        val at = pile.indexOf(from)
+        return if (at < 0) emptyList() else (1..minOf(count, pile.size - 1)).map { pile[(at + it) % pile.size] }
+    }
+
+    private fun needs(data: ShareCardData): Set<ShareNeed> = buildSet {
+        val splits = if (unitSystem == UnitSystem.METRIC) data.details.splitsKm else data.details.splitsMi
+        if (trimmedLine.line.points.size >= 2) add(ShareNeed.ROUTE)
+        if (data.details.elevationM.count { it != null } >= 2) add(ShareNeed.ELEVATION)
+        if (splits.size >= MIN_SPLITS) add(ShareNeed.SPLITS)
+        if (data.details.record != null) add(ShareNeed.RECORD)
+        if (trimmedLine.trail.size >= 2 && (isMapOnline || mapRegions.isNotEmpty())) add(ShareNeed.MAP)
+    }
+
+    private companion object {
+        /** Fewer splits than this say nothing in a chart. */
+        const val MIN_SPLITS = 3
+    }
+}
+
+/** The first look of a design the rider opens after editing another one. */
+private fun ShareStyle.inheritedBy(design: ShareDesign): ShareStyle = ShareStyle(
+    format = format,
+    title = title,
+    isEndsHidden = isEndsHidden,
+    photo = photo?.let { newPhoto(it.uri, design) },
+)
+
+/** A full card keeps its colour over the photo; everywhere else the photo is shown as it is. */
+private fun newPhoto(uri: String, design: ShareDesign) =
+    SharePhoto(uri, blendPercent = if (design.category == ShareCategory.CARD) CARD_BLEND_PERCENT else 0)
+
+/** Statistics with data: heart rate and power only when measured (estimated power never shows, §11). */
+internal fun ShareCardData.shareStats(): List<ShareStat> = ShareStat.entries.filter { stat ->
+    val totals = activity.totals
+    when (stat) {
+        ShareStat.DISTANCE, ShareStat.TIME, ShareStat.AVG_SPEED -> true
+        ShareStat.ASCENT -> totals.ascentM > 0 || details.elevationM.any { it != null }
+        ShareStat.AVG_HEART_RATE -> totals.avgHeartRateBpm != null
+        ShareStat.AVG_POWER -> totals.avgPowerW != null
+        ShareStat.CALORIES -> totals.calories != null
+    }
 }
 
 sealed interface ShareCardUiEvent {
-    /** A change of how the card looks: it only changes the state. */
-    sealed interface Style : ShareCardUiEvent {
-        fun reduce(state: ShareCardUiState): ShareCardUiState
-    }
+    /** Changes the look of the open design, or steps through its changes. */
+    sealed interface StyleEvent : ShareCardUiEvent
 
-    data class SetTemplate(val template: ShareTemplate) : Style {
-        override fun reduce(state: ShareCardUiState) = state.copy(template = template, isSaved = false)
-    }
+    data class SetCategory(val category: ShareCategory?) : ShareCardUiEvent
 
-    data class SetPalette(val palette: SharePalette) : Style {
-        override fun reduce(state: ShareCardUiState) = state.copy(palette = palette)
-    }
+    /** Opens a design from the gallery. */
+    data class Open(val design: ShareDesign) : ShareCardUiEvent
 
-    data class SetFormat(val format: ShareFormat) : Style {
-        override fun reduce(state: ShareCardUiState) = state.copy(format = format)
-    }
+    data object BackToGallery : ShareCardUiEvent
 
-    data class SetDark(val isDark: Boolean) : Style {
-        override fun reduce(state: ShareCardUiState) = state.copy(isDark = isDark)
-    }
+    /** The front card was thrown away: it goes to the back of the pile. */
+    data object NextDesign : ShareCardUiEvent
 
-    data class SetBackgroundTransparent(val isTransparent: Boolean) : Style {
-        override fun reduce(state: ShareCardUiState) = state.copy(isBackgroundTransparent = isTransparent)
-    }
+    data object PreviousDesign : ShareCardUiEvent
 
-    data class SetTrackShown(val isShown: Boolean) : Style {
-        override fun reduce(state: ShareCardUiState) = state.copy(isTrackShown = isShown)
-    }
+    /**
+     * Any change of the look. Changes with the same [gesture] in a row are one undo step until
+     * [EndGesture], so a drag is undone at once.
+     */
+    class Edit(val gesture: String? = null, val change: ShareStyle.() -> ShareStyle) : StyleEvent
 
-    /** Adds or removes a statistic (at most 4). */
-    data class ToggleStat(val stat: ShareStat) : Style {
-        override fun reduce(state: ShareCardUiState) = state.copy(stats = toggled(state.stats, stat).toImmutableList())
-    }
+    data object EndGesture : StyleEvent
 
-    data class ToggleDetail(val detail: ShareDetail) : Style {
-        override fun reduce(state: ShareCardUiState): ShareCardUiState {
-            val details = if (detail in state.details) state.details - detail else state.details + detail
-            return state.copy(details = details.toImmutableSet())
-        }
-    }
+    data object Undo : StyleEvent
 
-    data class SetEndsHidden(val isHidden: Boolean) : ShareCardUiEvent
+    data object Redo : StyleEvent
+
+    data object Reset : StyleEvent
+
+    data class Select(val element: ShareElement?) : ShareCardUiEvent
 
     /** A photo picked with the Photo Picker (no permission needed). */
     data class PhotoPicked(val uri: String) : ShareCardUiEvent
 
-    /** Share or save: the card is drawn at full size, then [Captured]. */
-    data class Render(val action: ShareAction) : ShareCardUiEvent
+    data class SaveStyle(val name: String) : ShareCardUiEvent
 
-    /** The card drawn at its real pixel size. */
-    data class Captured(val image: ImageBitmap) : ShareCardUiEvent
+    data class UseStyle(val saved: SavedShareStyle) : StyleEvent
+
+    data class DeleteStyle(val name: String) : ShareCardUiEvent
+
+    /** Share or save: the card is drawn at full size, then [Drawn]. */
+    data class Export(val action: ShareAction) : ShareCardUiEvent
+
+    /** The card at its real pixel size; null when it could not be drawn. */
+    data class Drawn(val image: ImageBitmap?) : ShareCardUiEvent
 }
 
-/** Use cases of the share card editor. */
+/** Use cases of the share page. */
 data class ShareCardUseCases(
     val load: LoadShareCardUseCase,
     val observeSettings: ObserveRideSettingsUseCase,
     val share: ShareCardImageUseCase,
     val save: SaveShareCardUseCase,
-    val targets: GetShareTargetsUseCase,
     val observeMapTiles: ObserveMapTilesUseCase,
+    val observeStyles: ObserveShareStylesUseCase,
+    val saveStyle: SaveShareStyleUseCase,
+    val deleteStyle: DeleteShareStyleUseCase,
 )
 
 class ShareCardViewModel(
@@ -178,7 +227,11 @@ class ShareCardViewModel(
     private val useCases: ShareCardUseCases,
     private val photos: SharePhotoLoader,
     private val dispatchers: DispatcherProvider,
-) : UdfViewModel<ShareCardUiState, ShareCardUiEvent, NoEffect>(ShareCardUiState()) {
+) : UdfViewModel<ShareCardUiState, ShareCardUiEvent, NoEffect>(
+    ShareCardUiState(canSaveToGallery = useCases.save.canSaveToGallery),
+) {
+    private var photoLoading: Job? = null
+
     init {
         viewModelScope.launch {
             val data = useCases.load(activityId)
@@ -186,10 +239,8 @@ class ShareCardViewModel(
                 updateState { copy(isMissing = true) }
                 return@launch
             }
-            val stats = available(data.activity.totals).take(ShareCardConfig.MAX_STATS)
-            val details = availableDetails(data.details).toImmutableSet()
-            updateState { copy(data = data, stats = stats.toImmutableList(), details = details) }
-            refreshLine()
+            val (trimmed, whole) = withContext(dispatchers.default) { data.line(true) to data.line(false) }
+            updateState { copy(data = data, trimmedLine = trimmed, wholeLine = whole) }
         }
         viewModelScope.launch {
             useCases.observeSettings().collect { settings -> updateState { copy(unitSystem = settings.unitSystem) } }
@@ -200,129 +251,154 @@ class ShareCardViewModel(
             }
         }
         viewModelScope.launch {
-            val targets = withContext(dispatchers.io) { useCases.targets() }
-            updateState { copy(targets = targets.toImmutableList()) }
+            useCases.observeStyles().collect { styles -> updateState { copy(savedStyles = styles.toImmutableList()) } }
         }
     }
 
+    private fun ShareCardData.line(isEndsHidden: Boolean) = ShareLine(
+        ShareCardLine.paced(line, isEndsHidden),
+        ShareCardLine.trimmed(line, isEndsHidden).map { MapPoint(it.latDeg, it.lonDeg) }.toImmutableList(),
+    )
+
+    @Suppress("CyclomaticComplexMethod") // One line per event, exhaustive so none is missed.
     override fun onEvent(event: ShareCardUiEvent) {
-        // The card is being captured: options stay as they are so the image matches the preview.
-        if (currentState.isSharing && event !is ShareCardUiEvent.Captured) return
+        // The card is being drawn: nothing changes, so the image matches the preview.
+        if (currentState.isBusy && event !is ShareCardUiEvent.Drawn) return
         when (event) {
-            is ShareCardUiEvent.Style -> updateState { event.reduce(this) }
-            is ShareCardUiEvent.SetEndsHidden -> {
-                updateState { copy(isEndsHidden = event.isHidden) }
-                viewModelScope.launch { refreshLine() }
-            }
-            is ShareCardUiEvent.PhotoPicked -> viewModelScope.launch {
-                val photo = runCatchingCancellable {
-                    photos.load(event.uri, ShareCardConfig.STORY_HEIGHT_PX)
-                }.getOrNull()
-                updateState { copy(photo = photo ?: this.photo, template = ShareTemplate.PHOTO) }
-            }
-            is ShareCardUiEvent.Render -> updateState {
-                copy(pending = event.action, isShareFailed = false, isSaved = false)
-            }
-            is ShareCardUiEvent.Captured -> currentState.pending?.let { finish(it, event.image) }
+            is ShareCardUiEvent.SetCategory -> updateState { copy(category = event.category) }
+            is ShareCardUiEvent.Open -> open(event.design)
+            ShareCardUiEvent.BackToGallery -> updateState { copy(design = null, selected = null, message = null) }
+            ShareCardUiEvent.NextDesign -> step(1)
+            ShareCardUiEvent.PreviousDesign -> step(currentState.designs.size)
+            is ShareCardUiEvent.StyleEvent -> edit(event)
+            is ShareCardUiEvent.Select -> updateState { copy(selected = event.element) }
+            is ShareCardUiEvent.PhotoPicked -> pick(event.uri)
+            is ShareCardUiEvent.SaveStyle -> saveStyle(event.name)
+            is ShareCardUiEvent.DeleteStyle -> deleteStyle(event.name)
+            is ShareCardUiEvent.Export -> export(event.action)
+            is ShareCardUiEvent.Drawn -> finish(event.image)
         }
+    }
+
+    private fun open(design: ShareDesign) {
+        updateState {
+            val history = (edits[design] ?: EditHistory(styleOf(design))).endGesture()
+            copy(
+                design = design,
+                edits = edits + (design to history),
+                lastStyle = history.present,
+                selected = null,
+                message = null,
+            )
+        }
+        loadPhoto()
+    }
+
+    /** The pile goes round, so its whole length forward ends one design back. */
+    private fun step(count: Int) {
+        currentState.design?.let { currentState.following(it, count) }?.lastOrNull()?.let(::open)
+    }
+
+    private fun edit(event: ShareCardUiEvent.StyleEvent) {
+        val design = currentState.design ?: return
+        updateState {
+            val history = edits[design] ?: EditHistory(styleOf(design))
+            val next = when (event) {
+                is ShareCardUiEvent.Edit -> history.edit(event.change(history.present), event.gesture)
+                is ShareCardUiEvent.UseStyle -> history.edit(event.saved.applyTo(history.present, design))
+                ShareCardUiEvent.Reset -> history.edit(ShareStyle())
+                ShareCardUiEvent.EndGesture -> history.endGesture()
+                ShareCardUiEvent.Undo -> history.undo()
+                ShareCardUiEvent.Redo -> history.redo()
+            }
+            copy(edits = edits + (design to next), lastStyle = next.present, message = null)
+        }
+        loadPhoto()
+    }
+
+    /** The photo is loaded first, so a broken file never becomes a step. */
+    private fun pick(uri: String) {
+        photoLoading?.cancel()
+        photoLoading = viewModelScope.launch {
+            val photo = load(uri)
+            val design = currentState.design
+            when {
+                photo == null -> updateState { copy(message = ShareMessage.PHOTO_FAILED) }
+                design != null -> {
+                    updateState { copy(photo = photo, photoUri = uri) }
+                    onEvent(
+                        ShareCardUiEvent.Edit { copy(photo = this.photo?.copy(uri = uri) ?: newPhoto(uri, design)) },
+                    )
+                }
+            }
+        }
+    }
+
+    /** Undo, redo or another design can ask for a photo that is not the one in memory. */
+    private fun loadPhoto() {
+        val uri = currentState.style.photo?.uri ?: return
+        if (uri == currentState.photoUri) return
+        photoLoading?.cancel()
+        photoLoading = viewModelScope.launch {
+            val photo = load(uri)
+            // Meanwhile the rider may have moved on to a look with another photo.
+            if (currentState.style.photo?.uri != uri) return@launch
+            updateState {
+                copy(photo = photo, photoUri = uri, message = if (photo == null) ShareMessage.PHOTO_FAILED else message)
+            }
+        }
+    }
+
+    private suspend fun load(uri: String): ImageBitmap? =
+        runCatchingCancellable { photos.load(uri, ShareCardConfig.STORY_HEIGHT_PX) }.getOrNull()
+
+    private fun saveStyle(name: String) {
+        val design = currentState.design ?: return
+        if (name.isBlank()) return
+        val style = currentState.style
+        viewModelScope.launch { useCases.saveStyle(SavedShareStyle(name, design, style)) }
+    }
+
+    private fun deleteStyle(name: String) {
+        viewModelScope.launch { useCases.deleteStyle(name) }
+    }
+
+    /** Only what is on the page can be drawn: after a restart by the system the gallery is open. */
+    private fun export(action: ShareAction) {
+        if (currentState.data == null || currentState.design == null || currentState.isPhotoLoading) return
+        updateState { copy(pending = action, message = null) }
     }
 
     /** A failure (memory, storage, no app to share with) is shown, never a crash; the buttons come back. */
-    private fun finish(action: ShareAction, image: ImageBitmap) {
+    private fun finish(image: ImageBitmap?) {
+        val action = currentState.pending ?: return
         viewModelScope.launch {
-            val result = runCatchingCancellable {
-                val png = encodePng(image)
+            val isDone = runCatchingCancellable {
+                val png = encodePng(requireNotNull(image) { "Card not drawn" })
                 when (action) {
-                    is ShareAction.Share -> useCases.share(png, action.target).let { true }
-                    is ShareAction.SaveTo -> useCases.save(action.uri, png)
+                    ShareAction.Share -> useCases.share(png).let { true }
+                    is ShareAction.Save -> useCases.save(action.uri, png)
                 }
+            }.getOrNull() == true
+            val message = when {
+                !isDone -> ShareMessage.FAILED
+                action is ShareAction.Save -> ShareMessage.SAVED
+                else -> null
             }
-            val isDone = result.getOrNull() == true
-            updateState {
-                copy(pending = null, isShareFailed = !isDone, isSaved = isDone && action is ShareAction.SaveTo)
-            }
+            updateState { copy(pending = null, message = message) }
         }
     }
 
-    /** PNG of the card on the CPU dispatcher; the software copy is released right after (MEM-06). */
     private suspend fun encodePng(image: ImageBitmap): ByteArray = withContext(dispatchers.default) {
-        val software = requireNotNull(image.asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false)) {
-            "Card bitmap copy failed"
+        ByteArrayOutputStream().use { out ->
+            image.asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, out)
+            out.toByteArray()
         }
-        try {
-            ByteArrayOutputStream().use { out ->
-                software.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, out)
-                out.toByteArray()
-            }
-        } finally {
-            software.recycle()
-        }
-    }
-
-    private suspend fun refreshLine() {
-        val data = currentState.data ?: return
-        val isHidden = currentState.isEndsHidden
-        val (line, trail) = withContext(dispatchers.default) {
-            ShareCardLine.of(data.line, isHidden) to
-                ShareCardLine.trimmed(data.line, isHidden).map { MapPoint(it.latDeg, it.lonDeg) }
-        }
-        updateState { copy(line = line.toImmutableList(), trail = trail.toImmutableList()) }
     }
 }
 
-/** Statistics with data: heart rate and power only when measured (estimated power never shows, §11). */
-private fun available(totals: RideTotals): List<ShareStat> = ShareStat.entries.filter { stat ->
-    when (stat) {
-        ShareStat.DISTANCE, ShareStat.TIME, ShareStat.ASCENT, ShareStat.AVG_SPEED -> true
-        ShareStat.AVG_HEART_RATE -> totals.avgHeartRateBpm != null
-        ShareStat.AVG_POWER -> totals.avgPowerW != null
-        ShareStat.CALORIES -> totals.calories != null
-    }
-}
-
-/** The owner's references first (map, then the transparent stickers), then the earlier styles (T10.6). */
-private val GALLERY_ORDER = listOf(
-    ShareTemplate.MAP,
-    ShareTemplate.DATE_TICKET,
-    ShareTemplate.ROUTE_SIDE_STATS,
-    ShareTemplate.SIDE_STATS,
-    ShareTemplate.ROUTE_DOTTED_LIST,
-    ShareTemplate.DOTTED_LIST,
-    ShareTemplate.CENTER_STACK,
-    ShareTemplate.ROUTE_UNDER_STACK,
-    ShareTemplate.PILLS,
-    ShareTemplate.STAT_ROW,
-    ShareTemplate.ROUTE_BESIDE_STATS,
-    ShareTemplate.STAT_GRID,
-    ShareTemplate.ROUTE_OVER_ROW,
-    ShareTemplate.BIG_STATS,
-    ShareTemplate.ROUTE_LOGO,
-    ShareTemplate.STATS_SMALL_ROUTE,
-    ShareTemplate.MAP_FRAMED,
-    ShareTemplate.POSTER,
-    ShareTemplate.PHOTO,
-    ShareTemplate.STICKER,
-    ShareTemplate.CLASSIC,
-)
+/** The card's own colour stays clearly visible over a new photo (mockup). */
+private const val CARD_BLEND_PERCENT = 70
 
 /** PNG is lossless; the value is ignored by the encoder but required by the API. */
 private const val PNG_QUALITY = 100
-
-/** Details with data: zones only with heart rate, badges only with a record. */
-private fun availableDetails(details: ShareDetails): List<ShareDetail> = ShareDetail.entries.filter { detail ->
-    when (detail) {
-        ShareDetail.ELEVATION -> details.elevationM.isNotEmpty()
-        ShareDetail.HEART_RATE_ZONES -> details.zonesS.isNotEmpty()
-        // One bar alone says nothing: splits from 2 km.
-        ShareDetail.SPLITS -> details.splitsS.size >= MIN_SPLITS
-        ShareDetail.BADGES -> details.records + details.segmentRecords > 0
-    }
-}
-
-private fun toggled(current: List<ShareStat>, stat: ShareStat): List<ShareStat> = when {
-    stat in current -> current - stat
-    current.size >= ShareCardConfig.MAX_STATS -> current
-    else -> ShareStat.entries.filter { it in current || it == stat }
-}
-
-private const val MIN_SPLITS = 2

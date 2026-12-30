@@ -11,7 +11,6 @@ import com.ridecomp.core.engine.map.MapRegion
 import com.ridecomp.core.engine.map.MapRegionIndex
 import com.ridecomp.core.engine.map.MapRegionState
 import com.ridecomp.core.engine.map.MapRegionStatus
-import com.ridecomp.core.engine.map.NetworkStatus
 import com.ridecomp.core.engine.map.Province
 import com.ridecomp.core.repository.ElevationPackRepository
 import com.ridecomp.core.repository.MapPackStateRepository
@@ -420,9 +419,5 @@ public class SetMapMobileDataUseCase(private val state: MapPackStateRepository) 
         state.setMobileDataAllowed(isAllowed)
     }
 }
-
-/** Whether the network allows a pack download now (for the button state). */
-public fun NetworkStatus.allowsPackDownload(isMobileDataAllowed: Boolean): Boolean =
-    isConnected && (isUnmetered || isMobileDataAllowed)
 
 private fun offerKey(region: MapRegion, version: String): String = "${region.id}@$version"

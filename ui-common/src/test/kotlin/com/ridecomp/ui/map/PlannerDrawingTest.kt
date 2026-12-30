@@ -19,6 +19,14 @@ class PlannerDrawingTest {
     }
 
     @Test
+    fun `T41_7 - a way over closed roads is dashed along the road, straight only while it is dragged`() {
+        val chosen = PlannerLine(persistentListOf(a, c, b), isRoad = false)
+        val plan = PlannerDrawing(persistentListOf(a, b), persistentListOf(chosen))
+        assertEquals(listOf<List<MapPoint>>(listOf(a, c, b)), plan.straightLines(hold = null))
+        assertEquals(listOf(listOf(a, finger)), plan.straightLines(1 to finger))
+    }
+
+    @Test
     fun `a dragged point pulls its own lines only, on a loop also the way home`() {
         val loop = PlannerDrawing(persistentListOf(a, b, c), persistentListOf(road, road, road))
         assertEquals(listOf(listOf(finger, b), listOf(c, finger)), loop.straightLines(0 to finger))

@@ -78,10 +78,10 @@ import com.ridecomp.feature.training.ui.RideResultsCard
 import com.ridecomp.feature.training.ui.SegmentDetailRoute
 import com.ridecomp.feature.training.ui.SegmentEditorRoute
 import com.ridecomp.feature.training.ui.SegmentsRoute
-import com.ridecomp.feature.training.ui.ShareCardRoute
 import com.ridecomp.feature.training.ui.TrainingRoute
 import com.ridecomp.feature.training.ui.WorkoutEditorRoute
 import com.ridecomp.feature.training.ui.WorkoutsRoute
+import com.ridecomp.feature.training.ui.share.ShareCardRoute
 import com.ridecomp.ui.component.ScreenScaffold
 
 /** Routes that are not bottom-bar tabs, in one place. */
@@ -195,7 +195,7 @@ object AppRoutes {
     fun shareCard(activityId: Long): String = "share/$activityId"
 
     /** Full-screen routes where the bottom bar is hidden (ride flow, onboarding). */
-    val FULL_SCREEN: Set<String> = setOf(ONBOARDING, PRE_RIDE, RIDE, SUMMARY, ROUTE_PLANNER)
+    val FULL_SCREEN: Set<String> = setOf(ONBOARDING, PRE_RIDE, RIDE, SUMMARY, ROUTE_PLANNER, SHARE_CARD)
 }
 
 /**
@@ -302,8 +302,8 @@ fun RideCompNavHost(navController: NavHostController, startDestination: String, 
             )
         }
         composable(AppRoutes.PROFILE) { ProfileRoute(onSaved = { navController.popBackStack() }) }
-        composable(AppRoutes.RIDE_SETTINGS) { RideSettingsRoute() }
-        composable(AppRoutes.BATTERY_HELP) { BatteryHelpRoute() }
+        composable(AppRoutes.RIDE_SETTINGS) { RideSettingsRoute(onBack = { navController.popBackStack() }) }
+        composable(AppRoutes.BATTERY_HELP) { BatteryHelpRoute(onBack = { navController.popBackStack() }) }
         composable(
             AppRoutes.DATA_PAGES,
             arguments = listOf(optionalIdArgument(AppRoutes.ARG_PROFILE_ID)),
@@ -375,7 +375,10 @@ fun RideCompNavHost(navController: NavHostController, startDestination: String, 
             if (topic != null) HelpTopicScreen(topic, onBack = { navController.popBackStack() })
         }
         composable(AppRoutes.ACTIVITY_PROFILES) {
-            ActivityProfilesRoute(onOpen = { navController.navigate(AppRoutes.activityProfile(it)) })
+            ActivityProfilesRoute(
+                onOpen = { navController.navigate(AppRoutes.activityProfile(it)) },
+                onBack = { navController.popBackStack() },
+            )
         }
         composable(
             AppRoutes.ACTIVITY_PROFILE,
@@ -385,6 +388,7 @@ fun RideCompNavHost(navController: NavHostController, startDestination: String, 
             ActivityProfileEditorRoute(
                 profileId = profileId,
                 onEditPages = { navController.navigate(AppRoutes.dataPages(it)) },
+                onBack = { navController.popBackStack() },
             )
         }
         composable(AppRoutes.DEVELOPER) { DevTools.DeveloperScreen() }
@@ -403,6 +407,8 @@ private fun NavGraphBuilder.rideGraph(navController: NavHostController) {
             onOpenSensors = { navController.navigate(AppRoutes.SENSORS) },
             onOpenTraining = { navController.navigateToTopLevel(TopLevelDestination.TRAINING) },
             onOpenMaps = { navController.navigate(AppRoutes.OFFLINE_MAPS) },
+            onOpenUpdate = { navController.navigate(AppRoutes.APP_UPDATE) },
+            onOpenActivity = { navController.navigate(AppRoutes.activityDetail(it)) },
         )
     }
     preRideDestination(navController)
@@ -778,10 +784,13 @@ fun NavHostController.navigateToTopLevel(destination: TopLevelDestination) {
     if (destination != TopLevelDestination.ROUTES) {
         routesEntry()?.savedStateHandle?.remove<Long>(WorkoutRoutes.KEY_WAITING)
     }
+    val isHome = destination == TopLevelDestination.START
+    // Pages opened on Home are saved under Home's own name: restoring them would open them again.
+    if (isHome && popBackStack(destination.route, inclusive = false, saveState = true)) return
     navigate(destination.route) {
         popUpTo(graph.startDestinationId) { saveState = true }
         launchSingleTop = true
-        restoreState = true
+        restoreState = !isHome
     }
 }
 
@@ -898,5 +907,10 @@ private fun NavGraphBuilder.segmentGraph(navController: NavHostController) {
         )
     }
     newSegmentGraph(navController)
-    composable(AppRoutes.STRAVA_HELP) { StravaHelpRoute() }
+    composable(AppRoutes.STRAVA_HELP) {
+        StravaHelpRoute(
+            onBack = { navController.popBackStack() },
+            onConnect = { navController.navigate(AppRoutes.STRAVA) },
+        )
+    }
 }

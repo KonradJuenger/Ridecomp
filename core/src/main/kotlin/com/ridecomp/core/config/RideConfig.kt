@@ -17,7 +17,6 @@ public object Units {
     public const val MPH_PER_MPS: Double = 2.236_936_292_054_402
     public const val MM_PER_METER: Double = 1_000.0
     public const val PERCENT: Double = 100.0
-    public const val DEGREES_PER_HALF_TURN: Double = 180.0
 
     /** Converts km/h to m/s. */
     public fun kmhToMps(kmh: Double): Double = kmh / KMH_PER_MPS
@@ -328,13 +327,4 @@ public object ActivityConfig {
     public const val AFTERNOON_START_HOUR: Int = 15
     public const val EVENING_START_HOUR: Int = 18
     public const val MORNING_START_HOUR: Int = 4
-}
-
-/** Recording notification "Live Update" progress bar (Fase 17, D-172). */
-public object NotificationProgressConfig {
-    /** Moving time per visual segment; the bar wraps every hour so it stays meaningful on long rides. */
-    public const val SEGMENT_DURATION_MS: Long = Units.MS_PER_SECOND * Units.SECONDS_PER_HOUR
-
-    /** `NotificationCompat.ProgressStyle` progress scale (0..100). */
-    public const val PROGRESS_MAX: Int = 100
 }

@@ -42,10 +42,12 @@ FOREGROUND_SERVICE_CONNECTED_DEVICE    (Android 14+, untuk BLE)
 BLUETOOTH_SCAN (neverForLocation), BLUETOOTH_CONNECT   (Android 12+)
 BLUETOOTH, BLUETOOTH_ADMIN (maxSdkVersion 30)
 POST_NOTIFICATIONS                     (Android 13+)
+POST_PROMOTED_NOTIFICATIONS            (Android 16+, Live Update; diberikan otomatis)
 WAKE_LOCK
 REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
 VIBRATE
 SEND_SMS                               (hanya bila deteksi insiden diaktifkan; diminta saat itu)
+READ_PHONE_STATE (maxSdkVersion 26)    (hanya Android 8.0, bersama SEND_SMS; D-294)
 INTERNET, ACCESS_NETWORK_STATE         (peta, unduhan paket peta/ketinggian, Strava, cuaca, cek pembaruan)
 ```
 Catatan: lokasi cukup "saat app digunakan" karena foreground service dimulai saat app terbuka. Tidak perlu `ACCESS_BACKGROUND_LOCATION`. Verifikasi ini saat implementasi. Android 8–11: perhatikan BLE scan memerlukan izin lokasi aktif.
@@ -85,7 +87,7 @@ Proyek mengikuti **Clean Architecture** (aturan lengkap: `08-CODING-RULES.md` §
                    AccelerometerSource, BatteryLevelSource, SmsSender, AlertPlayer (getar/bunyi),
                    ShareCardRenderer (Canvas → PNG)
 :ui-common       ← Android library (Compose): design system — tema & token (warna, dimensi, tipografi),
-                   komponen reusable (DataField, BigButton, AlertBanner, ListRow, state kosong/error,
+                   komponen reusable (DataField, BigButton, AlertBanner, ListCardRow, state kosong/error,
                    ScreenScaffold), UdfViewModel + ObserveEffects, @ThemePreviews. Tidak bergantung
                    pada modul lain (keputusan D-06).
 :feature-ride    ← Compose: layar ride, data field, layar pause, ringkasan

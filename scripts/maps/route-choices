@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Which routes the rider can choose from, and how they differ from the balanced one (T41.4).
+
+  route-choices choices.tsv
+
+`choices.tsv` is written by RouteSamplesTest: place, milliseconds for the route and for the others, then of each choice
+the style, length, climb and line; nothing when all routes are alike.
+"""
+
+import argparse
+from collections import Counter, defaultdict
+
+
+def at(values, part):
+    return sorted(values)[int(part * (len(values) - 1))]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("choices")
+    counts, longer, higher, times = Counter(), defaultdict(list), defaultdict(list), []
+    with open(parser.parse_args().choices) as lines:
+        for line in lines:
+            _, route_ms, others_ms, *fields = line.rstrip("\n").split("\t")
+            times.append((float(route_ms), float(others_ms)))
+            choices = [fields[i : i + 3] for i in range(0, len(fields) - 3, 4)]
+            counts[len(choices)] += 1
+            for style, metres, climb in choices[1:]:
+                longer[style].append(100 * (int(metres) / int(choices[0][1]) - 1))
+                higher[style].append(int(climb) - int(choices[0][2]))
+    total = len(times)
+    print(f"{total} routes; " + ", ".join(f"{n} choices {100 * c / total:.0f}%" for n, c in sorted(counts.items())))
+    for style in sorted(longer, key=lambda s: -len(longer[s])):
+        more, climb = longer[style], higher[style]
+        print(
+            f"{style:12} {100 * len(more) / total:5.1f}% of the routes, length median {at(more, .5):+.1f}%"
+            f" most {max(more):+.1f}%, climb median {at(climb, .5):+} m"
+        )
+    for name, ms in zip(("route", "others"), zip(*times)):
+        print(f"{name:12} median {at(ms, .5):.0f} ms, 95% {at(ms, .95):.0f} ms, most {max(ms):.0f} ms")
+
+
+main()

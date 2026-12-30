@@ -40,7 +40,7 @@ Setiap resource berat **harus** memiliki satu pemilik, titik akuisisi, dan titik
 | Bitmap kartu share | `ShareCardRenderer` | Render dimulai | Setelah PNG ditulis | `recycle()`/lepas referensi | Memory Profiler + LeakCanary |
 | Stream backup/restore (ZIP, DB snapshot) | `BackupManager` | Mulai backup/restore | Selesai/gagal/dibatalkan | `use { }` + hapus folder sementara | StrictMode `detectLeakedClosableObjects` |
 | Impor file peta (`.part`) | `AndroidOfflineMapStore` | Impor dari SAF | Selesai/gagal (selalu, `use { }` + hapus `.part`) | `delete()` file sementara | Folder `files/maps` hanya berisi `.pmtiles` |
-| File data ketinggian terbuka (T27.3c) | `AndroidElevationPackStore.read` | Hitung tanjakan setelah ride disimpan atau tombol "Hitung ulang tanjakan" | Selesai/gagal/dibatalkan (`finally`) | `RandomAccessFile.close()` | StrictMode `detectLeakedClosableObjects` |
+| File data ketinggian terbuka (T27.3c) | `AndroidElevationPackStore.read` | Hitung tanjakan setelah ride disimpan, tombol "Hitung ulang tanjakan", atau jalan dimuat di Buat rute (T41.2) | Selesai/gagal/dibatalkan (`finally`) | `RandomAccessFile.close()` | StrictMode `detectLeakedClosableObjects` |
 | File sementara share/FIT darurat | Pemanggil | Dibuat | Setelah dibagikan / app dibuka berikutnya / ride disimpan | Hapus file | Cek folder cache |
 | File crash log (`filesDir/crash_logs`) | `CrashLogStore` (`:platform`) | Uncaught exception | Rotasi: hanya 10 file terbaru disimpan; `clear()` dari pengaturan | `File.delete()` | `CrashLogStoreTest` |
 | Database Room | Koin `single` di `:app` (`dataModule`) | Akses pertama (lazy) | Hidup selama proses (by design; satu instance) | — | LeakCanary; StrictMode (tidak ada akses di main thread) |
@@ -96,6 +96,7 @@ Setiap resource berat **harus** memiliki satu pemilik, titik akuisisi, dan titik
 | STB-07 | Rotasi layar, mode gelap/terang, ubah ukuran font sistem, dan bahasa tidak menghilangkan state atau menghentikan rekaman (state di ViewModel/service, bukan di composable). | Uji manual |
 | STB-08 | Penyimpanan hampir penuh → peringatan sebelum ride; jika gagal tulis DB, rekaman tetap di buffer dan dicoba ulang, pengguna diberi tahu. | Test dengan fake DAO yang gagal |
 | STB-09 | Semua input eksternal (file GPX, byte BLE, nilai GPS) divalidasi; input rusak tidak boleh menyebabkan crash. | Test dengan input rusak/acak (fuzz sederhana untuk parser) |
+| STB-10 | Database yang terbaca rusak tidak pernah dihapus (bawaan Android). Isi yang terbaca disalin ke database baru, file aslinya disimpan, dan pengguna diberi tahu (D-332). Kalau ketemu saat app dipakai, database tetap terbuka supaya rekaman lanjut; penyelamatan jalan saat app dibuka berikutnya. | `DamagedDatabaseTest` di perangkat |
 
 ---
 

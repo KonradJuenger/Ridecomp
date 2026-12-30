@@ -1,89 +1,171 @@
 package com.ridecomp.ui.component
 
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import com.ridecomp.ui.theme.LocalRideCompColors
 import com.ridecomp.ui.theme.RideCompDimens
 import com.ridecomp.ui.theme.RideCompTheme
+import com.ridecomp.ui.util.isNarrow
+import kotlinx.coroutines.launch
 
 /**
- * Dialog shell of the design system (Fase 18 lanjutan): replaces the generic Material [AlertDialog]
- * chrome (grey surfaceVariant, flat text buttons) with RideComp's own card tokens — surface
- * background, card corner radius, a bold title with an optional caption, and an accent-colored
- * confirm action. [content] is the picker/body between the title and the buttons.
+ * A question or a small form, as a bottom sheet (T36.9, D-310): an icon, a big title, [content], and the two
+ * buttons near the thumb. The buttons stay on screen; only [content] scrolls. The sheet slides away before
+ * [onConfirm] or [onDismiss] runs, so both must remove it.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RideCompDialog(
-    onDismissRequest: () -> Unit,
     title: String,
     confirmLabel: String,
     onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    /** Null for a note with only one button. */
     dismissLabel: String? = null,
-    onDismiss: () -> Unit = onDismissRequest,
     isConfirmDestructive: Boolean = false,
+    isConfirmEnabled: Boolean = true,
+    @DrawableRes iconRes: Int? = null,
     content: (@Composable () -> Unit)? = null,
 ) {
     val colors = RideCompTheme.colors
-    AlertDialog(
-        onDismissRequest = onDismissRequest,
-        modifier = modifier,
-        shape = RoundedCornerShape(RideCompDimens.cornerRadiusCard),
-        containerColor = colors.surface,
-        title = {
-            Column {
-                Text(text = title, style = RideCompTheme.typography.cardTitle, color = colors.textPrimary)
-                subtitle?.let {
-                    Text(text = it, style = RideCompTheme.typography.caption, color = colors.textSecondary)
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val close = rememberSheetClose(sheetState)
+    SheetShell(sheetState, onDismissRequest = { close(onDismiss) }, modifier) {
+        Column(
+            modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm),
+        ) {
+            iconRes?.let { IconTile(it, tint = if (isConfirmDestructive) colors.danger else colors.accent) }
+            SheetTitle(title)
+            subtitle?.let { Text(text = it, style = RideCompTheme.typography.body, color = colors.textSecondary) }
+            content?.invoke()
+        }
+        DialogButtons(
+            confirm = { buttonModifier ->
+                BigButton(
+                    text = confirmLabel,
+                    onClick = { close(onConfirm) },
+                    modifier = buttonModifier,
+                    style = if (isConfirmDestructive) BigButtonStyle.DANGER else BigButtonStyle.PRIMARY,
+                    isEnabled = isConfirmEnabled,
+                    size = BigButtonSize.TERTIARY,
+                )
+            },
+            dismiss = dismissLabel?.let {
+                { buttonModifier ->
+                    BigButton(
+                        text = it,
+                        onClick = { close(onDismiss) },
+                        modifier = buttonModifier,
+                        style = BigButtonStyle.SECONDARY,
+                        size = BigButtonSize.TERTIARY,
+                    )
                 }
-            }
-        },
-        text = content,
-        confirmButton = {
-            TextButton(onClick = onConfirm, modifier = Modifier.heightIn(min = RideCompDimens.touchTargetMin)) {
-                Text(text = confirmLabel, color = if (isConfirmDestructive) colors.danger else colors.accent)
-            }
-        },
-        dismissButton = dismissLabel?.let {
-            {
-                TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = RideCompDimens.touchTargetMin)) {
-                    Text(text = it)
-                }
-            }
-        },
+            },
+        )
+    }
+}
+
+/** Slides the sheet away, then runs the action; a second tap or a swipe meanwhile does nothing. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun rememberSheetClose(sheetState: SheetState): (action: () -> Unit) -> Unit {
+    val scope = rememberCoroutineScope()
+    var isClosing by remember { mutableStateOf(false) }
+    return { action ->
+        if (!isClosing) {
+            isClosing = true
+            // Also when the slide is cut short (screen turned): the rider did tap.
+            scope.launch { sheetState.hide() }.invokeOnCompletion { action() }
+        }
+    }
+}
+
+/** Side by side, or under each other where the words would break. */
+@Composable
+private fun DialogButtons(confirm: @Composable (Modifier) -> Unit, dismiss: (@Composable (Modifier) -> Unit)?) {
+    when {
+        dismiss == null -> confirm(Modifier.padding(top = RideCompDimens.spacingM))
+        isNarrow() -> Column(
+            modifier = Modifier.padding(top = RideCompDimens.spacingM),
+            verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingS),
+        ) {
+            confirm(Modifier)
+            dismiss(Modifier)
+        }
+        else -> Row(
+            // Both as tall as the one with two lines.
+            modifier = Modifier.padding(top = RideCompDimens.spacingM).height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm),
+        ) {
+            dismiss(Modifier.weight(1f).fillMaxHeight())
+            confirm(Modifier.weight(1f).fillMaxHeight())
+        }
+    }
+}
+
+@Composable
+internal fun SheetTitle(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = RideCompTheme.typography.title,
+        color = RideCompTheme.colors.textPrimary,
+        modifier = modifier.semantics { heading() },
     )
 }
 
-/**
- * Bottom sheet shell of the design system (Fase 18 lanjutan): RideComp's own surface/corner tokens
- * and an uppercase [SectionHeader]-style title above [content], instead of the default Material
- * sheet's plain drag handle and no title slot.
- */
+/** A bottom sheet in RideComp's style with a big [title] above [content]; it opens at full height. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RideCompBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
-    /** Null when [content] already carries its own heading (e.g. a single [ChoiceChips] group). */
+    /** Null when [content] already carries its own heading. */
     title: String? = null,
-    sheetState: SheetState = rememberModalBottomSheetState(),
-    /** `surface` by default; a sheet with chips raised above it (e.g. a metric picker) may need
-     * `surfaceRaised` so its unselected chips stay visible, or `bg` to blend into the page behind it. */
-    containerColor: Color = RideCompTheme.colors.surface,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    SheetShell(rememberModalBottomSheetState(skipPartiallyExpanded = true), onDismissRequest, modifier) {
+        title?.let { SheetTitle(it, Modifier.padding(bottom = RideCompDimens.spacingSm)) }
+        content()
+    }
+}
+
+/** RideComp's surface and corners, and room for the keyboard. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun SheetShell(
+    sheetState: SheetState,
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = RideCompTheme.colors
@@ -95,17 +177,18 @@ fun RideCompBottomSheet(
             topStart = RideCompDimens.cornerRadiusHero,
             topEnd = RideCompDimens.cornerRadiusHero,
         ),
-        containerColor = containerColor,
-        dragHandle = { BottomSheetDefaults.DragHandle(color = colors.divider) },
+        containerColor = colors.surface,
+        dragHandle = { BottomSheetDefaults.DragHandle(color = colors.disabled) },
     ) {
-        Column(
-            modifier = Modifier.padding(
-                horizontal = RideCompDimens.screenPaddingHorizontal,
-                vertical = RideCompDimens.spacingSm,
-            ),
-        ) {
-            title?.let { SectionHeader(text = it, horizontalPadding = RideCompDimens.none) }
-            content()
+        // Chips, fields and buttons are `surface` themselves: raised here, so they stand out on every sheet.
+        CompositionLocalProvider(LocalRideCompColors provides colors.copy(surface = colors.surfaceRaised)) {
+            Column(
+                modifier = Modifier
+                    .imePadding()
+                    .padding(horizontal = RideCompDimens.screenPaddingHorizontal)
+                    .padding(bottom = RideCompDimens.spacingM),
+                content = content,
+            )
         }
     }
 }

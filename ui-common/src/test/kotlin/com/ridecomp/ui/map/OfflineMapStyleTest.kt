@@ -11,7 +11,7 @@ import kotlin.test.assertTrue
 /** What keeps the number of draw calls per frame low (T27.7), read back as JSON the way MapLibre does. */
 class OfflineMapStyleTest {
     private val style: JsonObject = JsonParser.parseString(
-        OfflineMapStyle.json(isOnline = true, isCached = false, emptyList(), DarkRideCompColors, isDetail = true),
+        OfflineMapStyle.json(isOnline = true, isCached = false, emptyList(), DarkRideCompColors, MapUse.DETAIL),
     ).asJsonObject
 
     @Test
@@ -40,6 +40,25 @@ class OfflineMapStyleTest {
             val hasOutline = layer.getAsJsonObject("paint").get("fill-antialias")?.asBoolean ?: true
             assertEquals(id.endsWith(MapLayerIds.BUILDINGS_FLAT_SUFFIX), hasOutline, id)
         }
+    }
+
+    @Test
+    fun `T27_9 - rivers of an offline map are lines and never filled`() {
+        val region = JsonParser.parseString(
+            OfflineMapStyle.json(isOnline = false, isCached = false, listOf("/diy.pmtiles"), DarkRideCompColors),
+        ).asJsonObject.getAsJsonArray("layers").map { it.asJsonObject }
+        // The packs hold rivers and cliffs as lines among the areas; a fill would close each into a wide area.
+        val shapes = region.filter { it.get("source-layer")?.asString in setOf("earth", "water") }
+            .map { it.get("type").asString to it.get("filter")?.toString() }
+
+        assertEquals(
+            listOf(
+                "fill" to """["==","${'$'}type","Polygon"]""",
+                "fill" to """["==","${'$'}type","Polygon"]""",
+                "line" to """["==","${'$'}type","LineString"]""",
+            ),
+            shapes,
+        )
     }
 
     private companion object {

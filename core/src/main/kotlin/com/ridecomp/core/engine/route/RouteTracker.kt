@@ -52,7 +52,14 @@ public data class RouteProgress(
     val nextClimb: NextClimb? = null,
     /** One-shot alert of this second (vibration + banner). */
     val alert: RouteAlert? = null,
-)
+) {
+    /** The part of the route behind the rider, 0..1. */
+    public val fractionDone: Float
+        get() {
+            val total = distanceAlongM + distanceRemainingM
+            return if (total > 0) (distanceAlongM / total).toFloat() else 0f
+        }
+}
 
 /**
  * Projects GPS fixes onto a route (T3.6). Pure and confined to one coroutine (CONC-01). Uses the original
@@ -75,9 +82,9 @@ public class RouteTracker(private val points: List<RoutePoint>) {
     ): RouteProgress {
         val match = project(latDeg, lonDeg, windowed = !isOff) ?: project(latDeg, lonDeg, windowed = false)
         val distanceFromRoute = match?.distanceM ?: Double.MAX_VALUE
-        if (match != null && (!isOff || distanceFromRoute < RouteTrackerConfig.BACK_ON_ROUTE_DISTANCE_M)) {
-            progressM = match.alongM
-        }
+        // Only a rider on the route makes progress: from far away the nearest point can be on another leg.
+        val limit = if (isOff) RouteTrackerConfig.BACK_ON_ROUTE_DISTANCE_M else RouteTrackerConfig.OFF_ROUTE_DISTANCE_M
+        if (match != null && distanceFromRoute <= limit) progressM = match.alongM
         val event = updateOffRoute(distanceFromRoute, accuracyM, timeMs)
         val remaining = (total - progressM).coerceAtLeast(0.0)
         return RouteProgress(

@@ -47,6 +47,7 @@ fun TrackSketch(
     /** Lines drawn without GPS (index i = point i to i + 1), dashed (D-149). */
     gaps: ImmutableList<Int> = persistentListOf(),
     contentPadding: Dp = RideCompDimens.spacingM,
+    backgroundColor: Color = RideCompTheme.colors.surface,
 ) {
     val colors = RideCompTheme.colors
     val projection = remember(points) { Projection.of(points) }
@@ -55,7 +56,7 @@ fun TrackSketch(
             .fillMaxWidth()
             .height(RideCompDimens.routeMapHeight)
             .clip(RoundedCornerShape(RideCompDimens.cornerRadiusCard))
-            .background(colors.surface)
+            .background(backgroundColor)
             .padding(contentPadding)
             .semantics { contentDescription = description },
     ) {

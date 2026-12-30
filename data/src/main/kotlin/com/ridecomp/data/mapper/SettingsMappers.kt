@@ -55,9 +55,11 @@ internal object SettingsKeys {
     const val LIGHT_REMINDER_MINUTES_BEFORE = "ride.light_reminder_minutes_before"
     const val LONG_RIDE_HOURS = "ride.long_ride_hours"
     const val WEATHER_ENABLED = "ride.weather_enabled"
+    const val WIDGET_LINE_ENABLED = "app.widget_line_enabled"
     const val WEATHER_LAST = "weather.last"
     const val ONBOARDING_DONE = "app.onboarding_done"
     const val DATA_PAGES = "ride.data_pages"
+    const val SHARE_STYLES = "app.share_styles"
     const val LAST_PROFILE_ID = "app.last_profile_id"
     const val LAST_BIKE_ID = "app.last_bike_id"
     const val BACKUP_LAST_AT = "backup.last_at"
@@ -74,6 +76,7 @@ internal object SettingsKeys {
     const val UPDATE_LAST_CHECK_MS = "update.last_check_ms"
     const val UPDATE_LATEST_VERSION = "update.latest_version"
     const val UPDATE_LATEST_URL = "update.latest_url"
+    const val UPDATE_LATEST_NOTES = "update.latest_notes"
     const val UPDATE_DISMISSED_VERSION = "update.dismissed_version"
     const val TRAINING_CUSTOM_PLANS = "training.custom_plans"
     const val TRAINING_ACTIVE_PLAN = "training.active_plan"
@@ -132,6 +135,9 @@ private fun Map<String, String>.longRideHours(): Int? =
 private fun Map<String, String>.weatherEnabled(default: Boolean): Boolean =
     this[SettingsKeys.WEATHER_ENABLED]?.toBooleanStrictOrNull() ?: default
 
+private fun Map<String, String>.widgetLineEnabled(default: Boolean): Boolean =
+    this[SettingsKeys.WIDGET_LINE_ENABLED]?.toBooleanStrictOrNull() ?: default
+
 private fun Map<String, String>.mapDetail(default: MapDetailChoice): MapDetailChoice =
     this[SettingsKeys.MAP_DETAIL]?.toEnumOrNull<MapDetailChoice>() ?: default
 
@@ -171,6 +177,7 @@ internal fun List<SettingEntity>.toRideSettings(): RideSettings {
         lightReminderMinutesBefore = values.lightReminderMinutes(defaults.lightReminderMinutesBefore),
         longRideHours = values.longRideHours(),
         isWeatherEnabled = values.weatherEnabled(defaults.isWeatherEnabled),
+        isWidgetLineEnabled = values.widgetLineEnabled(defaults.isWidgetLineEnabled),
     )
 }
 
@@ -188,6 +195,7 @@ internal fun RideSettings.toEntities(): List<SettingEntity> = listOf(
     SettingEntity(SettingsKeys.SCREEN_MODE, screenMode.toDbValue()),
     SettingEntity(SettingsKeys.BATTERY_SAVER_ENABLED, isBatterySaverEnabled.toString()),
     SettingEntity(SettingsKeys.VOLUME_BUTTONS_ENABLED, isVolumeButtonsEnabled.toString()),
+    SettingEntity(SettingsKeys.WIDGET_LINE_ENABLED, isWidgetLineEnabled.toString()),
     SettingEntity(SettingsKeys.UNIT_SYSTEM, unitSystem.toDbValue()),
     SettingEntity(SettingsKeys.ONLINE_MAP_MODE, onlineMapMode.toDbValue()),
     SettingEntity(SettingsKeys.MAP_CACHE_LIMIT, mapCacheLimit.toDbValue()),

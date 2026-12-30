@@ -182,11 +182,13 @@ Format: **Tujuan** · **Isi (urutan atas → bawah)** · **Aksi** · **Catatan &
 - **State:** tanpa PR → kartu PR hilang; dengan power meter → label "POWER" biasa (tanpa EST) dan nilai masuk FIT.
 
 #### #11 Riwayat (`History.dc.html`)
-- **Isi:** judul "Riwayat" → SegmentedTabs (**Aktivitas** aktif · Rekor · Segmen · Latihan) → kartu ringkasan **BULAN INI**: jarak, jumlah ride, tanjakan → daftar kartu aktivitas: nama + status ekspor ("FIT diekspor" hijau / "Belum diekspor" kuning), waktu relatif, jarak · jam · m↑ → BottomNav (Riwayat aktif).
+- **Isi:** judul "Riwayat" → SegmentedTabs (**Aktivitas** aktif · Rekor · Segmen · Latihan) → kartu ringkasan **BULAN INI**: jarak, jumlah ride, tanjakan, dan baris **Tantangan bulan ini** ("2 dari 3 tercapai") yang bisa dibuka → **Year in Ride** dan **Peta semua ride** berdampingan → "SEMUA RIDE · 150" → daftar kartu aktivitas: nama + status ekspor ("FIT diekspor" hijau / "Belum diekspor" kuning), waktu relatif, jarak · jam · m↑ → BottomNav (Riwayat aktif).
 - **State kosong:** #28. Pagination lazy (20 per halaman).
+- **Ride pertama harus terlihat tanpa menggulir di layar 360 × 640 dp** (T10.22). Jangan menambah kartu di atas daftar tanpa mengecek ini.
+- **Database pernah rusak:** banner kuning "Sebagian data ride rusak" di paling atas, dengan **Pulihkan backup** dan **Tutup**, sampai ditutup (juga di #28, judulnya "Data ride rusak").
 
 #### #12 Detail rute GPX (`Routes.dc.html`)
-- **Isi:** TopBarBack: nama rute + "file.gpx · diimpor 3 hari lalu" → peta rute (garis oranye, titik start hijau) + atribusi → 3 kartu: JARAK · TANJAKAN · TERTINGGI → kartu **PROFIL ELEVASI** → info hijau "Peta area rute tersedia **offline**" → **Ride dengan rute ini** (64) → baris **Balik arah** + **Import GPX lain**.
+- **Isi:** TopBarBack: nama rute + "file.gpx · diimpor 3 hari lalu" → peta rute (garis oranye, titik start hijau) + atribusi → 3 kartu: JARAK · TANJAKAN · TERTINGGI → tombol **Simpan file GPX** (T31.7) → kartu **PROFIL ELEVASI** → info hijau "Peta area rute tersedia **offline**" → **Ride dengan rute ini** (64) → baris **Balik arah** + **Import GPX lain**.
 - **State:** peta belum offline → info kuning + aksi "Unduh peta area ini" (→ #26); GPX tanpa elevasi → profil diganti teks "Rute ini tidak punya data elevasi".
 
 #### #13 Pengaturan (`Settings.dc.html`)
@@ -285,6 +287,8 @@ Desain canvas awal tidak memuat layar ini. Acuannya mockup dan laporan task masi
 | Detail ride (menggantikan #23) | T27.5 | [Report](../phase/phase27-advanced-maps/T27.5-redesain-detail-ride/REPORT.md) |
 | Ghost & bandingkan ride | Fase 29 | [PHASE-PLAN](../phase/phase29-advanced-analysis/PHASE-PLAN.md) |
 | Buat rute, simpan rute, daftar rute ringkas | T31.3–T31.5 | [PHASE-PLAN](../phase/phase31-route-builder/PHASE-PLAN.md) |
+| Buat rute: panel yang bisa dikecilkan, tombol 2D/3D dan zoom | T41.8 | [Report](../phase/phase41-mesin-rute/T41.8-panel-geser/REPORT.md) |
+| Buat rute: tab "Pilih rute" dan label rute lain di peta | T41.4 | [Report](../phase/phase41-mesin-rute/T41.4-pilihan-rute/REPORT.md) |
 
 ## 5. Catatan ketidaksesuaian & hal yang belum digambar
 
@@ -295,7 +299,7 @@ Hal-hal di bawah ditemukan saat membaca desain; agent mengikuti kolom "Tindakan"
 | 1 | #24 memilih **6 kotak**, tetapi pratinjau hanya menampilkan **5 kotak** (Speed lebar penuh + 4), sementara sheet menyebut "kotak 6". | Implementasi layout 6 = 1 hero + 5? atau 6 kotak setara? **Tanyakan pemilik**; usulan: hero + 5 kotak di layout 6 (konsisten dengan #6 yang menampilkan hero + 6 field = layout "7"). Samakan definisi jumlah kotak di 02 §3.4. |
 | 2 | #6 menampilkan hero + 6 field (7 nilai), sedangkan konfigurasi default di 05 §2 menyebut halaman Utama `layout: 6`. | Selaraskan saat T1.8: definisikan apakah hero dihitung sebagai kotak. |
 | 3 | Label tab bawah **"Setelan"** sedangkan judul layar **"Pengaturan"**. | Pakai satu istilah (usulan: "Setelan" di tab karena pendek, judul layar juga "Setelan"), atau biarkan bila disetujui. |
-| 4 | Tab Rekor & Segmen (Riwayat), layar daftar rute, panduan baterai per merek, state setelah SMS insiden terkirim, konfirmasi kata sandi backup, dialog konfirmasi Buang/Hapus/Restore **belum digambar**. | Ikuti pola komponen di §2 dan spesifikasi 02/12; tampilkan screenshot di Feature Report untuk review. |
+| 4 | Tab Rekor & Segmen (Riwayat), layar daftar rute, panduan baterai per merek, state setelah SMS insiden terkirim, konfirmasi kata sandi backup, dialog konfirmasi Buang/Hapus/Restore **belum digambar** (dialog: selesai di T36.9, lembar bawah, D-310). | Ikuti pola komponen di §2 dan spesifikasi 02/12; tampilkan screenshot di Feature Report untuk review. |
 | 5 | #14 menampilkan jeda otomatis dan mode hemat sekaligus. | Keduanya independen; uji masing-masing sendiri dan gabungan. |
 | 6 | Desain memakai Inter dari Google Fonts. | Di app: font sistem atau Inter dibundel (cek ukuran APK & lisensi OFL, DEP-02). |
 

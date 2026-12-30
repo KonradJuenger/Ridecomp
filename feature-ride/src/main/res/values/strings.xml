@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ride_home_title">RideComp</string>
     <string name="ride_start_button">START RIDE</string>
-    <string name="ride_home_no_last_ride">No rides yet. Your last ride summary will appear here.</string>
-    <string name="ride_home_last_ride">Last ride: %1$s</string>
     <string name="ride_home_in_progress">Ride in progress</string>
     <string name="ride_home_open_ride">OPEN RIDE</string>
     <string name="ride_recovery_message">An unsaved ride was found.</string>
@@ -19,7 +16,6 @@
     <string name="pre_ride_gps_ready_unknown">Ready</string>
     <string name="pre_ride_gps_no_permission">Not allowed</string>
     <string name="pre_ride_gps_disabled">Location off</string>
-    <string name="pre_ride_battery">Phone battery: %1$d %%</string>
     <string name="pre_ride_start">START</string>
     <string name="pre_ride_start_without_fix">Start without waiting</string>
 
@@ -31,7 +27,6 @@
     <string name="ride_discard_title">Discard this ride?</string>
     <string name="ride_discard_message">Everything recorded in this ride will be deleted.</string>
     <string name="ride_cancel">Cancel</string>
-    <string name="ride_paused_title">Paused</string>
     <string name="ride_auto_paused">AUTO PAUSE</string>
     <string name="ride_status_rec">REC</string>
     <string name="ride_status_pause">PAUSE</string>
@@ -118,8 +113,6 @@
     <string name="data_pages_choose_metric">Choose metric</string>
     <string name="data_pages_cancel">Cancel</string>
     <string name="pre_ride_gps_not_used">Not used (Indoor)</string>
-    <string name="pre_ride_route">Route: %1$s</string>
-    <string name="pre_ride_route_hint">Off-route alerts, distance to go and the route page are on.</string>
     <string name="pre_ride_route_clear">Ride free</string>
     <string name="profile_kind_road">Road</string>
     <string name="profile_kind_gravel">Gravel</string>
@@ -129,15 +122,18 @@
     <string name="profile_kind_folding">Folding</string>
     <string name="profile_kind_custom">Custom</string>
     <string name="profiles_title">Activity profiles</string>
+    <string name="profiles_intro">Ride settings for each kind of bike.</string>
     <string name="profiles_copy_name">%1$s (copy)</string>
     <string name="profiles_gps">With GPS</string>
-    <string name="profiles_no_gps">Without GPS (Indoor)</string>
+    <string name="profiles_no_gps">Without GPS</string>
     <string name="profiles_duplicate">Duplicate</string>
     <string name="profiles_delete">Delete</string>
     <string name="profiles_delete_title">Delete %1$s?</string>
     <string name="profiles_delete_message">Rides already recorded keep their data.</string>
     <string name="profile_name">Name</string>
+    <string name="profile_section_ride">While riding</string>
     <string name="profile_gps">GPS</string>
+    <string name="profile_section_power">Estimated power</string>
     <string name="profile_gps_description">Off for indoor rides: speed and distance from the wheel sensor.</string>
     <string name="profile_general">General</string>
     <string name="profile_on">On</string>
@@ -149,38 +145,48 @@
     <string name="profile_screen_always_on">Always on</string>
     <string name="profile_screen_auto_dim">Auto dim</string>
     <string name="profile_screen_off">Off</string>
-    <string name="profile_surface">Surface (estimated power)</string>
+    <string name="profile_surface">Surface</string>
     <string name="profile_surface_road">Road</string>
     <string name="profile_surface_gravel">Gravel</string>
-    <string name="profile_position">Riding position (estimated power)</string>
+    <string name="profile_position">Riding position</string>
     <string name="profile_position_tops">Tops</string>
     <string name="profile_position_hoods">Hoods</string>
     <string name="profile_position_drops">Drops</string>
     <string name="profile_data_pages">Data pages</string>
-    <string name="profile_pages_own">Own pages for this profile</string>
-    <string name="profile_pages_general">Same as the general pages</string>
+    <string name="profile_pages_own">This profile only</string>
+    <string name="profile_pages_general">Same as general</string>
     <string name="profile_pages_use_general">Use the general pages</string>
-    <plurals name="home_backup_never">
-        <item quantity="one">No backup yet · %1$d ride exists only on this phone</item>
-        <item quantity="other">No backup yet · %1$d rides exist only on this phone</item>
+    <plurals name="home_backup_rides">
+        <item quantity="one">%1$d ride not backed up</item>
+        <item quantity="other">%1$d rides not backed up</item>
     </plurals>
+    <string name="home_backup_never">Only on this phone</string>
     <plurals name="home_backup_days">
         <item quantity="one">Last backup %1$d day ago</item>
         <item quantity="other">Last backup %1$d days ago</item>
     </plurals>
-    <string name="home_backup_now">Back up now</string>
+    <string name="home_backup_now">Back up</string>
     <string name="home_backup_see">View</string>
     <string name="home_backup_check">Check</string>
     <string name="home_backup_password">Do you still know your backup password?</string>
-    <plurals name="home_backup_behind">
-        <item quantity="one">%1$d ride is not backed up to Google Drive</item>
-        <item quantity="other">%1$d rides are not backed up to Google Drive</item>
-    </plurals>
+    <string name="home_backup_password_body">A backup only opens with that password</string>
+    <string name="home_backup_behind">Not yet sent to Google Drive</string>
     <string name="home_backup_later">Later</string>
-    <string name="home_update_title">Version %1$s is available</string>
-    <string name="home_update_body">Install over it, data stays.</string>
-    <string name="home_update_download">Download update</string>
+    <string name="home_update_title">Version %1$s</string>
     <string name="home_update_new">New</string>
+    <string name="home_update_installed">You have %1$s</string>
+    <string name="home_update_download">Download</string>
+    <string name="home_update_details">See all changes</string>
+    <string name="home_update_two">%1$s and %2$s</string>
+    <string name="home_update_three">%1$s, %2$s, and %3$s</string>
+    <plurals name="home_update_others">
+        <item quantity="one">%1$d\u00A0more change</item>
+        <item quantity="other">%1$d\u00A0more changes</item>
+    </plurals>
+    <plurals name="home_update_changes">
+        <item quantity="one">%1$d\u00A0change</item>
+        <item quantity="other">%1$d\u00A0changes</item>
+    </plurals>
     <string name="incident_question">Are you OK?</string>
     <string name="incident_countdown_hint">If you do not answer, your emergency contacts get an SMS with your location.</string>
     <string name="incident_ok">I AM OK</string>
@@ -287,21 +293,18 @@
     <string name="pre_ride_gps_tips">• Move to an open area, away from tall buildings\n• Set phone location to \"High accuracy\"\n• The first fix after a long time off can take 1–2 minutes</string>
     <string name="pre_ride_show_options">Show ride options</string>
     <string name="pre_ride_start_without_fix_hint">Recording starts now; position follows once there is a signal</string>
-    <string name="summary_distance">Distance</string>
     <string name="summary_moving">Moving</string>
-    <string name="summary_hms">h:m:s</string>
     <string name="summary_ascent">Climbing</string>
-    <string name="summary_speed">Avg / max</string>
+    <string name="summary_avg_speed">Average</string>
+    <string name="summary_max_speed">Max</string>
+    <string name="summary_track">Ride line</string>
     <string name="summary_max">max %1$s %2$s</string>
     <string name="summary_hr">Avg HR</string>
     <string name="summary_cadence">Cadence</string>
-    <string name="summary_cadence_caption">rpm average</string>
     <string name="summary_power">Power</string>
     <string name="summary_power_estimate">Power EST</string>
-    <string name="summary_power_estimate_caption">W · estimated from speed</string>
     <string name="summary_calories">Calories</string>
     <string name="summary_laps">Laps</string>
-    <string name="summary_laps_caption">laps</string>
     <string name="summary_export_hint">After saving: upload to Strava, share an image or export the file from the ride\'s page.</string>
     <string name="data_pages_change_field">Change field %1$d</string>
     <string name="data_pages_current">Selected</string>
@@ -466,7 +469,7 @@
     <string name="home_training_minutes_left">min left</string>
     <string name="home_training_progress">Minutes ridden: %1$d/%2$d.</string>
     <string name="home_training_reached">Target reached. Minutes ridden: %1$d.</string>
-    <string name="home_training_empty_body">Get a daily recommendation and reminders based on your objective.</string>
+    <string name="home_training_empty_body">A daily recommendation for your objective</string>
     <string name="home_training_empty_cta">Set your training goal</string>
     <string name="home_training_day_rest">Rest</string>
     <string name="home_training_day_easy">Easy ride</string>

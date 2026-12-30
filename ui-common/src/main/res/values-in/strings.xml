@@ -25,4 +25,17 @@
     <string name="weather_rain_at">Mungkin hujan sekitar %1$s</string>
     <string name="weather_source">Data cuaca: Open-Meteo.com (CC BY 4.0)</string>
     <string name="planner_map_locate">Lokasi saya</string>
+
+    <!-- Relative day of a ride (Riwayat, Segmen) -->
+    <string name="day_today">Hari ini</string>
+    <string name="day_yesterday">Kemarin</string>
+
+    <!-- Three-dot menu button -->
+    <string name="menu_more">Opsi lainnya</string>
+    <string name="sheet_cancel">Batal</string>
+    <string name="date_picker_title">Tanggal target</string>
+    <string name="date_picker_previous">Bulan sebelumnya</string>
+    <string name="date_picker_next">Bulan berikutnya</string>
+    <string name="time_picker_hour">Jam</string>
+    <string name="time_picker_minute">Menit</string>
 </resources>

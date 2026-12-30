@@ -1,8 +1,9 @@
 package com.ridecomp.feature.training.model
 
+import android.content.res.Resources
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalResources
 import com.ridecomp.core.config.Units
 import com.ridecomp.core.engine.efforts.BestEffortKey
 import com.ridecomp.core.engine.efforts.BestEffortType
@@ -14,36 +15,55 @@ import kotlin.math.roundToLong
 
 /** "10 km tercepat", "Tercepat 1 mnt", "Power terbaik 5 mnt", "Ride terjauh" (12-FEATURE-SPECS §8, T11.8). */
 @Composable
-fun BestEffortKey.label(): String = when (type) {
+fun BestEffortKey.label(): String = label(LocalResources.current)
+
+/** The same outside composition, for the share card (T34.4). */
+fun BestEffortKey.label(resources: Resources): String = when (type) {
     // Record distances are fixed metric distances, also in imperial units (like other ride computers).
-    BestEffortType.DISTANCE -> stringResource(
+    BestEffortType.DISTANCE -> resources.getString(
         R.string.record_fastest_distance,
         (target / Units.METERS_PER_KM).roundToInt(),
     )
-    BestEffortType.SPEED -> stringResource(R.string.record_best_speed, window())
-    BestEffortType.POWER -> stringResource(R.string.record_best_power, window())
-    BestEffortType.OTHER -> stringResource(otherLabelRes())
+    BestEffortType.SPEED -> resources.getString(R.string.record_best_speed, window(resources))
+    BestEffortType.POWER -> resources.getString(R.string.record_best_power, window(resources))
+    BestEffortType.OTHER -> resources.getString(otherLabelRes())
 }
 
-/** The record value with its unit: a time over a distance, speed, watts, distance or elevation. */
-fun BestEffortKey.valueText(value: Double, formatter: UnitFormatter): String = when (type) {
-    BestEffortType.DISTANCE -> formatter.duration((value * Units.MS_PER_SECOND).roundToLong())
-    BestEffortType.SPEED -> "${formatter.speed(value)} ${formatter.speedUnit}"
-    BestEffortType.POWER -> "${value.roundToInt()} $WATT"
-    BestEffortType.OTHER -> when (this) {
-        BestEffortKey.LONGEST_RIDE -> "${formatter.distance(value)} ${formatter.distanceUnit}"
-        BestEffortKey.MOST_ASCENT -> "${formatter.elevation(value)} ${formatter.elevationUnit}"
-        else -> "${formatter.speed(value)} ${formatter.speedUnit}"
+/** Short name under the title of its group: "10 km", "1 mnt", "Ride terjauh" (T36.6). */
+@Composable
+fun BestEffortKey.shortLabel(): String {
+    val resources = LocalResources.current
+    return when (type) {
+        BestEffortType.DISTANCE -> "${(target / Units.METERS_PER_KM).roundToInt()} $KM"
+        BestEffortType.SPEED, BestEffortType.POWER -> window(resources)
+        BestEffortType.OTHER -> resources.getString(otherLabelRes())
     }
 }
 
-@Composable
-private fun BestEffortKey.window(): String {
+/** The record value with its unit: a time over a distance, speed, watts, distance or elevation. */
+fun BestEffortKey.valueText(value: Double, formatter: UnitFormatter): String {
+    val (number, unit) = valueParts(value, formatter)
+    return if (unit == null) number else "$number $unit"
+}
+
+/** Number and unit apart, for a big number with a small unit; a time has no unit. */
+fun BestEffortKey.valueParts(value: Double, formatter: UnitFormatter): Pair<String, String?> = when (type) {
+    BestEffortType.DISTANCE -> formatter.duration((value * Units.MS_PER_SECOND).roundToLong()) to null
+    BestEffortType.SPEED -> formatter.speed(value) to formatter.speedUnit
+    BestEffortType.POWER -> "${value.roundToInt()}" to WATT
+    BestEffortType.OTHER -> when (this) {
+        BestEffortKey.LONGEST_RIDE -> formatter.distance(value) to formatter.distanceUnit
+        BestEffortKey.MOST_ASCENT -> formatter.elevation(value) to formatter.elevationUnit
+        else -> formatter.speed(value) to formatter.speedUnit
+    }
+}
+
+private fun BestEffortKey.window(resources: Resources): String {
     val seconds = target.roundToLong()
     return if (seconds < Units.SECONDS_PER_MINUTE) {
-        stringResource(R.string.record_window_seconds, seconds)
+        resources.getString(R.string.record_window_seconds, seconds)
     } else {
-        stringResource(R.string.record_window_minutes, seconds / Units.SECONDS_PER_MINUTE)
+        resources.getString(R.string.record_window_minutes, seconds / Units.SECONDS_PER_MINUTE)
     }
 }
 
@@ -76,3 +96,4 @@ fun ActivityKind.labelRes(): Int = when (this) {
 }
 
 internal const val WATT = "W"
+private const val KM = "km"

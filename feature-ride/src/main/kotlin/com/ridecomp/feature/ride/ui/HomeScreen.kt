@@ -10,11 +10,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -27,7 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.layout
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -36,9 +34,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ridecomp.core.config.Units
@@ -53,7 +54,6 @@ import com.ridecomp.core.engine.sensors.isBatteryLow
 import com.ridecomp.core.engine.training.DailyPlan
 import com.ridecomp.core.engine.training.PlanReason
 import com.ridecomp.core.engine.training.TrainingDayType
-import com.ridecomp.core.engine.update.AppRelease
 import com.ridecomp.core.model.Activity
 import com.ridecomp.core.model.TrainingGoal
 import com.ridecomp.core.model.TrainingGoalType
@@ -65,6 +65,7 @@ import com.ridecomp.core.usecase.TrainingDashboard
 import com.ridecomp.core.util.UnitFormatter
 import com.ridecomp.feature.ride.R
 import com.ridecomp.feature.ride.viewmodel.HomeEffect
+import com.ridecomp.feature.ride.viewmodel.HomeNotice
 import com.ridecomp.feature.ride.viewmodel.HomeUiEvent
 import com.ridecomp.feature.ride.viewmodel.HomeUiState
 import com.ridecomp.feature.ride.viewmodel.HomeViewModel
@@ -74,14 +75,18 @@ import com.ridecomp.ui.component.BigButtonSize
 import com.ridecomp.ui.component.BigButtonStyle
 import com.ridecomp.ui.component.CardTone
 import com.ridecomp.ui.component.ConfirmDialog
-import com.ridecomp.ui.component.LinkText
+import com.ridecomp.ui.component.FittingLabels
+import com.ridecomp.ui.component.IconTile
 import com.ridecomp.ui.component.RideCompCard
 import com.ridecomp.ui.component.StatusTone
+import com.ridecomp.ui.component.TrackSketch
+import com.ridecomp.ui.component.relativeDay
 import com.ridecomp.ui.preview.RideCompPreview
 import com.ridecomp.ui.preview.ThemePreviews
 import com.ridecomp.ui.theme.RideCompDimens
 import com.ridecomp.ui.theme.RideCompTheme
 import com.ridecomp.ui.udf.ObserveEffects
+import com.ridecomp.ui.util.isNarrow
 import com.ridecomp.ui.util.rememberLinkOpener
 import com.ridecomp.ui.util.thenIf
 import java.time.Instant
@@ -106,6 +111,9 @@ fun HomeRoute(
     onOpenTraining: () -> Unit = {},
     /** The map strip opens Settings → Map (T16.12). */
     onOpenMaps: () -> Unit = {},
+    /** The update card opens Settings → App updates, with every change (T33.3). */
+    onOpenUpdate: () -> Unit = {},
+    onOpenActivity: (Long) -> Unit = {},
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -130,6 +138,8 @@ fun HomeRoute(
         onOpenSensors = onOpenSensors,
         onOpenTraining = onOpenTraining,
         onOpenMaps = onOpenMaps,
+        onOpenUpdate = onOpenUpdate,
+        onOpenActivity = onOpenActivity,
     )
 }
 
@@ -143,6 +153,8 @@ fun HomeScreen(
     onOpenSensors: () -> Unit = {},
     onOpenTraining: () -> Unit = {},
     onOpenMaps: () -> Unit = {},
+    onOpenUpdate: () -> Unit = {},
+    onOpenActivity: (Long) -> Unit = {},
 ) {
     var isDiscardDialogShown by remember { mutableStateOf(false) }
     val format = remember(state.unitSystem) { UnitFormatter(state.unitSystem) }
@@ -160,39 +172,25 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(RideCompDimens.blockGap),
     ) {
         HomeHeader(state.battery)
-        tipContent?.invoke()
-        val recoverable = state.recoverable
-        if (recoverable != null) {
-            RecoveryCard(recoverable, format, onEvent, onDiscard = { isDiscardDialogShown = true })
-        } else {
-            state.backupReminder?.let { BackupReminderCard(it, onEvent) }
+        when (state.notice) {
+            HomeNotice.RECOVERY -> state.recoverable?.let {
+                RecoveryCard(it, format, onEvent, onDiscard = { isDiscardDialogShown = true })
+            }
+            HomeNotice.BACKUP -> state.backupReminder?.let { BackupNotice(it, onEvent) }
+            HomeNotice.UPDATE -> state.update?.let {
+                UpdateCard(it, state.installedVersion, onEvent, onOpenDetails = onOpenUpdate)
+            }
+            HomeNotice.MAP -> state.mapOffer?.let {
+                MapNotice(it, onOpenMaps, onDismiss = { onEvent(HomeUiEvent.DismissMap) })
+            }
+            null -> tipContent?.invoke()
         }
-        state.update?.let { UpdateCard(it, onEvent) }
-        state.mapOffer?.let { MapStrip(it, onOpenMaps, onDismiss = { onEvent(HomeUiEvent.DismissMap) }) }
-        StatusTiles(state, onOpenSensors)
-        if (state.isRideInProgress) {
-            Text(
-                text = stringResource(R.string.ride_home_in_progress),
-                style = RideCompTheme.typography.cardTitle,
-                color = RideCompTheme.colors.ok,
-            )
-            BigButton(
-                text = stringResource(R.string.ride_home_open_ride),
-                onClick = { onEvent(HomeUiEvent.OpenRide) },
-                size = BigButtonSize.HERO,
-                iconRes = UiR.drawable.ic_play,
-            )
-        } else if (state.recoverable == null) {
-            // With an unsaved ride waiting, its card decides first: no second ride to start by mistake.
+        StartCard(state, onEvent, onOpenSensors)
+        // With an unsaved ride waiting, its card decides first.
+        if (!state.isRideInProgress && state.recoverable == null) {
             TrainingTodayCard(state.trainingGoal, state.trainingDashboard, onOpenTraining)
-            BigButton(
-                text = stringResource(R.string.ride_start_button),
-                onClick = { onEvent(HomeUiEvent.StartRide) },
-                size = BigButtonSize.HERO,
-                iconRes = UiR.drawable.ic_play,
-            )
         }
-        state.lastRide?.let { LastRideCard(it, format) }
+        state.lastRide?.let { LastRideCard(it, state, format, onClick = { onOpenActivity(it.id) }) }
     }
     if (isDiscardDialogShown) {
         ConfirmDialog(
@@ -270,6 +268,35 @@ private fun RecoveryCard(ride: Activity, format: UnitFormatter, onEvent: (HomeUi
     }
 }
 
+/** What the ride can use and the button that starts it, together (T36.1). */
+@Composable
+private fun StartCard(state: HomeUiState, onEvent: (HomeUiEvent) -> Unit, onOpenSensors: () -> Unit) {
+    RideCompCard {
+        StatusTiles(state, onOpenSensors)
+        if (state.isRideInProgress) {
+            Text(
+                text = stringResource(R.string.ride_home_in_progress),
+                style = RideCompTheme.typography.cardTitle,
+                color = RideCompTheme.colors.ok,
+            )
+            BigButton(
+                text = stringResource(R.string.ride_home_open_ride),
+                onClick = { onEvent(HomeUiEvent.OpenRide) },
+                size = BigButtonSize.HERO,
+                iconRes = UiR.drawable.ic_play,
+            )
+        } else if (state.recoverable == null) {
+            // Not with an unsaved ride waiting: no second ride to start by mistake.
+            BigButton(
+                text = stringResource(R.string.ride_start_button),
+                onClick = { onEvent(HomeUiEvent.StartRide) },
+                size = BigButtonSize.HERO,
+                iconRes = UiR.drawable.ic_play,
+            )
+        }
+    }
+}
+
 /**
  * Four status tiles (13-UI-SCREENS #3): GPS permission, then saved sensors with their last battery. A
  * sensor tile opens the Sensors tab, so "Tambah" leads straight to pairing.
@@ -284,16 +311,27 @@ private fun StatusTiles(state: HomeUiState, onOpenSensors: () -> Unit) {
         )
         GpsAvailability.DISABLED -> TileValue(stringResource(R.string.home_tile_gps_off), StatusTone.DANGER)
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingS)) {
-        StatusTile(UiR.drawable.ic_location, stringResource(R.string.home_tile_gps), gpsTile, Modifier.weight(1f))
-        SensorKind.entries.forEach { kind ->
-            StatusTile(
-                iconRes = kind.tileIcon(),
-                label = stringResource(kind.tileLabel()),
-                value = sensorTileValue(state.sensors, kind),
-                modifier = Modifier.weight(1f),
-                onClick = onOpenSensors,
-            )
+    val kinds = SensorKind.entries
+    val labels = listOf(stringResource(R.string.home_tile_gps)) + kinds.map { stringResource(it.tileLabel()) }
+    val values = listOf(gpsTile) + kinds.map { sensorTileValue(state.sensors, it) }
+    val typography = RideCompTheme.typography
+    val tileWidth = { width: Dp -> (width - RideCompDimens.spacingXs * kinds.size) / labels.size }
+    // On a narrow screen with a large font the words shrink a little; cut off they say nothing.
+    FittingLabels(labels, typography.caption.copy(fontWeight = FontWeight.Bold), tileWidth) { labelStyle ->
+        FittingLabels(values.map { it.text }, typography.navLabel, tileWidth) { valueStyle ->
+            Row(horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingXs)) {
+                labels.forEachIndexed { index, label ->
+                    val kind = kinds.getOrNull(index - 1)
+                    StatusTile(
+                        iconRes = kind?.tileIcon() ?: UiR.drawable.ic_location,
+                        label = label,
+                        value = values[index],
+                        styles = labelStyle to valueStyle,
+                        modifier = Modifier.weight(1f),
+                        onClick = onOpenSensors.takeIf { kind != null },
+                    )
+                }
+            }
         }
     }
 }
@@ -320,6 +358,7 @@ private fun StatusTile(
     @DrawableRes iconRes: Int,
     label: String,
     value: TileValue,
+    styles: Pair<TextStyle, TextStyle>,
     modifier: Modifier,
     onClick: (() -> Unit)? = null,
 ) {
@@ -333,9 +372,8 @@ private fun StatusTile(
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(RideCompDimens.cornerRadiusSmall))
-            .background(colors.surface)
             .thenIf(onClick != null) { clickable(role = Role.Button) { onClick?.invoke() } }
-            .padding(vertical = RideCompDimens.spacingSm, horizontal = RideCompDimens.spacingXs)
+            .padding(vertical = RideCompDimens.spacingS)
             .semantics(mergeDescendants = true) {},
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingXs),
@@ -343,13 +381,13 @@ private fun StatusTile(
         Icon(painterResource(iconRes), contentDescription = null, tint = tint)
         Text(
             text = label,
-            style = RideCompTheme.typography.caption.copy(fontWeight = FontWeight.Bold),
+            style = styles.first,
             color = if (value.tone == StatusTone.INACTIVE) colors.textSecondary else colors.textPrimary,
             maxLines = 1,
         )
         Text(
             text = value.text,
-            style = RideCompTheme.typography.navLabel,
+            style = styles.second,
             color = if (value.tone == StatusTone.INACTIVE) colors.textSecondary else tint,
             maxLines = 1,
         )
@@ -369,15 +407,51 @@ private fun SensorKind.tileLabel(): Int = when (this) {
     SensorKind.POWER -> R.string.home_tile_power
 }
 
-/** Last ride (13-UI-SCREENS #3): distance, moving time, average speed. */
+/** Last ride (13-UI-SCREENS #3): its line, name and day, then distance, moving time, average speed. */
 @Composable
-private fun LastRideCard(ride: Activity, format: UnitFormatter) {
-    RideCompCard {
-        Text(
-            text = stringResource(R.string.home_last_ride_title, ride.name).uppercase(),
-            style = RideCompTheme.typography.dataLabel,
-            color = RideCompTheme.colors.textSecondary,
-        )
+private fun LastRideCard(ride: Activity, state: HomeUiState, format: UnitFormatter, onClick: () -> Unit) {
+    val colors = RideCompTheme.colors
+    val points = state.lastRidePoints
+    RideCompCard(onClick = onClick) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm),
+        ) {
+            // An empty box while the line loads; nothing for a ride without GPS.
+            if (points == null || points.isNotEmpty()) {
+                TrackSketch(
+                    points = points ?: persistentListOf(),
+                    description = "",
+                    modifier = Modifier.size(RideCompDimens.rideSketchSize),
+                    lineColor = colors.accent,
+                    contentPadding = RideCompDimens.spacingSm,
+                    backgroundColor = colors.surfaceRaised,
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingXs),
+            ) {
+                Text(
+                    text = stringResource(R.string.home_last_ride_title, relativeDay(ride.startedAtMs, state.nowMs)),
+                    style = RideCompTheme.typography.caption,
+                    color = colors.textSecondary,
+                )
+                Text(
+                    text = ride.name,
+                    style = RideCompTheme.typography.cardTitle,
+                    color = colors.textPrimary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Icon(
+                painter = painterResource(UiR.drawable.ic_chevron_right),
+                contentDescription = null,
+                tint = colors.textSecondary,
+                modifier = Modifier.size(RideCompDimens.iconSize),
+            )
+        }
         Row {
             LastRideStat(format.distance(ride.totals.distanceM), format.distanceUnit, Modifier.weight(1f))
             LastRideStat(
@@ -414,100 +488,95 @@ private fun rideSummary(ride: Activity, format: UnitFormatter): String = listOf(
 private val START_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM HH:mm")
 private const val SEPARATOR = " · "
 
-@Composable
-private fun BackupReminder.text(): String = when (this) {
-    is BackupReminder.File -> daysSinceBackup?.toInt()?.let { pluralStringResource(R.plurals.home_backup_days, it, it) }
-        ?: pluralStringResource(R.plurals.home_backup_never, newActivities, newActivities)
-    is BackupReminder.DriveBehind -> pluralStringResource(R.plurals.home_backup_behind, rideCount, rideCount)
-    BackupReminder.DrivePassword -> stringResource(R.string.home_backup_password)
-}
-
 /** Shown when opening the app, never by a background job (12-FEATURE-SPECS §12.4, BAT-05). */
 @Composable
-private fun BackupReminderCard(reminder: BackupReminder, onEvent: (HomeUiEvent) -> Unit) {
-    val action = when (reminder) {
-        is BackupReminder.File -> R.string.home_backup_now
-        is BackupReminder.DriveBehind -> R.string.home_backup_see
-        BackupReminder.DrivePassword -> R.string.home_backup_check
-    }
-    RideCompCard(tone = CardTone.WARNING) {
-        Text(
-            text = reminder.text(),
-            style = RideCompTheme.typography.cardTitle,
-            color = RideCompTheme.colors.warnText,
+private fun BackupNotice(reminder: BackupReminder, onEvent: (HomeUiEvent) -> Unit) {
+    val (title, body, action) = when (reminder) {
+        is BackupReminder.File -> Triple(
+            pluralStringResource(R.plurals.home_backup_rides, reminder.newActivities, reminder.newActivities),
+            reminder.daysSinceBackup?.toInt()?.let { pluralStringResource(R.plurals.home_backup_days, it, it) }
+                ?: stringResource(R.string.home_backup_never),
+            stringResource(R.string.home_backup_now),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingS)) {
-            BigButton(
-                text = stringResource(action),
-                onClick = { onEvent(HomeUiEvent.OpenBackup) },
-                style = BigButtonStyle.WARN,
-                modifier = Modifier.weight(1f),
-            )
-            BigButton(
-                text = stringResource(R.string.home_backup_later),
-                onClick = { onEvent(HomeUiEvent.SnoozeBackupReminder) },
-                style = BigButtonStyle.WARN_OUTLINE,
-                modifier = Modifier.weight(1f),
-            )
-        }
+        is BackupReminder.DriveBehind -> Triple(
+            pluralStringResource(R.plurals.home_backup_rides, reminder.rideCount, reminder.rideCount),
+            stringResource(R.string.home_backup_behind),
+            stringResource(R.string.home_backup_see),
+        )
+        BackupReminder.DrivePassword -> Triple(
+            stringResource(R.string.home_backup_password),
+            stringResource(R.string.home_backup_password_body),
+            stringResource(R.string.home_backup_check),
+        )
     }
+    NoticeCard(
+        iconRes = UiR.drawable.ic_cloud,
+        tint = RideCompTheme.colors.warnText,
+        title = title,
+        body = body,
+        action = action,
+        onAction = { onEvent(HomeUiEvent.OpenBackup) },
+        onDismiss = { onEvent(HomeUiEvent.SnoozeBackupReminder) },
+    )
 }
 
-/**
- * "Versi 0.9.2 tersedia" (T10.9, redesigned T10.14): a dark card in the app's style, a download icon in an
- * accent circle, a "BARU" tag, a "Unduh pembaruan" link and ✕ to put this version off. A link, not a filled
- * button: an optional update must not compete with MULAI RIDE below it.
- */
+/** Leads to Settings → Map, where the rider picks the province (T16.12); the download and its progress live there. */
 @Composable
-private fun UpdateCard(release: AppRelease, onEvent: (HomeUiEvent) -> Unit) {
+private fun MapNotice(offer: MapRegionOffer, onOpenMaps: () -> Unit, onDismiss: () -> Unit) {
+    val isUpdate = offer.state.status == MapRegionStatus.UPDATE_AVAILABLE
+    NoticeCard(
+        iconRes = UiR.drawable.ic_map,
+        tint = RideCompTheme.colors.accent,
+        title = stringResource(if (isUpdate) R.string.home_map_update_title else R.string.home_map_title),
+        body = stringResource(if (isUpdate) R.string.home_map_update_body else R.string.home_map_body),
+        action = stringResource(R.string.home_map_open),
+        onAction = onOpenMaps,
+        onDismiss = onDismiss,
+    )
+}
+
+/** One line of news with one action; ✕ = later. */
+@Composable
+private fun NoticeCard(
+    @DrawableRes iconRes: Int,
+    tint: Color,
+    title: String,
+    body: String,
+    action: String,
+    onAction: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     val colors = RideCompTheme.colors
     val closeLabel = stringResource(R.string.home_backup_later)
-    RideCompCard {
-        Row(horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm)) {
-            Box(
+    val isNarrow = isNarrow()
+    val actionText: @Composable () -> Unit = {
+        Text(text = action, style = RideCompTheme.typography.buttonSmall, color = colors.accent)
+    }
+    RideCompCard(contentPadding = false) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
                 modifier = Modifier
-                    .size(RideCompDimens.iconTileSize)
-                    .clip(CircleShape)
-                    .background(colors.accentTint),
-                contentAlignment = Alignment.Center,
+                    .weight(1f)
+                    .clickable(role = Role.Button, onClick = onAction)
+                    .padding(start = RideCompTheme.dimens.cardPaddingHorizontal)
+                    .padding(vertical = RideCompDimens.spacingSm),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingSm),
             ) {
-                Icon(
-                    painter = painterResource(UiR.drawable.ic_download),
-                    contentDescription = null,
-                    tint = colors.accent,
-                    modifier = Modifier.size(RideCompDimens.iconSize),
-                )
-            }
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(RideCompDimens.spacingXs),
-            ) {
-                Text(
-                    text = stringResource(R.string.home_update_new).uppercase(),
-                    style = RideCompTheme.typography.dataLabel,
-                    color = colors.accent,
-                )
-                Text(
-                    text = stringResource(R.string.home_update_title, release.version),
-                    style = RideCompTheme.typography.cardTitle,
-                    color = colors.textPrimary,
-                )
-                Text(
-                    text = stringResource(R.string.home_update_body),
-                    style = RideCompTheme.typography.caption,
-                    color = colors.textSecondary,
-                )
-                LinkText(
-                    text = stringResource(R.string.home_update_download),
-                    onClick = { onEvent(HomeUiEvent.OpenUpdate) },
-                )
+                IconTile(iconRes, tint = tint)
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(text = title, style = RideCompTheme.typography.cardTitle, color = colors.textPrimary)
+                    Text(text = body, style = RideCompTheme.typography.caption, color = colors.textSecondary)
+                    if (isNarrow) actionText()
+                }
+                if (!isNarrow) actionText()
             }
             Box(
                 modifier = Modifier
                     .size(RideCompDimens.touchTargetMin)
-                    .clickable(role = Role.Button) { onEvent(HomeUiEvent.DismissUpdate) }
+                    .clickable(role = Role.Button, onClick = onDismiss)
                     .semantics { contentDescription = closeLabel },
-                contentAlignment = Alignment.TopEnd,
+                contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     painter = painterResource(UiR.drawable.ic_close),
@@ -520,71 +589,6 @@ private fun UpdateCard(release: AppRelease, onEvent: (HomeUiEvent) -> Unit) {
     }
 }
 
-/**
- * A thin full-width strip that leads to Settings → Map, where the rider picks the province (T16.12); ✕ = later.
- * The download and its progress live there.
- */
-@Composable
-private fun MapStrip(offer: MapRegionOffer, onOpenMaps: () -> Unit, onDismiss: () -> Unit) {
-    val colors = RideCompTheme.colors
-    val isUpdate = offer.state.status == MapRegionStatus.UPDATE_AVAILABLE
-    val closeLabel = stringResource(R.string.home_backup_later)
-    Row(
-        modifier = Modifier.fillBleedWidth().background(colors.surface),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(
-            modifier = Modifier
-                .weight(1f)
-                .clickable(role = Role.Button, onClick = onOpenMaps)
-                .padding(start = RideCompDimens.screenPaddingHorizontal)
-                .padding(vertical = RideCompDimens.spacingSm),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(RideCompDimens.spacingS),
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(if (isUpdate) R.string.home_map_update_title else R.string.home_map_title),
-                    style = RideCompTheme.typography.cardTitle,
-                    color = colors.textPrimary,
-                )
-                Text(
-                    text = stringResource(if (isUpdate) R.string.home_map_update_body else R.string.home_map_body),
-                    style = RideCompTheme.typography.body,
-                    color = colors.textTertiary,
-                )
-            }
-            Text(
-                text = stringResource(R.string.home_map_open),
-                style = RideCompTheme.typography.buttonSmall,
-                color = colors.accent,
-            )
-        }
-        Box(
-            modifier = Modifier
-                .size(RideCompDimens.touchTargetMin)
-                .clickable(role = Role.Button, onClick = onDismiss)
-                .semantics { contentDescription = closeLabel },
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painter = painterResource(UiR.drawable.ic_close),
-                contentDescription = null,
-                tint = colors.textSecondary,
-                modifier = Modifier.size(RideCompDimens.iconSize),
-            )
-        }
-    }
-}
-
-/** Reaches over the screen's side padding, edge to edge. */
-private fun Modifier.fillBleedWidth(): Modifier = layout { measurable, constraints ->
-    val side = RideCompDimens.screenPaddingHorizontal.roundToPx()
-    val width = constraints.maxWidth + 2 * side
-    val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
-    layout(constraints.maxWidth, placeable.height) { placeable.place(-side, 0) }
-}
-
 @ThemePreviews
 @Composable
 private fun HomeScreenPreview() {
@@ -592,7 +596,8 @@ private fun HomeScreenPreview() {
         HomeScreen(
             state = HomeUiState(
                 battery = BatteryStatus(86, isCharging = false),
-                update = AppRelease("0.9.3", "https://github.com/wahyurama-creator/Ridecomp/releases/tag/v0.9.3"),
+                update = PreviewRelease,
+                installedVersion = "0.12.0",
                 mapOffer = MapRegionOffer(
                     MapRegionState(
                         MapRegion("di-yogyakarta", "DI Yogyakarta", MapBounds(109.9, -8.4, 110.8, -7.5), emptyList()),

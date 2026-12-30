@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Recording notification, folded (T33.5): three numbers, on Android 8 to 15. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <TextView
+        android:id="@+id/notification_distance"
+        style="@style/Notification.Small" />
+
+    <TextView
+        android:id="@+id/notification_time"
+        style="@style/Notification.Small" />
+
+    <TextView
+        android:id="@+id/notification_speed"
+        style="@style/Notification.Small" />
+</LinearLayout>

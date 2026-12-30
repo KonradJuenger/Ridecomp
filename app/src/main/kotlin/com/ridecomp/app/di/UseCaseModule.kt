@@ -36,9 +36,11 @@ import com.ridecomp.core.usecase.DeleteMapRegionUseCase
 import com.ridecomp.core.usecase.DeleteOfflineMapUseCase
 import com.ridecomp.core.usecase.DeleteRouteUseCase
 import com.ridecomp.core.usecase.DeleteSegmentUseCase
+import com.ridecomp.core.usecase.DeleteShareStyleUseCase
 import com.ridecomp.core.usecase.DeleteWorkoutUseCase
 import com.ridecomp.core.usecase.DisconnectDriveUseCase
 import com.ridecomp.core.usecase.DisconnectStravaUseCase
+import com.ridecomp.core.usecase.DismissDamageNoticeUseCase
 import com.ridecomp.core.usecase.DismissMapRegionOfferUseCase
 import com.ridecomp.core.usecase.DismissTipUseCase
 import com.ridecomp.core.usecase.DismissUpdateUseCase
@@ -86,7 +88,6 @@ import com.ridecomp.core.usecase.GetRouteGuidanceUseCase
 import com.ridecomp.core.usecase.GetRoutePointsUseCase
 import com.ridecomp.core.usecase.GetRouteProfileUseCase
 import com.ridecomp.core.usecase.GetSelectedBikeUseCase
-import com.ridecomp.core.usecase.GetShareTargetsUseCase
 import com.ridecomp.core.usecase.GetStravaAccessTokenUseCase
 import com.ridecomp.core.usecase.GetTrainingDashboardUseCase
 import com.ridecomp.core.usecase.GetTrainingGoalUseCase
@@ -98,6 +99,7 @@ import com.ridecomp.core.usecase.GetWorkoutUseCase
 import com.ridecomp.core.usecase.GetYearSummaryUseCase
 import com.ridecomp.core.usecase.HandleRecoveredRideUseCase
 import com.ridecomp.core.usecase.HasBarometerUseCase
+import com.ridecomp.core.usecase.HasDamageNoticeUseCase
 import com.ridecomp.core.usecase.HasProfileUseCase
 import com.ridecomp.core.usecase.ImportGpxUseCase
 import com.ridecomp.core.usecase.ImportOfflineMapUseCase
@@ -168,6 +170,7 @@ import com.ridecomp.core.usecase.ObserveSavedSensorsUseCase
 import com.ridecomp.core.usecase.ObserveSegmentEffortsUseCase
 import com.ridecomp.core.usecase.ObserveSegmentUseCase
 import com.ridecomp.core.usecase.ObserveSegmentsUseCase
+import com.ridecomp.core.usecase.ObserveShareStylesUseCase
 import com.ridecomp.core.usecase.ObserveStravaStatusUseCase
 import com.ridecomp.core.usecase.ObserveStravaUploadUseCase
 import com.ridecomp.core.usecase.ObserveTrainerUseCase
@@ -219,7 +222,9 @@ import com.ridecomp.core.usecase.SaveProfileUseCase
 import com.ridecomp.core.usecase.SaveRideAsRouteUseCase
 import com.ridecomp.core.usecase.SaveRideSettingsUseCase
 import com.ridecomp.core.usecase.SaveRiderNameUseCase
+import com.ridecomp.core.usecase.SaveRouteGpxUseCase
 import com.ridecomp.core.usecase.SaveShareCardUseCase
+import com.ridecomp.core.usecase.SaveShareStyleUseCase
 import com.ridecomp.core.usecase.SaveWorkoutUseCase
 import com.ridecomp.core.usecase.ScanSensorsUseCase
 import com.ridecomp.core.usecase.SegmentsStep
@@ -256,6 +261,7 @@ import com.ridecomp.core.usecase.SuggestWorkoutUseCase
 import com.ridecomp.core.usecase.SummarizeWorkoutUseCase
 import com.ridecomp.core.usecase.TrainingCalendar
 import com.ridecomp.core.usecase.TrainingLoadStep
+import com.ridecomp.core.usecase.WidgetLineSource
 import com.ridecomp.platform.export.AndroidExportFileStore
 import com.ridecomp.platform.export.AndroidExportedFileHandler
 import com.ridecomp.platform.export.AndroidShareCardFiles
@@ -284,6 +290,8 @@ val useCaseModule = module {
     factory { ObserveHistoryPageUseCase(get()) }
     factory { ObserveHistoryCountUseCase(get()) }
     factory { ObserveMonthTotalsUseCase(get(), get()) }
+    factory { HasDamageNoticeUseCase(get()) }
+    factory { DismissDamageNoticeUseCase(get()) }
     factory { GetYearSummaryUseCase(get(), get(), get()) }
     factory { ObserveActivityUseCase(get()) }
     factory { GetLapsUseCase(get()) }
@@ -357,8 +365,9 @@ val useCaseModule = module {
     factory { GetEditableRouteUseCase(get()) }
     factory { SaveDrawnRouteUseCase(get(), get(), get(), get()) }
     factory { ShareDrawnRouteUseCase(get(), get(), get()) }
+    factory { SaveRouteGpxUseCase(get(), get(), get(), get()) }
     // One per planner screen: it holds the roads around the route until the screen is gone (T31.3).
-    factory { RoutePlanner(LegFinder(get(), get())) }
+    factory { RoutePlanner(LegFinder(get(), get(), get())) }
     factory { GetMapCacheInfoUseCase(get(), get()) }
     factory { SetMapCacheLimitUseCase(get()) }
     factory { ClearMapCacheUseCase(get(), get()) }
@@ -453,7 +462,8 @@ val useCaseModule = module {
     factory { ObserveBikeChoiceUseCase(get()) }
     factory { SaveBikeUseCase(get()) }
     factory { SelectBikeUseCase(get()) }
-    factory { LoadWidgetSummaryUseCase(get(), get(), get(), get()) }
+    single { WidgetLineSource(get(), get()) }
+    factory { LoadWidgetSummaryUseCase(get(), get(), get(), get(), get(), get()) }
     factory { ObserveTrainerUseCase(get()) }
     factory { SetTrainerTargetUseCase(get()) }
     factory { ObservePlansUseCase(get()) }
@@ -539,10 +549,12 @@ val useCaseModule = module {
     factory { LoadWeekZonesUseCase(get(), get(), get(), get(), get(), get()) }
     factory { ExtendTrainingToTodayUseCase(get(), get()) }
     factory { GetLoadInputsUseCase(get(), get()) }
-    factory { LoadShareCardUseCase(get(), get(), get(), get(), get(), get()) }
-    factory { SaveShareCardUseCase(get()) }
+    factory { ObserveShareStylesUseCase(get()) }
+    factory { SaveShareStyleUseCase(get()) }
+    factory { DeleteShareStyleUseCase(get()) }
+    factory { LoadShareCardUseCase(get(), get(), get(), get(), get(), get(), get()) }
+    factory { SaveShareCardUseCase(get(), get()) }
     factory { ShareCardImageUseCase(get(), get()) }
-    factory { GetShareTargetsUseCase(get()) }
     factory { CheckForUpdateUseCase(get(), get(), get(), get()) }
     factory { ObserveAvailableUpdateUseCase(get(), get()) }
     factory { ObserveUpdateSettingsUseCase(get(), get()) }

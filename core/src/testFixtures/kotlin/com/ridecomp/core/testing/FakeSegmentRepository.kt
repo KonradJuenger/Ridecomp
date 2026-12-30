@@ -32,8 +32,21 @@ public class FakeSegmentRepository(private val activities: ActivityRepository) :
     override fun observeSummaries(): Flow<List<SegmentSummary>> = combine(segments, efforts) { all, efforts ->
         all.values.map { segment ->
             val own = efforts.filter { it.segmentId == segment.id }
-            SegmentSummary(segment, own.minOfOrNull { it.match.elapsedS }, own.size)
-        }
+            val startedAt = own.associate { it.activityId to activities.get(it.activityId)?.startedAtMs }
+            val last = own.maxWithOrNull(compareBy({ startedAt[it.activityId] }, { it.match.startMs }))
+            SegmentSummary(
+                segment = segment,
+                bestElapsedS = own.minOfOrNull { it.match.elapsedS },
+                effortCount = own.size,
+                lastElapsedS = last?.match?.elapsedS,
+                lastRiddenAtMs = last?.let { startedAt[it.activityId] },
+                isLastPr = last?.isPr == true,
+            )
+        }.sortedWith(
+            compareByDescending<SegmentSummary> {
+                it.lastRiddenAtMs
+            }.thenByDescending { it.segment.createdAtMs },
+        )
     }
 
     override fun observe(id: Long): Flow<Segment?> = segments.map { it[id] }

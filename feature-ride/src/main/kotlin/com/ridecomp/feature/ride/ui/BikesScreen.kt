@@ -33,6 +33,7 @@ import com.ridecomp.feature.ride.viewmodel.BikeTarget
 import com.ridecomp.feature.ride.viewmodel.BikesUiEvent
 import com.ridecomp.feature.ride.viewmodel.BikesUiState
 import com.ridecomp.feature.ride.viewmodel.BikesViewModel
+import com.ridecomp.ui.R as UiR
 import com.ridecomp.ui.component.BigButton
 import com.ridecomp.ui.component.BigButtonSize
 import com.ridecomp.ui.component.BigButtonStyle
@@ -270,6 +271,7 @@ private fun BikeFields(
             dismissLabel = stringResource(R.string.data_pages_cancel),
             onConfirm = { onEvent(BikeEditorUiEvent.ConfirmReplaceComponent) },
             onDismiss = { onEvent(BikeEditorUiEvent.DismissReplaceComponent) },
+            iconRes = UiR.drawable.ic_swap,
         )
     }
     if (state.canDelete) {

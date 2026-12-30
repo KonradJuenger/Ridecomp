@@ -20,6 +20,9 @@ public fun interface RoadTiles {
 
     /** What is wrong in these tiles. */
     public val fixes: DirectionFixes get() = DirectionFixes.NONE
+
+    /** What is missing in these tiles. */
+    public val links: RoadLinks get() = RoadLinks.NONE
 }
 
 /** The rideable roads of a tile, with [RoadTiles.fixes]; empty when there is no such tile. */

@@ -2,14 +2,11 @@
 <resources>
     <string name="settings_title">Settings</string>
     <string name="settings_profile">Rider profile</string>
-    <string name="settings_profile_subtitle">Weight, HR max, FTP</string>
     <string name="settings_data_pages">Data pages</string>
     <string name="settings_activity_profiles">Activity profiles</string>
-    <string name="settings_activity_profiles_subtitle">Road, Gravel, MTB, Indoor, Commute</string>
     <string name="settings_screen_battery">Screen &amp; battery</string>
     <string name="settings_safety">Safety &amp; emergency contacts</string>
     <string name="settings_offline_maps">Maps</string>
-    <string name="settings_units">Units</string>
     <string name="settings_display">Display</string>
     <string name="settings_language">Language</string>
     <string name="settings_backup">Backup &amp; export data</string>
@@ -30,7 +27,7 @@
     <string name="profile_estimate_hr_max">Fill HR max from age (220 − age)</string>
     <string name="profile_estimate_hr_max_needs_year">Enter your birth year to estimate HR max from age (220 − age).</string>
     <string name="profile_hr_max_estimated">Estimate only — a field test is more accurate.</string>
-    <string name="profile_save">SAVE</string>
+    <string name="profile_save">Save</string>
     <string name="profile_error_invalid">Check this value</string>
     <string name="unit_kg">kg</string>
     <string name="unit_bpm">bpm</string>
@@ -54,11 +51,9 @@
     <string name="ride_settings_light_reminder_description">Alerts once per ride near or after sunset.</string>
     <string name="ride_settings_light_reminder_minutes">Minutes before sunset</string>
     <string name="ride_settings_weather">Weather forecast</string>
-    <string name="ride_settings_weather_description">Shown before a ride and in Training, with one alert during a ride when rain is likely. Your approximate location (±1 km) is sent to Open-Meteo when you prepare a ride or open Training, and about once an hour while you ride.</string>
+    <string name="ride_settings_weather_description">Before a ride and in Training, plus one rain alert while riding. Your approximate location (±1 km) is sent to Open-Meteo, about once an hour while you ride.</string>
     <string name="ride_settings_minutes">%1$d min</string>
-    <string name="ride_settings_reminder_by_time">Time</string>
-    <string name="ride_settings_reminder_by_distance">Distance</string>
-    <string name="ride_settings_reminder_interval">Interval</string>
+    <string name="ride_settings_reminder_interval">Every so many minutes, or every so many km.</string>
     <string name="ride_settings_screen">Screen during the ride</string>
     <string name="ride_settings_screen_always_on">Always on</string>
     <string name="ride_settings_screen_auto_dim">Auto dim</string>
@@ -68,6 +63,8 @@
     <string name="ride_settings_long_ride">Long ride</string>
     <string name="ride_settings_long_ride_description">How long you plan to ride. If the battery would not last, GPS is read every 3–5 seconds. The track gets coarser in corners and segment times can be a few seconds off. Applies from the next ride.</string>
     <string name="ride_settings_hours">%1$d h</string>
+    <string name="ride_settings_widget_line">Route on the widget</string>
+    <string name="ride_settings_widget_line_description">The shape of your route or last ride on the home screen, without a map or place names.</string>
     <string name="ride_settings_volume_buttons">Volume buttons</string>
     <string name="ride_settings_volume_buttons_description">During a ride: Volume Up = lap, Volume Down = pause/resume.</string>
     <string name="ride_settings_units">Units</string>
@@ -79,25 +76,62 @@
     <string name="onboarding_notifications_title">Notifications</string>
 
     <string name="battery_help_title">My phone kills the app</string>
-    <string name="battery_help_intro">Your phone: %1$s. Do the steps below once so long rides are not stopped.</string>
+    <string name="battery_help_intro">Only once, so long rides are not stopped</string>
     <string name="battery_help_xiaomi">Settings → Apps → RideComp → Battery saver: No restrictions. Then Autostart: on. Lock RideComp in recent apps.</string>
     <string name="battery_help_oppo">Settings → Battery → App battery management → RideComp: allow background activity and auto launch.</string>
     <string name="battery_help_vivo">Settings → Battery → Background power consumption → RideComp: allow. Also enable Autostart in i Manager.</string>
     <string name="battery_help_transsion">Phone Master → App management → Auto-start: RideComp on. Battery → RideComp: no restriction.</string>
     <string name="battery_help_samsung">Settings → Battery → Background usage limits → remove RideComp from sleeping apps. App battery: Unrestricted.</string>
-    <string name="battery_help_generic">Settings → Apps → RideComp → Battery: Unrestricted / Do not optimise.</string>
-    <string name="battery_help_more">MORE HELP FOR YOUR PHONE</string>
+    <string name="battery_help_more">More help for your phone</string>
+    <string name="battery_help_no_settings">Settings cannot be opened from here. Follow the steps above.</string>
+    <string name="battery_help_phone">Your phone: %1$s</string>
+    <string name="battery_help_steps">Steps</string>
+    <string name="battery_help_open_app">Open RideComp settings</string>
+    <string name="battery_help_open_phone">Open phone settings</string>
+    <!-- One step per item; the text after \n is its detail. Keep in line with battery_help_*. -->
+    <string-array name="battery_steps_xiaomi">
+        <item>Open RideComp settings\nSettings → Apps → RideComp</item>
+        <item>Battery saver: No restrictions</item>
+        <item>Autostart: on</item>
+        <item>Lock RideComp in recent apps</item>
+    </string-array>
+    <string-array name="battery_steps_oppo">
+        <item>Open app battery management\nSettings → Battery → App battery management</item>
+        <item>Choose RideComp</item>
+        <item>Allow background activity and auto launch</item>
+    </string-array>
+    <string-array name="battery_steps_vivo">
+        <item>Open background power consumption\nSettings → Battery → Background power consumption</item>
+        <item>Allow RideComp</item>
+        <item>Turn on Autostart\nIn the i Manager app</item>
+    </string-array>
+    <string-array name="battery_steps_transsion">
+        <item>Open RideComp in battery settings\nBattery → RideComp</item>
+        <item>Choose no restriction</item>
+        <item>Turn on Auto-start for RideComp\nPhone Master → App management → Auto-start</item>
+    </string-array>
+    <string-array name="battery_steps_samsung">
+        <item>Open background usage limits\nSettings → Battery → Background usage limits</item>
+        <item>Remove RideComp from sleeping apps</item>
+        <item>App battery: Unrestricted\nSettings → Apps → RideComp → Battery</item>
+    </string-array>
+    <string-array name="battery_steps_generic">
+        <item>Open RideComp settings\nSettings → Apps → RideComp</item>
+        <item>Tap Battery</item>
+        <item>Choose Unrestricted\nOn some phones: Do not optimise</item>
+    </string-array>
     <string name="safety_title">Safety</string>
     <string name="safety_disclaimer">Incident detection helps but cannot catch every accident and may raise false alarms. SMS needs mobile signal and credit. While riding, a 30 s countdown lets you cancel before anything is sent.</string>
     <string name="safety_enabled">Incident detection</string>
-    <string name="safety_enabled_description">Needs at least one contact and the SMS permission.</string>
-    <string name="safety_rider_name">Rider name (used in the SMS)</string>
-    <string name="safety_contacts">Emergency contacts (max 3)</string>
-    <string name="safety_pick_contact">+ Add contact from phone book</string>
+    <string name="safety_enabled_description">Needs at least one contact and the SMS permission</string>
+    <string name="safety_rider_name">Rider name</string>
+    <string name="safety_contacts">Emergency contacts · %1$d of %2$d</string>
+    <string name="safety_new_contact">Add contact</string>
+    <string name="safety_new_contact_hint">From your phone book or type a number</string>
+    <string name="safety_pick_contact">Pick from phone book</string>
     <string name="safety_contact_name">Contact name</string>
     <string name="safety_contact_phone">Phone number</string>
     <string name="safety_add_contact">Add number</string>
-    <string name="safety_remove">Remove</string>
     <string name="safety_send_test">Send test SMS</string>
     <plurals name="safety_test_sent">
         <item quantity="one">Test SMS sent to %1$d contact.</item>
@@ -106,12 +140,11 @@
     <string name="safety_ok">OK</string>
     <string name="safety_error_no_contacts">Add an emergency contact first.</string>
     <string name="safety_error_permission">SMS permission is needed for emergency messages.</string>
+    <string name="safety_error_permission_phone">SMS and phone permissions are needed for emergency messages on Android 8.0.</string>
     <string name="safety_error_phone">This phone number is not valid.</string>
     <string name="safety_error_too_many">At most 3 contacts.</string>
     <string name="safety_error_too_soon">Wait one minute before the next test SMS.</string>
     <string name="safety_error_send_failed">SMS could not be sent. Check signal and credit.</string>
-    <string name="settings_safety_subtitle">Incident detection, emergency contacts</string>
-    <string name="settings_backup_subtitle">Keep your rides safe outside this phone</string>
     <string name="backup_title">Backup &amp; restore</string>
     <string name="backup_last">Last backup: %1$s</string>
     <string name="backup_never">No backup yet. All rides exist only on this phone.</string>
@@ -128,7 +161,6 @@
         <item quantity="one">Backup created with %1$d ride.</item>
         <item quantity="other">Backup created with %1$d rides.</item>
     </plurals>
-    <string name="backup_restore_header">RESTORE</string>
     <string name="backup_restore_hint">Restoring replaces all data on this phone. Emergency contacts must be added again afterwards.</string>
     <string name="backup_undo_restore">Undo the last restore</string>
     <string name="backup_undo_restore_text">Back to the data from before it, kept %1$s</string>
@@ -191,8 +223,6 @@
     <string name="settings_auto_pause_on">On · still %1$d s</string>
     <string name="settings_off">Off</string>
     <string name="settings_reminders_value">%1$s / %2$s</string>
-    <string name="settings_units_metric">Metric</string>
-    <string name="settings_units_imperial">Imperial</string>
     <string name="settings_backup_value">Google Drive or a file</string>
     <string name="settings_screen_off">Off</string>
     <plurals name="settings_activity_profiles_value">
@@ -204,7 +234,7 @@
         <item quantity="other">On · %1$d contacts</item>
     </plurals>
     <string name="safety_remove_contact">Remove contact %1$s</string>
-    <string name="safety_sms_example_title">Example SMS</string>
+    <string name="safety_sms_example_title">Message that is sent</string>
     <string name="safety_sms_example">RideComp: %1$s may have had a cycling accident at 07:12. Last location: maps.google.com/?q=… (accuracy ±6 m). Automatic message.</string>
     <string name="safety_sms_rider_unknown">a cyclist</string>
     <string name="backup_included_title">Included</string>
@@ -233,7 +263,6 @@
     <string name="offline_maps_error_too_large">The map file is larger than 2 GB.</string>
     <string name="offline_maps_error_no_space">Not enough storage on this phone.</string>
     <string name="offline_maps_error_read">The map file cannot be read.</string>
-    <string name="settings_offline_maps_none">None yet</string>
     <plurals name="settings_offline_maps_value">
         <item quantity="one">%1$d area · %2$s</item>
         <item quantity="other">%1$d areas · %2$s</item>
@@ -253,6 +282,7 @@
     <string name="licenses_play_services">Google Play services (Google Drive sign-in)</string>
     <string name="licenses_android_sdk" translatable="false">Android SDK License</string>
     <string name="licenses_noto_sans">Noto Sans, the font on the map</string>
+    <string name="licenses_outfit">Outfit, the font on the share cards</string>
     <string name="licenses_ofl" translatable="false">SIL Open Font License 1.1</string>
     <string name="licenses_copernicus">Copernicus climb data</string>
     <string name="licenses_open_meteo">Open-Meteo weather data</string>
@@ -269,6 +299,9 @@
     <string name="guide_routes_gpx_title">Routes &amp; GPX files</string>
     <string name="guide_routes_gpx_summary">What GPX is and how to add one.</string>
     <string name="guide_routes_gpx_body" formatted="false">A GPX file holds a route line (the way you will ride). Make one in Strava, Komoot or RideWithGPS, or get it from friends or your club.\n1. Download or save the .gpx file to your phone (from email or WhatsApp, for example).\n2. Open the Routes tab, tap Import GPX and pick the file. Or open the .gpx file from a file manager and choose RideComp.\n3. The route appears in the list with its distance, climbing and elevation profile.\n4. Tap the route → Ride this route to start following it.\nClimbs and sharp turns are found automatically when you import.</string>
+    <string name="guide_create_route_title">Create your own route</string>
+    <string name="guide_create_route_summary">Draw a route by tapping the map.</string>
+    <string name="guide_create_route_body" formatted="false">Tap the map and the line follows the roads. This also works without internet once the map of the province is downloaded.\n1. Open the Routes tab and tap Create route.\n2. Tap the map where you start, then tap the places you want to pass, up to your destination.\n3. Tap Save, give it a name, then tap Save route.\nChanging the route\n• Drag a point to move it, or tap the point and then Delete point.\n• Tap the line to insert a point.\n• Back to start takes the route back to point 1.\n• You can change a saved route later: open it, tap ⋮, then Edit route.\nChoose a route\nIf another way is different enough, you get up to three choices. Tap the tab, or tap the name on the map.\n• Balanced: roads that are pleasant to ride, without a long way round.\n• Shortest: the shortest distance, but it may use alleys.\n• Flatter: less climbing. Needs the climb data of the province.\n• Main roads: more of the route is on main roads.\n• Small roads: less of the route is on main roads.\nIf the route goes round\nRideComp tells you why, for example because a road is one-way. Tap Change, then choose Take the straighter road or Straight line. Against the direction of a one-way road, push your bike at the side.\nRoads on the map can be wrong or closed, so check the route before you go.\nAlready have a GPX file? Read the topic Routes &amp; GPX files.</string>
     <string name="guide_navigation_title">Following a route</string>
     <string name="guide_navigation_summary">Off-route, turn and climb alerts.</string>
     <string name="guide_navigation_body" formatted="false">While following a route, the Map page shows the route (orange), the part already ridden (blue) and your position.\n• More than ~50 m off the route for 10 seconds: a long buzz, a beep and a red banner. Back on the route: two short buzzes.\n• Sharp turns: alerts about 150 m and 30 m before.\n• Climbs: an alert 500 m before, then the climb page shows distance and climbing left and the grade.\nDrag the map to look around; tap the position button to follow again.</string>
@@ -295,7 +328,10 @@
     <string name="guide_training_body" formatted="false">The Training tab estimates how hard you train from heart rate (or a power meter with your FTP).\n• Fitness: average load over 6 weeks — rises with regular training.\n• Fatigue: load of the last 7 days.\n• Form: fitness minus fatigue — positive means fresh, negative means tired.\nTo fill it in: ride with a heart-rate sensor and enter HR max (or birth year) in Settings → Rider profile. These are estimates for trends, not medical values.</string>
     <string name="guide_share_card_title">Share card</string>
     <string name="guide_share_card_summary">Share a ride on WhatsApp or Instagram.</string>
-    <string name="guide_share_card_body" formatted="false">1. Open the ride in History → Share a card.\n2. Choose Story (9:16) or Square (1:1), the statistics to show (up to 4) and the theme.\n3. \"Hide start and end of the route\" is on by default so your home is not visible.\n4. Tap Share and choose WhatsApp, Instagram or another app.\nThe card has no map and no coordinates, only the shape of the route.</string>
+    <string name="guide_share_card_body" formatted="false">Open a ride in History → Share as an image, then pick a design.\n• Swipe the card left or right for another design.\n• Photo: put your own photo behind the card, drag and pinch it into place. Without a photo, the Transparent designs stay see-through, ready to stick on an Instagram Story.\n• Parts: touch a part to drag it, pull a corner to resize or turn it, or hide it with the buttons.\n• Text, Colour, Corners, Data and Size change the rest. The arrows at the top undo and redo.\n• My styles: save a look to use it on your next ride.\nSave puts the picture on your phone, Share sends it to WhatsApp, Instagram or another app.\n\"Hide start and end of the route\" in Data is on by default so your home is not visible. Only the Map designs show the real place.</string>
+    <string name="guide_widget_title">Widget &amp; notification</string>
+    <string name="guide_widget_summary">See your training and ride without opening the app.</string>
+    <string name="guide_widget_body" formatted="false">Widget\n1. Touch and hold an empty spot on your home screen, choose Widgets and find RideComp.\n2. Drag it to the home screen. Touch and hold the widget to resize it, from 2 × 2 up to the full width.\nIt follows what you are doing: today\'s training, your last ride, or the ride being recorded. During a ride the time keeps running and the distance is updated every minute. Tap the widget to open the app; it cannot pause or save a ride.\nDon\'t want the shape of your route on the home screen? Turn it off in Settings → Ride, screen &amp; battery → Route on the widget.\nNotification during a ride\n• Pull down the notifications to see distance, time and speed, and what is left of the route you follow.\n• Yellow means the ride is paused. Red means RideComp thinks you crashed: answer before the emergency SMS is sent.\n• On Android 16 and newer, the distance can also show at the top of the screen.</string>
     <string name="guide_safety_title">Safety &amp; crash detection</string>
     <string name="guide_safety_summary">Emergency SMS if you crash.</string>
     <string name="guide_safety_body" formatted="false">When turned on, RideComp detects hard impacts while riding.\n1. Settings → Safety → add up to 3 emergency contacts → turn on Incident detection.\n2. If a crash is detected, an alarm sounds and a 30-second countdown appears. Tap I\'M OK if you are fine.\n3. If nobody taps it, an SMS with your location goes to your emergency contacts.\nSend a test SMS first so your contacts know. Detection is not perfect; ride carefully.</string>
@@ -320,7 +356,7 @@
     <string name="guide_tip_learn_more">Learn more</string>
     <string name="guide_tip_close">Close tip</string>
     <string name="guide_tip_first_ride">Tap START RIDE. The ride keeps recording with the screen off; pause and save when you finish.</string>
-    <string name="guide_tip_routes">A GPX file is a route line made in Strava, Komoot or similar. Import it here and RideComp guides you along it.</string>
+    <string name="guide_tip_routes">Tap the map to draw a route, or import a GPX file from Strava or Komoot.</string>
     <string name="guide_tip_sensors">Heart-rate, cadence, speed and power sensors connect over Bluetooth. Wake the sensor, then tap it in the list to pair once.</string>
     <string name="guide_tip_export">Tap Upload to Strava below; link your account once in Settings → Strava. For other apps, send the FIT file.</string>
     <string name="guide_tip_backup">Connect Google Drive once and every new ride is backed up by itself. Or make a backup file yourself now and then.</string>
@@ -476,14 +512,25 @@
     <string name="ride_settings_voice_laps">Announce laps</string>
     <string name="ride_settings_voice_description">The phone speaks distance, time, average speed and heart rate, plus drink/eat reminders. Music is lowered while it speaks. Uses the phone\'s own voice, no internet.</string>
     <string name="update_title">App updates</string>
-    <string name="update_installed">Installed version</string>
+    <string name="update_version">Version %1$s</string>
+    <string name="update_installed">%1$s installed</string>
+    <string name="update_news">What\'s new</string>
+    <string name="update_fixes">Fixes</string>
     <string name="update_auto">Check for updates automatically</string>
     <string name="update_auto_hint">When you open the app, at most once a day. Only GitHub is asked; nothing about you is sent.</string>
-    <string name="update_check_now">Check now</string>
+    <string name="update_checking_title">Looking for a new version…</string>
     <string name="update_checking">Checking…</string>
-    <string name="update_up_to_date">You have the latest version.</string>
-    <string name="update_failed">Could not check. Make sure you are online and try again.</string>
-    <string name="update_download">Download version %1$s</string>
+    <string name="update_failed_title">Could not check</string>
+    <string name="update_failed">Make sure you are online, then try again.</string>
+    <string name="update_retry">Try again</string>
+    <string name="update_never_title">Not checked yet</string>
+    <string name="update_check_now">Check now</string>
+    <string name="update_up_to_date">You have the latest version</string>
+    <string name="update_checked_title">Last checked</string>
+    <string name="update_checked_at">%1$s, %2$s</string>
+    <string name="update_latest_at">%1$s · checked %2$s</string>
+    <string name="update_check_again">Check again</string>
+    <string name="update_download">Download</string>
     <string name="update_how">Install the new APK over this app: rides, bikes and settings stay. Never uninstall first.</string>
     <string name="settings_update">App updates</string>
     <string name="welcome_app_name" translatable="false">RideComp</string>

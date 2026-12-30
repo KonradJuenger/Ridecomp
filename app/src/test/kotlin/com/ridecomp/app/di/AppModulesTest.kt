@@ -15,10 +15,13 @@ import com.ridecomp.core.repository.ActivityAnalysisRepository
 import com.ridecomp.core.repository.ActivityDayRepository
 import com.ridecomp.core.repository.ActivityProfileRepository
 import com.ridecomp.core.repository.ActivityRepository
+import com.ridecomp.core.repository.ActivityRoutePreviewRepository
+import com.ridecomp.core.repository.ActivityYearRepository
 import com.ridecomp.core.repository.BestEffortRepository
 import com.ridecomp.core.repository.BikeComponentRepository
 import com.ridecomp.core.repository.BikeRepository
 import com.ridecomp.core.repository.DailyPlanRepository
+import com.ridecomp.core.repository.DamageNoticeRepository
 import com.ridecomp.core.repository.ElevationPackRepository
 import com.ridecomp.core.repository.GuideRepository
 import com.ridecomp.core.repository.IncidentRepository
@@ -27,11 +30,13 @@ import com.ridecomp.core.repository.OfflineMapRepository
 import com.ridecomp.core.repository.PlacePackRepository
 import com.ridecomp.core.repository.ProfileRepository
 import com.ridecomp.core.repository.RidePositionRepository
+import com.ridecomp.core.repository.RoutePoint
 import com.ridecomp.core.repository.RouteRepository
 import com.ridecomp.core.repository.RouteRideRepository
 import com.ridecomp.core.repository.SafetyRepository
 import com.ridecomp.core.repository.SegmentRepository
 import com.ridecomp.core.repository.SettingsRepository
+import com.ridecomp.core.repository.ShareStyleRepository
 import com.ridecomp.core.repository.StravaUploadRepository
 import com.ridecomp.core.repository.TrainingGoalRepository
 import com.ridecomp.core.repository.TrainingPlanRepository
@@ -82,6 +87,7 @@ import com.ridecomp.core.testing.FakeBikeRepository
 import com.ridecomp.core.testing.FakeBleScanner
 import com.ridecomp.core.testing.FakeClock
 import com.ridecomp.core.testing.FakeDailyPlanRepository
+import com.ridecomp.core.testing.FakeDamageNoticeRepository
 import com.ridecomp.core.testing.FakeDeviceCapabilitySource
 import com.ridecomp.core.testing.FakeDriveApi
 import com.ridecomp.core.testing.FakeDriveAuthorizer
@@ -114,6 +120,7 @@ import com.ridecomp.core.testing.FakeSensorProbe
 import com.ridecomp.core.testing.FakeSensorRepository
 import com.ridecomp.core.testing.FakeSettingsRepository
 import com.ridecomp.core.testing.FakeShareCardFiles
+import com.ridecomp.core.testing.FakeShareStyleRepository
 import com.ridecomp.core.testing.FakeSmsGateway
 import com.ridecomp.core.testing.FakeStravaAccountStore
 import com.ridecomp.core.testing.FakeStravaApi
@@ -136,6 +143,7 @@ import com.ridecomp.core.usecase.BackupStateRepository
 import com.ridecomp.core.usecase.ExportFileStore
 import com.ridecomp.core.usecase.ExportedFileHandler
 import com.ridecomp.core.usecase.GetMapLabelsUseCase
+import com.ridecomp.core.usecase.LoadWidgetSummaryUseCase
 import com.ridecomp.core.usecase.ReleaseSource
 import com.ridecomp.core.usecase.ShareCardFiles
 import com.ridecomp.core.usecase.UpdateRepository
@@ -223,6 +231,12 @@ class AppModulesTest {
         single<ActivityRepository> { FakeActivityRepository() }
         single<RouteRideRepository> { FakeActivityRepository() }
         single<ActivityDayRepository> { FakeActivityRepository() }
+        single<ActivityYearRepository> { FakeActivityRepository() }
+        single<ActivityRoutePreviewRepository> {
+            object : ActivityRoutePreviewRepository {
+                override suspend fun getRoutePreview(activityId: Long, maxPoints: Int) = emptyList<RoutePoint>()
+            }
+        }
         single<ProfileRepository> { FakeProfileRepository() }
         single<SettingsRepository> { FakeSettingsRepository() }
         single<LocationSource> { FakeLocationSource() }
@@ -249,6 +263,7 @@ class AppModulesTest {
         single<AccelerometerSource> { FakeAccelerometerSource() }
         single<PressureSource> { FakePressureSource() }
         single<BackupDatabase> { FakeBackupDatabase(tempDir) }
+        single<DamageNoticeRepository> { FakeDamageNoticeRepository() }
         single<BackupFiles> { FakeBackupFiles(tempDir) }
         single<DriveAuthorizer> { FakeDriveAuthorizer() }
         single<DriveApi> { FakeDriveApi() }
@@ -267,6 +282,7 @@ class AppModulesTest {
         single<MapRegionIndexSource>(PLACES_INDEX) { FakeMapRegionIndexSource() }
         single<PlacePackRepository> { FakePlacePackRepository() }
         single<TerrainSource> { FakeTerrainSource() }
+        single<ShareStyleRepository> { FakeShareStyleRepository() }
         single<MapPackStateRepository> { FakeMapPackStateRepository() }
         single<RidePositionRepository> { FakeRidePositionRepository() }
         single<BestEffortRepository> { FakeBestEffortRepository(get()) }
@@ -401,5 +417,10 @@ class AppModulesTest {
     @Test
     fun `the update check resolves from the app graph`() {
         assertNotNull(getKoin().get<AppUpdateViewModel>())
+    }
+
+    @Test
+    fun `the home screen widget resolves from the app graph`() {
+        assertNotNull(getKoin().get<LoadWidgetSummaryUseCase>())
     }
 }

@@ -26,6 +26,8 @@ Dikerjakan pemilik dengan akun Google miliknya. Jangan kirim kata sandi atau fil
 SHA-1 rilis dibaca dari APK 0.12.0 yang sudah publik, SHA-1 uji dari APK yang terpasang di emulator.
 
 ## Branding
-Diisi sebelum langkah 6: home page `https://wahyurama-creator.github.io/Ridecomp/`, privacy policy `https://wahyurama-creator.github.io/Ridecomp/privacy.html`, authorized domain `wahyurama-creator.github.io`. Logo dan terms of service dikosongkan. Jangan kirim verifikasi dulu, lihat [laporan T30.0](T30.0-pembuktian-drive/REPORT.md).
+Diisi sebelum langkah 6: home page `https://ridecomp.ai.id/`, privacy policy `https://ridecomp.ai.id/privacy.html`, authorized domain `ridecomp.ai.id`. Logo dan terms of service dikosongkan.
+
+Verifikasi merek yang dikirim 2026-12-27 dengan alamat `github.io` ditolak: domainnya tidak terdaftar atas nama pemilik. `ridecomp.ai.id` sudah dibuktikan di Search Console (properti jenis **Domain**, lewat record TXT di Rumahweb) dan permintaannya diperbarui 2026-12-30. Lihat [T30.5](T30.5-domain-sendiri/REPORT.md).
 
 Sebelum "In production", akun uji ditambahkan di **Audience** → **Test users**.

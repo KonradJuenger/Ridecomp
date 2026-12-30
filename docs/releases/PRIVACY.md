@@ -1,6 +1,6 @@
 # Kebijakan Privasi RideComp / RideComp Privacy Policy
 
-**Berlaku sejak / Effective:** 27 Desember 2026 · versi aplikasi 0.12.0 dan sesudahnya / app version 0.12.0 and later
+**Berlaku sejak / Effective:** 30 Desember 2026 · versi aplikasi 0.12.0 dan sesudahnya / app version 0.12.0 and later
 
 ## Bahasa Indonesia
 
@@ -28,7 +28,7 @@ RideComp adalah cycling computer yang bekerja di HP Anda. Kami tidak punya akun 
 - **Masa simpan dan penghapusan:** untuk setiap HP disimpan lima backup terakhir, ditambah satu dengan ride terbanyak; yang lebih lama dihapus otomatis. Memutuskan akun di Setelan menghapus email, status, dan kunci dari HP serta menghentikan backup. File di Drive tetap ada sampai Anda menghapus folder "RideComp Backup". Izin bisa dicabut kapan saja di https://myaccount.google.com/connections.
 - **Limited Use:** pemakaian informasi dari Google API oleh RideComp mematuhi [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), termasuk ketentuan Limited Use.
 
-**Izin:** lokasi (merekam ride), Bluetooth (sensor & smart trainer), notifikasi (ride berjalan), SMS (hanya fitur darurat), internet & status jaringan (peta online, unduhan peta dan data tanjakan, Strava, backup Google Drive, cek pembaruan, ramalan cuaca), pengecualian optimasi baterai (agar HP tidak menghentikan rekaman).
+**Izin:** lokasi (merekam ride), Bluetooth (sensor & smart trainer), notifikasi (ride berjalan), SMS (hanya fitur darurat), Telepon (hanya di Android 8.0, karena sistemnya mewajibkan izin itu untuk mengirim SMS darurat), internet & status jaringan (peta online, unduhan peta dan data tanjakan, Strava, backup Google Drive, cek pembaruan, ramalan cuaca), pengecualian optimasi baterai (agar HP tidak menghentikan rekaman).
 
 **Menghapus data:** hapus ride di Riwayat, atau hapus data/aplikasi dari setelan Android — semuanya hilang dari HP. Backup di Google Drive dihapus dari Drive Anda sendiri.
 
@@ -62,7 +62,7 @@ RideComp is a cycling computer that works on your phone. There are no user accou
 - **Retention and deletion:** for each phone the last five backups are kept, plus the one with the most rides; older ones are deleted automatically. Disconnecting in Settings removes the email, status and key from the phone and stops the backups. Files in Drive stay until you delete the "RideComp Backup" folder. You can remove access at any time at https://myaccount.google.com/connections.
 - **Limited Use:** RideComp's use and transfer of information received from Google APIs adheres to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements.
 
-**Permissions:** location (recording rides), Bluetooth (sensors and smart trainers), notifications (ride in progress), SMS (emergency feature only), internet and network state (online map, map and climb data downloads, Strava, Google Drive backup, update check, weather forecast), battery optimisation exemption (so the phone does not stop a recording).
+**Permissions:** location (recording rides), Bluetooth (sensors and smart trainers), notifications (ride in progress), SMS (emergency feature only), Phone (Android 8.0 only, because that version requires it to send the emergency SMS), internet and network state (online map, map and climb data downloads, Strava, Google Drive backup, update check, weather forecast), battery optimisation exemption (so the phone does not stop a recording).
 
 **Deleting data:** delete rides in History, or clear the app's data / uninstall it in Android settings — everything is removed from the phone. Google Drive backups are deleted from your own Drive.
 

@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from oneway import MAGIC, Fix, Roads, _tile_of_id, encode, fixes, tile_id, world  # noqa: E402
+from oneway import MAGIC, REVERSED, SAME, Fix, Roads, _tile_of_id, encode, fixes, tile_id, world  # noqa: E402
 
 
 class FixesTest(unittest.TestCase):
@@ -49,6 +49,16 @@ class FixesTest(unittest.TestCase):
         self.assertEqual([], fixes(line, roads, doubts))
         self.assertEqual([line], doubts)
 
+    def test_a_change_where_the_line_crosses_itself(self):
+        # As in Pangkalpinang: round a ring the wrong way and on along a road, and neither ends where they meet.
+        ring = [(100, 100), (0, 100), (0, 0), (100, 0), (100, 100)]
+        roads = Roads([ring, [(30, -90), (0, 0), (-60, -80)]])
+        doubts = []
+        line = [(0, 0), (0, 100), (100, 100), (100, 0), (0, 0), (-60, -80)]
+        self.assertEqual([Fix((0, 0), 4, (0, 0))], fixes(line, roads, doubts, [line]))
+        self.assertEqual([Fix((0, 0), 4, (0, 0))], fixes([(-90, 0), *line], Roads([ring, [(-90, 0), (0, 0), (-60, -80)]])))
+        self.assertEqual([], doubts)
+
     def test_a_seam_the_tile_left_out(self):
         # The roads meet at (60, 0), but the tile only has the ends of the straight line.
         roads = Roads([[(60, 0), (0, 0)], [(60, 0), (200, 0), (200, 90)]])
@@ -72,6 +82,71 @@ class FixesTest(unittest.TestCase):
         self.assertEqual([], fixes([(0, 0), (100, 0)], roads))
         self.assertEqual([Fix((0, 4), 1, (100, 4))], fixes([(0, 4), (100, 4)], roads))
 
+    def test_a_part_that_looks_like_another_line_is_split(self):
+        # Two ways round from (0, 0) to (100, 0) with as many corners; the app only looks at the ends and the number.
+        north, south = [(0, 0), (30, -40), (70, -40), (100, 0)], [(0, 0), (30, 40), (70, 40), (100, 0)]
+        roads = Roads([north[::-1], south])
+        lines = [north, south]
+        self.assertEqual([Fix((0, 0), 1, (30, -40)), Fix((30, -40), 2, (100, 0))], fixes(north, roads, others=lines))
+        self.assertEqual([], fixes(south, roads, others=lines))
+        self.assertEqual([Fix((0, 0), 3, (100, 0))], fixes(north, roads, others=[north, north]))
+
+    def test_a_split_part_keeps_the_seams_at_its_ends(self):
+        line = [(0, 0), (100, 0), (200, 40), (300, 40)]
+        other = [(0, 0), (100, 90), (200, 90), (300, 40)]
+        roads = Roads([[(0, 0), (60, 0)], [(240, 40), (200, 40), (100, 0), (60, 0)], [(240, 40), (300, 40)]])
+        self.assertEqual([Fix((0, 0), 3, (300, 40), (60, 0), (240, 40))], fixes(line, roads))
+        self.assertEqual(
+            [Fix((0, 0), 1, (100, 0), first=(60, 0)), Fix((100, 0), 2, (300, 40), last=(240, 40))],
+            fixes(line, roads, others=[line, other]),
+        )
+
+
+class RoundaboutTest(unittest.TestCase):
+    """Roundabouts that the packs draw as roads for both ways."""
+
+    RING = [(140, 100), (128, 128), (100, 140), (72, 128), (60, 100), (72, 72), (100, 60), (128, 72), (140, 100)]
+    EAST = [(300, 100), (140, 100)]
+    WEST = [(60, 100), (-100, 110)]
+
+    def test_a_ring_becomes_one_way(self):
+        roads = Roads([self.RING], two_way=[self.EAST, self.WEST])
+        self.assertEqual([Fix((140, 100), 8, (140, 100), way=SAME)], fixes(self.RING, roads))
+        self.assertEqual([Fix((140, 100), 8, (140, 100), way=REVERSED)], fixes(self.RING[::-1], roads))
+
+    def test_only_the_ring_of_a_line_that_goes_on_along_a_road(self):
+        roads = Roads([self.RING], two_way=[self.EAST, self.WEST])
+        line = self.EAST + self.RING[1:5] + self.WEST[1:]
+        self.assertEqual([Fix((140, 100), 4, (60, 100), way=SAME)], fixes(line, roads))
+        self.assertEqual([Fix((60, 100), 4, (140, 100), way=REVERSED)], fixes(line[::-1], roads))
+
+    def test_a_road_that_runs_on_past_the_ring(self):
+        # In OpenStreetMap it does not end at the ring; the map's line turns off there.
+        past = [(50, -100), (60, 100), (50, 300)]
+        roads = Roads([self.RING], two_way=[past])
+        self.assertEqual([Fix((60, 100), 2, (100, 60), way=SAME)], fixes([past[0], *self.RING[4:7]], roads))
+
+    def test_roads_at_a_ring_stay_as_they_are(self):
+        roads = Roads([self.RING], two_way=[self.EAST, self.WEST])
+        for line in (self.EAST, self.WEST, [(300, 300), (400, 300)], [(100, 0), (100, 60)]):
+            self.assertEqual([], fixes(line, roads))
+
+    def test_a_road_that_leaves_along_the_ring(self):
+        # It runs beside the ring for a while; the ring's own line is still found.
+        leaving = [(100, 140), (72, 134), (0, 130)]
+        roads = Roads([self.RING], two_way=[leaving])
+        self.assertEqual([], fixes(leaving, roads))
+        self.assertEqual([Fix((100, 140), 2, (60, 100), way=SAME)], fixes(self.RING[2:5], roads))
+
+    def test_a_path_that_goes_round_outside_the_ring(self):
+        # The path in front of it ends beside the ring, not on it: no place to cut.
+        ahead = [(300, 100), (143, 100)]
+        around = [(round(100 + (x - 100) * 1.075), round(100 + (y - 100) * 1.075)) for x, y in self.RING]
+        doubts = []
+        ring = self.RING[4:] + self.RING[1:5]  # so that its own ends are on the other side
+        self.assertEqual([], fixes(ahead + around[1:], Roads([ring], two_way=[ahead]), doubts))
+        self.assertEqual([ahead + around[1:]], doubts)
+
 
 class FormatTest(unittest.TestCase):
     def test_tile_numbers(self):
@@ -90,6 +165,9 @@ class FormatTest(unittest.TestCase):
         cut = fix._replace(first=(199, -2), last=(202, 0))
         expected = MAGIC + bytes([1, 0xC1, 0x80, 0x01, 1, *corners, 3, 1, 2, 4, 6])
         self.assertEqual(expected, gzip.decompress(encode({(1, 65): [cut]})))
+        for way, flags in ((SAME, 12), (REVERSED, 4)):
+            expected = MAGIC + bytes([1, 0xC1, 0x80, 0x01, 1, *corners, flags])
+            self.assertEqual(expected, gzip.decompress(encode({(1, 65): [fix._replace(way=way)]})))
 
 
 if __name__ == "__main__":

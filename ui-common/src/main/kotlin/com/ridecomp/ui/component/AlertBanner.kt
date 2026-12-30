@@ -5,6 +5,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -24,6 +25,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import com.ridecomp.ui.R
 import com.ridecomp.ui.preview.RideCompPreview
 import com.ridecomp.ui.preview.ThemePreviews
@@ -70,6 +73,8 @@ fun AlertBanner(
     actions: List<BannerAction> = emptyList(),
     title: String? = null,
     @DrawableRes iconRes: Int? = null,
+    /** 0 dp in a list that has its own padding. */
+    horizontalMargin: Dp = RideCompDimens.spacingSm,
 ) {
     val colors = RideCompTheme.colors
     val (container, content) = severity.look(colors)
@@ -78,7 +83,7 @@ fun AlertBanner(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = RideCompDimens.spacingSm, vertical = RideCompDimens.spacingXs)
+            .padding(horizontal = horizontalMargin, vertical = RideCompDimens.spacingXs)
             .clip(shape)
             .background(container)
             .heightIn(min = if (isStrip) RideCompDimens.iconSize else RideCompDimens.bannerMinHeight)
@@ -143,13 +148,14 @@ private fun BannerActionButton(
         onClick = action.onClick,
         modifier = modifier.heightIn(min = RideCompDimens.touchTargetMin),
         shape = RoundedCornerShape(RideCompDimens.cornerRadiusSmall),
+        contentPadding = PaddingValues(horizontal = RideCompDimens.spacingS),
         border = if (isFilled) null else BorderStroke(RideCompDimens.borderSelected, contentColor),
         colors = ButtonDefaults.buttonColors(
             containerColor = if (isFilled) contentColor else Color.Transparent,
             contentColor = if (isFilled) containerColor else contentColor,
         ),
     ) {
-        Text(text = action.label, style = RideCompTheme.typography.buttonSmall)
+        Text(text = action.label, style = RideCompTheme.typography.buttonSmall, textAlign = TextAlign.Center)
     }
 }
 

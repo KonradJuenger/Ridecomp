@@ -52,6 +52,6 @@ Semua ditemukan sebelum merge (2026-12-23).
 
 ## Batasan yang diketahui
 
-22. **[open]** Bila bar tetap (target sesi, trainer) atau font sistem besar membuat halaman pendek sepanjang ride, baris terakhir
+22. **[wontfix]** (disetujui pemilik 2026-12-28) Bila bar tetap (target sesi, trainer) atau font sistem besar membuat halaman pendek sepanjang ride, baris terakhir
     ikut tersembunyi sepanjang ride. Sebelumnya baris itu tampil dengan angka terpotong. Rider bisa memindahkan metrik penting
     ke atas di Setelan → Halaman data.

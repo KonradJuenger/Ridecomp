@@ -3,12 +3,14 @@ package com.ridecomp.core.usecase
 import com.ridecomp.core.engine.elevation.RouteProfile
 import com.ridecomp.core.engine.map.TrailPoint
 import com.ridecomp.core.engine.planner.DrawnRoute
+import com.ridecomp.core.engine.planner.LegChoice
 import com.ridecomp.core.engine.planner.LegKind
 import com.ridecomp.core.engine.planner.PlanPoint
 import com.ridecomp.core.engine.planner.PlannedRoute
 import com.ridecomp.core.engine.planner.RouteLeg
 import com.ridecomp.core.engine.planner.RoutePlan
 import com.ridecomp.core.engine.planner.SavedLeg
+import com.ridecomp.core.engine.planner.SavedPlan
 import com.ridecomp.core.engine.planner.legsIn
 import com.ridecomp.core.engine.route.GpxParser
 import com.ridecomp.core.engine.route.ParsedGpx
@@ -81,6 +83,33 @@ class DrawnRouteUseCasesTest {
     }
 
     @Test
+    fun `T41_7 - the way the rider chose is saved with its leg`() = runTest {
+        val route = PlannedRoute(
+            places = listOf(start, end),
+            legs = listOf(
+                RouteLeg(listOf(start, bend, end), 1_000.0, LegKind.DIRECT, walkedM = 300.0),
+                RouteLeg(listOf(end, start), 707.0, LegKind.CHOSEN),
+            ),
+        )
+        val chosen = plan.choose(0, LegChoice.DIRECT).choose(1, LegChoice.STRAIGHT)
+        val id = assertNotNull(save()(DrawnRoute.of(chosen, route, profile = null), "Sore", replacedId = null))
+        val opened = assertNotNull(GetEditableRouteUseCase(routes)(id))
+
+        assertEquals(listOf(LegChoice.DIRECT, LegChoice.STRAIGHT), opened.plan.points.map { it.onward })
+        assertEquals(route.legs.map { it?.copy(distanceM = 0.0) }, opened.legs.map { it.copy(distanceM = 0.0) })
+
+        // A damaged backup: nobody walks farther than the leg is long, the riding time would be below zero.
+        val points = routes.getPoints(id)
+        val broken =
+            SavedPlan(
+                chosen,
+                listOf(SavedLeg(LegKind.DIRECT, points.lastIndex - 1, 9e9), SavedLeg(LegKind.CHOSEN, points.lastIndex)),
+            )
+        val leg = assertNotNull(broken.legsIn(points)).first()
+        assertEquals(leg.distanceM, leg.walkedM)
+    }
+
+    @Test
     fun `heights are kept between far bends too, and the climb is that of the chart`() = runTest {
         val id = assertNotNull(save()(drawn, "Bukit", replacedId = null))
         val saved = routes.getPoints(id)
@@ -131,6 +160,45 @@ class DrawnRouteUseCasesTest {
 
         store.isFailing = true
         assertFalse(share(drawn, "x"))
+    }
+
+    @Test
+    fun `a saved route is written to the picked file under its new name`() = runTest {
+        val store = FakeExportFileStore()
+        val handler = FakeExportedFileHandler()
+        val saveGpx = SaveRouteGpxUseCase(routes, store, handler, RecordingLogger())
+        val id = assertNotNull(save()(drawn, "Sore", replacedId = null))
+        routes.rename(id, "Pagi 3/4 & pulang")
+
+        assertTrue(saveGpx(id, "content://picked"))
+        val (file, destination) = handler.copied.single()
+        assertEquals("content://picked", destination)
+        val gpx = assertIs<Outcome.Success<ParsedGpx>>(
+            GpxParser.parse(store.files.getValue(file.fileName).inputStream()),
+        ).value
+        assertEquals("Pagi 3/4 & pulang", gpx.name)
+        assertEquals(drawn.points.size, gpx.points.size)
+        drawn.points.zip(gpx.points).forEach { (kept, read) ->
+            assertEquals(kept.latDeg, read.latDeg, 1e-6)
+            assertEquals(kept.lonDeg, read.lonDeg, 1e-6)
+            assertEquals(assertNotNull(kept.elevationM), assertNotNull(read.elevationM), 0.1)
+        }
+    }
+
+    @Test
+    fun `a GPX that cannot be saved says so`() = runTest {
+        val store = FakeExportFileStore()
+        val handler = FakeExportedFileHandler()
+        val saveGpx = SaveRouteGpxUseCase(routes, store, handler, RecordingLogger())
+        val id = assertNotNull(save()(drawn, "Sore", replacedId = null))
+
+        assertFalse(saveGpx(99, "content://picked"))
+        handler.isCopyFailing = true
+        assertFalse(saveGpx(id, "content://picked"))
+        handler.isCopyFailing = false
+        store.isFailing = true
+        assertFalse(saveGpx(id, "content://picked"))
+        assertTrue(handler.copied.isEmpty())
     }
 
     private companion object {
