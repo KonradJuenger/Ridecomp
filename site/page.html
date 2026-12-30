@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="google-site-verification" content="WphAP_FKpZrRAwtAFNpeTa7sGyD3I89onqYWGC5n4bE">
 <title>RideComp: bike computer gratis untuk HP Android</title>
-<meta name="claude:search" content="Landing page for RideComp, a free Android app that turns a phone into a bike computer. A 3D road bike rides toward Mount Merapi in orange morning light, seen over the handlebar with the live app on a phone. Scrolling walks around the bike part by part. Below are a climb chart with a bike you can drag, a ghost race on a blue map, offline map provinces, app screens, a feature list, questions, and the APK download. Indonesian and English.">
+<meta name="claude:search" content="Landing page for RideComp, a free Android app that turns a phone into a bike computer. It opens on a road bike riding over hills in front of its own speed, a page-wide number that falls on the climb and rises on the descent. Scrolling walks around the bike part by part. Below are a climb chart with a bike you can drag, a ghost race on a blue map, offline map provinces, app screens, a feature list, questions, and the APK download. Indonesian and English.">
 <meta name="author" content="Wahyu Rama">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "RideComp", "url": "https://ridecomp.ai.id/", "image": "https://ridecomp.ai.id/og.jpg", "description": "Aplikasi bike computer gratis untuk HP Android: GPS, peta offline, sensor Bluetooth, dan panduan rute.", "operatingSystem": "Android 8.0+", "applicationCategory": "SportsApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "IDR"}, "author": {"@type": "Person", "name": "Wahyu Rama", "sameAs": ["https://www.threads.com/@wahyuram_aa", "https://www.tiktok.com/@wowkamuuu"]}}</script>
 <meta name="description" content="Ubah HP Android jadi bike computer: GPS, peta offline 38 provinsi, sensor Bluetooth, dan panduan rute. Gratis, tanpa iklan, tanpa akun.">
@@ -18,10 +18,10 @@
 <meta property="og:description" content="GPS, peta offline, sensor Bluetooth, dan panduan rute. Gratis, tanpa iklan, tanpa akun.">
 <meta property="og:site_name" content="RideComp">
 <meta property="og:locale" content="id_ID">
-<meta property="og:image" content="https://ridecomp.ai.id/og.jpg?v=2">
+<meta property="og:image" content="https://ridecomp.ai.id/og.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Sepeda balap dengan HP di setang, di jalan menuju gunung. Tulisan: HP Android kamu jadi bike computer.">
+<meta property="og:image:alt" content="Pesepeda melaju di jalan berbukit dengan angka kecepatan besar di belakangnya. Tulisan: HP Android kamu jadi bike computer.">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 @font-face{font-family:Archivo;font-weight:700;font-display:swap;src:url(archivo-700.woff2) format("woff2")}
@@ -50,8 +50,17 @@ p{margin:0;max-width:60ch}a{color:inherit}img{max-width:100%;display:block}canva
 .get .top p{max-width:430px}
 .tip{display:none;background:#2b211c;color:#fff;padding:14px 18px;border-radius:12px;font-size:16px}.tip.on{display:block}
 
-/* hero: one real map behind, the phone shows the same map as the app draws it */
-.hero{position:relative;background:var(--or);overflow:clip;min-height:min(100svh,1000px);display:flex;flex-direction:column}
+/* opening: blue morning air, a black road, one bike and its speed */
+.hero{position:relative;background:var(--bl);overflow:clip;min-height:min(100svh,1000px);display:flex;flex-direction:column}
+.hero .btn.go{background:var(--ink);color:#fff}.hero .btn.go i{background:var(--or);color:var(--ink)}
+.hero .g{position:relative;z-index:4;pointer-events:none}.hero .g a,.hero .g button{pointer-events:auto}
+#ride{--w:min(53vw,100vh,770px);--b:.15;position:absolute;inset:0;pointer-events:none}#gr{position:absolute;left:0;bottom:0;width:100%}#fx{position:absolute}#air{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.o-spd{container-type:inline-size;position:absolute;width:var(--w);aspect-ratio:900/785;right:max(1.5vw,50vw - 720px);bottom:calc(var(--w)*var(--b))}
+.o-cap{position:absolute;left:3cqw;right:3cqw;top:-3.6cqw;margin:0;display:flex;justify-content:space-between;color:#fff;font-size:max(3.4cqw,17px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.o-big{position:absolute;left:0;right:0;top:3.6cqw;margin:0;display:flex;justify-content:center;color:#fff;font:700 52cqw/.8 Archivo,"Arial Black",system-ui,sans-serif;font-variant-numeric:tabular-nums;transform-origin:50% 100%;will-change:transform}
+.o-reel{display:block;width:.59em;height:.8em;overflow:hidden}.o-reel i,.o-reel em{display:block;font-style:normal;text-align:center}.o-reel em{height:.8em;margin-inline:-.1em}.o-reel i{will-change:transform}.o-dec{display:flex;font-size:.42em;line-height:.8;height:.8em}.o-big b{width:.27em;text-align:center;font-weight:700}
+#bk{position:absolute;left:31%;bottom:-2.38cqw;width:69%;aspect-ratio:900/580;transform-origin:49.7% 96.55%;will-change:transform;opacity:0;transition:opacity .3s}.ok #bk{opacity:1}#bk img{position:absolute;left:0;top:0;max-width:none;height:auto}#bk .fr,.o-wb img{width:100%}.o-wb{position:absolute;aspect-ratio:1}#bk .sh,#bk [data-p],#bk .ck{will-change:transform}
+#bk .ck{width:22.222%;left:33.556%;top:56.034%}#bk .far{filter:brightness(.55)}
 .map{position:absolute;inset:0;width:100%;height:100%}
 nav{position:relative;z-index:4;display:flex;align-items:center;gap:28px;padding:18px var(--g)}
 nav .logo,footer .logo{display:flex;align-items:center;gap:11px;font-weight:800;font-size:20px;text-decoration:none}nav .logo{margin-right:auto}
@@ -66,21 +75,12 @@ nav .logo img{border-radius:10px}nav a.l{font-weight:600;text-decoration:none;pa
 .cta{display:flex;flex-wrap:wrap;gap:12px}.facts{list-style:none;margin:6px 0 0;padding:0;display:flex}.facts li{display:grid;gap:7px;padding:2px clamp(13px,1.5vw,24px);border-left:2px solid #120d0a38;font-size:14px;line-height:1.2;font-weight:500;white-space:nowrap}.facts li:first-child{padding-left:0;border:0}.facts li:last-child{padding-right:0}
 .facts b{font:700 clamp(24px,2.5vw,40px)/.9 Archivo,"Arial Black",system-ui,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.facts small{font-size:.5em;letter-spacing:0;margin-left:.16em}.facts a{color:inherit;text-underline-offset:3px}
 @media(min-width:861px) and (max-width:1120px){.cta .w{display:none}.facts{display:grid;grid-template-columns:max-content max-content;row-gap:16px}.facts li:nth-child(3){padding-left:0;border:0}}
-.stage{position:relative;height:calc(var(--p)*2.13);margin:6px 0 clamp(46px,8vh,84px)}
-.phone{position:absolute;z-index:3;left:0;top:0;width:300px;height:640px;transform-origin:0 0;border-radius:42px;overflow:hidden;background:#000;padding:7px;backface-visibility:hidden;visibility:hidden}
-.scr{container-type:inline-size;position:relative;height:100%;border-radius:36px;overflow:hidden;background:#000;color:#fff;font-family:Roboto,system-ui,sans-serif}
-.scr canvas{position:absolute;inset:0;width:100%;height:100%}
-.ui{position:absolute;inset:0;display:flex;flex-direction:column;font-size:4.2cqw;line-height:1.2;font-weight:600}
-.ui .st{display:flex;align-items:center;background:#000;padding:5.5cqw 6cqw 3cqw}.ui .st b{margin-left:auto;background:#ff4d4d;border-radius:9cqw;padding:1.2cqw 3.6cqw;font-size:3.6cqw}
-.ui .gh{display:flex;justify-content:space-between;align-items:center;background:#1a1a1c;padding:3cqw 6cqw;color:#3ddc84;font-weight:700;font-size:4.6cqw}.ui .gh b{font-size:5.6cqw;font-variant-numeric:tabular-nums}
-.ui .tag{align-self:flex-end;margin:4cqw;background:#0c0c0ee0;color:var(--bl);padding:2cqw 3.4cqw;border-radius:3cqw}
-.ui .tl{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;background:#262628;padding:3cqw 2cqw 4cqw}
-.ui .tl small{display:flex;justify-content:space-between;padding:0 3cqw;font-size:3.6cqw;color:#c3c3c3}.ui .tl b{display:block;text-align:center;font-size:15cqw;line-height:1.1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.ui .bt{display:grid;grid-template-columns:2.1fr 1fr;gap:2.6cqw;background:#000;padding:4cqw 4cqw 6cqw}.ui .bt span{display:grid;place-items:center;height:15.5cqw;border-radius:4.5cqw;background:var(--or);color:#000;font-weight:800;font-size:5cqw}.ui .bt span+span{background:#262627;color:#fff}
-.hero .osm{color:#ffe9cf;opacity:1;background:#120d0ac0;padding:1px 8px;border-radius:7px}
-.osm{position:absolute;z-index:3;right:8px;bottom:5px;font-size:13px;text-decoration:none;opacity:.75}
+
 @media(max-width:860px){:root{--p:clamp(176px,50vw,230px)}nav a.l{display:none}.cta .w{display:none}nav{padding-block:12px}
- .hero .g{grid-template-columns:minmax(0,1fr)}.copy{padding:18px 0 8px;gap:20px}.cta{width:100%}.stage{margin:clamp(96px,30vw,150px) 0 92px}.hero{min-height:0}}
+ /* phone: words, picture, then the figures as a band under it */
+ .hero{min-height:0}.hero .g,.copy{display:contents}.copy>*{margin-inline:var(--g)!important;position:relative;z-index:2}.copy h1{margin-top:16px}.copy .lead{margin-top:16px}.copy .cta{margin-top:20px}.copy .tip{margin-top:14px}
+ #ride{--w:min(96vw,560px);--b:.17;position:relative;inset:auto;order:2;flex:none;height:calc(var(--w)*(var(--b) + .99) + 34px)}.o-spd{right:auto;left:calc(50% - var(--w)/2);aspect-ratio:1/.99}.o-cap{top:-9px}.o-big{top:2.6cqw}#bk{left:23%;width:77%;bottom:-2.65cqw}
+ .hero .facts{order:3;margin:-1px 0 0!important;padding:8px var(--g) 22px;background:var(--ink);color:#fff;justify-content:space-between}.facts li{border-color:#ffffff38}}
 
 /* the bike, part by part: the scene stays put while the text scrolls over it */
 .tour{position:relative;background:#ece6e0}.tour.night{color:#f5f1ee}
@@ -103,7 +103,7 @@ nav .logo img{border-radius:10px}nav a.l{font-weight:600;text-decoration:none;pa
 .tour .num{font-size:clamp(62px,7.6vw,116px);line-height:.86;letter-spacing:-.055em;font-variant-numeric:tabular-nums}.tour .num{white-space:nowrap}.tour .num small{font-size:.27em;letter-spacing:-.01em;margin-left:.2em}
 .meter{height:10px;border-radius:9px;background:#120d0a26;overflow:hidden}.meter i{display:block;height:100%;width:71%;background:var(--or);border-radius:9px}
 @media(max-width:860px){.tour li{align-items:flex-end;padding-bottom:104px}.tour li+li{margin-top:-40vh;margin-top:-40svh}.tour li>div{gap:12px}.tour p{font-size:17px}}
-.nogl .hero .go{background:var(--ink);color:#fff}.nogl .hero .go i{background:var(--or);color:var(--ink)}.nogl .tour canvas{display:none}.nogl .tour ol{margin-top:0;padding:60px 0}.nogl .tour li{min-height:0;margin:0;padding-block:30px;pointer-events:auto}
+.nogl .tour canvas{display:none}.nogl .tour ol{margin-top:0;padding:60px 0}.nogl .tour li{min-height:0;margin:0;padding-block:30px;pointer-events:auto}
 
 /* climb: drag the chart */
 .climb{padding-bottom:0}
@@ -181,11 +181,56 @@ code{font:13px/1.6 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
 .note{margin-top:24px;font-size:16px;max-width:430px}
 @media(max-width:860px){.qr{display:none!important}.get .top{grid-template-columns:minmax(0,1fr)}.get{padding-bottom:116vw}.get::before{background:linear-gradient(#120d0af7 calc(100% - 114vw),#120d0a00 calc(100% - 82vw))}}
 
+/* roadmap: one road with a dot for every phase, turning at the end of each row */
+.fz{--fan:clamp(218px,24vw,340px);background:var(--bl);padding-bottom:calc(var(--fan) + clamp(20px,3vw,44px))}#fz-fan{position:absolute;left:0;bottom:-1px;width:100%;height:var(--fan)}.fz-h{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 60px;align-items:end}.fz-h>div{display:grid;gap:18px}
+.fz-l{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 24px;font-weight:700}.fz-l li{display:flex;align-items:center;gap:9px}.fz-l li::before{content:"";width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--ink)}.fz-l .fz-on::before{background:var(--or)}.fz-l .fz-to::before{background:none;border-style:dashed;border-width:2px}
+#fz{--c:7px;--red:#e3241b;--h:56px;--d:40px;--r:78px;--o:14px;--e:120px;--road:linear-gradient(90deg,#0000 25%,#fff9 25% 75%,#0000 75%) 0 50%/26px 2.5px round no-repeat var(--ink);margin-top:clamp(74px,7vw,104px)}
+.fz-r{position:relative;padding-bottom:34px}.fz-r.up{padding-bottom:calc(var(--rw)*.961 + 14px)}.fz-r:last-child{padding-bottom:0}
+.fz-r ol{list-style:none;margin:0;padding:0 calc(var(--e) - (100% - 2*var(--e))/(var(--n,4) - 1)/2);display:flex;flex-wrap:wrap}.fz-r.bk ol{flex-direction:row-reverse}
+#fz li{flex:0 0 calc(100%/var(--n,4));position:relative}
+#fz li::before,#fz li::after{content:"";position:absolute;top:0;height:var(--h);width:calc(50% + 1.6px);left:0;background:var(--road);transform-origin:0 50%}#fz li::after{left:auto;right:0}
+#fz .bk li::before{left:auto;right:0;transform-origin:100% 50%}#fz .bk li::after{right:auto;left:0;transform-origin:100% 50%}
+#fz li.fz-to::before,#fz li.nx::after{background:#120d0a14;background-image:repeating-linear-gradient(90deg,var(--ink) 0 9px,#0000 9px 17px),repeating-linear-gradient(90deg,var(--ink) 0 9px,#0000 9px 17px);background-size:100% 2.5px;background-position:0 0,0 100%;background-repeat:no-repeat}
+#fz .js.fz-r:not(:first-child) li:first-child::before,#fz .js.fz-r:not(:last-child) li:last-child::after{display:none}
+#fz .js:first-child li:first-child::before{left:auto;right:calc(50% - 1.6px);width:100vw}#fz .js:last-child li:last-child::after{right:auto;left:calc(50% - 1.6px);width:100vw}#fz .bk:last-child li:last-child::after{left:auto;right:calc(50% - 1.6px)}
+.fz-u{position:absolute;top:0;right:calc(var(--o)*-1);height:calc(100% + var(--h));width:calc(var(--e) + var(--o));border:var(--h) solid var(--ink);border-left:0;border-radius:0 var(--r) var(--r) 0;pointer-events:none}
+.fz-u::before,.fz-u::after{content:"";position:absolute;inset:calc(var(--h)*-.5 - 1px) calc(var(--h)*-.5 - 1px) calc(var(--h)*-.5 - 1px) 0;border:2.5px dashed #fff9;border-left:0;border-radius:0 calc(var(--r) - var(--h)*.5) calc(var(--r) - var(--h)*.5) 0}.fz-u::after{inset:calc(var(--h)*-1 - var(--c)) calc(var(--h)*-1 - var(--c)) calc(var(--h)*-1 - var(--c)) 0;border:var(--c) dashed var(--red);border-left:0;border-radius:0 calc(var(--r) + var(--c)) calc(var(--r) + var(--c)) 0}.fz-u:not(.nx){box-shadow:0 0 0 var(--c) #fff;clip-path:inset(-9px -9px -9px 1px)}
+.bk .fz-u{right:auto;left:calc(var(--o)*-1);border:var(--h) solid var(--ink);border-right:0;border-radius:var(--r) 0 0 var(--r)}
+.bk .fz-u::before{inset:calc(var(--h)*-.5 - 1px) 0 calc(var(--h)*-.5 - 1px) calc(var(--h)*-.5 - 1px);border:2.5px dashed #fff9;border-right:0;border-radius:calc(var(--r) - var(--h)*.5) 0 0 calc(var(--r) - var(--h)*.5)}
+.bk .fz-u::after{inset:calc(var(--h)*-1 - var(--c)) 0 calc(var(--h)*-1 - var(--c)) calc(var(--h)*-1 - var(--c));border:var(--c) dashed var(--red);border-right:0;border-radius:calc(var(--r) + var(--c)) 0 0 calc(var(--r) + var(--c))}.bk .fz-u:not(.nx){clip-path:inset(-9px 1px -9px -9px)}
+.fz-u.nx{border-color:#120d0a14!important}.fz-u.nx::before,.fz-u.nx::after{border-width:2.5px;border-color:var(--ink)}.fz-u.nx::before,.fz-u.nx::after{border-left:0}.fz-u.nx::before{inset:calc(var(--h)*-1) calc(var(--h)*-1) calc(var(--h)*-1) 0;border-radius:0 var(--r) var(--r) 0}.fz-u.nx::after{inset:-2.5px -2.5px -2.5px 0;border-radius:0 calc(var(--r) - var(--h)) calc(var(--r) - var(--h)) 0}
+.bk .fz-u.nx::before,.bk .fz-u.nx::after{border-left:2.5px dashed var(--ink);border-right:0}.bk .fz-u.nx::before{inset:calc(var(--h)*-1) 0 calc(var(--h)*-1) calc(var(--h)*-1);border-radius:var(--r) 0 0 var(--r)}.bk .fz-u.nx::after{inset:-2.5px 0 -2.5px -2.5px;border-radius:calc(var(--r) - var(--h)) 0 0 calc(var(--r) - var(--h))}
+#fz button{position:relative;z-index:1;width:100%;border:0;background:none;color:var(--ink);padding:0 14px 4px;font:700 16px/1.25 Roboto,system-ui,sans-serif;display:grid;justify-items:center;gap:11px;cursor:pointer;-webkit-tap-highlight-color:#0000;touch-action:manipulation}
+#fz button b{height:var(--h);display:grid;place-items:center}#fz button i{width:var(--d);height:var(--d);border-radius:50%;display:grid;place-items:center;background:#fff;font:700 calc(var(--d)*.42)/1 Archivo,system-ui,sans-serif;letter-spacing:-.02em;transition:transform .2s,box-shadow .2s}
+#fz .fz-on i{background:var(--or)}#fz .fz-to i{background:var(--bl);border:2.5px dashed var(--ink)}#fz button:hover i{transform:scale(1.1)}#fz [aria-expanded=true] i{box-shadow:0 0 0 5px var(--or)}#fz .fz-on [aria-expanded=true] i{box-shadow:0 0 0 5px #fff}
+.fz-b{position:absolute;z-index:2;width:var(--rw);height:auto;max-width:none;left:calc(50% - var(--rw)*.5);bottom:calc(100% - 4px);pointer-events:none}.bk .fz-b{transform:scaleX(-1)}#fz{--rw:168px}
+.fz-t{display:none}#fz-p{position:relative;z-index:1;display:grid;gap:8px;width:min(560px,100% - 2*var(--k));margin:12px 0 0 var(--m,0);padding:22px 26px 24px;border-radius:18px;background:#fff}#fz-p::before{content:"";position:absolute;top:-9px;left:var(--x,50%);width:20px;height:20px;margin-left:-10px;background:#fff;transform:rotate(45deg);border-radius:4px}#fz{--k:58px}
+#fz-p p:first-child{font-size:15px;font-weight:700}#fz-p h3{font-size:clamp(25px,2.2vw,32px);line-height:1.08;letter-spacing:-.035em}
+#fz li::before,#fz li::after{transition:transform .22s linear calc(var(--i)*110ms)}#fz li::after{transition-delay:calc(var(--i)*110ms + 80ms)}.fz-u{transition:opacity .3s .8s}
+.wt li::before,.wt li::after{transform:scaleX(0)}.wt i{transform:scale(0)}.wt .fz-u{opacity:0}#fz .wt i{transform:scale(0)}#fz li i{transition-delay:0s}
+@media(max-width:1100px){nav a.l[href="#roadmap"],.bar .l[href="#roadmap"]{display:none}}
+@media(max-width:860px){.fz-h{grid-template-columns:minmax(0,1fr)}}
+/* race furniture: start lights, chequered checkpoints, pit stops and the red light where the work stands now */
+.fz{--chk:conic-gradient(#fff 25%,var(--ink) 0 50%,#fff 0 75%,var(--ink) 0)}
+#fz .fz-rel i,#fz .fz-end i,#fz .fz-red i{margin-block:-8px}#fz .fz-rel i,#fz .fz-end i{width:26px;height:calc(var(--h) + 12px);border-radius:4px;background:var(--chk) 50%/13px 13px;border:2px solid var(--ink)}#fz .fz-rel strong{font:700 21px/1 Archivo,system-ui,sans-serif;letter-spacing:-.03em}#fz small{font-size:.86em;font-weight:600;line-height:1;margin-top:-5px}
+#fz .fz-pit b{margin-bottom:-11px}#fz .fz-pit u{display:flex;align-items:center;justify-content:center;gap:7px;width:min(100%,124px);height:38px;margin-top:0;background:var(--ink);color:#fff;text-decoration:none;font:700 17px/1 Archivo,system-ui,sans-serif;clip-path:polygon(0 0,100% 0,86% 100%,14% 100%)}
+#fz .fz-pit i{width:26px;height:26px;background:radial-gradient(circle,#d9d0ca 0 21%,#2b211c 23% 46%,#ffd21f 48% 60%,#2b211c 62%);box-shadow:0 0 0 1.5px #fff}#fz .fz-pit [aria-expanded=true] i{box-shadow:0 0 0 3px var(--or)}#fz .fz-pit strong{white-space:nowrap}
+#fz .fz-go b,#fz .fz-end b{position:relative}#fz .fz-go i{width:9px;height:var(--h);border-radius:0}
+#fz em{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);display:flex;gap:5px;padding:6px 7px;border-radius:7px;background:var(--ink)}#fz em::before,#fz em::after{content:"";position:absolute;top:100%;height:12px;width:4px;left:9px;background:var(--ink)}#fz em::after{left:auto;right:9px}
+#fz s{width:14px;height:14px;border-radius:50%;background:#4d1410;overflow:hidden}#fz s::before{content:"";display:block;height:100%;background:#ff3b2f;animation:fz1 5.5s infinite}#fz s:nth-child(2)::before{animation-name:fz2}#fz s:nth-child(3)::before{animation-name:fz3}#fz s:nth-child(4)::before{animation-name:fz4}#fz s:nth-child(5)::before{animation-name:fz5}
+@keyframes fz1{0%,9%{opacity:0}9.1%,72%{opacity:1}72.1%,to{opacity:0}}@keyframes fz2{0%,18%{opacity:0}18.1%,72%{opacity:1}72.1%,to{opacity:0}}@keyframes fz3{0%,27%{opacity:0}27.1%,72%{opacity:1}72.1%,to{opacity:0}}@keyframes fz4{0%,36%{opacity:0}36.1%,72%{opacity:1}72.1%,to{opacity:0}}@keyframes fz5{0%,45%{opacity:0}45.1%,72%{opacity:1}72.1%,to{opacity:0}}
+#fz .fz-red i{width:29px;height:calc(var(--h) + 8px);border-radius:10px;border:2.5px solid #fff;background:radial-gradient(circle at 50% 28%,#ff3b2f 0 8px,#0000 9px),radial-gradient(circle at 50% 72%,#1d4a2b 0 8px,#0000 9px),var(--ink)}
+.fz-l .fz-rel::before{border-radius:4px;background:var(--chk) 0 0/7px 7px;border-width:2px}.fz-l .fz-pit::before{border:0;background:radial-gradient(circle,#d9d0ca 0 21%,#2b211c 23% 46%,#ffd21f 48% 60%,#2b211c 62%)}
+#fz-p p b{font-weight:700}#fz-p a{font-weight:600;white-space:nowrap;text-underline-offset:3px}
+/* the finish gate stands on the part of the road that is not built yet */
+#fz .fz-end em{gap:0;padding:7px 12px;font:700 17px/1 Archivo,system-ui,sans-serif;color:#fff;border-radius:6px;white-space:nowrap;border:solid #0000;border-width:0 14px;background:linear-gradient(var(--ink),var(--ink)) padding-box,var(--chk) 0 0/10px 10px border-box;box-shadow:0 0 0 2.5px var(--ink)}#fz .fz-end em::before{left:-9px}#fz .fz-end em::after{right:-9px}
+.fz-r.ed{padding-bottom:62px}
+@media(max-width:1200px){#fz button{padding-inline:3px}}@media(max-width:1000px){#fz{--e:104px}}
+@media(max-width:620px){#fz{--c:5px;--h:36px;--d:29px;--r:52px;--o:12px;--e:61px;--rw:118px;--k:34px}.fz-r{padding-bottom:20px}#fz button{font-size:12.5px;padding-inline:1px;gap:9px}#fz .fz-pit strong{white-space:normal;max-width:72px}#fz .fz-rel strong{font-size:16px}#fz .fz-pit b{margin-bottom:-9px}#fz .fz-pit u{font-size:12px;height:27px;gap:4px}#fz em{gap:3px;padding:5px}#fz s{width:10px;height:10px}#fz .fz-rel i,#fz .fz-end i{width:22px;height:calc(var(--h) + 10px);background-size:11px 11px}#fz .fz-red i{width:25px;height:calc(var(--h) + 8px)}#fz .fz-end em{font-size:13px;padding:5px 7px;border-width:0 10px;background-size:auto,8px 8px}#fz .fz-pit i{width:19px;height:19px}#fz-p{width:calc(100% - var(--k));padding:18px 20px 20px}#fz .fz-r:last-child #fz-p{width:100%}}
 .maker{background:#ffe1bc;padding-block:clamp(60px,6.5vw,104px)}.maker .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:34px 60px;align-items:end}.maker .in>div:first-child{display:grid;gap:18px}
 .socs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}.soc{display:flex;align-items:center;gap:16px;min-height:84px;padding:14px 24px 14px 20px;border-radius:99px;background:var(--ink);color:#fff;text-decoration:none;font-size:16px;line-height:1.3;transition:transform .18s,background .18s}.soc:hover{background:#33261f}.soc.share{grid-column:1/-1;background:var(--or);color:var(--ink)}.soc.share:hover{background:#ff8236}.soc:active{transform:scale(.97)}.soc svg{width:32px;height:32px;flex:none}.soc span{overflow-wrap:anywhere}.soc b{display:block;font:700 22px/1.1 Archivo,system-ui,sans-serif;letter-spacing:-.03em}
 .bar>*{flex:none;white-space:nowrap}@media(max-width:1100px){.bar .l[href="#rute"],.bar .l[href="#unduh"]{display:none}}
 @media(max-width:380px){.facts li{padding-inline:8px;font-size:12.5px}.facts b{font-size:21px}}
-@media(min-width:1500px){.stage{left:56px}}
 @media(max-width:860px){.ghost .num{margin-bottom:84px}.ghost .osm{bottom:78px}.maker .in{grid-template-columns:minmax(0,1fr)}}
 footer{background:var(--ink);color:#cfc6c0;padding:clamp(52px,6vw,96px) var(--g) 110px;font-size:16px}
 footer .cols{display:grid;grid-template-columns:1.7fr repeat(3,1fr);gap:36px 40px}footer h3{color:#fff;margin-bottom:10px}
@@ -203,9 +248,9 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid #3a322d;displ
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="dl" viewBox="0 0 24 24"><path d="M12 4.5v15m-6.5-6.5 6.5 6.5 6.5-6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
 <main id="top">
-<header class="hero" id="hero"><canvas class="map" id="m0" aria-hidden="true"></canvas>
+<header class="hero" id="hero">
  <nav><a class="logo" href="#top"><img src="icon.svg" alt="" width="40" height="40">RideComp</a>
-  <a class="l" href="#rute"><span lang="id">Rute</span><span lang="en">Routes</span></a><a class="l" href="#fitur"><span lang="id">Fitur</span><span lang="en">Features</span></a><a class="l" href="#tanya"><span lang="id">Tanya jawab</span><span lang="en">Questions</span></a><a class="l" href="#baru"><span lang="id">Yang baru</span><span lang="en">What’s new</span></a><a class="l" href="#unduh"><span lang="id">Cara pasang</span><span lang="en">How to install</span></a>
+  <a class="l" href="#rute"><span lang="id">Rute</span><span lang="en">Routes</span></a><a class="l" href="#fitur"><span lang="id">Fitur</span><span lang="en">Features</span></a><a class="l" href="#tanya"><span lang="id">Tanya jawab</span><span lang="en">Questions</span></a><a class="l" href="#baru"><span lang="id">Yang baru</span><span lang="en">What’s new</span></a><a class="l" href="#roadmap">Roadmap</a><a class="l" href="#unduh"><span lang="id">Cara pasang</span><span lang="en">How to install</span></a>
   <button class="lang" type="button" data-lang aria-label="Switch to English"><b>EN</b><b>ID</b></button></nav>
  <div class="g">
   <div class="copy">
@@ -215,16 +260,11 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid #3a322d;displ
    <ul class="facts"><li><b><span lang="id" data-dl>1.900+</span><span lang="en" data-dl>1,900+</span></b><span lang="id">unduhan</span><span lang="en">downloads</span></li><li><b data-ver>0.14.0</b><a href="#baru"><span lang="id">versi beta</span><span lang="en">beta version</span></a></li><li><b><span data-size>17</span><small>MB</small></b><span lang="id">file APK</span><span lang="en">APK file</span></li><li><b>8.0+</b>Android</li></ul>
    <p class="tip" data-tip></p>
   </div>
-  <div class="stage" id="stage" aria-hidden="true"></div>
  </div>
- <div class="phone" id="phone" aria-hidden="true"><div class="scr" id="scr"><canvas id="m1"></canvas>
-   <div class="ui"><div class="st"><span id="clk">07:00</span><b>REC</b></div>
-    <div class="gh"><span><span lang="id">Di depan ghost</span><span lang="en">Ahead of the ghost</span></span><b id="g0">−0:33</b></div>
-    <span class="tag" id="gt">Ghost 146 m</span>
-    <div class="tl"><div><small><span lang="id">SISA JARAK</span><span lang="en">TO GO</span><i style="font-style:normal">km</i></small><b id="tg">10,9</b></div><div><small><span lang="id">KECEPATAN</span><span lang="en">SPEED</span><i style="font-style:normal">km/h</i></small><b id="v">0,0</b></div></div>
-    <div class="bt"><span>PAUSE</span><span>LAP</span></div></div>
-  </div></div>
- <a class="osm" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>
+ <canvas id="air" aria-hidden="true"></canvas><div id="ride" aria-hidden="true"><canvas id="gr"></canvas>
+  <div class="o-spd"><p class="o-cap"><span id="gd"></span><span>km/h</span></p><p class="o-big"><span class="o-reel"><i><em>0</em><em>1</em><em>2</em><em>3</em><em>4</em><em>5</em><em>6</em><em>7</em><em>8</em><em>9</em><em>0</em></i></span><span class="o-reel"><i><em>0</em><em>1</em><em>2</em><em>3</em><em>4</em><em>5</em><em>6</em><em>7</em><em>8</em><em>9</em><em>0</em></i></span><span class="o-dec"><b><span lang="id">,</span><span lang="en">.</span></b><span class="o-reel"><i><em>0</em><em>1</em><em>2</em><em>3</em><em>4</em><em>5</em><em>6</em><em>7</em><em>8</em><em>9</em><em>0</em></i></span></span></p></div>
+  <canvas id="fx"></canvas>
+  <div class="o-spd"><div id="bk"><img src="img/r-thigh.webp" id="thigh2" data-p="thigh" class="far" alt=""><img src="img/r-shin.webp" id="shin2" data-p="shin" class="far" alt=""><img src="img/r-foot.webp" id="foot2" data-p="foot" class="far" alt=""><img src="img/k-arm.webp" id="arm" class="ck" alt=""><img src="img/k-pedal.webp" id="pedal2" data-p="pedal" alt=""><div class="o-wb" style="left:2.667%;top:36.897%;width:39.111%"><img class=bl src="img/wheel-blur-s.webp" alt=""><img class=sh src="img/wheel-sharp-s.webp" alt=""></div><div class="o-wb" style="left:57.667%;top:36.897%;width:39.111%"><img class=bl src="img/wheel-blur-s.webp" alt=""><img class=sh src="img/wheel-sharp-s.webp" alt=""></div><img class="fr" src="img/bike-s.webp" alt="" fetchpriority="high"><img src="img/k-crank.webp" id="ck" class="ck" alt=""><img src="img/k-pedal.webp" id="pedal1" data-p="pedal" alt=""><img src="img/r-head.webp" id="head" data-p="head" alt=""><img src="img/r-torso.webp" id="torso" data-p="torso" alt=""><img src="img/r-thigh.webp" id="thigh1" data-p="thigh" alt=""><img src="img/r-shin.webp" id="shin1" data-p="shin" alt=""><img src="img/r-foot.webp" id="foot1" data-p="foot" alt=""><img src="img/r-upper.webp" id="upper" data-p="upper" alt=""><img src="img/r-fore.webp" id="fore" data-p="fore" alt=""></div></div></div>
 </header>
 
 <section class="tour" id="tour"><canvas id="mt" aria-hidden="true"></canvas><ol>
@@ -295,6 +335,12 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid #3a322d;displ
  <div id="log"></div>
 </div></section>
 
+<section class="band fz" id="roadmap"><div class="in">
+ <div class="fz-h"><h2><span lang="id">Sudah sampai mana?</span><span lang="en">How far along is it?</span></h2>
+  <div><p class="lead"><span lang="id">Tiap titik adalah satu fase pengerjaan. Rilis utama jadi checkpoint, rilis kecil jadi pit stop. Ketuk untuk melihat isinya. Rencana di depan masih bisa berubah.</span><span lang="en">Each dot is one phase of work. Main releases are checkpoints, small ones are pit stops. Tap one to see what is inside. The plans ahead can still change.</span></p><ul class="fz-l">{{legend}}</ul></div></div>
+ <div id="fz"><div class="fz-r"><ol>{{road}}</ol></div></div>
+</div><canvas id="fz-fan" aria-hidden="true"></canvas></section>
+
 <section class="band get" id="unduh"><canvas class="map" id="m3" aria-hidden="true"></canvas><div class="in">
  <div class="top"><div><h2><span lang="id">Pasang, lalu gowes</span><span lang="en">Install it, then ride</span></h2><a class="btn go " data-apk href="https://github.com/wahyurama-creator/Ridecomp/releases/download/v0.14.0/RideComp-0.14.0-arm64-v8a.apk"><i><svg aria-hidden="true"><use href="#dl"/></svg></i><span lang="id">Unduh APK gratis</span><span lang="en">Download free APK</span></a><p class="tip" data-tip></p>
   <ul class="ok"><li><span lang="id">Kode sumber terbuka</span><span lang="en">Open source</span></li><li><span lang="id">Tanpa iklan</span><span lang="en">No ads</span></li><li><span lang="id">Tanpa akun</span><span lang="en">No account</span></li></ul>
@@ -322,7 +368,7 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid #3a322d;displ
    <p style="margin-top:14px"><span lang="id">Versi terbaru</span><span lang="en">Latest version</span> <span data-ver>0.14.0</span> beta<br><span data-date="2026-12-30">30 Desember 2026</span></p></div>
   <div><h3><span lang="id">Aplikasi</span><span lang="en">App</span></h3><ul>
    <li><a href="#unduh"><span lang="id">Unduh dan pasang</span><span lang="en">Download and install</span></a></li><li><a href="#fitur"><span lang="id">Fitur</span><span lang="en">Features</span></a></li>
-   <li><a href="#baru"><span lang="id">Apa yang baru</span><span lang="en">What’s new</span></a></li><li><a href="https://github.com/wahyurama-creator/Ridecomp/releases"><span lang="id">Semua versi</span><span lang="en">All versions</span></a></li></ul></div>
+   <li><a href="#baru"><span lang="id">Apa yang baru</span><span lang="en">What’s new</span></a></li><li><a href="#roadmap">Roadmap</a></li><li><a href="https://github.com/wahyurama-creator/Ridecomp/releases"><span lang="id">Semua versi</span><span lang="en">All versions</span></a></li></ul></div>
   <div><h3><span lang="id">Bantuan</span><span lang="en">Help</span></h3><ul>
    <li><a href="#tanya"><span lang="id">Tanya jawab</span><span lang="en">Questions</span></a></li><li><a lang="id" href="https://github.com/wahyurama-creator/Ridecomp#panduan-singkat-id">Panduan singkat</a><a lang="en" href="https://github.com/wahyurama-creator/Ridecomp#using-ridecomp">How to use</a></li>
    <li><a href="https://github.com/wahyurama-creator/Ridecomp/issues"><span lang="id">Laporkan masalah</span><span lang="en">Report a problem</span></a></li></ul></div>
@@ -337,7 +383,7 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid #3a322d;displ
  </div>
 </div></footer>
 
-<div class="bar" id="bar"><a class="logo" href="#top"><img src="icon.svg" alt="" width="40" height="40">RideComp</a><a class="l" href="#rute"><span lang="id">Rute</span><span lang="en">Routes</span></a><a class="l" href="#fitur"><span lang="id">Fitur</span><span lang="en">Features</span></a><a class="l" href="#tanya"><span lang="id">Tanya jawab</span><span lang="en">Questions</span></a><a class="l" href="#baru"><span lang="id">Yang baru</span><span lang="en">What’s new</span></a><a class="l" href="#unduh"><span lang="id">Cara pasang</span><span lang="en">How to install</span></a><button class="lang" type="button" data-lang><b>EN</b><b>ID</b></button><a class="btn go " data-apk href="https://github.com/wahyurama-creator/Ridecomp/releases/download/v0.14.0/RideComp-0.14.0-arm64-v8a.apk"><i><svg aria-hidden="true"><use href="#dl"/></svg></i><span lang="id">Unduh APK gratis</span><span lang="en">Download free APK</span></a></div>
+<div class="bar" id="bar"><a class="logo" href="#top"><img src="icon.svg" alt="" width="40" height="40">RideComp</a><a class="l" href="#rute"><span lang="id">Rute</span><span lang="en">Routes</span></a><a class="l" href="#fitur"><span lang="id">Fitur</span><span lang="en">Features</span></a><a class="l" href="#tanya"><span lang="id">Tanya jawab</span><span lang="en">Questions</span></a><a class="l" href="#baru"><span lang="id">Yang baru</span><span lang="en">What’s new</span></a><a class="l" href="#roadmap">Roadmap</a><a class="l" href="#unduh"><span lang="id">Cara pasang</span><span lang="en">How to install</span></a><button class="lang" type="button" data-lang><b>EN</b><b>ID</b></button><a class="btn go " data-apk href="https://github.com/wahyurama-creator/Ridecomp/releases/download/v0.14.0/RideComp-0.14.0-arm64-v8a.apk"><i><svg aria-hidden="true"><use href="#dl"/></svg></i><span lang="id">Unduh APK gratis</span><span lang="en">Download free APK</span></a></div>
 
 <script type="application/json" id="geo">{{geo}}</script>
 <img id="pano" alt="" style="display:none" src="data:image/webp;base64,{{pano}}">

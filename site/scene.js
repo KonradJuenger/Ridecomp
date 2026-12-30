@@ -1,35 +1,10 @@
-/* everything that moves draws the same real map: roads around Kaliurang, one loop, its elevations */
-let M=null; // {w:[[{p,cx,cy,r}]], r:Float32Array, cum, len, z}
-const at=s=>{const {r,cum,len}=M;s=((s%len)+len)%len;let a=0,b=cum.length-1;while(b-a>1){const m=a+b>>1;cum[m]<=s?a=m:b=m}const f=(s-cum[a])/((cum[b]-cum[a])||1);return[r[a*2]+(r[b*2]-r[a*2])*f,r[a*2+1]+(r[b*2+1]-r[a*2+1])*f]};
-const ele=s=>{const z=M.z,n=z.length-1,u=Math.max(0,Math.min(.99999,s/M.len))*n,i=u|0;return{e:z[i]+(z[i+1]-z[i])*(u-i),g:(z[i+1]-z[i])/(M.len/n)*100}};
-const speed=g=>Math.max(9,Math.min(46,25-g*2.1));
-
-/* world metres -> screen: turned to the heading, tilted away from the viewer */
-function draw(cv,cam,pal,o){
-  const c=cv.getContext('2d'),D=Math.min(devicePixelRatio||1,2)*(cv===m2?Q:1),W=cv.clientWidth,H=cv.clientHeight;
-  if(cv.width!==Math.round(W*D)||cv.height!==Math.round(H*D)){cv.width=Math.round(W*D);cv.height=Math.round(H*D)}
-  c.setTransform(D,0,0,D,0,0);c.fillStyle=pal.bg;c.fillRect(0,0,W,H);if(!M)return null;
-  const co=Math.cos(cam.h),si=Math.sin(cam.h),ct=Math.cos(cam.t),st=Math.sin(cam.t),F=900,k=cam.k;
-  let X=0,Y=0,Z=1,ok=false;const pr=(x,y)=>{const dx=x-cam.x,dy=y-cam.y,a=(dx*co-dy*si)*k,b=(dx*si+dy*co)*k,q=F+b*st;ok=q>140;if(!ok)return;const s=Z=F/q;X=o[0]+a*s;Y=o[1]-b*ct*s};
-  const line=(p,from=0,to=p.length)=>{let pen=false;for(let i=from;i<to;i+=2){pr(p[i],p[i+1]);if(!ok){pen=false;continue}pen?c.lineTo(X,Y):c.moveTo(X,Y);pen=true}};
-  c.lineJoin='round';c.lineCap='round';const far=2300/Math.sqrt(k/.5),z=Math.pow(k/.55,.6);
-  for(const cl of[3,2,1,0]){const near=[],away=[];for(const w of M.w[cl]){const dx=w.cx-cam.x,dy=w.cy-cam.y,b=dx*si+dy*co;if(Math.hypot(dx,dy)-w.r>far*1.5)continue;(b>620/k*.55?away:near).push(w)}
-    for(const [set,f] of[[away,.6],[near,1]]){if(!set.length)continue;c.beginPath();for(const w of set)line(w.p);c.strokeStyle=pal.w[cl];c.lineWidth=[8,4.6,1.8,4][cl]*f*z;c.stroke()}}
-  const seg=(s0,s1,col,wd)=>{c.strokeStyle=col;const n=Math.max(2,Math.ceil((s1-s0)/24));let pen=false;c.beginPath();for(let i=0;i<=n;i++){const p=at(s0+(s1-s0)*i/n);pr(p[0],p[1]);if(!ok){pen=false;continue}pen?c.lineTo(X,Y):c.moveTo(X,Y);pen=true;if(i%6===5||i===n){c.lineWidth=wd*z*Math.max(.28,Math.min(1.5,Z));c.stroke();c.beginPath();c.moveTo(X,Y)}}};
-  const dot=(s,r,fill,ring)=>{const p=at(s);pr(p[0],p[1]);if(!ok)return null;c.beginPath();c.arc(X,Y,r,0,7);c.fillStyle=fill;c.fill();c.lineWidth=r*.42;c.strokeStyle=ring;c.stroke();return[X,Y]};
-  return{c,seg,dot,W,H};
-}
-const OR={bg:'#fc6a1e',w:['#d94c08','#e4580f','#ee6014','#f3601a']}, BL={bg:'#2fa8ff',w:['#1183dc','#1c92ea','#279df5','#259cf3']}, DK={bg:'#0e0e10',w:['#77777f','#45454c','#2a2a2f','#12324d']};
-const ease=u=>1-Math.pow(1-u,4), lerp=(a,b,u)=>a+(b-a)*u;
-let hd={};const heading=(id,s,look,dt)=>{const a=at(s-look*.4),b=at(s+look),h=Math.atan2(b[0]-a[0],b[1]-a[1]);if(hd[id]===undefined||!dt)return hd[id]=h;let d=h-hd[id];d=Math.atan2(Math.sin(d),Math.cos(d));return hd[id]+=d*Math.min(1,dt*1.5)};
-
 /* light and colour of the scenes */
 const cl=GX?GX.hex:0,TAU=Math.PI*2;
 const DAY=GX&&{sun:[.42,.42,-.55],sc:[1,.86,.66],hi:[.95,.74,.56],lo:[.36,.17,.09],fog:cl('#ffb473'),fk:1/250,sky:['#ffdca8','#ffa455','#fc6a1e'].map(cl),ramp:['#a93203','#e4520d','#ff8d49','#ffc893'].map(cl),sunc:[.5,.34,.16],land:['#dd4f08','#ff8a3a'].map(cl),road:cl('#6f2709'),line:cl('#ffe9cf'),mats:GX.mats({10:['#7d2b08',0],11:['#d24a08',0],4:['#fff2e4',.3]})};
 const DUSK=GX&&{sun:[.3,.5,.6],sc:[.5,.34,.24],hi:[.44,.27,.2],lo:[.15,.07,.05],fog:cl('#5b1e08'),fk:1/170,sky:['#ff7a2c','#8a2c0a','#1a0f0a'].map(cl),ramp:['#0f0805','#1e0e07','#3a1508','#8f330a'].map(cl),sunc:[.35,.12,.02],land:['#1c0e08','#2a140a'].map(cl),road:cl('#1b1310'),line:cl('#b59a86'),dusk:1,glow:1,mats:GX.mats({10:['#140a06',0],11:['#1d0e07',0],4:['#e9d9cb',.3]})};
 const STUDIO=GX&&{sun:[.55,.75,.4],sc:[.72,.68,.64],hi:[.78,.75,.74],lo:[.26,.23,.21],mats:GX.mats({1:['#2a2422',.15],2:['#262120',.9]})};
 /* sharp first; a scene that this device cannot keep smooth gets fewer pixels, and gets them back when it recovers */
-let Q=1,sum=0,cnt=0,rest=500;const pace=(ms,a)=>{if(ms>1000||!a){rest=500;sum=cnt=0;return}if(rest>0){rest-=ms;return}sum+=ms;cnt++;if(sum<750)return;const m=sum/cnt,q=a.q,phone=innerWidth<861;if(m>(a.half?26:21)){if(phone&&!a.half){if(++a.late>1||m>34)a.half=1}else{if(!a.cut)a.m=m;if(a.cut===3&&m>a.m*.9){a.q=1;a.cut=9}else if(a.cut<9&&q>.45){a.q=Math.max(.45,q*(m>45?.7:.86));a.cut++}}}else{a.late=0;if(m<17.6&&q<1&&a.ups<2){a.q=Math.min(1,q/.86);a.ups++;a.cut=0}}sum=cnt=0;rest=q===a.q?0:170};
+Q=1;let sum=0,cnt=0,rest=500;const pace=(ms,a)=>{if(ms>1000||!a){rest=500;sum=cnt=0;return}if(rest>0){rest-=ms;return}sum+=ms;cnt++;if(sum<750)return;const m=sum/cnt,q=a.q,phone=innerWidth<861;if(m>(a.half?26:21)){if(phone&&!a.half){if(++a.late>1||m>34)a.half=1}else{if(!a.cut)a.m=m;if(a.cut===3&&m>a.m*.9){a.q=1;a.cut=9}else if(a.cut<9&&q>.45){a.q=Math.max(.45,q*(m>45?.7:.86));a.cut++}}}else{a.late=0;if(m<17.6&&q<1&&a.ups<2){a.q=Math.min(1,q/.86);a.ups++;a.cut=0}}sum=cnt=0;rest=q===a.q?0:170};
 const MIST=GX&&cl('#ffe6c4');
 const cap=(w,h)=>Q*Math.min(devicePixelRatio||1,innerWidth<861?2.25:2,Math.sqrt((innerWidth<861?2e6:7.4e6)/(w*h)));
 const fit=(cv,D)=>{const w=cv.clientWidth,h=cv.clientHeight,W=Math.round(w*D),H=Math.round(h*D);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);return c};
@@ -39,34 +14,6 @@ function sprite(c,D,x,y,px,o){const w=px*1.7,h=px*1.5,d=9,f=px/1.68*d,cam=GX.cam
   const sun=[.5,.8,.4];if(o.shade){GX.begin(w,h,D);GX.light({...STUDIO,sun,sc:[0,0,0],hi:[0,0,0],lo:[0,0,0],mats:o.dark},cam);const s=GX.Sc(1,.004,1);s[4]=-.45;s[6]=.2;GX.bike(GX.mul(o.M,s),o.a);c.globalAlpha=o.shade;GX.copy(c,X,Y)}
   GX.begin(w,h,D);GX.light({...STUDIO,mats:o.mats||STUDIO.mats},cam);GX.bike(o.M,o.a,{screen:1});c.globalAlpha=o.al||1;GX.copy(c,X,Y);c.globalAlpha=1}
 const BLACK=GX&&GX.mats(Object.fromEntries([...Array(19).keys()].map(i=>[i,['#120d0a',0]]))),PALE=GX&&GX.mats(Object.fromEntries([...Array(19).keys()].map(i=>[i,[i===1||i===2?'#d9edff':'#ffffff',.6]])));
-
-/* hero: the view over the handlebar, and a live phone fixed to it */
-const m0=$('m0'),m1=$('m1'),phone=$('phone'),scr=$('scr'),hero=$('hero');let mx=0,my=0,qx=0,qy=0,S0=300,v=0,tk=1,ride=120,spin=0;
-if(matchMedia('(hover:hover)').matches&&!still)hero.addEventListener('pointermove',e=>{mx=(e.clientX/innerWidth-.5)*2;my=(e.clientY/innerHeight-.5)*2});
-let box={};function place(){const a=hero.getBoundingClientRect(),b=$('stage').getBoundingClientRect();box={x:b.left-a.left+b.width/2,y:b.top-a.top+b.height/2,h:b.height,W:a.width,H:a.height};{const r=all('.copy>*',hero).map(e=>e.getBoundingClientRect()).filter(r=>r.width);box.tx=innerWidth<861?a.width*2:Math.max(...r.map(r=>r.right))-a.left+14;box.ty=Math.max(...r.map(r=>r.bottom))-a.top+(innerWidth<861?4:22)}if(!GX)Object.assign(phone.style,{width:box.h*.47+'px',height:box.h+'px',left:box.x-box.h*.235+'px',top:box.y-box.h/2+'px'})}
-/* lay the page's own phone screen exactly over the phone in the 3D scene */
-function pin(q){const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=q,w=phone.offsetWidth,h=phone.offsetHeight,a1=x1-x2,a2=x3-x2,a3=x0-x1+x2-x3,b1=y1-y2,b2=y3-y2,b3=y0-y1+y2-y3,d=a1*b2-a2*b1,g=(a3*b2-a2*b3)/d,k=(a1*b3-a3*b1)/d;
-  phone.style.transform=`matrix3d(${[(x1-x0+g*x1)/w,(y1-y0+g*y1)/w,0,g/w,(x3-x0+k*x3)/h,(y3-y0+k*y3)/h,0,k/h,0,0,1,0,x0,y0,0,1].map(n=>n.toFixed(7)).join()})`}
-function cockpit(t,dt){
-  const small=innerWidth<861,{W,H}=box,f=small?W*1.5:Math.min(W*.56,H*.92),C=GX.PH.c,yh=small?box.y-box.h*.5+4:H*.4,q0=(Math.max(0,t-1.5))%23,u=still?1:sm(q0/2.9)*(1-sm((q0-15.5)/2.9));
-  let al=.1;for(;al<1.2;al+=.004)if(box.y-f*(Math.tan(al*.45)+Math.tan(al*.55))<yh)break;
-  const d=f*GX.PH.h*.985/box.h,p=al*.45,psi=(small?.03:.1)+qx*.07;ride+=dt*v/3.6;spin+=dt*v/3.6/.34;
-  const h=Math.atan(GX.cx(ride+.5)-GX.cx(ride-.5)),sl=Math.atan(GX.hy(ride+.5)-GX.hy(ride-.5)),bend=GX.cx(ride+4)-2*GX.cx(ride)+GX.cx(ride-4),lean=Math.max(-.14,Math.min(.14,bend*.55))+.012*Math.sin(t*2.1),bz=still?0:.0007*Math.sin(t*31)+.0011*Math.sin(t*7.3);
-  const M=GX.mul(GX.mul(GX.RY(-h),GX.RX(sl)),GX.mul(GX.RZ(-lean),GX.T(0,bz,0)));
-  const e1=[C[0]-d*Math.cos(al)*Math.sin(psi),C[1]+d*Math.sin(al+qy*.05),-C[2]+d*Math.cos(al)*Math.cos(psi)],e0=[small?-.85:-1.12,1.16,small?1.75:1.72],e=[0,1,2].map(i=>lerp(e0[i],e1[i],u)),q=M,ew=[0,1,2].map(r=>q[r]*e[0]+q[4+r]*e[1]+q[8+r]*e[2]+q[12+r]);
-  const cam=GX.camera(W,H,{eye:ew,yaw:h+lerp(small?.36:.45,psi,u),pitch:sl*.8+lerp(small?-.2:-.17,-p,u),roll:lean*.45,f:f*lerp(small?.92:1.02,1,u),px:box.x-(small?0:W*.055*(1-u)),py:lerp(yh+f*(small?.2:.172),box.y-f*Math.tan(al*.55),u)});
-  const D=cap(W,H);GX.begin(W,H,D,1);GX.shadow(DAY.sun,M,spin);GX.wipe();GX.light({...DAY,fk:0,hi:[.8,.62,.5],lo:[.2,.1,.07]},cam);GX.keep(()=>GX.bike(M,spin));GX.road(cam,DAY,ride,{az:lerp(small?-6:0,small?11:23.5,u)-h*38,zoom:small?.66:.92,sun:small?[21,6]:[25,7.5],t,left:small?26:46,right:small?7:10});GX.haze(box.tx,box.ty,small?1:58,H,MIST,W*.34,small?96:H*.44);GX.show(m0);
-  const P=GX.PH,o=(i,j)=>cam.to(GX.add(GX.add(GX.add(P.c,P.x,i*P.w/2),P.y,j*P.h/2),P.n,.0053),M);pin([o(-1,1),o(1,1),o(1,-1),o(-1,-1)])}
-function heroDraw(t,dt){
-  const s=S0+t*34;qx+=(mx-qx)*Math.min(1,dt*4);qy+=(my-qy)*Math.min(1,dt*4);
-  const g=M?ele(s%M.len):{g:0},p=M?at(s):[0,0],small=innerWidth<861,cam={x:p[0],y:p[1],h:M?heading('a',s,150,dt):0,t:.75,k:.56},G=146+26*Math.sin(t*.23),L=M?M.len:1,r0=Math.max(Math.floor(s/L)*L,s-1700);
-  if(GX)cockpit(t,dt);else{const d=draw(m0,cam,OR,[box.x,box.y]);if(d){d.seg(r0,s,'#120d0a',13);d.seg(s,s+3600,'#fff',13)}}
-  phone.style.visibility='visible';
-  const d=draw(m1,cam,DK,[phone.offsetWidth*.48,phone.offsetHeight*.52]);
-  if(d){d.seg(r0,s,'#2fa8ff',11);d.seg(s,s+3600,'#fc6a1e',11);d.dot(s-G,10,'#2fa8ff','#fff');d.dot(s,12,'#fff','#000')}
-  const w=speed(g.g)+Math.sin(t*1.7)*.9;v=still?w:v+(Math.max(w,17)-v)*Math.min(1,dt*1.1);
-  tk+=dt;if(tk>=1||still){tk=0;$('v').textContent=nf(v,1);$('tg').textContent=nf(M?(M.len-s%M.len)/1000:10.9,1);$('g0').textContent='−'+ms(G/4.4);$('gt').textContent='Ghost '+nf(Math.round(G))+' m';const n=new Date();$('clk').textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')}
-}
 
 /* the ride screen of the app, drawn once for the phone on the 3D bike */
 function appScreen(){if(!GX||!M)return;const w=480,h=1024,cv=document.createElement('canvas');Object.defineProperties(cv,{clientWidth:{value:w},clientHeight:{value:h}});
@@ -123,7 +70,7 @@ const OV=60,LITE=GX&&GX.mats({1:['#6a5c55',.4],2:['#7a6b63',1],3:['#ffffff',2]})
 cs.addEventListener('input',()=>{held=true;cu=-1;climbAt(cs.value/1000)});
 
 /* ghost: two riders on the same road, seen from above */
-const m2=$('m2');function ghostDraw(t,dt){
+function ghostDraw(t,dt){
   const G=150+46*Math.sin(t*.55),s=1500+t*22,small=innerWidth<861,p=M?at(s-G/2):[0,0];
   const cm={x:p[0],y:p[1],h:(M?heading('g',s-G/2,220,dt):0)-(small?.5:1.05),t:.86,k:small?1.5:2.5},d=draw(m2,cm,BL,[m2.clientWidth*(small?.5:.47),m2.clientHeight*(small?.56:.56)]);
   if(!d)return;d.seg(s-1500,s+1500,'#fff',9);d.seg(s-G,s,'#120d0a',9);
@@ -142,18 +89,10 @@ const m3=$('m3');function endDraw(t){const small=innerWidth<861,W=m3.clientWidth
 const acts=[];const io=new IntersectionObserver(es=>es.forEach(e=>{acts.find(a=>a.el===e.target).on=e.isIntersecting}),{rootMargin:'-1px'});
 const act=(el,f,big)=>{acts.push({el,f,on:false,t:0,w:0,q:1,ups:0,cut:0,half:0,late:0,big});io.observe(el)};let last=0,odd=0,lr=0,turn=0;
 function loop(n){requestAnimationFrame(loop);if(GX&&!GX.ready()){lr=last=n;return}const big=acts.filter(a=>a.on&&a.big);pace(n-lr,big.length===1&&big[0]);lr=n;odd^=1;if(innerWidth<861&&(big[0]?.half?odd:n-last<9.5))return;const dt=Math.min(.06,(n-last)/1000);last=n;if(document.hidden||GX?.lost())return;turn++;for(const a of acts)if(a.on){a.w+=dt;if(a.big&&big.length>1&&big[turn%big.length]!==a)continue;Q=a.q;a.t+=a.w;a.f(a.t,a.w);a.w=0}}
-let w0=0;function size(){if(innerWidth===w0&&M===size.m)return;w0=innerWidth;size.m=M;place();profBuild();if(still&&M){GX?.ready(1);heroDraw(6,0);ghostDraw(4,0);endDraw(20);climbAt(.42);if(GX)tourDraw(0)}}
-addEventListener('resize',size);onLang.push(()=>{appScreen();cu=-1;climbAt(cs.value/1000);tk=1;if(still&&M){heroDraw(6,0);ghostDraw(4,0)}});
-if(!still){act(hero,heroDraw,1);act(m2,ghostDraw,1);act(m3,endDraw,1);if(GX)act(tour,tourDraw,1);act(drink,remindD);act(dusk,remindL);act(prof,t=>{if(held)return;const u=(t%22)/22;cs.value=u*1000;climbAt(u)});requestAnimationFrame(loop)}
-size();
-{const j=JSON.parse($('geo').textContent);
-  const w=j.w.map(c=>c.map(f=>{const p=new Float32Array(f.length);let x=0,y=0,a=1e9,b=-1e9,e=1e9,g=-1e9;for(let i=0;i<f.length;i+=2){x+=f[i];y+=f[i+1];p[i]=x;p[i+1]=y;a=Math.min(a,x);b=Math.max(b,x);e=Math.min(e,y);g=Math.max(g,y)}return{p,cx:(a+b)/2,cy:(e+g)/2,r:Math.hypot(b-a,g-e)/2}}));
-  const r=Float32Array.from(j.r),cum=[0];for(let i=2;i<r.length;i+=2)cum.push(cum.at(-1)+Math.hypot(r[i]-r[i-2],r[i+1]-r[i-1]));
-  M={w,r,cum,len:cum.at(-1),z:j.z};appScreen();size()}
-document.fonts?.ready.then(()=>{place();if(GX){GX.letters();appScreen();if(still)size.m=0,size()}});
+let w0=0;function size(){if(innerWidth===w0&&M===size.m)return;w0=innerWidth;size.m=M;profBuild();if(still&&M){GX?.ready(1);ghostDraw(4,0);endDraw(20);climbAt(.42);if(GX)tourDraw(0)}}
+addEventListener('resize',size);onLang.push(()=>{appScreen();cu=-1;climbAt(cs.value/1000);if(still&&M)ghostDraw(4,0)});
+if(!still){act(m2,ghostDraw,1);act(m3,endDraw,1);if(GX)act(tour,tourDraw,1);act(drink,remindD);act(dusk,remindL);act(prof,t=>{if(held)return;const u=(t%22)/22;cs.value=u*1000;climbAt(u)});requestAnimationFrame(loop)}
+appScreen();size();
+document.fonts?.ready.then(()=>{if(GX){GX.letters();appScreen();if(still)size.m=0,size()}});
 if(GX){const i=$('pano'),go=p=>{GX.setPano(p);if(still)size.m=0,size()};fetch(i.src).then(r=>r.blob()).then(b=>createImageBitmap(b,{premultiplyAlpha:'none'})).then(go,()=>i.decode().then(()=>go(i)));if(still)addEventListener('scroll',()=>tourDraw(0),{passive:true})}else document.body.classList.add('nogl');
 
-const wide=matchMedia('(min-width:861px)'),drift=all('[data-drift]');
-function onScroll(){const h=document.querySelector('.hero .cta').getBoundingClientRect(),g=$('unduh').getBoundingClientRect();$('bar').classList.toggle('on',h.bottom<0);$('bar').classList.toggle('end',g.top<=innerHeight*.75);
-  if(!still)for(const f of drift)f.style.transform=wide.matches?`translateY(${((f.parentNode.getBoundingClientRect().top+300-innerHeight/2)/innerHeight*+f.dataset.drift*2).toFixed(1)}px)`:''}
-addEventListener('scroll',onScroll,{passive:true});onScroll();
