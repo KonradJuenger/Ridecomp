@@ -20,8 +20,8 @@ Status & checklist: [STATUS.md](STATUS.md) · Indeks: [../../MEMORY.md](../../ME
 - [x] T30.5 Situs pindah ke `ridecomp.ai.id`, lalu verifikasi merek Google dikirim ulang.
 - [x] T30.6 Landing page baru di `ridecomp.ai.id`.
 - [x] T30.7 Pratinjau tautan khusus dan gambar aplikasi dari 0.14.0, di situs dan README.
-- [ ] T30.8 Perbaikan landing page di HP: pembukaan, mode gelap, scroll, dan toggle bahasa.
-- [ ] T30.9 Pembukaan baru dengan pesepeda, roadmap per fase, dan gambar pratinjau baru.
+- [x] T30.8 Perbaikan landing page di HP: pembukaan, mode gelap, scroll, dan toggle bahasa.
+- [x] T30.9 Pembukaan baru dengan pesepeda, roadmap per fase, dan gambar pratinjau baru.
 
 ## DoD
 Backup terenkripsi berjalan otomatis terjadwal ke Google Drive pengguna sendiri; restore dari backup tersebut berhasil memulihkan data ride.

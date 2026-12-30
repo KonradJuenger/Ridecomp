@@ -1,6 +1,6 @@
 ---
 Phase: phase30-gdrive-backup
-Status: in-progress
+Status: done
 Depends on: [T30.6](../T30.6-landing-page/REPORT.md)
 Related: [T30.7](../T30.7-pratinjau-tautan/REPORT.md), [T30.9](../T30.9-pembukaan-roadmap/REPORT.md) (mengganti pembukaannya)
 ---
@@ -9,7 +9,7 @@ Related: [T30.7](../T30.7-pratinjau-tautan/REPORT.md), [T30.9](../T30.9-pembukaa
 
 **Tanggal:** 2026-12-30
 **Branch:** `feature/T30.8-perbaikan-landing-page`
-**Status:** Tayang di situs 2026-12-30 atas perintah pemilik, menunggu dicoba di HP. Belum di-merge
+**Status:** Tayang di situs dan diterima pemilik setelah dicoba di HP, 2026-12-30
 
 ## Ringkasan
 Pemilik melaporkan empat hal: gambar HP muncul duluan saat halaman dibuka, teks menyatu di mode gelap, scroll harus berkali-kali, dan pembukaan terasa lag. Pemilik juga minta tombol bahasa jadi toggle, Inggris di kiri dan Indonesia di kanan. Rincian tiap bug di [BUGS](BUGS.md). Kode app tidak disentuh, tidak ada dependency baru.
@@ -43,7 +43,7 @@ Juga dicek: desktop 1440 px, lebar 320 px, tanpa WebGL, animasi dikurangi, dan c
 `./gradlew` tidak dijalankan karena tidak ada kode Kotlin yang berubah.
 
 ## Belum diuji
-- HP Android sungguhan. GPU software hanya tiruan kasar.
+- Kelancaran di HP dengan angka. Pemilik mencobanya di HP sendiri dan menyatakan aman; GPU software hanya tiruan kasar.
 - Mode gelap bawaan Samsung Internet, yang memakai cara sendiri.
 
 ## Yang perlu diketahui
