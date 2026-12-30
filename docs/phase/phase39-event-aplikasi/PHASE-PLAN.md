@@ -50,7 +50,7 @@ Versi pertama mendukung tiga jenis tantangan: total jarak, jumlah ride, dan satu
 - Isi file adalah input luar: ukuran, jumlah event, panjang teks, tanggal, dan warna dibatasi. Yang tidak lolos dilewati.
 - Alamat gambar harus di folder event proyek. Ukuran file, dimensi, dan SHA-256 dicek sebelum gambar dibuka.
 - Teks tampil sebagai teks biasa. Tidak ada tautan yang bisa diketuk.
-- Domain baru `wahyurama-creator.github.io` dicatat di SEC-NET-03 dan kebijakan privasi.
+- Domain baru `ridecomp.ai.id` (D-334) dicatat di SEC-NET-03 dan kebijakan privasi.
 - Karena tidak ada pelacakan, jumlah peserta tidak bisa dihitung dari app. Gantinya tagar di kartu.
 
 ## Daftar task
