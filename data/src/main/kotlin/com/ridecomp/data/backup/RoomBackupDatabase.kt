@@ -15,6 +15,7 @@ import com.ridecomp.core.source.DispatcherProvider
 import com.ridecomp.core.source.Logger
 import com.ridecomp.core.usecase.BackupDatabase
 import com.ridecomp.core.usecase.StampScope
+import com.ridecomp.data.db.DamagedDatabase
 import com.ridecomp.data.db.DbNames
 import com.ridecomp.data.db.RideCompDatabase
 import com.ridecomp.data.mapper.SettingsKeys
@@ -225,7 +226,7 @@ class RoomBackupDatabase(
  * opens. A rename within one folder is atomic: either the old or the new data, never a mix.
  */
 object PendingRestore {
-    private const val PENDING_SUFFIX = ".pending"
+    internal const val PENDING_SUFFIX = ".pending"
     private const val STAGING_SUFFIX = ".staging"
     private val SIDE_FILES = listOf("-wal", "-shm", "-journal")
 
@@ -234,6 +235,8 @@ object PendingRestore {
         val staging = File(live.path + STAGING_SUFFIX)
         candidate.copyTo(staging, overwrite = true)
         if (!staging.renameTo(File(live.path + PENDING_SUFFIX))) error("Cannot stage restored database")
+        // The missing rides come back with it.
+        DamagedDatabase.notice(live).delete()
     }
 
     /** Called once before the database is first opened (`RestoringOpenHelperFactory`). True when applied. */

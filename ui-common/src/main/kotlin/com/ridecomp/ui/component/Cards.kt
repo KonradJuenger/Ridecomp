@@ -27,6 +27,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -350,6 +351,19 @@ private fun ChevronIcon() {
         modifier = Modifier.size(RideCompDimens.iconSize),
     )
 }
+
+/** Trailing icon of a row that opens in place: points down when closed, up when open. */
+@Composable
+fun FoldIcon(isOpen: Boolean) {
+    Icon(
+        painter = painterResource(R.drawable.ic_chevron_down),
+        contentDescription = null,
+        tint = RideCompTheme.colors.textSecondary,
+        modifier = Modifier.size(RideCompDimens.iconSize).rotate(if (isOpen) HALF_TURN_DEG else 0f),
+    )
+}
+
+private const val HALF_TURN_DEG = 180f
 
 @ThemePreviews
 @Composable

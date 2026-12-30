@@ -21,6 +21,7 @@ import com.ridecomp.core.repository.BestEffortRepository
 import com.ridecomp.core.repository.BikeComponentRepository
 import com.ridecomp.core.repository.BikeRepository
 import com.ridecomp.core.repository.DailyPlanRepository
+import com.ridecomp.core.repository.DamageNoticeRepository
 import com.ridecomp.core.repository.ElevationPackRepository
 import com.ridecomp.core.repository.GuideRepository
 import com.ridecomp.core.repository.IncidentRepository
@@ -86,6 +87,7 @@ import com.ridecomp.core.testing.FakeBikeRepository
 import com.ridecomp.core.testing.FakeBleScanner
 import com.ridecomp.core.testing.FakeClock
 import com.ridecomp.core.testing.FakeDailyPlanRepository
+import com.ridecomp.core.testing.FakeDamageNoticeRepository
 import com.ridecomp.core.testing.FakeDeviceCapabilitySource
 import com.ridecomp.core.testing.FakeDriveApi
 import com.ridecomp.core.testing.FakeDriveAuthorizer
@@ -261,6 +263,7 @@ class AppModulesTest {
         single<AccelerometerSource> { FakeAccelerometerSource() }
         single<PressureSource> { FakePressureSource() }
         single<BackupDatabase> { FakeBackupDatabase(tempDir) }
+        single<DamageNoticeRepository> { FakeDamageNoticeRepository() }
         single<BackupFiles> { FakeBackupFiles(tempDir) }
         single<DriveAuthorizer> { FakeDriveAuthorizer() }
         single<DriveApi> { FakeDriveApi() }

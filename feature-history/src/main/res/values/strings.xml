@@ -35,11 +35,12 @@
     <string name="strava_help_step_3">Choose File, then the .fit file</string>
     <string name="strava_help_step_3_detail">Heart rate, cadence and power show up if they were recorded</string>
     <string name="strava_help_open">Open Strava upload page</string>
-    <string name="history_month_summary_title">This month\'s summary</string>
     <string name="history_month">This month</string>
     <string name="history_month_rides">Rides</string>
     <string name="history_month_ascent">Climbing</string>
     <string name="history_challenges_title">Monthly challenge</string>
+    <string name="history_challenges_done">Achieved %1$d of %2$d</string>
+    <string name="history_all_rides">All rides · %1$d</string>
     <string name="history_challenge_distance">Distance</string>
     <string name="history_challenge_ascent">Climbing</string>
     <string name="history_challenge_rides">Rides</string>
@@ -48,9 +49,7 @@
     <string name="history_challenge_achieved">Achieved</string>
     <string name="history_moving">moving</string>
     <string name="year_in_ride_entry_title">Year in Ride</string>
-    <string name="year_in_ride_entry_subtitle">See your recap for the year</string>
     <string name="heatmap_title">All rides on the map</string>
-    <string name="heatmap_entry_subtitle">Every road you have ridden</string>
     <string name="heatmap_loading">Loading rides…</string>
     <string name="heatmap_empty">No ride with GPS yet</string>
     <string name="heatmap_failed">Some rides could not be read</string>
@@ -80,6 +79,11 @@
     <string name="history_track_description">Ride track</string>
     <string name="history_when">%1$s · %2$s</string>
     <string name="history_empty_title">No rides yet</string>
+    <string name="history_damage_title">Some ride data was damaged</string>
+    <string name="history_damage_all_title">Your ride data was damaged</string>
+    <string name="history_damage_text">Everything that could still be read was saved. Missing rides can be restored if you have a backup.</string>
+    <string name="history_damage_restore">Restore backup</string>
+    <string name="history_damage_close">Close</string>
     <string name="history_empty_restore">Have a backup? Restore from file</string>
     <string name="detail_back">Back</string>
     <string name="detail_lap_fastest">Fastest</string>

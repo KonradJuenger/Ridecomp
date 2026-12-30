@@ -35,11 +35,12 @@
     <string name="strava_help_step_3">Pilih File, lalu pilih file .fit</string>
     <string name="strava_help_step_3_detail">Heart rate, cadence, dan power ikut tampil bila terekam</string>
     <string name="strava_help_open">Buka halaman upload Strava</string>
-    <string name="history_month_summary_title">Ringkasan bulan ini</string>
     <string name="history_month">Bulan ini</string>
     <string name="history_month_rides">Ride</string>
     <string name="history_month_ascent">Tanjakan</string>
     <string name="history_challenges_title">Tantangan bulan ini</string>
+    <string name="history_challenges_done">%1$d dari %2$d tercapai</string>
+    <string name="history_all_rides">Semua ride · %1$d</string>
     <string name="history_challenge_distance">Jarak</string>
     <string name="history_challenge_ascent">Tanjakan</string>
     <string name="history_challenge_rides">Jumlah ride</string>
@@ -49,9 +50,7 @@
     <string name="history_moving">bergerak</string>
     <string name="history_ascent_unit">%1$s ↑</string>
     <string name="year_in_ride_entry_title">Year in Ride</string>
-    <string name="year_in_ride_entry_subtitle">Lihat rekap tahunan gowes kamu</string>
     <string name="heatmap_title">Peta semua ride</string>
-    <string name="heatmap_entry_subtitle">Semua jalan yang pernah kamu lewati</string>
     <string name="heatmap_loading">Memuat ride…</string>
     <string name="heatmap_empty">Belum ada ride dengan GPS</string>
     <string name="heatmap_failed">Sebagian ride tidak bisa dibaca</string>
@@ -78,6 +77,11 @@
     <string name="history_track_description">Jalur ride</string>
     <string name="history_when">%1$s · %2$s</string>
     <string name="history_empty_title">Belum ada ride</string>
+    <string name="history_damage_title">Sebagian data ride rusak</string>
+    <string name="history_damage_all_title">Data ride rusak</string>
+    <string name="history_damage_text">Yang masih terbaca sudah diselamatkan. Ride yang hilang bisa dikembalikan kalau kamu punya backup.</string>
+    <string name="history_damage_restore">Pulihkan backup</string>
+    <string name="history_damage_close">Tutup</string>
     <string name="history_empty_restore">Punya backup? Restore dari file</string>
     <string name="detail_back">Kembali</string>
     <string name="detail_lap_fastest">Tercepat</string>
