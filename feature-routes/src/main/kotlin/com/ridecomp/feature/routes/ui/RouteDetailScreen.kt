@@ -1,5 +1,8 @@
 package com.ridecomp.feature.routes.ui
 
+import android.webkit.MimeTypeMap
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,14 +28,22 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ridecomp.core.engine.route.Route
 import com.ridecomp.core.engine.route.RouteClimb
 import com.ridecomp.core.engine.route.RouteConfig
+import com.ridecomp.core.usecase.ExportFileNames
+import com.ridecomp.core.usecase.ExportFormat
 import com.ridecomp.core.util.UnitFormatter
 import com.ridecomp.feature.routes.R
+import com.ridecomp.feature.routes.viewmodel.GpxSave
 import com.ridecomp.feature.routes.viewmodel.RouteDetailEffect
 import com.ridecomp.feature.routes.viewmodel.RouteDetailUiEvent
 import com.ridecomp.feature.routes.viewmodel.RouteDetailUiState
 import com.ridecomp.feature.routes.viewmodel.RouteDetailViewModel
 import com.ridecomp.ui.R as UiR
+import com.ridecomp.ui.component.AlertBanner
+import com.ridecomp.ui.component.AlertSeverity
+import com.ridecomp.ui.component.BannerAction
 import com.ridecomp.ui.component.BigButton
+import com.ridecomp.ui.component.BigButtonSize
+import com.ridecomp.ui.component.BigButtonStyle
 import com.ridecomp.ui.component.CardTone
 import com.ridecomp.ui.component.ConfirmDialog
 import com.ridecomp.ui.component.EmptyState
@@ -89,10 +100,14 @@ fun RouteDetailRoute(
             RouteDetailEffect.Deleted -> onDeleted()
         }
     }
+    val gpxPicker = rememberLauncherForActivityResult(
+        remember { ActivityResultContracts.CreateDocument(gpxTypeOnThisPhone()) },
+    ) { uri -> uri?.let { viewModel.onEvent(RouteDetailUiEvent.SaveGpx(it.toString())) } }
     RouteDetailScreen(
         state = state,
         onEvent = viewModel::onEvent,
         onRide = { onRideRoute(routeId) },
+        onSaveGpx = { state.route?.let { gpxPicker.launch(ExportFileNames.ofRoute(it.name)) } },
         onEdit = { onEditRoute(routeId) },
         onOpenMap = { onOpenRouteMap(routeId) },
         onOpenOfflineMaps = onOpenOfflineMaps,
@@ -102,12 +117,17 @@ fun RouteDetailRoute(
     )
 }
 
+/** With a type that Android does not link to ".gpx" it names a second copy "Route.gpx (1)", which no app opens. */
+private fun gpxTypeOnThisPhone(): String =
+    MimeTypeMap.getSingleton().getMimeTypeFromExtension(ExportFormat.GPX.extension) ?: UNKNOWN_FILE_TYPE
+
 @Composable
 fun RouteDetailScreen(
     state: RouteDetailUiState,
     onEvent: (RouteDetailUiEvent) -> Unit,
     onRide: () -> Unit,
     modifier: Modifier = Modifier,
+    onSaveGpx: () -> Unit = {},
     onEdit: () -> Unit = {},
     onOpenMap: () -> Unit = {},
     onOpenOfflineMaps: () -> Unit = {},
@@ -126,13 +146,16 @@ fun RouteDetailScreen(
         action = route?.let {
             { DetailMenu(it, state.canEdit, onEvent, onEdit, { isRenaming = true }, { isDeleting = true }) }
         },
+        banner = state.gpxSave?.takeIf { it != GpxSave.SAVING }?.let {
+            { GpxBanner(isSaved = it == GpxSave.SAVED, onShown = { onEvent(RouteDetailUiEvent.GpxMessageShown) }) }
+        },
     ) {
         when {
             state.isMissing -> EmptyState(message = stringResource(R.string.route_missing))
             route != null -> {
                 // On its side the phone is too low for a button that stays.
                 val isLow = isLandscape()
-                RouteContent(route, state, onEvent, Modifier.weight(1f)) {
+                RouteContent(route, state, onEvent, onSaveGpx, Modifier.weight(1f)) {
                     RouteMapSection(state, mapSource, onOpenMap, onOpenOfflineMaps)
                     if (isLow) RideButton(onRide)
                 }
@@ -169,6 +192,15 @@ fun RouteDetailScreen(
             onDismiss = { isDeleting = false },
         )
     }
+}
+
+@Composable
+private fun GpxBanner(isSaved: Boolean, onShown: () -> Unit) {
+    AlertBanner(
+        message = stringResource(if (isSaved) R.string.route_gpx_saved else R.string.route_gpx_failed),
+        severity = if (isSaved) AlertSeverity.OK else AlertSeverity.DANGER,
+        actions = listOf(BannerAction(stringResource(R.string.routes_ok), onShown)),
+    )
 }
 
 @Composable
@@ -278,6 +310,7 @@ private fun RouteLine(state: RouteDetailUiState, mapSource: MapSource, hasMap: B
             regionPaths = state.mapRegions,
             route = state.mapLine,
             description = description,
+            isTouchable = false,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(RideCompDimens.routeMapHeight)
@@ -299,6 +332,7 @@ private fun RouteContent(
     route: Route,
     state: RouteDetailUiState,
     onEvent: (RouteDetailUiEvent) -> Unit,
+    onSaveGpx: () -> Unit,
     modifier: Modifier,
     top: @Composable () -> Unit,
 ) {
@@ -312,6 +346,14 @@ private fun RouteContent(
     ) {
         top()
         RouteStats(route, state, format)
+        BigButton(
+            text = stringResource(R.string.route_gpx_save),
+            onClick = onSaveGpx,
+            style = BigButtonStyle.SECONDARY,
+            isEnabled = state.gpxSave != GpxSave.SAVING,
+            size = BigButtonSize.TERTIARY,
+            iconRes = UiR.drawable.ic_download,
+        )
         if (state.elevation.isEmpty()) {
             Text(
                 text = stringResource(R.string.route_no_elevation),
@@ -428,6 +470,7 @@ private fun ClimbRow(
     )
 }
 
+private const val UNKNOWN_FILE_TYPE = "application/octet-stream"
 private const val DISTANCE_FORMAT = "%.1f %s"
 private const val ELEVATION_FORMAT = "%.0f %s"
 

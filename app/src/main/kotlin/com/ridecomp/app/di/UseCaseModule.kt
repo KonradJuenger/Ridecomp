@@ -222,6 +222,7 @@ import com.ridecomp.core.usecase.SaveProfileUseCase
 import com.ridecomp.core.usecase.SaveRideAsRouteUseCase
 import com.ridecomp.core.usecase.SaveRideSettingsUseCase
 import com.ridecomp.core.usecase.SaveRiderNameUseCase
+import com.ridecomp.core.usecase.SaveRouteGpxUseCase
 import com.ridecomp.core.usecase.SaveShareCardUseCase
 import com.ridecomp.core.usecase.SaveShareStyleUseCase
 import com.ridecomp.core.usecase.SaveWorkoutUseCase
@@ -364,6 +365,7 @@ val useCaseModule = module {
     factory { GetEditableRouteUseCase(get()) }
     factory { SaveDrawnRouteUseCase(get(), get(), get(), get()) }
     factory { ShareDrawnRouteUseCase(get(), get(), get()) }
+    factory { SaveRouteGpxUseCase(get(), get(), get(), get()) }
     // One per planner screen: it holds the roads around the route until the screen is gone (T31.3).
     factory { RoutePlanner(LegFinder(get(), get(), get())) }
     factory { GetMapCacheInfoUseCase(get(), get()) }

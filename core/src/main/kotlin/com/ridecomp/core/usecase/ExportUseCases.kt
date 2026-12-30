@@ -53,13 +53,16 @@ public enum class ExportError { NOT_FOUND, WRITE_FAILED }
 public object ExportFileNames {
     private const val PREFIX = "RideComp_"
 
-    /** One name for every drawn route: the file before it is replaced, so they do not pile up (T31.5). */
+    /** One name for every route: the file before it is replaced, so they do not pile up (T31.5). */
     public const val DRAWN_ROUTE: String = PREFIX + "route.gpx"
     private const val EMERGENCY_PREFIX = "RideComp_emergency_"
     private val formatter = DateTimeFormatter.ofPattern("yyyyMMdd_HHmm")
 
     public fun of(activity: Activity, format: ExportFormat, zone: ZoneId): String =
         PREFIX + formatter.format(Instant.ofEpochMilli(activity.startedAtMs).atZone(zone)) + "." + format.extension
+
+    /** What the file picker suggests for a route (T31.7); the rider can change it there. Never a path here. */
+    public fun ofRoute(name: String): String = name.trim() + "." + ExportFormat.GPX.extension
 
     /** Temporary FIT written at ≤ 5 % battery, deleted once the ride is exported normally. */
     public fun emergency(activity: Activity): String =
