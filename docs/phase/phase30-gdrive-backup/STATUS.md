@@ -9,3 +9,4 @@ Format: `- [x]` done · `- [ ]` pending · `- [⏸]` blocked/ditunda.
 - [x] T30.2 Backup otomatis, status, kegagalan, dan kartu Beranda. · Status: selesai 2026-12-27 ([Report](T30.1-4-backup-drive/REPORT.md))
 - [x] T30.3 Restore dari backup Google Drive. · Status: selesai 2026-12-27 ([Report](T30.1-4-backup-drive/REPORT.md))
 - [x] T30.4 Dokumen privasi, panduan, dan uji menyeluruh. · Status: selesai 2026-12-27 ([Report](T30.1-4-backup-drive/REPORT.md))
+- [ ] T30.5 Situs pindah ke `ridecomp.ai.id`, lalu verifikasi merek Google dikirim ulang. · Status: situs pindah 2026-12-30, verifikasi Google belum dikirim ulang ([Report](T30.5-domain-sendiri/REPORT.md))
