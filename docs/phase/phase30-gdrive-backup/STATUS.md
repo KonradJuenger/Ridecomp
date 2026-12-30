@@ -13,4 +13,4 @@ Format: `- [x]` done · `- [ ]` pending · `- [⏸]` blocked/ditunda.
 - [x] T30.6 Landing page baru di `ridecomp.ai.id`. · Status: selesai 2026-12-30 ([Report](T30.6-landing-page/REPORT.md))
 - [x] T30.7 Pratinjau tautan khusus dan gambar aplikasi dari 0.14.0, di situs dan README. · Status: selesai 2026-12-30 ([Report](T30.7-pratinjau-tautan/REPORT.md))
 - [ ] T30.8 Perbaikan landing page di HP: pembukaan, mode gelap, scroll, dan toggle bahasa. · Status: selesai dikerjakan 2026-12-30, tayang di situs, menunggu dicoba pemilik di HP ([Report](T30.8-perbaikan-landing-page/REPORT.md) · [Bugs](T30.8-perbaikan-landing-page/BUGS.md))
-- [ ] T30.9 Pembukaan baru dengan pesepeda, roadmap per fase, dan gambar pratinjau baru. · Status: mockup diterima dan masuk repo 2026-12-30, menunggu perintah unggah ([Report](T30.9-pembukaan-roadmap/REPORT.md))
+- [ ] T30.9 Pembukaan baru dengan pesepeda, roadmap per fase, dan gambar pratinjau baru. · Status: tayang di situs 2026-12-30, menunggu dicoba pemilik di HP ([Report](T30.9-pembukaan-roadmap/REPORT.md))

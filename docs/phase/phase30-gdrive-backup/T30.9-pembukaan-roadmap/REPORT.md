@@ -9,7 +9,7 @@ Related: [T30.6](../T30.6-landing-page/REPORT.md), [T30.7](../T30.7-pratinjau-ta
 
 **Tanggal:** 2026-12-30
 **Branch:** `feature/T30.9-pembukaan-roadmap`, dicabang dari branch T30.8
-**Status:** Mockup diterima pemilik 2026-12-30. Belum tayang, menunggu perintah unggah
+**Status:** Mockup diterima dan tayang di situs 2026-12-30 atas perintah pemilik, menunggu dicoba di HP. Belum di-merge
 
 ## Ringkasan
 Pembukaan situs diganti: pesepeda di latar biru, mendaki lalu meluncur, dengan angka km/h besar yang mengikuti tanjakan dan angin di seluruh layar pertama. Di bawahnya ada roadmap: satu titik per fase, checkpoint dan pit stop per rilis, lampu merah setelah fase yang sedang jalan, lalu garis finis dan tribun penonton. Gambar pratinjau tautan, gambar pratinjau GitHub, dan README ikut diperbarui. Kode app tidak disentuh, tidak ada dependency baru.
@@ -24,7 +24,7 @@ Pembukaan situs diganti: pesepeda di latar biru, mendaki lalu meluncur, dengan a
 | `site/art/` | Sumber gambar pesepeda dan sepeda, supaya bisa dibuat ulang |
 | `site/preview.mjs` | Memotret tiga gambar pratinjau sekaligus, menggantikan `preview.py` |
 | `docs/brand/`, `README.md` | Banner dan gambar pratinjau GitHub baru, tautan dan bagian Roadmap |
-| `gh-pages` (belum diunggah) | `index.html`, `og.jpg`, dan 14 gambar baru di `img/` |
+| `gh-pages` | `index.html`, `og.jpg`, dan 14 gambar baru di `img/` |
 
 ## Merawat roadmap
 Status fase dibaca dari `docs/core/06-ROADMAP.md`, tanggal rilis dari `docs/releases/`. `site/build.py` berhenti dengan pesan kalau:
@@ -53,12 +53,14 @@ Mesin Brave tanpa jendela, halaman hasil `site/build.py` dari repo ini.
 | Prosesor diperlambat 6x | 56 sampai 60 mulai detik ke-4 |
 | Data tiruan: rilis tanpa kata-kata, fase tanpa kata-kata | `roadmap.py` berhenti dengan pesan |
 | Gambar dibuat ulang dari `site/art/` | Sama dengan yang di mockup, selisih rata-rata di bawah 1 dari 255 |
+| https://ridecomp.ai.id setelah diunggah | Semua file sama dengan yang diuji |
+| `og.jpg?v=3` diminta sebagai Facebook/Threads, WhatsApp, X, Telegram | 200, `image/jpeg`, 113 KB |
 
 `./gradlew` tidak dijalankan karena tidak ada kode Kotlin yang berubah.
 
 ## Belum diuji
 - HP Android sungguhan.
-- Kartu pratinjau baru di aplikasi sosial. Itu baru bisa dicek setelah `og.jpg` diunggah.
+- Kartu pratinjau baru di aplikasi Threads dan WhatsApp yang sebenarnya.
 
 ## Yang perlu diketahui
 - Dengan GPU software, scroll di antara roadmap dan bagian unduh kadang berhenti sampai 0,7 detik. Versi yang tayang sekarang juga begitu, sampai 0,4 detik.
@@ -68,4 +70,4 @@ Mesin Brave tanpa jendela, halaman hasil `site/build.py` dari repo ini.
 Unggah `docs/brand/RideComp-social-preview.png` di GitHub, Settings → Social preview.
 
 ## Mengembalikan versi sebelumnya
-`git revert` commit unggahan T30.9 di `gh-pages`, lalu push.
+`git revert 2f23848b` di `gh-pages`, lalu push.
