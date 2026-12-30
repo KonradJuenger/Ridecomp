@@ -21,7 +21,7 @@ Gambar Buat rute, detail ride, dan Year in Ride diambil ulang dari APK 0.14.0, k
 |---|---|
 | `gh-pages` | `og.jpg`, tiga gambar di `img/`, dan tag pratinjau (ukuran, teks alternatif, nama situs, bahasa) |
 | `site/page.html` | Tag yang sama. `og.jpg?v=2` supaya aplikasi sosial mengambil gambar baru; naikkan angkanya setiap gambar diganti |
-| `site/preview.py` | Membuat halaman untuk foto pratinjau |
+| `site/preview.py` | Membuat halaman untuk foto pratinjau. Diganti `site/preview.mjs` di [T30.9](../T30.9-pembukaan-roadmap/REPORT.md) |
 | `docs/brand/` | Tiga gambar, banner README, dan gambar pratinjau GitHub 1280 × 640 |
 | `README.md` | Tautan ke situs, keterangan gambar |
 | Pengaturan repo GitHub | Alamat situs jadi https://ridecomp.ai.id |

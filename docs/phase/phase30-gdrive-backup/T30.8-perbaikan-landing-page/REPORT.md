@@ -2,7 +2,7 @@
 Phase: phase30-gdrive-backup
 Status: in-progress
 Depends on: [T30.6](../T30.6-landing-page/REPORT.md)
-Related: [T30.7](../T30.7-pratinjau-tautan/REPORT.md)
+Related: [T30.7](../T30.7-pratinjau-tautan/REPORT.md), [T30.9](../T30.9-pembukaan-roadmap/REPORT.md) (mengganti pembukaannya)
 ---
 
 # Feature Report — T30.8: Perbaikan landing page di HP

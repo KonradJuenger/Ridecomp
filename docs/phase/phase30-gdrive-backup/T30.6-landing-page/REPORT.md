@@ -18,7 +18,7 @@ https://ridecomp.ai.id/ sekarang berisi halaman yang mengajak orang mengunduh AP
 | Tempat | Isi |
 |---|---|
 | `gh-pages` | Situs yang tayang |
-| [`site/`](../../../../site) | Sumber halaman: `page.html` (teks dan gaya), `app.js` (bahasa, versi, catatan rilis), `bike.js` (mesin 3D), `scene.js` (adegan) |
+| [`site/`](../../../../site) | Sumber halaman: `page.html` (teks dan gaya), `app.js` (bahasa, versi, catatan rilis), `bike.js` (mesin 3D), `scene.js` (adegan). Pembukaan dan roadmap: lihat [T30.9](../T30.9-pembukaan-roadmap/REPORT.md) |
 | `.github/workflows/landing-page.yml` | Menulis ulang `releases.js` di `gh-pages` setiap ada rilis |
 
 Mengubah halaman: edit di `site/`, jalankan `python3 site/build.py <folder checkout gh-pages>`, lalu push `gh-pages` setelah pemilik mengizinkan.

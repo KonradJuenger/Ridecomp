@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/brand/RideComp-banner.webp" alt="RideComp: your Android phone, now a bike computer. Ride data, map and route screens." width="100%">
+  <img src="docs/brand/RideComp-banner.webp" alt="RideComp: your Android phone is now a bike computer. A rider on a road bike in front of the speed in big numbers." width="100%">
 </p>
 
 <h1 align="center">RideComp</h1>
@@ -24,6 +24,7 @@
   <a href="#screenshots">Screenshots</a> ·
   <a href="#features">Features</a> ·
   <a href="#using-ridecomp">How to use</a> ·
+  <a href="https://ridecomp.ai.id/#roadmap">Roadmap</a> ·
   <a href="#building-from-source">Build</a> ·
   <a href="#panduan-singkat-id">🇮🇩 Panduan Indonesia</a>
 </p>
@@ -146,6 +147,10 @@ docs/            specs, rules, decisions, feature reports
 ```
 
 The specifications and working rules live in [`docs/`](docs), grouped by `core/` (cross-phase specs and rules) and one folder per phase: see the map in [docs/INDEX.md](docs/INDEX.md). **New contributors start with [docs/MEMORY.md](docs/MEMORY.md)**: current status, the next task and setup. Agent rules: [CLAUDE.md](CLAUDE.md).
+
+## Roadmap
+
+The [roadmap on the website](https://ridecomp.ai.id/#roadmap) shows every finished phase, the releases in between, what is being worked on now and what comes next. Missing something? [Open an issue](../../issues).
 
 ## Contributing
 

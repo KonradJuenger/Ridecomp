@@ -1,6 +1,6 @@
 /* 3D: a road bike built from real measurements (metres), the road it rides on, and the real view of Mount Merapi.
    One WebGL canvas draws for every section; the finished picture is handed over whole, or copied where a browser cannot. */
-const GX=(()=>{
+GX=(()=>{
 const el=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h}),own=!/Android/.test(navigator.userAgent),opt={antialias:!own,depth:!own,stencil:!own,alpha:true};
 let cv,gl,hand=false;try{if(self.OffscreenCanvas?.prototype.transferToImageBitmap&&el(1,1).getContext('bitmaprenderer')){cv=new OffscreenCanvas(300,150);gl=cv.getContext('webgl2',opt);hand=!!gl}}catch{}
 if(!gl){cv=el(300,150);gl=cv.getContext('webgl2',opt)}if(!gl)return null;
