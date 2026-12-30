@@ -1,6 +1,6 @@
 # Bug & temuan — T30.8 Perbaikan landing page di HP
 
-"fixed" berarti sudah diperbaiki di branch, belum tayang di situs.
+Semua perbaikan tayang di situs sejak 2026-12-30.
 
 | # | Temuan | Sumber | Status | Penyebab dan perbaikan |
 |---|---|---|---|---|

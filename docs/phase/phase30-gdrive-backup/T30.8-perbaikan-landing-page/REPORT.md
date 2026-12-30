@@ -9,7 +9,7 @@ Related: [T30.7](../T30.7-pratinjau-tautan/REPORT.md)
 
 **Tanggal:** 2026-12-30
 **Branch:** `feature/T30.8-perbaikan-landing-page`
-**Status:** Menunggu pemilik mencoba mockup. Belum di-merge, situs live belum diubah
+**Status:** Tayang di situs 2026-12-30 atas perintah pemilik, menunggu dicoba di HP. Belum di-merge
 
 ## Ringkasan
 Pemilik melaporkan empat hal: gambar HP muncul duluan saat halaman dibuka, teks menyatu di mode gelap, scroll harus berkali-kali, dan pembukaan terasa lag. Pemilik juga minta tombol bahasa jadi toggle, Inggris di kiri dan Indonesia di kanan. Rincian tiap bug di [BUGS](BUGS.md). Kode app tidak disentuh, tidak ada dependency baru.
@@ -50,5 +50,5 @@ Juga dicek: desktop 1440 px, lebar 320 px, tanpa WebGL, animasi dikurangi, dan c
 - Di HP yang lambat, gambar 3D lebih cepat turun ketajamannya dibanding sebelumnya. Di HP yang kuat tidak berubah.
 - Deretan screenshot tetap bergeser ke samping kalau diusap miring 45°. Itu perilaku bawaan browser.
 
-## Mengunggah
-Setelah pemilik setuju: merge ke `development`, `python3 site/build.py <folder checkout gh-pages>`, lalu push `gh-pages`.
+## Mengembalikan versi sebelumnya
+`git revert 43ae848e` di `gh-pages`, lalu push.
