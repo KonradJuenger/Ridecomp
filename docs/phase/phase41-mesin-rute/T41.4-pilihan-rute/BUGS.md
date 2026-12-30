@@ -12,3 +12,4 @@
 | 8 | Mengurungkan dua kali dengan cepat bisa menampilkan baris tab tanpa ada yang terpilih, sampai pencariannya selesai. | Code review | fixed | Baris lama hanya dipertahankan kalau pilihan yang sedang dipakai ada di dalamnya. Tesnya gagal di kode sebelum perbaikan. |
 | 9 | Label di peta bisa tertutup judul, pesan "Ketuk peta", atau tombol, terutama di layar 320 dp. | Uji emulator | wontfix | Labelnya menempel di jalan, jadi ikut bergeser bersama peta. Pilihan yang sama selalu ada di tab. |
 | 10 | Pilihan yang tidak lagi berbeda tetap tampil setelah pengguna kembali ke Seimbang, sampai titiknya diubah. | Code review | wontfix | Disengaja: baris tab tidak boleh berubah saat diketuk. |
+| 11 | Label pilihan bisa tertutup nomor titik kalau bagian yang berbeda dari rute itu pendek dan dekat titiknya. Contoh: "Terpendek" di Kaliurang. | Tangkapan layar emulator, T30.7 | open | Hanya tampilan. Pilihan yang sama selalu ada di tab. |
