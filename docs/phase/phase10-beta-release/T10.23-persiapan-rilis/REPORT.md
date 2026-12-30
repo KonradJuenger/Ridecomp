@@ -25,6 +25,7 @@ Tidak ada. File Gradle tidak berubah sejak 0.13.1, selain nomor versi. Font Outf
 | CVE (OSV, 646 dependency) | High/Critical 0. Sisa 8 Low/Moderate, hanya di alat build. [Hasil](../../../reports/security/release-0.14.0-osv-scan.txt) |
 | OWASP Dependency-Check | Tidak dijalankan. Unduhan data CISA ditolak (403). OSV dipakai sebagai alternatif (SUP-06) |
 | Secret (gitleaks, 723 commit) | Tidak ada temuan |
+| Versi dependency (SUP-10) | Ada versi baru untuk Kotlin, Compose, Lifecycle, OkHttp, dan ktlint. Tidak dinaikkan di rilis ini supaya yang dirilis sama dengan yang diuji |
 | Izin Android | Dua izin baru dibanding 0.13.1: `POST_PROMOTED_NOTIFICATIONS` (D-293) dan `READ_PHONE_STATE` khusus Android 8.0 (D-294). Yang kedua ditambahkan ke PRIVACY |
 | Sertifikat rilis | Sama (`F4:E9:68:90…:09:41`), kedua APK |
 | `mobsfscan` 0.4.5 atas kode sumber | Tidak ada masalah nyata, rinciannya di bawah. APK tidak dipindai langsung |
