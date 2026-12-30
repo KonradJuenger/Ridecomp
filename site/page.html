@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google-site-verification" content="WphAP_FKpZrRAwtAFNpeTa7sGyD3I89onqYWGC5n4bE">
+<title>RideComp: bike computer gratis untuk HP Android</title>
+<meta name="claude:search" content="Landing page for RideComp, a free Android app that turns a phone into a bike computer. A 3D road bike rides toward Mount Merapi in orange morning light, seen over the handlebar with the live app on a phone. Scrolling walks around the bike part by part. Below are a climb chart with a bike you can drag, a ghost race on a blue map, offline map provinces, app screens, a feature list, questions, and the APK download. Indonesian and English.">
+<meta name="author" content="Wahyu Rama">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "RideComp", "url": "https://ridecomp.ai.id/", "image": "https://ridecomp.ai.id/og.jpg", "description": "Aplikasi bike computer gratis untuk HP Android: GPS, peta offline, sensor Bluetooth, dan panduan rute.", "operatingSystem": "Android 8.0+", "applicationCategory": "SportsApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "IDR"}, "author": {"@type": "Person", "name": "Wahyu Rama", "sameAs": ["https://www.threads.com/@wahyuram_aa", "https://www.tiktok.com/@wowkamuuu"]}}</script>
+<meta name="description" content="Ubah HP Android jadi bike computer: GPS, peta offline 38 provinsi, sensor Bluetooth, dan panduan rute. Gratis, tanpa iklan, tanpa akun.">
+<link rel="canonical" href="https://ridecomp.ai.id/">
+<link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#fc6a1e">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ridecomp.ai.id/">
+<meta property="og:title" content="RideComp: HP Android kamu jadi bike computer">
+<meta property="og:description" content="GPS, peta offline, sensor Bluetooth, dan panduan rute. Gratis, tanpa iklan, tanpa akun.">
+<meta property="og:image" content="https://ridecomp.ai.id/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:Archivo;font-weight:700;font-display:swap;src:url(archivo-700.woff2) format("woff2")}
+:root{--or:#fc6a1e;--ink:#120d0a;--bl:#2fa8ff;--p:clamp(186px,27vh,262px);--g:max(4.5vw,18px,50vw - 680px);color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+@media(min-width:861px){html{scroll-padding-top:34px}}
+h2,h3{text-wrap:balance}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+body:not(.en) [lang=en],body.en [lang=id]{display:none}
+h1,h2,h3,.num,.run{font-family:Archivo,"Arial Black",system-ui,sans-serif;font-weight:700;letter-spacing:-.035em;word-spacing:.07em;margin:0}
+h1{font-size:clamp(43px,min(6vw,11vh),100px);line-height:.97;text-wrap:balance;max-width:7.2em}
+h2{font-size:clamp(34px,4.7vw,72px);line-height:1;text-wrap:balance}
+h3{font-size:21px;line-height:1.2;letter-spacing:-.02em}
+p{margin:0;max-width:60ch}a{color:inherit}img{max-width:100%;display:block}canvas{display:block}
+:focus-visible{outline:3px solid var(--bl);outline-offset:3px;border-radius:6px}
+.band{position:relative;padding:clamp(68px,8vw,128px) var(--g);overflow:clip}
+.in{max-width:1360px;margin:auto;position:relative}
+.ink{background:var(--ink);color:#f5f1ee}
+.lead{font-size:clamp(18px,1.5vw,22px);line-height:1.5}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:0 28px;border-radius:99px;background:var(--ink);color:#fff;font-weight:700;font-size:18px;text-decoration:none;white-space:nowrap;transition:transform .18s,background .18s}
+.btn:active{transform:scale(.97)}.btn svg{width:22px;height:22px;flex:none;display:block}
+.btn.go{background:var(--or);color:var(--ink);padding:0 30px 0 8px;gap:16px;min-height:64px;font-size:19px}.btn.go i{width:48px;height:48px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;flex:none;overflow:hidden}.btn.go:hover{background:#ff8236}
+.btn.go svg path{animation:drop 1.6s ease-in-out infinite}.btn.w{background:#fff;color:var(--ink);min-height:64px}.btn.w:hover{background:#fff6ea}
+@keyframes drop{0%,100%{transform:translateY(-2px)}50%{transform:translateY(2.5px)}}
+.get .top p{max-width:430px}
+.tip{display:none;background:#2b211c;color:#fff;padding:14px 18px;border-radius:12px;font-size:16px}.tip.on{display:block}
+
+/* hero: one real map behind, the phone shows the same map as the app draws it */
+.hero{position:relative;background:var(--or);overflow:clip;min-height:min(100svh,1000px);display:flex;flex-direction:column}
+.map{position:absolute;inset:0;width:100%;height:100%}
+nav{position:relative;z-index:4;display:flex;align-items:center;gap:28px;padding:18px var(--g)}
+nav .logo,footer .logo{display:flex;align-items:center;gap:11px;font-weight:800;font-size:20px;text-decoration:none}nav .logo{margin-right:auto}
+nav .logo img{border-radius:10px}nav a.l{font-weight:600;text-decoration:none;padding:10px 0}nav a.l:hover{text-decoration:underline;text-underline-offset:5px}
+.lang{font:inherit;font-weight:700;width:46px;height:46px;padding:0;border:0;border-radius:99px;background:var(--ink);color:#fff;cursor:pointer}
+.hero .g{position:relative;z-index:2;flex:1;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;padding:0 var(--g);align-items:end}
+.copy{display:grid;gap:26px;justify-items:start;align-self:start;padding-top:clamp(14px,5vh,56px)}
+.copy .lead{max-width:34ch;font-weight:500}
+.cta{display:flex;flex-wrap:wrap;gap:12px}.facts{list-style:none;margin:6px 0 0;padding:0;display:flex}.facts li{display:grid;gap:7px;padding:2px clamp(13px,1.5vw,24px);border-left:2px solid #120d0a38;font-size:14px;line-height:1.2;font-weight:500;white-space:nowrap}.facts li:first-child{padding-left:0;border:0}.facts li:last-child{padding-right:0}
+.facts b{font:700 clamp(24px,2.5vw,40px)/.9 Archivo,"Arial Black",system-ui,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.facts small{font-size:.5em;letter-spacing:0;margin-left:.16em}.facts a{color:inherit;text-underline-offset:3px}
+@media(min-width:861px) and (max-width:1120px){.cta .w{display:none}.facts{display:grid;grid-template-columns:max-content max-content;row-gap:16px}.facts li:nth-child(3){padding-left:0;border:0}}
+.stage{position:relative;height:calc(var(--p)*2.13);margin:6px 0 clamp(46px,8vh,84px)}
+.phone{position:absolute;z-index:3;left:0;top:0;width:300px;height:640px;transform-origin:0 0;border-radius:42px;overflow:hidden;background:#000;padding:7px;backface-visibility:hidden}
+.scr{container-type:inline-size;position:relative;height:100%;border-radius:36px;overflow:hidden;background:#000;color:#fff;font-family:Roboto,system-ui,sans-serif}
+.scr canvas{position:absolute;inset:0;width:100%;height:100%}
+.ui{position:absolute;inset:0;display:flex;flex-direction:column;font-size:4.2cqw;line-height:1.2;font-weight:600}
+.ui .st{display:flex;align-items:center;background:#000;padding:5.5cqw 6cqw 3cqw}.ui .st b{margin-left:auto;background:#ff4d4d;border-radius:9cqw;padding:1.2cqw 3.6cqw;font-size:3.6cqw}
+.ui .gh{display:flex;justify-content:space-between;align-items:center;background:#1a1a1c;padding:3cqw 6cqw;color:#3ddc84;font-weight:700;font-size:4.6cqw}.ui .gh b{font-size:5.6cqw;font-variant-numeric:tabular-nums}
+.ui .tag{align-self:flex-end;margin:4cqw;background:#0c0c0ee0;color:var(--bl);padding:2cqw 3.4cqw;border-radius:3cqw}
+.ui .tl{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;background:#262628;padding:3cqw 2cqw 4cqw}
+.ui .tl small{display:flex;justify-content:space-between;padding:0 3cqw;font-size:3.6cqw;color:#c3c3c3}.ui .tl b{display:block;text-align:center;font-size:15cqw;line-height:1.1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ui .bt{display:grid;grid-template-columns:2.1fr 1fr;gap:2.6cqw;background:#000;padding:4cqw 4cqw 6cqw}.ui .bt span{display:grid;place-items:center;height:15.5cqw;border-radius:4.5cqw;background:var(--or);color:#000;font-weight:800;font-size:5cqw}.ui .bt span+span{background:#262627;color:#fff}
+.hero .osm{color:#ffe9cf;opacity:1;background:#120d0ac0;padding:1px 8px;border-radius:7px}
+.osm{position:absolute;z-index:3;right:8px;bottom:5px;font-size:13px;text-decoration:none;opacity:.75}
+@media(max-width:860px){:root{--p:clamp(176px,50vw,230px)}nav a.l{display:none}.cta .w{display:none}nav{padding-block:12px}
+ .hero .g{grid-template-columns:minmax(0,1fr)}.copy{padding:18px 0 8px;gap:20px}.cta{width:100%}.stage{margin:clamp(96px,30vw,150px) 0 92px}.hero{min-height:0}}
+
+/* the bike, part by part: the scene stays put while the text scrolls over it */
+.tour{position:relative;background:#ece6e0}.tour.night{color:#f5f1ee}
+.tour canvas{position:sticky;top:0;width:100%;height:100vh;height:100svh}
+.tour ol{list-style:none;margin:-100vh 0 0;margin-top:-100svh;padding:0;position:relative}
+.tour li{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:0 var(--g)}
+.tour li>div{display:grid;gap:18px;width:min(100%,430px)}.tour h2{font-size:clamp(38px,4.6vw,72px)}.tour li:first-child>div{width:min(100%,520px)}.tour .lead{max-width:420px}
+/* reminders: they work the bike next to them */
+.rem .b{display:none}.rem.due .a{display:none}.rem.due .b{display:inline}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}.acts button{font:inherit;font-weight:700;font-size:18px;min-height:60px;padding:0 24px;border:0;border-radius:99px;background:#fff;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:14px;white-space:nowrap;transition:transform .18s,background .25s,color .25s}.acts button:active{transform:scale(.96)}
+.acts i{flex:none;display:grid;place-items:center;border-radius:50%;width:46px;height:46px}.acts svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.acts .sip{background:var(--ink);color:#fff;padding-left:7px}.sip i{background:var(--bl);color:var(--ink)}.due .sip{background:var(--bl);color:var(--ink);animation:call 1.5s ease-out infinite}.due .sip i{background:var(--ink);color:#fff}
+@keyframes call{0%{box-shadow:0 0 0 0 #2fa8ffa6}70%,100%{box-shadow:0 0 0 20px #2fa8ff00}}
+.sun{display:block;width:100%;max-width:400px;height:auto;overflow:visible}.sun text{font:600 14px system-ui,sans-serif;fill:currentColor}
+.acts .lamp{background:#33261f;color:#fff;padding:0 26px 0 10px}.lamp i{width:78px;height:42px;border-radius:99px;background:#120d0a;display:block;position:relative;transition:background .3s}.lamp i::after{content:"";position:absolute;left:5px;top:5px;width:32px;height:32px;border-radius:50%;background:#8b7c73;transition:transform .3s cubic-bezier(.16,1,.3,1),background .3s,box-shadow .3s}.lamp[aria-checked=true] i{background:var(--or)}.lamp[aria-checked=true] i::after{transform:translateX(36px);background:#fff3dc;box-shadow:0 0 22px 7px #ffd9a0}
+@media(max-width:860px){.acts button{font-size:16px;min-height:54px;padding:0 18px;gap:11px}.acts i{width:42px;height:42px}.acts .sip{padding-left:6px}.lamp i{width:70px;height:38px}.lamp i::after{width:28px;height:28px}.lamp[aria-checked=true] i::after{transform:translateX(32px)}.sun{max-width:320px}}
+@media(max-width:379px){.acts{gap:8px;flex-wrap:nowrap}.acts button{font-size:15px;min-height:50px;padding:0 14px;gap:9px}.acts i{width:38px;height:38px}.acts .sip{padding-left:6px}.lamp i{width:66px;height:36px}.lamp i::after{width:26px;height:26px}.lamp[aria-checked=true] i::after{transform:translateX(30px)}.sun{max-width:236px}.rem .lead{font-size:16px;line-height:1.4}.rem .num{font-size:52px}}
+@media(prefers-reduced-motion:reduce){.due .sip{animation:none}}
+.tour h3{font-size:clamp(28px,2.9vw,42px);letter-spacing:-.035em;line-height:1.04}
+.tour .num{font-size:clamp(62px,7.6vw,116px);line-height:.86;letter-spacing:-.055em;font-variant-numeric:tabular-nums}.tour .num{white-space:nowrap}.tour .num small{font-size:.27em;letter-spacing:-.01em;margin-left:.2em}
+.meter{height:10px;border-radius:9px;background:#120d0a26;overflow:hidden}.meter i{display:block;height:100%;width:71%;background:var(--or);border-radius:9px}
+@media(max-width:860px){.tour li{align-items:flex-end;padding-bottom:104px}.tour li>div{gap:12px}.tour p{font-size:17px}}
+.nogl .hero .go{background:var(--ink);color:#fff}.nogl .hero .go i{background:var(--or);color:var(--ink)}.nogl .tour canvas{display:none}.nogl .tour ol{margin-top:0;padding:60px 0}.nogl .tour li{min-height:0;padding-block:30px}
+
+/* climb: drag the chart */
+.climb{padding-bottom:0}
+.climb .two{align-items:start}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px clamp(28px,6vw,110px);align-items:end}
+.two>div{display:grid;gap:18px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.read{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px clamp(26px,5vw,80px);margin-top:clamp(36px,4vw,60px)}
+.read .num{font-variant-numeric:tabular-nums;line-height:.8;font-size:clamp(100px,15vw,230px);letter-spacing:-.06em;min-width:4.05ch;margin-left:-.03em}
+.read dl{margin:0;display:grid;gap:10px;font-size:16px}.read dl div{display:grid;grid-template-columns:7.2em auto;align-items:baseline}.read dt{color:#a59c96}.read dd{margin:0;font-weight:700;font-size:22px;font-variant-numeric:tabular-nums}
+.chart{position:relative;margin:clamp(20px,3vw,40px) calc(50% - 50vw) 0;height:clamp(270px,36vw,500px);touch-action:pan-y}
+.chart svg{width:100%;height:100%;display:block}.chart input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.chart input:focus-visible+svg{outline:3px solid var(--bl);outline-offset:-3px}
+.hint{font-size:15px;color:#a59c96}
+.km{font:600 14px Roboto,system-ui,sans-serif;fill:#a59c96}
+.chart canvas{position:absolute;left:0;top:-60px;width:100%;height:calc(100% + 60px);pointer-events:none}
+@media(min-width:861px){.read{justify-content:space-between}.chart{margin-top:-190px}.read,.chart svg{pointer-events:none}}
+
+/* ghost */
+.ghost{background:var(--bl);min-height:min(100svh,900px);display:flex;flex-direction:column;padding-block:clamp(56px,6vw,90px) clamp(30px,4vw,60px)}
+.ghost .in{width:100%;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:46vw}
+.ghost .t{display:grid;gap:18px;max-width:560px;position:relative;isolation:isolate}
+.ghost .t::before{content:"";position:absolute;z-index:-1;inset:-80px -50px -34px -90px;background:var(--bl);filter:blur(26px)}
+.ghost .num{font-size:clamp(108px,19vw,320px);line-height:.76;letter-spacing:-.065em;font-variant-numeric:tabular-nums;margin-left:-.02em}
+@media(min-width:861px){.ghost .in{gap:60px}.ghost .num{align-self:flex-end}}
+
+/* provinces */
+.prov{padding-inline:0;padding-bottom:0}.prov .in{padding-inline:var(--g);max-width:calc(1360px + 2*var(--g))}
+.runs{margin-top:clamp(36px,5vw,80px);display:grid;gap:clamp(4px,.8vw,12px)}
+.run{display:flex;width:max-content;font-size:clamp(44px,8.4vw,138px);line-height:1.08;white-space:nowrap;animation:run 90s linear infinite}
+.run p{max-width:none;display:flex}.run span{padding-right:.42em}.run.b{animation-direction:reverse;color:var(--or)}
+@keyframes run{to{transform:translateX(-50%)}}
+
+.wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,2.6vw,44px)}
+.wall figure{margin:0;display:grid;gap:18px;align-content:start}.wall figure:nth-child(even){margin-top:90px}
+.wall img{width:100%;height:auto;border-radius:clamp(22px,2.6vw,42px);box-shadow:0 0 0 clamp(5px,.6vw,9px) #000,0 0 0 clamp(6px,.7vw,10.5px) #4b423c}
+.wall b{display:block;font-size:20px;color:#fff}.wall figcaption{color:#c4bbb5;font-size:16px;line-height:1.45}
+.cap{margin-top:40px;font-size:15px;color:#a59c96}
+@media(max-width:860px){.wall{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--g)*-1);padding:12px var(--g);scroll-padding-inline:var(--g)}.wall figure{flex:0 0 min(70vw,290px);scroll-snap-align:start}.wall figure:nth-child(even){margin-top:0}}
+
+/* spec sheet */
+.feat{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:clamp(28px,3.4vw,52px) clamp(40px,6vw,110px);align-items:start}.duo{grid-column:2;grid-row:1/3;position:sticky;top:104px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:start}.duo img{grid-row:1;width:100%;height:auto;border-radius:clamp(20px,2.3vw,38px);box-shadow:0 0 0 clamp(5px,.5vw,8px) #000,0 0 0 clamp(6px,.6vw,9.5px) #55493f,0 24px 50px #120d0a40}.duo img:first-child{grid-column:6/13}.duo img+img{grid-column:1/8;margin-top:34%}
+.spec{margin:0}
+.spec div{display:grid;gap:8px;align-items:baseline;border-top:1.5px solid var(--ink);padding:clamp(18px,2vw,28px) 0;background:linear-gradient(var(--or),var(--or)) 0 0/0 100% no-repeat;transition:background-size .45s cubic-bezier(.16,1,.3,1),padding .45s cubic-bezier(.16,1,.3,1)}
+.spec div:last-child{border-bottom:1.5px solid var(--ink)}
+@media(hover:hover){.spec div:hover{background-size:100% 100%;padding-left:22px;padding-right:22px}}
+.spec dt{font:700 clamp(24px,2.3vw,34px)/1.05 Archivo,system-ui,sans-serif;word-spacing:.07em;letter-spacing:-.035em}.spec dd{margin:0;font-size:18px;max-width:56ch}
+@media(max-width:860px){.feat{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.duo{grid-column:1;grid-row:auto;position:static;max-width:430px;padding:8px 6px}}
+
+.qa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:34px 40px;align-items:start;margin-top:clamp(80px,10vw,160px)}
+@media(max-width:860px){.qa{grid-template-columns:minmax(0,1fr)}}
+details{border-top:1.5px solid #d8d2cd}details:last-child{border-bottom:1.5px solid #d8d2cd}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px;align-items:center;padding:20px 0;line-height:1.3;font-weight:700;font-size:19px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:18px;height:18px;flex:none;background:linear-gradient(var(--ink),var(--ink)) 50%/18px 2.5px no-repeat,linear-gradient(var(--ink),var(--ink)) 50%/2.5px 18px no-repeat;transition:transform .3s}
+details[open] summary::after{transform:rotate(135deg)}
+details p,details ul{margin:0 0 20px;color:#4a433e}details ul{padding-left:20px}
+.log{background:#ebe6e0}.log[hidden]{display:none}.log .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:34px clamp(32px,5vw,90px);align-items:start}.log .in>div:first-child{display:grid;gap:20px;position:sticky;top:96px}
+.log details{border-color:#120d0a2e}.log summary{padding:22px 0}.log .s{display:grid;gap:7px;flex:1}.log .h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}.log .h b{font:700 clamp(27px,2.4vw,38px)/1 Archivo,system-ui,sans-serif;letter-spacing:-.04em}.log .d{font-size:15px;font-weight:500;color:#5a514b}.log .tag{background:var(--or);border-radius:99px;font-size:14px;line-height:1;padding:7px 12px}
+.log .hint{font-size:16px;font-weight:400;color:#5a514b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.log details[open]>summary .hint{display:none}
+.log .grp,.log .grp:last-child{border:0}.log .grp>summary{font:700 22px/1.2 Archivo,system-ui,sans-serif;letter-spacing:-.03em;padding:8px 0 16px}.log .grp>summary::after{transform:scale(.72)}.log .grp[open]>summary::after{transform:scale(.72) rotate(135deg)}.log ul{list-style:none;margin:0 0 30px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:20px 34px}.log li{font-size:16px;line-height:1.5}.log li b{display:block;color:var(--ink);line-height:1.35;margin-bottom:3px}.log .only{margin-bottom:12px;font-size:15px}
+.older>div{padding-left:clamp(0px,2vw,28px)}.older .h b{font-size:24px}
+@media(max-width:860px){.log .in{grid-template-columns:minmax(0,1fr)}.log .in>div:first-child{position:static}}
+code{font:13px/1.6 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+
+/* download */
+.get{background:var(--ink);color:#fff;min-height:min(100svh,940px);display:flex;align-items:center}.get{isolation:isolate}.get .map{z-index:-1}.get .in{width:100%}.get::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#120d0af7 calc(var(--g) + 440px),#120d0a00 calc(var(--g) + 440px + 26vw))}.get .btn{background:var(--or);color:var(--ink)}.get .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:30px;align-items:start}
+.get h2{font-size:clamp(44px,6.6vw,104px);line-height:.94}
+.get .top>div{display:grid;gap:26px;justify-items:start}.get .btn{min-height:76px;font-size:22px;padding:0 38px 0 9px;gap:20px}.get .btn i{width:58px;height:58px}.get .btn svg{width:26px;height:26px}
+.qr{margin:0;background:#fff;color:var(--ink);border-radius:18px;padding:14px 14px 12px;width:196px;text-align:center;font-size:14px;line-height:1.35;font-weight:600}.qr img{width:100%;height:auto;margin-bottom:8px}
+.ok{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 22px;font-weight:600;font-size:16px}.ok li{display:flex;align-items:center;gap:9px}.ok li::before{content:"";width:15px;height:8px;border:solid var(--or);border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
+.steps{list-style:none;margin:clamp(36px,4vw,56px) 0 0;padding:0;display:grid;gap:18px;counter-reset:s;max-width:430px}
+.steps li{counter-increment:s;border-top:2px solid #fff;padding-top:16px;display:grid;gap:8px;align-content:start}.steps li h3::before{content:counter(s) ". "}.steps p{font-size:16px}
+.note{margin-top:24px;font-size:16px;max-width:430px}
+@media(max-width:860px){.qr{display:none!important}.get .top{grid-template-columns:minmax(0,1fr)}.get{padding-bottom:116vw}.get::before{background:linear-gradient(#120d0af7 calc(100% - 114vw),#120d0a00 calc(100% - 82vw))}}
+
+.maker{background:#ffe1bc;padding-block:clamp(60px,6.5vw,104px)}.maker .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:34px 60px;align-items:end}.maker .in>div:first-child{display:grid;gap:18px}
+.socs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}.soc{display:flex;align-items:center;gap:16px;min-height:84px;padding:14px 24px 14px 20px;border-radius:99px;background:var(--ink);color:#fff;text-decoration:none;font-size:16px;line-height:1.3;transition:transform .18s,background .18s}.soc:hover{background:#33261f}.soc.share{grid-column:1/-1;background:var(--or);color:var(--ink)}.soc.share:hover{background:#ff8236}.soc:active{transform:scale(.97)}.soc svg{width:32px;height:32px;flex:none}.soc span{overflow-wrap:anywhere}.soc b{display:block;font:700 22px/1.1 Archivo,system-ui,sans-serif;letter-spacing:-.03em}
+.bar>*{flex:none;white-space:nowrap}@media(max-width:1100px){.bar .l[href="#rute"],.bar .l[href="#unduh"]{display:none}}
+@media(max-width:380px){.facts li{padding-inline:8px;font-size:12.5px}.facts b{font-size:21px}}
+@media(min-width:1500px){.stage{left:56px}}
+@media(max-width:860px){.ghost .num{margin-bottom:84px}.ghost .osm{bottom:78px}.maker .in{grid-template-columns:minmax(0,1fr)}}
+footer{background:var(--ink);color:#cfc6c0;padding:clamp(52px,6vw,96px) var(--g) 110px;font-size:16px}
+footer .cols{display:grid;grid-template-columns:1.7fr repeat(3,1fr);gap:36px 40px}footer h3{color:#fff;margin-bottom:10px}
+footer ul{list-style:none;margin:0;padding:0}footer li a{display:inline-block;padding:7px 0;text-decoration:none}footer a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+footer .logo{color:#fff;font-size:22px;margin-bottom:16px}footer .logo img{width:46px;border-radius:12px}
+footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid #3a322d;display:grid;gap:12px;font-size:14px;color:#a59c96}.fine p{max-width:100ch}
+@media(max-width:860px){footer .cols{grid-template-columns:1fr 1fr}footer .cols>div:first-child{grid-column:1/-1}}
+
+.bar{position:fixed;z-index:30;left:0;right:0;top:0;height:72px;padding:0 var(--g);display:flex;align-items:center;gap:clamp(16px,2vw,30px);background:var(--ink);color:#fff;visibility:hidden;transform:translateY(-110%);transition:transform .45s cubic-bezier(.16,1,.3,1),visibility .45s}.bar .logo{display:flex;align-items:center;gap:11px;font-weight:800;font-size:20px;text-decoration:none;margin-right:auto}.bar .logo img{border-radius:11px}.bar .l{font-weight:600;font-size:16px;text-decoration:none;color:#e6ddd7}.bar .l:hover{color:#fff;text-decoration:underline;text-underline-offset:5px}.bar .lang{background:#33261f}
+.bar .btn{min-height:52px;font-size:16px;padding:0 22px 0 6px;gap:12px;}.bar .btn i{width:40px;height:40px}.bar .btn svg{width:19px;height:19px}.bar.on{transform:none;visibility:visible}
+@media(max-width:860px){.bar{top:auto;height:auto;padding:0;background:none;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateY(180%);justify-content:center;pointer-events:none}.bar>:not(.btn){display:none!important}.bar.end{transform:translateY(180%);visibility:hidden}.bar .btn{pointer-events:auto;box-shadow:0 6px 22px #120d0a47}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.run{width:auto;flex-wrap:wrap;padding-inline:var(--g)}.run p{flex-wrap:wrap}.run p[aria-hidden]{display:none}.run{font-size:clamp(24px,3vw,44px)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="dl" viewBox="0 0 24 24"><path d="M12 4.5v15m-6.5-6.5 6.5 6.5 6.5-6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+<main id="top">
+<header class="hero" id="hero"><canvas class="map" id="m0" aria-hidden="true"></canvas>
+ <nav><a class="logo" href="#top"><img src="icon.svg" alt="" width="40" height="40">RideComp</a>
+  <a class="l" href="#rute"><span lang="id">Rute</span><span lang="en">Routes</span></a><a class="l" href="#fitur"><span lang="id">Fitur</span><span lang="en">Features</span></a><a class="l" href="#tanya"><span lang="id">Tanya jawab</span><span lang="en">Questions</span></a><a class="l" href="#baru"><span lang="id">Yang baru</span><span lang="en">What’s new</span></a><a class="l" href="#unduh"><span lang="id">Cara pasang</span><span lang="en">How to install</span></a>
+  <button class="lang" type="button" data-lang aria-label="Switch to English">EN</button></nav>
+ <div class="g">
+  <div class="copy">
+   <h1><span lang="id">HP Android kamu jadi bike computer</span><span lang="en">Your Android phone is now a bike computer</span></h1>
+   <p class="lead"><span lang="id">Kecepatan, peta, belokan, dan detak jantung di setang sepedamu. Gratis, tanpa iklan, tanpa bikin akun.</span><span lang="en">Speed, maps, turns and heart rate on your handlebar. Free, no ads, no account to create.</span></p>
+   <div class="cta"><a class="btn go " data-apk href="https://github.com/wahyurama-creator/Ridecomp/releases/download/v0.14.0/RideComp-0.14.0-arm64-v8a.apk"><i><svg aria-hidden="true"><use href="#dl"/></svg></i><span lang="id">Unduh APK gratis</span><span lang="en">Download free APK</span></a><a class="btn w" href="#tour"><span lang="id">Lihat cara kerjanya</span><span lang="en">See how it works</span></a></div>
+   <ul class="facts"><li><b><span lang="id" data-dl>1.900+</span><span lang="en" data-dl>1,900+</span></b><span lang="id">unduhan</span><span lang="en">downloads</span></li><li><b data-ver>0.14.0</b><a href="#baru"><span lang="id">versi beta</span><span lang="en">beta version</span></a></li><li><b><span data-size>17</span><small>MB</small></b><span lang="id">file APK</span><span lang="en">APK file</span></li><li><b>8.0+</b>Android</li></ul>
+   <p class="tip" data-tip></p>
+  </div>
+  <div class="stage" id="stage" aria-hidden="true"></div>
+ </div>
+ <div class="phone" id="phone" aria-hidden="true"><div class="scr" id="scr"><canvas id="m1"></canvas>
+   <div class="ui"><div class="st"><span id="clk">07:00</span><b>REC</b></div>
+    <div class="gh"><span><span lang="id">Di depan ghost</span><span lang="en">Ahead of the ghost</span></span><b id="g0">−0:33</b></div>
+    <span class="tag" id="gt">Ghost 146 m</span>
+    <div class="tl"><div><small><span lang="id">SISA JARAK</span><span lang="en">TO GO</span><i style="font-style:normal">km</i></small><b id="tg">10,9</b></div><div><small><span lang="id">KECEPATAN</span><span lang="en">SPEED</span><i style="font-style:normal">km/h</i></small><b id="v">0,0</b></div></div>
+    <div class="bt"><span>PAUSE</span><span>LAP</span></div></div>
+  </div></div>
+ <a class="osm" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>
+</header>
+
+<section class="tour" id="tour"><canvas id="mt" aria-hidden="true"></canvas><ol>
+ <li><div><h2><span lang="id">Sambungkan ke sepedamu</span><span lang="en">Connect it to your bike</span></h2><p class="lead"><span lang="id">HP di setang jadi pusatnya. Sensor Bluetooth boleh ditambah belakangan.</span><span lang="en">The phone on the bar runs it all. Bluetooth sensors can come later.</span></p></div></li>
+ <li><div><div class="num"><span lang="id">27,4</span><span lang="en">27.4</span><small>km/h</small></div><h3><span lang="id">HP di setang</span><span lang="en">Phone on the bar</span></h3><p class="lead"><span lang="id">GPS, peta, dan belokan berikutnya. Ini saja sudah cukup untuk mulai.</span><span lang="en">GPS, map and the next turn. That is all you need to start.</span></p></div></li>
+ <li><div><div class="num">88<small>rpm</small></div><h3><span lang="id">Cadence dan power</span><span lang="en">Cadence and power</span></h3><p class="lead"><span lang="id">Sensor cadence, power meter, dan sensor detak jantung tersambung lewat Bluetooth. Di rumah, smart trainer juga bisa (FTMS, mode ERG).</span><span lang="en">Cadence sensors, power meters and heart rate straps connect over Bluetooth. Indoors, so do smart trainers (FTMS, ERG mode).</span></p></div></li>
+ <li><div><div class="num"><span lang="id">2.140</span><span lang="en">2,140</span><small>/ <span lang="id">3.000</span><span lang="en">3,000</span> km</small></div><div class="meter"><i></i></div><h3><span lang="id">Rantai, ban, kampas rem, kaset gir</span><span lang="en">Chain, tyres, brake pads, cassette</span></h3><p class="lead"><span lang="id">Tiap komponen punya hitungan kilometer sendiri. RideComp memberi tahu saat waktunya servis.</span><span lang="en">Each part keeps its own distance. RideComp tells you when it is due for service.</span></p></div></li>
+ <li class="rem" id="drink"><div><div class="num" aria-hidden="true"><span class="a"><span id="dn">20:00</span><small><span lang="id">lagi</span><span lang="en">to go</span></small></span><span class="b"><span lang="id">Minum!</span><span lang="en">Drink!</span></span></div><h3><span lang="id">Pengingat minum dan makan</span><span lang="en">Reminders to drink and eat</span></h3><p class="lead"><span lang="id">Atur tiap sekian menit atau sekian kilometer. Coba tekan, lalu lihat botolnya.</span><span lang="en">Set them by minutes or by kilometres. Tap below and watch the bottle.</span></p>
+  <div class="acts"><button type="button" class="sip" id="sip"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19.5 7"/></svg></i><span lang="id">Sudah minum</span><span lang="en">I drank</span></button><button type="button" id="sno"><span lang="id">Tunda 5 mnt</span><span lang="en">Snooze 5 min</span></button></div></div></li>
+ <li class="rem" id="dusk"><div><div class="num" id="lc" aria-hidden="true">17.28</div>
+  <svg class="sun" viewBox="0 0 400 84" aria-hidden="true"><defs><clipPath id="hz"><rect y="-30" width="400" height="91"/></clipPath></defs><path id="sa" fill="none" stroke="#fc6a1e" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round"/><g clip-path="url(#hz)"><circle id="s1" r="25" fill="#fc6a1e" opacity=".28"/><circle id="s0" r="14" fill="#ffb347"/></g><path d="M0 62H400" stroke="#8b7c73" stroke-width="2"/><text x="400" y="80" text-anchor="end"><tspan lang="id">Terbenam 17.58</tspan><tspan lang="en">Sunset 17:58</tspan></text></svg>
+  <h3><span lang="id">Nyalakan lampu</span><span lang="en">Lights on</span></h3><p class="lead"><span lang="id">RideComp mengingatkan 30 menit sebelum matahari terbenam.</span><span lang="en">RideComp reminds you 30 minutes before sunset.</span></p>
+  <div class="acts"><button type="button" class="lamp" id="lamp" role="switch" aria-checked="true"><i></i><span lang="id">Lampu depan</span><span lang="en">Headlight</span></button></div></div></li>
+</ol></section>
+
+<section class="band ink climb" id="rute"><div class="in">
+ <div class="two">
+  <div><h2><span lang="id">Lihat tanjakannya sebelum berangkat</span><span lang="en">See the climb before you leave</span></h2></div>
+  <div><p class="lead"><span lang="id">Ketuk peta untuk menggambar rute, atau import file GPX. Grafiknya langsung muncul, dengan warna sesuai kemiringan. Kalau ada jalan lain, pilih yang seimbang, terpendek, landai, jalan besar, atau jalan kecil.</span><span lang="en">Tap the map to draw a route, or import a GPX file. The chart appears at once, coloured by grade. When there is another way, choose balanced, shortest, flatter, main roads or small roads.</span></p>
+  <p class="hint"><span lang="id">Geser sepedanya. Ini putaran Kaliurang, 10,9 km dengan total naik 302 m.</span><span lang="en">Drag the bike. This is a loop to Kaliurang, 10.9 km with 302 m of climbing.</span></p></div>
+ </div>
+ <div class="read"><div class="num" id="cg" aria-hidden="true">0,0%</div>
+  <dl><div><dt><span lang="id">Posisi</span><span lang="en">Position</span></dt><dd id="cd">0,0 km</dd></div><div><dt><span lang="id">Ketinggian</span><span lang="en">Elevation</span></dt><dd id="ce">579 m</dd></div><div><dt><span lang="id">Sudah naik</span><span lang="en">Climbed</span></dt><dd id="cu">0 m</dd></div></dl></div>
+ <div class="chart"><input id="cs" type="range" min="0" max="1000" value="0" aria-label="Posisi di rute / Position on the route"><svg id="prof" aria-hidden="true"></svg><canvas id="cb" aria-hidden="true"></canvas></div>
+</div></section>
+
+<section class="band ghost"><canvas class="map" id="m2" aria-hidden="true"></canvas><div class="in">
+ <div class="t"><h2><span lang="id">Kejar dirimu yang minggu lalu</span><span lang="en">Chase last week’s you</span></h2>
+ <p class="lead"><span lang="id">Pilih ride lama di rute yang sama, lalu gowes. Ghost ikut jalan di peta, dan selisih waktunya tampil terus di layar.</span><span lang="en">Pick an earlier ride on the same route and go. Its ghost moves along the map while the gap stays on screen.</span></p></div>
+ <div class="num" id="gap" aria-hidden="true">−0:33</div></div>
+ <a class="osm" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></section>
+
+<section class="band ink prov"><div class="in two">
+ <div><h2><span lang="id">Peta offline untuk 38 provinsi</span><span lang="en">Offline maps for all 38 provinces</span></h2></div>
+ <div><p class="lead"><span lang="id">Unduh peta dan data tanjakan provinsimu sekali saja. Setelah itu peta, rute, dan panduan belokan jalan tanpa sinyal.</span><span lang="en">Download the map and climb data for your part of Indonesia once. After that, maps, routes and turn guidance work without a signal.</span></p></div></div>
+ <div class="runs"><div class="run a"><p><span>Aceh</span><span>Sumatera Utara</span><span>Sumatera Barat</span><span>Riau</span><span>Kepulauan Riau</span><span>Jambi</span><span>Sumatera Selatan</span><span>Kepulauan Bangka Belitung</span><span>Bengkulu</span><span>Lampung</span><span>DKI Jakarta</span><span>Jawa Barat</span><span>Banten</span><span>Jawa Tengah</span><span>DI Yogyakarta</span><span>Jawa Timur</span><span>Bali</span><span>Nusa Tenggara Barat</span><span>Nusa Tenggara Timur</span></p><p aria-hidden="true"><span>Aceh</span><span>Sumatera Utara</span><span>Sumatera Barat</span><span>Riau</span><span>Kepulauan Riau</span><span>Jambi</span><span>Sumatera Selatan</span><span>Kepulauan Bangka Belitung</span><span>Bengkulu</span><span>Lampung</span><span>DKI Jakarta</span><span>Jawa Barat</span><span>Banten</span><span>Jawa Tengah</span><span>DI Yogyakarta</span><span>Jawa Timur</span><span>Bali</span><span>Nusa Tenggara Barat</span><span>Nusa Tenggara Timur</span></p></div><div class="run b"><p><span>Kalimantan Barat</span><span>Kalimantan Tengah</span><span>Kalimantan Selatan</span><span>Kalimantan Timur</span><span>Kalimantan Utara</span><span>Sulawesi Utara</span><span>Gorontalo</span><span>Sulawesi Tengah</span><span>Sulawesi Barat</span><span>Sulawesi Selatan</span><span>Sulawesi Tenggara</span><span>Maluku</span><span>Maluku Utara</span><span>Papua</span><span>Papua Barat</span><span>Papua Barat Daya</span><span>Papua Tengah</span><span>Papua Pegunungan</span><span>Papua Selatan</span></p><p aria-hidden="true"><span>Kalimantan Barat</span><span>Kalimantan Tengah</span><span>Kalimantan Selatan</span><span>Kalimantan Timur</span><span>Kalimantan Utara</span><span>Sulawesi Utara</span><span>Gorontalo</span><span>Sulawesi Tengah</span><span>Sulawesi Barat</span><span>Sulawesi Selatan</span><span>Sulawesi Tenggara</span><span>Maluku</span><span>Maluku Utara</span><span>Papua</span><span>Papua Barat</span><span>Papua Barat Daya</span><span>Papua Tengah</span><span>Papua Pegunungan</span><span>Papua Selatan</span></p></div></div></section>
+
+<section class="band ink"><div class="in">
+ <div class="wall" tabindex="0" role="group" aria-label="Layar aplikasi"><figure data-drift="-26"><img src="img/create-route.webp" width="480" height="1071" loading="lazy" alt="Gambar rute"><figcaption><b><span lang="id">Gambar rute</span><span lang="en">Draw a route</span></b><span lang="id">Jarak, total naik, dan perkiraan waktu sebelum berangkat.</span><span lang="en">Distance, climbing and estimated time before you go.</span></figcaption></figure><figure data-drift="40"><img src="img/ride-ghost.webp" width="480" height="1071" loading="lazy" alt="Lawan ghost"><figcaption><b><span lang="id">Lawan ghost</span><span lang="en">Race the ghost</span></b><span lang="id">Belokan berikutnya dan selisih waktu dalam angka besar.</span><span lang="en">The next turn and your gap in big numbers.</span></figcaption></figure><figure data-drift="-26"><img src="img/ride-detail.webp" width="480" height="1071" loading="lazy" alt="Baca hasilnya"><figcaption><b><span lang="id">Baca hasilnya</span><span lang="en">Read the result</span></b><span lang="id">Kecepatan, tanjakan, detak jantung, dan lap.</span><span lang="en">Speed, climbing, heart rate and laps.</span></figcaption></figure><figure data-drift="40"><img src="img/year-in-ride.webp" width="480" height="1071" loading="lazy" alt="Rekap setahun"><figcaption><b><span lang="id">Rekap setahun</span><span lang="en">Your year</span></b><span lang="id">Semua kilometer dalam satu layar, siap dibagikan.</span><span lang="en">Every kilometre on one screen, ready to share.</span></figcaption></figure></div>
+ <p class="cap"><span lang="id">Layar berisi data contoh. Aplikasinya tersedia dalam bahasa Indonesia dan Inggris.</span><span lang="en">Screens show sample data. The app is available in Indonesian and English.</span></p>
+</div></section>
+
+<section class="band" id="fitur"><div class="in">
+ <div class="feat"><h2><span lang="id">Yang kamu dapat</span><span lang="en">What you get</span></h2>
+ <div class="duo"><img src="img/ride-map.webp" width="480" height="1071" loading="lazy" alt="Halaman peta saat ride / Map page during a ride"><img src="img/ride-data.webp" width="480" height="1071" loading="lazy" alt="Halaman angka saat ride / Data page during a ride"></div>
+ <dl class="spec"><div><dt><span lang="id">Rekaman ride</span><span lang="en">Ride recording</span></dt><dd><span lang="id">GPS tetap merekam saat layar mati. Ada auto-pause dan lap, dan ride diselamatkan kalau sistem menutup aplikasi.</span><span lang="en">GPS keeps recording with the screen off. Auto-pause, laps, and recovery if the phone closes the app.</span></dd></div><div><dt><span lang="id">Latihan</span><span lang="en">Training</span></dt><dd><span lang="id">Target harian sesuai tujuanmu, rencana latihan, interval dengan panduan, rekor, dan segmen.</span><span lang="en">A daily target for your goal, training plans, guided intervals, records and segments.</span></dd></div><div><dt><span lang="id">Keselamatan</span><span lang="en">Safety</span></dt><dd><span lang="id">Pengumuman suara, pengingat minum dan lampu, peringatan hujan, serta deteksi jatuh dengan SMS darurat bila kamu aktifkan.</span><span lang="en">Voice announcements, drink and light reminders, rain warnings, and crash detection with an emergency SMS if you turn it on.</span></dd></div><div><dt><span lang="id">Berbagi</span><span lang="en">Sharing</span></dt><dd><span lang="id">Kartu share dengan foto dan warnamu sendiri, serta file FIT dan GPX yang siap diunggah ke Strava.</span><span lang="en">Share cards with your own photo and colours, and FIT and GPX files ready to upload to Strava.</span></dd></div><div><dt><span lang="id">Backup</span><span lang="en">Backup</span></dt><dd><span lang="id">Otomatis ke Google Drive milikmu dan dikunci kata sandi, atau file yang kamu simpan sendiri.</span><span lang="en">Automatic to your own Google Drive, locked with a password, or a file you keep yourself.</span></dd></div><div><dt><span lang="id">HP lama</span><span lang="en">Older phones</span></dt><dd><span lang="id">Dibuat untuk HP dengan RAM 2 sampai 3 GB dan Android 8.0 ke atas. APK-nya <span data-size>17</span> MB.</span><span lang="en">Built for phones with 2 to 3 GB of RAM and Android 8.0 or newer. The APK is <span data-size>17</span> MB.</span></dd></div></dl></div>
+ <div class="qa" id="tanya"><div style="display:grid;gap:20px"><h2><span lang="id">Data ride tetap di HP kamu</span><span lang="en">Your rides stay on your phone</span></h2>
+  <p class="lead"><span lang="id">RideComp tidak punya server data dan tidak melacak pemakaian. Aplikasi memakai internet untuk peta, cek pembaruan, dan fitur yang kamu nyalakan. Daftarnya ada di <a href="privacy.html">kebijakan privasi</a>.</span><span lang="en">RideComp has no data server and does not track you. The app goes online for maps, update checks and features you turn on, all listed in the <a href="privacy.html#en">privacy policy</a>.</span></p></div>
+ <div>
+  <details><summary><span lang="id">Apa saja yang perlu disiapkan?</span><span lang="en">What do I need?</span></summary><p><span lang="id">HP dengan Android 8.0 ke atas dan GPS, serta dudukan HP untuk setang. Sensor Bluetooth boleh menyusul.</span><span lang="en">A phone with Android 8.0 or newer and GPS, and a phone mount for the handlebar. Bluetooth sensors are optional.</span></p></details>
+  <details><summary><span lang="id">Apakah boros baterai?</span><span lang="en">Does it drain the battery?</span></summary><p><span lang="id">Layar yang menyala paling banyak memakai baterai, dan rekaman tetap jalan saat layar mati. Ada mode hemat yang menyala di 20%. Kalau ride kamu lama, aplikasi bisa membaca GPS lebih jarang supaya baterai cukup sampai selesai. Untuk ride panjang, bawa power bank.</span><span lang="en">The lit screen uses the most, and recording continues with the screen off. A battery saver can start at 20%. On a long ride the app can read GPS less often so the battery lasts until the end. For long rides, bring a power bank.</span></p></details>
+  <details><summary><span lang="id">Bisa dipakai tanpa internet?</span><span lang="en">Does it work without internet?</span></summary><p><span lang="id">Bisa. Rekaman tidak butuh internet. Unduh peta provinsimu dulu di rumah supaya peta, rute, dan panduan belokan tetap jalan tanpa sinyal.</span><span lang="en">Yes. Recording needs no internet. Download the map of your province at home first, and maps, routes and turn guidance keep working without a signal.</span></p></details>
+  <details><summary><span lang="id">Bisa masuk ke Strava?</span><span lang="en">Can I get rides into Strava?</span></summary><p><span lang="id">Bisa. Kirim ride sebagai file FIT, lalu unggah di strava.com/upload. Koneksi langsung dari aplikasi ada, tapi jumlah akunnya masih dibatasi Strava.</span><span lang="en">Yes. Export the ride as a FIT file and upload it at strava.com/upload. The app can also connect directly, but Strava still limits the number of accounts.</span></p></details>
+  <details open><summary><span lang="id">Kenapa RideComp meminta izin Google Drive?</span><span lang="en">Why does RideComp ask for Google Drive access?</span></summary>
+   <p><span lang="id">Hanya untuk backup otomatis, dan hanya bila kamu menghubungkan akun Google di Setelan.</span><span lang="en">Only for automatic backups, and only if you connect a Google account in Settings.</span></p>
+   <ul lang="id"><li>Backup disimpan ke folder "RideComp Backup" di Drive kamu sendiri, supaya riwayat ride bisa dikembalikan saat ganti HP.</li><li>Backup dikunci dengan kata sandimu sebelum keluar dari HP.</li><li>RideComp hanya bisa membuka file yang dibuat atau dibuka lewat RideComp. File lain di Drive tidak terlihat.</li></ul>
+   <ul lang="en"><li>Ride backups go to a "RideComp Backup" folder in your own Drive, so you can restore your history on a new phone.</li><li>Each backup is locked with your password before it leaves the phone.</li><li>RideComp can only open files created or opened with RideComp. It cannot see your other Drive files.</li></ul></details>
+  <details><summary><span lang="id">Kenapa unduhnya bukan dari Play Store?</span><span lang="en">Why isn’t it on the Play Store?</span></summary><p><span lang="id">RideComp masih beta dan untuk sekarang dibagikan sebagai file APK lewat GitHub Releases. Setelah terpasang, aplikasi memberi tahu kalau ada versi baru.</span><span lang="en">RideComp is in beta and for now is shared as an APK file on GitHub Releases. Once installed, the app tells you when a new version is out.</span></p></details>
+  <details><summary><span lang="id">Bagaimana memastikan APK-nya asli?</span><span lang="en">How do I know the APK is genuine?</span></summary><p><span lang="id">Kode sumbernya terbuka di GitHub, dan setiap rilis punya SHA256SUMS.txt untuk mencocokkan file. Sidik jari sertifikat rilis (SHA-256):</span><span lang="en">The source code is open on GitHub, and every release has a SHA256SUMS.txt to compare with. Release certificate fingerprint (SHA-256):</span><br><code>F4:E9:68:90:CE:4D:2A:BD:48:D5:4D:38:AB:33:85:0D:1F:AE:C4:3F:50:D9:AA:CE:C1:45:43:89:CB:FA:09:41</code></p></details>
+  <details><summary><span lang="id">Harus punya sensor?</span><span lang="en">Do I need sensors?</span></summary><p><span lang="id">Tidak. GPS di HP cukup untuk kecepatan, jarak, peta, dan rute. Sensor Bluetooth menambah detak jantung, kadens, dan power.</span><span lang="en">No. The phone’s GPS covers speed, distance, maps and routes. Bluetooth sensors add heart rate, cadence and power.</span></p></details>
+  <details><summary><span lang="id">Ada versi iPhone?</span><span lang="en">Is there an iPhone version?</span></summary><p><span lang="id">Belum ada. RideComp hanya untuk Android 8.0 ke atas.</span><span lang="en">No. RideComp runs on Android 8.0 or newer only.</span></p></details>
+ </div></div>
+</div></section>
+
+<section class="band log" id="baru" hidden><div class="in">
+ <div><h2><span lang="id">Yang baru di <span data-ver>0.14.0</span></span><span lang="en">New in <span data-ver>0.14.0</span></span></h2>
+  <p class="lead"><span lang="id">Aplikasinya memberi tahu kalau ada versi baru. Pasang di atas versi lama, data ride tetap ada.</span><span lang="en">The app tells you when a new version is out. Install it over the old one and your rides stay.</span></p></div>
+ <div id="log"></div>
+</div></section>
+
+<section class="band get" id="unduh"><canvas class="map" id="m3" aria-hidden="true"></canvas><div class="in">
+ <div class="top"><div><h2><span lang="id">Pasang, lalu gowes</span><span lang="en">Install it, then ride</span></h2><a class="btn go " data-apk href="https://github.com/wahyurama-creator/Ridecomp/releases/download/v0.14.0/RideComp-0.14.0-arm64-v8a.apk"><i><svg aria-hidden="true"><use href="#dl"/></svg></i><span lang="id">Unduh APK gratis</span><span lang="en">Download free APK</span></a><p class="tip" data-tip></p>
+  <ul class="ok"><li><span lang="id">Kode sumber terbuka</span><span lang="en">Open source</span></li><li><span lang="id">Tanpa iklan</span><span lang="en">No ads</span></li><li><span lang="id">Tanpa akun</span><span lang="en">No account</span></li></ul>
+  <p><span lang="id">HP lama dan muncul "Aplikasi tidak kompatibel"? Pakai <a data-apk32 href="https://github.com/wahyurama-creator/Ridecomp/releases/download/v0.14.0/RideComp-0.14.0-armeabi-v7a.apk">versi 32-bit</a>.</span><span lang="en">Older phone saying "App not compatible"? Use the <a data-apk32 href="https://github.com/wahyurama-creator/Ridecomp/releases/download/v0.14.0/RideComp-0.14.0-armeabi-v7a.apk">32-bit version</a>.</span></p></div>
+  <figure class="qr"><img src="img/qr.svg" alt="QR ke ridecomp.ai.id" width="162" height="162"><span lang="id">Buka di HP kamu</span><span lang="en">Open on your phone</span></figure>
+ </div>
+ <ol class="steps">
+  <li><h3><span lang="id">Buka file APK</span><span lang="en">Open the APK file</span></h3><p><span lang="id">Ketuk file yang baru diunduh dari notifikasi browser.</span><span lang="en">Tap the finished download in your browser’s notification.</span></p></li>
+  <li><h3><span lang="id">Izinkan, lalu instal</span><span lang="en">Allow, then install</span></h3><p><span lang="id">Kalau Android bertanya, izinkan "Instal aplikasi tidak dikenal" untuk browser itu.</span><span lang="en">If Android asks, allow "Install unknown apps" for that browser.</span></p></li>
+  <li><h3><span lang="id">Isi profil dan gowes</span><span lang="en">Set up and ride</span></h3><p><span lang="id">Izinkan lokasi, isi berat badan dan sepeda, lalu ketuk Mulai.</span><span lang="en">Allow location, enter your weight and bike, then tap Start.</span></p></li>
+ </ol>
+ <p class="note"><span lang="id">Pakai Xiaomi, Oppo, Vivo, atau Samsung? Ubah mode baterai RideComp ke "Tanpa batasan" supaya rekaman tidak dihentikan sistem.</span><span lang="en">On Xiaomi, Oppo, Vivo or Samsung? Set RideComp’s battery mode to "No restrictions" so the phone doesn’t stop the recording.</span></p>
+</div></section>
+
+<section class="band maker" id="pembuat"><div class="in">
+ <div><h2><span lang="id">Dibuat oleh<br>Wahyu Rama</span><span lang="en">Created by<br>Wahyu Rama</span></h2><p class="lead"><span lang="id">Ikuti kabar terbaru RideComp di Threads dan TikTok.</span><span lang="en">Follow RideComp news on Threads and TikTok.</span></p></div>
+ <div class="socs"><a class="soc" rel="me noopener" href="https://www.threads.com/@wahyuram_aa"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg><span><b>Threads</b>@wahyuram_aa</span></a><a class="soc" rel="me noopener" href="https://www.tiktok.com/@wowkamuuu"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg><span><b>TikTok</b>@wowkamuuu</span></a><a class="soc share" data-share lang="id" href="https://wa.me/?text=Ubah%20HP%20Android%20jadi%20bike%20computer.%20Gratis%2C%20tanpa%20iklan%2C%20tanpa%20akun%3A%20https%3A//ridecomp.ai.id"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M12 15V3m-5 5 5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Kirim ke teman gowes</b>Lewat WhatsApp atau aplikasi lain</span></a><a class="soc share" data-share lang="en" href="https://wa.me/?text=Turn%20an%20Android%20phone%20into%20a%20bike%20computer.%20Free%2C%20no%20ads%2C%20no%20account%3A%20https%3A//ridecomp.ai.id"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M12 15V3m-5 5 5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Send to a riding friend</b>By WhatsApp or another app</span></a></div>
+</div></section>
+</main>
+
+<footer><div class="in">
+ <div class="cols">
+  <div><div class="logo"><img src="icon.svg" alt="" width="46" height="46">RideComp</div>
+   <p style="max-width:36ch"><span lang="id">Aplikasi bike computer gratis untuk HP Android, dibuat oleh Wahyu Rama dan kontributor GitHub.</span><span lang="en">A free bike computer app for Android phones, made by Wahyu Rama and contributors on GitHub.</span></p>
+   <p style="margin-top:14px"><span lang="id">Versi terbaru</span><span lang="en">Latest version</span> <span data-ver>0.14.0</span> beta<br><span data-date="2026-12-30">30 Desember 2026</span></p></div>
+  <div><h3><span lang="id">Aplikasi</span><span lang="en">App</span></h3><ul>
+   <li><a href="#unduh"><span lang="id">Unduh dan pasang</span><span lang="en">Download and install</span></a></li><li><a href="#fitur"><span lang="id">Fitur</span><span lang="en">Features</span></a></li>
+   <li><a href="#baru"><span lang="id">Apa yang baru</span><span lang="en">What’s new</span></a></li><li><a href="https://github.com/wahyurama-creator/Ridecomp/releases"><span lang="id">Semua versi</span><span lang="en">All versions</span></a></li></ul></div>
+  <div><h3><span lang="id">Bantuan</span><span lang="en">Help</span></h3><ul>
+   <li><a href="#tanya"><span lang="id">Tanya jawab</span><span lang="en">Questions</span></a></li><li><a lang="id" href="https://github.com/wahyurama-creator/Ridecomp#panduan-singkat-id">Panduan singkat</a><a lang="en" href="https://github.com/wahyurama-creator/Ridecomp#using-ridecomp">How to use</a></li>
+   <li><a href="https://github.com/wahyurama-creator/Ridecomp/issues"><span lang="id">Laporkan masalah</span><span lang="en">Report a problem</span></a></li></ul></div>
+  <div><h3><span lang="id">Proyek</span><span lang="en">Project</span></h3><ul>
+   <li><a lang="id" href="privacy.html">Kebijakan privasi</a><a lang="en" href="privacy.html#en">Privacy policy</a></li><li><a href="https://github.com/wahyurama-creator/Ridecomp"><span lang="id">Kode sumber</span><span lang="en">Source code</span></a></li>
+   <li><a href="https://github.com/wahyurama-creator/Ridecomp/blob/main/LICENSE"><span lang="id">Lisensi Apache 2.0</span><span lang="en">Apache 2.0 license</span></a></li><li><a href="https://github.com/wahyurama-creator/Ridecomp#contributing"><span lang="id">Ikut berkontribusi</span><span lang="en">Contribute</span></a></li></ul></div>
+ </div>
+ <div class="fine">
+  <p><span lang="id">Data peta</span><span lang="en">Map data</span> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://openfreemap.org">OpenFreeMap</a>, <a href="https://openmaptiles.org">OpenMapTiles</a>, <a href="https://protomaps.com">Protomaps</a>. <span lang="id">Data tanjakan dan bentuk Gunung Merapi: Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Cuaca: </span><span lang="en">Climb data and the shape of Mount Merapi: Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Weather: </span><a href="https://open-meteo.com/">Open-Meteo.com</a>.</p>
+  <p><span lang="id">Android dan Google Drive adalah merek dagang Google LLC. Strava adalah merek dagang Strava, Inc. Logo Threads dan TikTok milik pemiliknya masing-masing. RideComp tidak berafiliasi dengan mereka.</span><span lang="en">Android and Google Drive are trademarks of Google LLC. Strava is a trademark of Strava, Inc. The Threads and TikTok logos belong to their owners. RideComp is not affiliated with any of them.</span></p>
+  <p>© 2026 Wahyu Rama. <span lang="id">Huruf judul</span><span lang="en">Heading typeface</span>: <a href="archivo-OFL.txt">Archivo</a>.</p>
+ </div>
+</div></footer>
+
+<div class="bar" id="bar"><a class="logo" href="#top"><img src="icon.svg" alt="" width="40" height="40">RideComp</a><a class="l" href="#rute"><span lang="id">Rute</span><span lang="en">Routes</span></a><a class="l" href="#fitur"><span lang="id">Fitur</span><span lang="en">Features</span></a><a class="l" href="#tanya"><span lang="id">Tanya jawab</span><span lang="en">Questions</span></a><a class="l" href="#baru"><span lang="id">Yang baru</span><span lang="en">What’s new</span></a><a class="l" href="#unduh"><span lang="id">Cara pasang</span><span lang="en">How to install</span></a><button class="lang" type="button" data-lang>EN</button><a class="btn go " data-apk href="https://github.com/wahyurama-creator/Ridecomp/releases/download/v0.14.0/RideComp-0.14.0-arm64-v8a.apk"><i><svg aria-hidden="true"><use href="#dl"/></svg></i><span lang="id">Unduh APK gratis</span><span lang="en">Download free APK</span></a></div>
+
+<script type="application/json" id="geo">{{geo}}</script>
+<img id="pano" alt="" style="display:none" src="data:image/webp;base64,{{pano}}">
+<script src="releases.js"></script>
+<script>
+{
+{{js}}}
+</script>
+</body>
+</html>

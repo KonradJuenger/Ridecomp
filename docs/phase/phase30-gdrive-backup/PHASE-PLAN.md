@@ -18,6 +18,7 @@ Status & checklist: [STATUS.md](STATUS.md) · Indeks: [../../MEMORY.md](../../ME
 - [x] T30.3 Restore dari backup Google Drive.
 - [x] T30.4 Dokumen privasi, panduan, dan uji menyeluruh.
 - [x] T30.5 Situs pindah ke `ridecomp.ai.id`, lalu verifikasi merek Google dikirim ulang.
+- [x] T30.6 Landing page baru di `ridecomp.ai.id`.
 
 ## DoD
 Backup terenkripsi berjalan otomatis terjadwal ke Google Drive pengguna sendiri; restore dari backup tersebut berhasil memulihkan data ride.
