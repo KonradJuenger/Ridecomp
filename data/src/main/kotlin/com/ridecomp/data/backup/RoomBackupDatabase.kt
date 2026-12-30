@@ -225,7 +225,7 @@ class RoomBackupDatabase(
  * opens. A rename within one folder is atomic: either the old or the new data, never a mix.
  */
 object PendingRestore {
-    private const val PENDING_SUFFIX = ".pending"
+    internal const val PENDING_SUFFIX = ".pending"
     private const val STAGING_SUFFIX = ".staging"
     private val SIDE_FILES = listOf("-wal", "-shm", "-journal")
 

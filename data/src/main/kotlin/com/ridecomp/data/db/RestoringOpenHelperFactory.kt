@@ -9,14 +9,23 @@ import com.ridecomp.data.backup.PendingRestore
 /**
  * Applies a restore staged by the previous run (12-FEATURE-SPECS §12.5, D-39) right before the database
  * file is first opened. Room opens it lazily on its own background executor, so the file checks and the
- * rename never run on the main thread (STB-01), and still happen before anything reads the data.
+ * rename never run on the main thread (STB-01), and still happen before anything reads the data. A damaged
+ * database is kept and rescued ([KeepingCallback]).
  */
 internal class RestoringOpenHelperFactory(
     private val context: Context,
     private val delegate: SupportSQLiteOpenHelper.Factory = FrameworkSQLiteOpenHelperFactory(),
 ) : SupportSQLiteOpenHelper.Factory {
     override fun create(configuration: SupportSQLiteOpenHelper.Configuration): SupportSQLiteOpenHelper =
-        RestoringOpenHelper(context.applicationContext, delegate.create(configuration))
+        RestoringOpenHelper(context.applicationContext, delegate.create(configuration.keepingDamaged()))
+
+    private fun SupportSQLiteOpenHelper.Configuration.keepingDamaged() =
+        SupportSQLiteOpenHelper.Configuration.builder(context)
+            .name(name)
+            .callback(KeepingCallback(context, callback))
+            .noBackupDirectory(useNoBackupDirectory)
+            .allowDataLossOnRecovery(allowDataLossOnRecovery)
+            .build()
 
     private class RestoringOpenHelper(private val context: Context, private val helper: SupportSQLiteOpenHelper) :
         SupportSQLiteOpenHelper by helper {
