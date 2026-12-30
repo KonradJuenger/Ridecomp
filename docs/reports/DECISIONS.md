@@ -35,7 +35,7 @@ Dipecah per fase (164 keputusan, D-01–D-164) agar tiap file tetap ringkas. **T
 | 27 — Peta lanjutan | [decisions/phase27-advanced-maps.md](decisions/phase27-advanced-maps.md) | D-241–D-243, D-247, D-252–D-261, D-271–D-278 |
 | 28 — Baterai adaptif ride panjang | [decisions/phase28-adaptive-battery.md](decisions/phase28-adaptive-battery.md) | D-235–D-240 |
 | 29 — Analisis lanjutan | [decisions/phase29-advanced-analysis.md](decisions/phase29-advanced-analysis.md) | D-220–D-234 |
-| 30 — Backup Google Drive | [decisions/phase30-gdrive-backup.md](decisions/phase30-gdrive-backup.md) | D-279–D-287, D-334–D-336 |
+| 30 — Backup Google Drive | [decisions/phase30-gdrive-backup.md](decisions/phase30-gdrive-backup.md) | D-279–D-287, D-334–D-339 |
 | 31 — Buat rute sendiri | [decisions/phase31-route-builder.md](decisions/phase31-route-builder.md) | D-266–D-268, D-333 |
 | 32 — Arah jalan satu arah | [decisions/phase32-road-direction.md](decisions/phase32-road-direction.md) | D-288, D-315–D-318 |
 | 33 — Tampilan pembaruan, widget, notifikasi | [decisions/phase33-tampilan.md](decisions/phase33-tampilan.md) | D-289–D-295 |

@@ -7,7 +7,7 @@ const ms=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 let date='2026-12-30'; const onLang=[];
 function setLang(e){
   B.classList.toggle('en',e); document.documentElement.lang=e?'en':'id';
-  all('[data-lang]').forEach(x=>{x.textContent=e?'ID':'EN';x.setAttribute('aria-label',e?'Ganti ke bahasa Indonesia':'Switch to English')});
+  all('[data-lang]').forEach(x=>{x.setAttribute('aria-label',e?'Ganti ke bahasa Indonesia':'Switch to English')});
   showDate(); onLang.forEach(f=>f());
 }
 function showDate(){const [y,m,d]=date.split('-').map(Number);all('[data-date]').forEach(x=>x.textContent=new Date(y,m-1,d).toLocaleDateString(en()?'en':'id',{day:'numeric',month:'long',year:'numeric'}))}

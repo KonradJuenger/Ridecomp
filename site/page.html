@@ -25,7 +25,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <style>
 @font-face{font-family:Archivo;font-weight:700;font-display:swap;src:url(archivo-700.woff2) format("woff2")}
-:root{--or:#fc6a1e;--ink:#120d0a;--bl:#2fa8ff;--p:clamp(186px,27vh,262px);--g:max(4.5vw,18px,50vw - 680px);color-scheme:light}
+:root{--or:#fc6a1e;--ink:#120d0a;--bl:#2fa8ff;--p:clamp(186px,27vh,262px);--g:max(4.5vw,18px,50vw - 680px);color-scheme:only light}
 *{box-sizing:border-box;min-width:0}
 @media(min-width:861px){html{scroll-padding-top:34px}}
 h2,h3{text-wrap:balance}
@@ -56,7 +56,10 @@ p{margin:0;max-width:60ch}a{color:inherit}img{max-width:100%;display:block}canva
 nav{position:relative;z-index:4;display:flex;align-items:center;gap:28px;padding:18px var(--g)}
 nav .logo,footer .logo{display:flex;align-items:center;gap:11px;font-weight:800;font-size:20px;text-decoration:none}nav .logo{margin-right:auto}
 nav .logo img{border-radius:10px}nav a.l{font-weight:600;text-decoration:none;padding:10px 0}nav a.l:hover{text-decoration:underline;text-underline-offset:5px}
-.lang{font:inherit;font-weight:700;width:46px;height:46px;padding:0;border:0;border-radius:99px;background:var(--ink);color:#fff;cursor:pointer}
+/* language: English left, Indonesian right, the knob sits on the one in use */
+.lang{font:inherit;font-size:16px;font-weight:700;position:relative;display:flex;height:46px;padding:4px;border:0;border-radius:99px;background:var(--ink);color:#fff;cursor:pointer}
+.lang::before{content:"";position:absolute;left:4px;top:4px;width:42px;height:38px;border-radius:99px;background:#fff;transform:translateX(42px);transition:transform .25s cubic-bezier(.16,1,.3,1)}.en .lang::before{transform:none}
+.lang b{position:relative;width:42px;line-height:38px;text-align:center;transition:color .2s}.en .lang b:first-child,body:not(.en) .lang b:last-child{color:var(--ink)}
 .hero .g{position:relative;z-index:2;flex:1;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;padding:0 var(--g);align-items:end}
 .copy{display:grid;gap:26px;justify-items:start;align-self:start;padding-top:clamp(14px,5vh,56px)}
 .copy .lead{max-width:34ch;font-weight:500}
@@ -64,7 +67,7 @@ nav .logo img{border-radius:10px}nav a.l{font-weight:600;text-decoration:none;pa
 .facts b{font:700 clamp(24px,2.5vw,40px)/.9 Archivo,"Arial Black",system-ui,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.facts small{font-size:.5em;letter-spacing:0;margin-left:.16em}.facts a{color:inherit;text-underline-offset:3px}
 @media(min-width:861px) and (max-width:1120px){.cta .w{display:none}.facts{display:grid;grid-template-columns:max-content max-content;row-gap:16px}.facts li:nth-child(3){padding-left:0;border:0}}
 .stage{position:relative;height:calc(var(--p)*2.13);margin:6px 0 clamp(46px,8vh,84px)}
-.phone{position:absolute;z-index:3;left:0;top:0;width:300px;height:640px;transform-origin:0 0;border-radius:42px;overflow:hidden;background:#000;padding:7px;backface-visibility:hidden}
+.phone{position:absolute;z-index:3;left:0;top:0;width:300px;height:640px;transform-origin:0 0;border-radius:42px;overflow:hidden;background:#000;padding:7px;backface-visibility:hidden;visibility:hidden}
 .scr{container-type:inline-size;position:relative;height:100%;border-radius:36px;overflow:hidden;background:#000;color:#fff;font-family:Roboto,system-ui,sans-serif}
 .scr canvas{position:absolute;inset:0;width:100%;height:100%}
 .ui{position:absolute;inset:0;display:flex;flex-direction:column;font-size:4.2cqw;line-height:1.2;font-weight:600}
@@ -83,7 +86,7 @@ nav .logo img{border-radius:10px}nav a.l{font-weight:600;text-decoration:none;pa
 .tour{position:relative;background:#ece6e0}.tour.night{color:#f5f1ee}
 .tour canvas{position:sticky;top:0;width:100%;height:100vh;height:100svh}
 .tour ol{list-style:none;margin:-100vh 0 0;margin-top:-100svh;padding:0;position:relative}
-.tour li{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:0 var(--g)}
+.tour li{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:0 var(--g);pointer-events:none}
 .tour li>div{display:grid;gap:18px;width:min(100%,430px)}.tour h2{font-size:clamp(38px,4.6vw,72px)}.tour li:first-child>div{width:min(100%,520px)}.tour .lead{max-width:420px}
 /* reminders: they work the bike next to them */
 .rem .b{display:none}.rem.due .a{display:none}.rem.due .b{display:inline}
@@ -99,8 +102,8 @@ nav .logo img{border-radius:10px}nav a.l{font-weight:600;text-decoration:none;pa
 .tour h3{font-size:clamp(28px,2.9vw,42px);letter-spacing:-.035em;line-height:1.04}
 .tour .num{font-size:clamp(62px,7.6vw,116px);line-height:.86;letter-spacing:-.055em;font-variant-numeric:tabular-nums}.tour .num{white-space:nowrap}.tour .num small{font-size:.27em;letter-spacing:-.01em;margin-left:.2em}
 .meter{height:10px;border-radius:9px;background:#120d0a26;overflow:hidden}.meter i{display:block;height:100%;width:71%;background:var(--or);border-radius:9px}
-@media(max-width:860px){.tour li{align-items:flex-end;padding-bottom:104px}.tour li>div{gap:12px}.tour p{font-size:17px}}
-.nogl .hero .go{background:var(--ink);color:#fff}.nogl .hero .go i{background:var(--or);color:var(--ink)}.nogl .tour canvas{display:none}.nogl .tour ol{margin-top:0;padding:60px 0}.nogl .tour li{min-height:0;padding-block:30px}
+@media(max-width:860px){.tour li{align-items:flex-end;padding-bottom:104px}.tour li+li{margin-top:-40vh;margin-top:-40svh}.tour li>div{gap:12px}.tour p{font-size:17px}}
+.nogl .hero .go{background:var(--ink);color:#fff}.nogl .hero .go i{background:var(--or);color:var(--ink)}.nogl .tour canvas{display:none}.nogl .tour ol{margin-top:0;padding:60px 0}.nogl .tour li{min-height:0;margin:0;padding-block:30px;pointer-events:auto}
 
 /* climb: drag the chart */
 .climb{padding-bottom:0}
@@ -113,6 +116,7 @@ nav .logo img{border-radius:10px}nav a.l{font-weight:600;text-decoration:none;pa
 .read dl{margin:0;display:grid;gap:10px;font-size:16px}.read dl div{display:grid;grid-template-columns:7.2em auto;align-items:baseline}.read dt{color:#a59c96}.read dd{margin:0;font-weight:700;font-size:22px;font-variant-numeric:tabular-nums}
 .chart{position:relative;margin:clamp(20px,3vw,40px) calc(50% - 50vw) 0;height:clamp(270px,36vw,500px);touch-action:pan-y}
 .chart svg{width:100%;height:100%;display:block}.chart input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+@media(pointer:coarse){.chart input{clip-path:inset(calc(var(--y) - 120px) calc(100% - var(--x) - 80px) calc(100% - var(--y) - 40px) calc(var(--x) - 80px))}}
 .chart input:focus-visible+svg{outline:3px solid var(--bl);outline-offset:-3px}
 .hint{font-size:15px;color:#a59c96}
 .km{font:600 14px Roboto,system-ui,sans-serif;fill:#a59c96}
@@ -202,7 +206,7 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid #3a322d;displ
 <header class="hero" id="hero"><canvas class="map" id="m0" aria-hidden="true"></canvas>
  <nav><a class="logo" href="#top"><img src="icon.svg" alt="" width="40" height="40">RideComp</a>
   <a class="l" href="#rute"><span lang="id">Rute</span><span lang="en">Routes</span></a><a class="l" href="#fitur"><span lang="id">Fitur</span><span lang="en">Features</span></a><a class="l" href="#tanya"><span lang="id">Tanya jawab</span><span lang="en">Questions</span></a><a class="l" href="#baru"><span lang="id">Yang baru</span><span lang="en">What’s new</span></a><a class="l" href="#unduh"><span lang="id">Cara pasang</span><span lang="en">How to install</span></a>
-  <button class="lang" type="button" data-lang aria-label="Switch to English">EN</button></nav>
+  <button class="lang" type="button" data-lang aria-label="Switch to English"><b>EN</b><b>ID</b></button></nav>
  <div class="g">
   <div class="copy">
    <h1><span lang="id">HP Android kamu jadi bike computer</span><span lang="en">Your Android phone is now a bike computer</span></h1>
@@ -333,7 +337,7 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid #3a322d;displ
  </div>
 </div></footer>
 
-<div class="bar" id="bar"><a class="logo" href="#top"><img src="icon.svg" alt="" width="40" height="40">RideComp</a><a class="l" href="#rute"><span lang="id">Rute</span><span lang="en">Routes</span></a><a class="l" href="#fitur"><span lang="id">Fitur</span><span lang="en">Features</span></a><a class="l" href="#tanya"><span lang="id">Tanya jawab</span><span lang="en">Questions</span></a><a class="l" href="#baru"><span lang="id">Yang baru</span><span lang="en">What’s new</span></a><a class="l" href="#unduh"><span lang="id">Cara pasang</span><span lang="en">How to install</span></a><button class="lang" type="button" data-lang>EN</button><a class="btn go " data-apk href="https://github.com/wahyurama-creator/Ridecomp/releases/download/v0.14.0/RideComp-0.14.0-arm64-v8a.apk"><i><svg aria-hidden="true"><use href="#dl"/></svg></i><span lang="id">Unduh APK gratis</span><span lang="en">Download free APK</span></a></div>
+<div class="bar" id="bar"><a class="logo" href="#top"><img src="icon.svg" alt="" width="40" height="40">RideComp</a><a class="l" href="#rute"><span lang="id">Rute</span><span lang="en">Routes</span></a><a class="l" href="#fitur"><span lang="id">Fitur</span><span lang="en">Features</span></a><a class="l" href="#tanya"><span lang="id">Tanya jawab</span><span lang="en">Questions</span></a><a class="l" href="#baru"><span lang="id">Yang baru</span><span lang="en">What’s new</span></a><a class="l" href="#unduh"><span lang="id">Cara pasang</span><span lang="en">How to install</span></a><button class="lang" type="button" data-lang><b>EN</b><b>ID</b></button><a class="btn go " data-apk href="https://github.com/wahyurama-creator/Ridecomp/releases/download/v0.14.0/RideComp-0.14.0-arm64-v8a.apk"><i><svg aria-hidden="true"><use href="#dl"/></svg></i><span lang="id">Unduh APK gratis</span><span lang="en">Download free APK</span></a></div>
 
 <script type="application/json" id="geo">{{geo}}</script>
 <img id="pano" alt="" style="display:none" src="data:image/webp;base64,{{pano}}">

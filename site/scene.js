@@ -29,7 +29,7 @@ const DAY=GX&&{sun:[.42,.42,-.55],sc:[1,.86,.66],hi:[.95,.74,.56],lo:[.36,.17,.0
 const DUSK=GX&&{sun:[.3,.5,.6],sc:[.5,.34,.24],hi:[.44,.27,.2],lo:[.15,.07,.05],fog:cl('#5b1e08'),fk:1/170,sky:['#ff7a2c','#8a2c0a','#1a0f0a'].map(cl),ramp:['#0f0805','#1e0e07','#3a1508','#8f330a'].map(cl),sunc:[.35,.12,.02],land:['#1c0e08','#2a140a'].map(cl),road:cl('#1b1310'),line:cl('#b59a86'),dusk:1,glow:1,mats:GX.mats({10:['#140a06',0],11:['#1d0e07',0],4:['#e9d9cb',.3]})};
 const STUDIO=GX&&{sun:[.55,.75,.4],sc:[.72,.68,.64],hi:[.78,.75,.74],lo:[.26,.23,.21],mats:GX.mats({1:['#2a2422',.15],2:['#262120',.9]})};
 /* sharp first; a scene that this device cannot keep smooth gets fewer pixels, and gets them back when it recovers */
-let Q=1,sum=0,seen=-60;const pace=(ms,a)=>{if(ms>400||!a){seen=-30;sum=0;return}if(++seen<1)return;sum+=ms;if(seen<45)return;const m=sum/45,q=a.q,phone=innerWidth<861;if(m>(a.half?26:21)){if(phone&&!a.half){if(++a.late>1)a.half=1}else{if(!a.cut)a.m=m;if(a.cut===3&&m>a.m*.9){a.q=1;a.cut=9}else if(a.cut<9&&q>.45){a.q=q*.86;a.cut++}}}else{a.late=0;if(m<17.6&&q<1&&a.ups<2){a.q=Math.min(1,q/.86);a.ups++;a.cut=0}}sum=0;seen=q===a.q?0:-10};
+let Q=1,sum=0,cnt=0,rest=500;const pace=(ms,a)=>{if(ms>1000||!a){rest=500;sum=cnt=0;return}if(rest>0){rest-=ms;return}sum+=ms;cnt++;if(sum<750)return;const m=sum/cnt,q=a.q,phone=innerWidth<861;if(m>(a.half?26:21)){if(phone&&!a.half){if(++a.late>1||m>34)a.half=1}else{if(!a.cut)a.m=m;if(a.cut===3&&m>a.m*.9){a.q=1;a.cut=9}else if(a.cut<9&&q>.45){a.q=Math.max(.45,q*(m>45?.7:.86));a.cut++}}}else{a.late=0;if(m<17.6&&q<1&&a.ups<2){a.q=Math.min(1,q/.86);a.ups++;a.cut=0}}sum=cnt=0;rest=q===a.q?0:170};
 const MIST=GX&&cl('#ffe6c4');
 const cap=(w,h)=>Q*Math.min(devicePixelRatio||1,innerWidth<861?2.25:2,Math.sqrt((innerWidth<861?2e6:7.4e6)/(w*h)));
 const fit=(cv,D)=>{const w=cv.clientWidth,h=cv.clientHeight,W=Math.round(w*D),H=Math.round(h*D);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);return c};
@@ -61,6 +61,7 @@ function heroDraw(t,dt){
   const s=S0+t*34;qx+=(mx-qx)*Math.min(1,dt*4);qy+=(my-qy)*Math.min(1,dt*4);
   const g=M?ele(s%M.len):{g:0},p=M?at(s):[0,0],small=innerWidth<861,cam={x:p[0],y:p[1],h:M?heading('a',s,150,dt):0,t:.75,k:.56},G=146+26*Math.sin(t*.23),L=M?M.len:1,r0=Math.max(Math.floor(s/L)*L,s-1700);
   if(GX)cockpit(t,dt);else{const d=draw(m0,cam,OR,[box.x,box.y]);if(d){d.seg(r0,s,'#120d0a',13);d.seg(s,s+3600,'#fff',13)}}
+  phone.style.visibility='visible';
   const d=draw(m1,cam,DK,[phone.offsetWidth*.48,phone.offsetHeight*.52]);
   if(d){d.seg(r0,s,'#2fa8ff',11);d.seg(s,s+3600,'#fc6a1e',11);d.dot(s-G,10,'#2fa8ff','#fff');d.dot(s,12,'#fff','#000')}
   const w=speed(g.g)+Math.sin(t*1.7)*.9;v=still?w:v+(Math.max(w,17)-v)*Math.min(1,dt*1.1);
@@ -81,14 +82,14 @@ function appScreen(){if(!GX||!M)return;const w=480,h=1024,cv=document.createElem
 const tour=$('tour'),mt=$('mt'),sm=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
 const KF=GX&&[{g:[0,.5,.5],y:1.2,e:.12,s:1.95},{g:GX.add(GX.PH.c,[0,-.035,0]),y:.3,e:.74,s:.46},{g:[.05,.27,.43],y:1.38,e:.1,s:.62,p:[.05,.27,.404]},{g:[.05,.31,.08],y:1.0,e:.2,s:.8,p:[.05,.38,0]},{g:[0,.51,.55],y:1.95,e:.1,s:.72},{g:[0,.52,.5],y:2.42,e:.1,s:1.95,p:[0,.827,.967]}];
 const m2x=(a,b,k)=>a.map((x,i)=>x+(b[i]-x)*k);const says=all('li>div',tour);let tp=0,level=1,slosh=0,beam=1;function tourDraw(t){
-  const r=tour.getBoundingClientRect(),W=mt.clientWidth,H=mt.clientHeight,small=innerWidth<861,n=KF.length-1,q=Math.max(0,Math.min(n,-r.top/innerHeight));tp=still?q:tp+(q-tp)*.22;
+  const r=tour.getBoundingClientRect(),W=mt.clientWidth,H=mt.clientHeight,small=innerWidth<861,n=KF.length-1,step=(tour.offsetHeight-H)/n,q=Math.max(0,Math.min(n,-r.top/step));tp=still?q:tp+(q-tp)*.22;
   const i=Math.min(n-1,tp|0),u=sm((tp-i-.12)/.76),a=KF[i],b=KF[i+1],mx=(x,y)=>x+(y-x)*u,g=[0,1,2].map(k=>mx(a.g[k],b.g[k])),yaw=mx(a.y,b.y)+Math.sin(t*.45)*.06,el=mx(a.e,b.e),s=Math.exp(mx(Math.log(a.s),Math.log(b.s))),dk=sm((tp-4.3)/.4);
   const f=small?W*1.9:W*.95,area=small?W*.98:Math.min(W*.6,H*1.15),d=s*f/area,cam=GX.camera(W,H,{eye:orbit(g,yaw,el,d),yaw:-yaw,pitch:-el,f,px:small?W*.5:W*.68,py:small?Math.max(120,(H-375)*.54):H*.5,near:.05});
   const D=cap(W,H),m=(x,y)=>x.map((k,j)=>k+(y[j]-k)*dk),wh=tp*7+t*1.3,I=GX.T(0,0,0);{const A=[236,230,224],B=[240,104,34],Z=[18,13,10],k=dk*2,q=k<1?m2x(A,B,k):m2x(B,Z,k-1);tour.style.backgroundColor=`rgb(${q.map(Math.round)})`;tour.classList.toggle('night',dk>.62)}
   GX.begin(W,H,D,1);if(s>1.1){const q=GX.Sc(1,.002,1);q[4]=-.5;q[6]=.25;GX.floor({...STUDIO,sc:[0,0,0],hi:[0,0,0],lo:[0,0,0],mats:BLACK},cam,q,wh)}
   const sun=m([.55,.75,.4],[-.5,.55,-.6]);GX.shadow(sun,I,wh);GX.wipe();if(s>1.1)GX.paste(.2*(1-dk)+.5*dk);GX.light({...STUDIO,sun,sc:m(STUDIO.sc,[1.05,.74,.54]),hi:m(STUDIO.hi,[.72,.56,.5]),lo:m(STUDIO.lo,[.22,.16,.14]),glow:dk*beam,wat:[.462+.143*level,slosh*Math.sin(t*8.5),-.585]},cam);GX.bike(I,wh,{screen:1});
   const lk=dk*beam;if(lk>.01){const h=cam.to([0,.827,.97]),k=cam.to([0,.30,3.4]);GX.glow(h[0],h[1],(small?.6:1)*192,lk,Math.atan2(k[1]-h[1],k[0]-h[0]),k[2]>0?W*.9:0)}
-  says.forEach((x,j)=>{const e=q-j;x.style.opacity=(1-sm((Math.abs(e)-.3)/.18)).toFixed(2);x.style.transform=`translateY(${(e*H*(small?.88:.6)).toFixed(1)}px)`});
+  says.forEach((x,j)=>{const e=q-j;x.style.opacity=(1-sm((Math.abs(e)-.3)/.18)).toFixed(2);x.style.pointerEvents=Math.abs(e)<.4?'auto':'none';x.style.transform=`translateY(${(e*(step-H*(small?.12:.4))).toFixed(1)}px)`});
   const near=Math.round(tp),kf=KF[near],vis=kf.p&&near<5?1-Math.min(1,Math.abs(tp-near)*3.2):0;if(vis>0){const z=cam.to(kf.p);GX.mark(z[0],z[1],17+5*Math.sin(t*3.2),vis)}
   if(small)GX.fade(385,80);else GX.fade(Math.max(innerWidth*.045,18,innerWidth*.5-680)+445,innerWidth*.17,1);GX.show(mt)
 }
@@ -116,8 +117,8 @@ function profBuild(){if(!M)return;pw=prof.clientWidth;ph=prof.clientHeight;HD=in
 function climbAt(u){if(!M||!bars.length)return;const n=bars.length,i=Math.min(n-1,u*n|0),s=u*M.len,h=ele(s),x=u*pw,y=ph-52-(h.e-575)/307*(ph-HD);
   if(i!==cu){bars.forEach((b,j)=>{b.setAttribute('fill',b._c);b.setAttribute('opacity',j<=i?1:.3)});cu=i;$('cg').textContent=(h.g<-.05?'−':'')+nf(Math.abs(h.g),1)+'%';let up=0;for(let j=0;j<i;j++)up+=Math.max(0,M.z[j+1]-M.z[j]);$('cu').textContent=nf(Math.round(up))+' m'}
   $('cd').textContent=nf(s/1000,1)+' km';$('ce').textContent=nf(Math.round(h.e))+' m';
-  if(!GX)return;const w=innerWidth<861?.055:.03,Y=q=>ph-52-(ele(Math.max(0,Math.min(.9999,q))*M.len).e-575)/307*(ph-HD),sm3=q=>(Y(q-.012)+Y(q)+Y(q+.012))/3,a=Math.atan2(sm3(u-w)-sm3(u+w),2*w*pw),size=innerWidth<861?118:186,X=Math.max(size*.5,Math.min(pw-size*.5,x));cspin+=Math.abs(u-cu0)<.2?Math.abs(u-cu0)*pw/size*5.2:0;cu0=u;
-  const D=Math.min(2,devicePixelRatio||1),c=fit(cb,D);c.clearRect(0,0,cb.width,cb.height);sprite(c,D,X,sm3(u)+OV-1,size,{yaw:1.36,el:.07,M:GX.RX(a),a:cspin,mats:LITE})}
+  if(!GX?.ready(still))return;const w=innerWidth<861?.055:.03,Y=q=>ph-52-(ele(Math.max(0,Math.min(.9999,q))*M.len).e-575)/307*(ph-HD),sm3=q=>(Y(q-.012)+Y(q)+Y(q+.012))/3,a=Math.atan2(sm3(u-w)-sm3(u+w),2*w*pw),size=innerWidth<861?118:186,X=Math.max(size*.5,Math.min(pw-size*.5,x));cspin+=Math.abs(u-cu0)<.2?Math.abs(u-cu0)*pw/size*5.2:0;cu0=u;
+  const D=Math.min(2,devicePixelRatio||1),yb=sm3(u),c=fit(cb,D);cs.style.setProperty('--x',X.toFixed(1)+'px');cs.style.setProperty('--y',yb.toFixed(1)+'px');c.clearRect(0,0,cb.width,cb.height);sprite(c,D,X,yb+OV-1,size,{yaw:1.36,el:.07,M:GX.RX(a),a:cspin,mats:LITE})}
 const OV=60,LITE=GX&&GX.mats({1:['#6a5c55',.4],2:['#7a6b63',1],3:['#ffffff',2]});
 cs.addEventListener('input',()=>{held=true;cu=-1;climbAt(cs.value/1000)});
 
@@ -140,8 +141,8 @@ const m3=$('m3');function endDraw(t){const small=innerWidth<861,W=m3.clientWidth
 /* only what is on screen runs */
 const acts=[];const io=new IntersectionObserver(es=>es.forEach(e=>{acts.find(a=>a.el===e.target).on=e.isIntersecting}),{rootMargin:'-1px'});
 const act=(el,f,big)=>{acts.push({el,f,on:false,t:0,w:0,q:1,ups:0,cut:0,half:0,late:0,big});io.observe(el)};let last=0,odd=0,lr=0,turn=0;
-function loop(n){requestAnimationFrame(loop);const big=acts.filter(a=>a.on&&a.big);pace(n-lr,big.length===1&&big[0]);lr=n;odd^=1;if(innerWidth<861&&(big[0]?.half?odd:n-last<9.5))return;const dt=Math.min(.06,(n-last)/1000);last=n;if(document.hidden||GX?.lost())return;turn++;for(const a of acts)if(a.on){a.w+=dt;if(a.big&&big.length>1&&big[turn%big.length]!==a)continue;Q=a.q;a.t+=a.w;a.f(a.t,a.w);a.w=0}}
-let w0=0;function size(){if(innerWidth===w0&&M===size.m)return;w0=innerWidth;size.m=M;place();profBuild();if(still&&M){heroDraw(6,0);ghostDraw(4,0);endDraw(20);climbAt(.42);if(GX)tourDraw(0)}}
+function loop(n){requestAnimationFrame(loop);if(GX&&!GX.ready()){lr=last=n;return}const big=acts.filter(a=>a.on&&a.big);pace(n-lr,big.length===1&&big[0]);lr=n;odd^=1;if(innerWidth<861&&(big[0]?.half?odd:n-last<9.5))return;const dt=Math.min(.06,(n-last)/1000);last=n;if(document.hidden||GX?.lost())return;turn++;for(const a of acts)if(a.on){a.w+=dt;if(a.big&&big.length>1&&big[turn%big.length]!==a)continue;Q=a.q;a.t+=a.w;a.f(a.t,a.w);a.w=0}}
+let w0=0;function size(){if(innerWidth===w0&&M===size.m)return;w0=innerWidth;size.m=M;place();profBuild();if(still&&M){GX?.ready(1);heroDraw(6,0);ghostDraw(4,0);endDraw(20);climbAt(.42);if(GX)tourDraw(0)}}
 addEventListener('resize',size);onLang.push(()=>{appScreen();cu=-1;climbAt(cs.value/1000);tk=1;if(still&&M){heroDraw(6,0);ghostDraw(4,0)}});
 if(!still){act(hero,heroDraw,1);act(m2,ghostDraw,1);act(m3,endDraw,1);if(GX)act(tour,tourDraw,1);act(drink,remindD);act(dusk,remindL);act(prof,t=>{if(held)return;const u=(t%22)/22;cs.value=u*1000;climbAt(u)});requestAnimationFrame(loop)}
 size();
@@ -150,7 +151,7 @@ size();
   const r=Float32Array.from(j.r),cum=[0];for(let i=2;i<r.length;i+=2)cum.push(cum.at(-1)+Math.hypot(r[i]-r[i-2],r[i+1]-r[i-1]));
   M={w,r,cum,len:cum.at(-1),z:j.z};appScreen();size()}
 document.fonts?.ready.then(()=>{place();if(GX){GX.letters();appScreen();if(still)size.m=0,size()}});
-if(GX){const i=$('pano'),go=()=>{GX.setPano(i);if(still)size.m=0,size()};i.complete&&i.naturalWidth?go():i.onload=go;if(still)addEventListener('scroll',()=>tourDraw(0),{passive:true})}else document.body.classList.add('nogl');
+if(GX){const i=$('pano'),go=p=>{GX.setPano(p);if(still)size.m=0,size()};fetch(i.src).then(r=>r.blob()).then(b=>createImageBitmap(b,{premultiplyAlpha:'none'})).then(go,()=>i.decode().then(()=>go(i)));if(still)addEventListener('scroll',()=>tourDraw(0),{passive:true})}else document.body.classList.add('nogl');
 
 const wide=matchMedia('(min-width:861px)'),drift=all('[data-drift]');
 function onScroll(){const h=document.querySelector('.hero .cta').getBoundingClientRect(),g=$('unduh').getBoundingClientRect();$('bar').classList.toggle('on',h.bottom<0);$('bar').classList.toggle('end',g.top<=innerHeight*.75);
