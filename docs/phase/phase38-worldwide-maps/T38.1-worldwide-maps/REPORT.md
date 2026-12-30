@@ -9,11 +9,11 @@ Related: -
 
 **Tanggal** 2026-12-29
 
-**Branch** `feature/T38.1-worldwide-maps`
+**Branch** `feature/T38.1-worldwide-maps-upstream`
 
 ## 1. Ringkasan
 
-Cari kota secara lokal, ketik koordinat atau pakai posisi HP. Pilih ukuran area untuk menyimpan jalan dan data ketinggian bila tersedia. Paket provinsi Indonesia tetap tersedia.
+Cari kota secara lokal, ketik koordinat atau pakai posisi HP. Ketuk peta untuk memilih pusat area, atur lebar hingga 200 km sesuai lintang, lalu periksa ukuran peta dan data ketinggian sebelum mengunduh. Paket provinsi Indonesia tetap tersedia.
 
 ## 2. Perubahan per lapisan
 
@@ -33,7 +33,7 @@ Peninjauan integrasi memisahkan perubahan format nomor telepon dari peta. Data G
 
 ## 6. Hasil pengujian
 
-11 pengujian baru mencakup ekstraksi Berlin, kedua belahan bumi, byte terpotong, nama file, pencarian kota, tinggi negatif, kuota jaringan dan pembatalan. Lihat hasil pemeriksaan otomatis pada PR. Pengujian perangkat, LeakCanary, StrictMode dan dumpsys masih terbuka.
+Pengujian mencakup ekstraksi Berlin, kedua belahan bumi, byte terpotong, nama file, pencarian kota, tinggi negatif, kuota jaringan dan pembatalan. Pada cabang fork, pembaca PMTiles terpisah memverifikasi isi dan koordinat 1.092 ubin untuk area Berlin 40 km dan 24.621 ubin untuk 200 km dengan data sintetis. Pengujian perangkat, LeakCanary, StrictMode dan dumpsys masih terbuka.
 
 ## 7. Keamanan
 
@@ -52,4 +52,4 @@ Unduhan nyata, penolakan izin lokasi dan penggunaan di lapangan belum diuji. Dat
 
 ## 10. Cara menguji
 
-Buka Setelan lalu Peta. Cari Berlin, pilih 5 km, unduh melalui Wi-Fi dan buka peta saat luring. Uji pembatalan, lokasi tanpa izin dan penghapusan area.
+Buka Setelan lalu Peta. Cari Berlin dan pilih 40 km. Buka pemilih area, ketuk pusat baru, lalu perbesar area hingga 200 km. Periksa ukuran penyimpanan dan batalkan. Pilih 5 km, unduh melalui Wi-Fi dan buka peta saat luring. Uji pembatalan, lokasi tanpa izin dan penghapusan area.

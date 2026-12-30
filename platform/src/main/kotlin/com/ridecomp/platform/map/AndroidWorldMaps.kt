@@ -8,6 +8,7 @@ import com.ridecomp.core.engine.map.WorldArea
 import com.ridecomp.core.engine.wayback.WorldExtract
 import com.ridecomp.core.source.DispatcherProvider
 import com.ridecomp.core.source.WorldCity
+import com.ridecomp.core.source.WorldMapSize
 import com.ridecomp.core.source.WorldMapSource
 import com.ridecomp.core.util.runCatchingCancellable
 import com.ridecomp.platform.system.TrafficTags
@@ -30,22 +31,37 @@ class AndroidWorldMaps(
         }
     }
 
-    override suspend fun download(area: WorldArea, room: Long, progress: (Long, Long) -> Unit): MapPackError? =
-        withContext(dispatchers.io) {
-            val job = currentCoroutineContext()
+    override suspend fun download(
+        area: WorldArea,
+        room: Long,
+        confirm: suspend (WorldMapSize) -> Unit,
+        progress: (Long, Long) -> Unit,
+    ): MapPackError? {
+        val job = currentCoroutineContext()
+        val plan = withContext(dispatchers.io) {
+            withTrafficTag(TrafficTags.MAP_PACKS) {
+                WorldExtract.plan(PlanetSource { job.ensureActive() }, area.bounds)
+            }
+        }
+        val terrain = WorldTerrain(area.bounds)
+        val size = WorldMapSize(plan.sizeBytes, terrain.size)
+        val total = size.totalBytes
+        withContext(dispatchers.io) { storageError(total, room) }?.let {
+            progress(0, total)
+            return it
+        }
+        confirm(size)
+        return withContext(dispatchers.io) {
+            storageError(total, room)?.let { return@withContext it }
             val map = File.createTempFile("world", ".map", context.cacheDir)
             val heights = File.createTempFile("world", ".dem", context.cacheDir)
             try {
                 val ready = withTrafficTag(TrafficTags.MAP_PACKS) {
-                    val plan = WorldExtract.plan(PlanetSource { job.ensureActive() }, area.bounds)
-                    val terrain = WorldTerrain(area.bounds)
-                    val total = plan.sizeBytes + terrain.size
-                    val error = storageError(total, room)
-                    if (error != null) return@withContext error
-                    progress(0, total)
                     map.outputStream().buffered().use { out -> plan.write(out) { progress(it, total) } }
                     // Missing terrain must not prevent the rider from using the roads.
-                    runCatchingCancellable { terrain.download(heights) { job.ensureActive() } }.isSuccess
+                    runCatchingCancellable {
+                        terrain.download(heights, { job.ensureActive() }) { progress(plan.sizeBytes + it, total) }
+                    }.isSuccess
                 }
                 job.ensureActive()
                 withContext(NonCancellable) {
@@ -56,6 +72,7 @@ class AndroidWorldMaps(
                 heights.delete()
             }
         }
+    }
 
     private fun storageError(total: Long, room: Long): MapPackError? = when {
         total > room || total > OfflineMapConfig.MAX_FILE_BYTES -> MapPackError.TOTAL_LIMIT

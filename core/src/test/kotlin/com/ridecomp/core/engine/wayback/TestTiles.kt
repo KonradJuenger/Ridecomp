@@ -98,8 +98,11 @@ internal class Proto {
 }
 
 /** A PMTiles file with one tile, found through a leaf directory. */
-internal fun pmTiles(tileX: Int, tileY: Int, tile: ByteArray): ByteArray {
-    val id = PmTilesReader.tileId(tileX, tileY)
+internal fun pmTiles(tileX: Int, tileY: Int, tile: ByteArray): ByteArray =
+    pmTilesRun(PmTilesReader.tileId(tileX, tileY), 1, tile)
+
+/** Consecutive tile IDs sharing the same bytes, as in a uniform region of a planet archive. */
+internal fun pmTilesRun(id: Long, count: Long, tile: ByteArray): ByteArray {
     fun directory(runs: Long, length: Int) = gzip(
         Proto().apply {
             varint(1)
@@ -110,7 +113,7 @@ internal fun pmTiles(tileX: Int, tileY: Int, tile: ByteArray): ByteArray {
         }.bytes(),
     )
     val data = gzip(tile)
-    val leaf = directory(runs = 1, length = data.size)
+    val leaf = directory(runs = count, length = data.size)
     val root = directory(runs = 0, length = leaf.size)
     val header = ByteBuffer.allocate(127).order(ByteOrder.LITTLE_ENDIAN)
     header.put("PMTiles".toByteArray()).put(3)

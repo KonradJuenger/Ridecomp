@@ -1,6 +1,8 @@
 package com.ridecomp.platform.map
 
 import com.ridecomp.core.engine.map.MapBounds
+import com.ridecomp.core.engine.map.TrailPoint
+import com.ridecomp.core.engine.map.WorldArea
 import java.io.File
 import java.io.RandomAccessFile
 import kotlin.test.Test
@@ -24,6 +26,13 @@ class WorldMapsTest {
         assertEquals(0, WorldTerrain.halfMetres(0xff800000.toInt()))
         assertEquals(71, WorldTerrain.halfMetres(0xff802380.toInt()))
         assertEquals(-10, WorldTerrain.halfMetres(0xff7ffb00.toInt()))
+    }
+
+    @Test
+    fun `Berlin terrain storage includes whole tiles and the grid header`() {
+        val berlin = WorldArea(TrailPoint(52.52437, 13.41053), 40, "Berlin")
+        assertEquals(2_621_472L, WorldTerrain(berlin.bounds).size)
+        assertEquals(40_108_064L, WorldTerrain(berlin.copy(widthKm = 200).bounds).size)
     }
 
     @Test

@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -134,9 +135,12 @@ fun OfflineMapsScreen(
             }
         },
     ) {
+        val scroll = rememberScrollState()
+        // The size review replaces the entire selection, including the button below the fold.
+        LaunchedEffect(isBusy) { if (isBusy) scroll.scrollTo(0) }
         Column(
             modifier = Modifier
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .padding(
                     start = RideCompDimens.screenPaddingHorizontal,
                     end = RideCompDimens.screenPaddingHorizontal,
@@ -172,7 +176,7 @@ fun OfflineMapsScreen(
             state.mapDetailAdvice?.let { MapDetailRow(state.mapDetail, it, onOpenMapDetail) }
             SectionHeader(stringResource(R.string.maps_offline_header), horizontalPadding = RideCompDimens.none)
             tipContent?.invoke()
-            StorageCard(state, onEvent)
+            if (!isBusy) StorageCard(state, onEvent)
             BigButton(
                 text = stringResource(
                     if (state.isImporting) R.string.offline_maps_importing else R.string.offline_maps_import,
