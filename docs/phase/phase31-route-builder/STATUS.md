@@ -10,3 +10,4 @@ Format: `- [x]` done · `- [ ]` pending · `- [⏸]` blocked/ditunda.
 - [x] T31.4 Grafik tanjakan yang bisa disentuh. · Status: selesai 2026-12-25 · [Report](T31.4-grafik-tanjakan/REPORT.md) · [Bugs](T31.4-grafik-tanjakan/BUGS.md)
 - [x] T31.5 Simpan, bagikan GPX, ubah rute tersimpan (Room v18). · Status: selesai 2026-12-25 · [Report](T31.5-simpan-ubah-rute/REPORT.md) · [Bugs](T31.5-simpan-ubah-rute/BUGS.md)
 - [x] T31.6 Uji menyeluruh. · Status: selesai 2026-12-25 · [Report](T31.6-uji-menyeluruh/REPORT.md) · [Bugs](T31.6-uji-menyeluruh/BUGS.md)
+- [ ] T31.7 Simpan file GPX dari halaman rute (permintaan pengguna 2026-12-30). · Status: menunggu review pemilik · [Report](T31.7-simpan-gpx-rute/REPORT.md) · [Bugs](T31.7-simpan-gpx-rute/BUGS.md)

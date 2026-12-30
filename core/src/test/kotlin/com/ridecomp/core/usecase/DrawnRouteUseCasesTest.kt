@@ -162,6 +162,45 @@ class DrawnRouteUseCasesTest {
         assertFalse(share(drawn, "x"))
     }
 
+    @Test
+    fun `a saved route is written to the picked file under its new name`() = runTest {
+        val store = FakeExportFileStore()
+        val handler = FakeExportedFileHandler()
+        val saveGpx = SaveRouteGpxUseCase(routes, store, handler, RecordingLogger())
+        val id = assertNotNull(save()(drawn, "Sore", replacedId = null))
+        routes.rename(id, "Pagi 3/4 & pulang")
+
+        assertTrue(saveGpx(id, "content://picked"))
+        val (file, destination) = handler.copied.single()
+        assertEquals("content://picked", destination)
+        val gpx = assertIs<Outcome.Success<ParsedGpx>>(
+            GpxParser.parse(store.files.getValue(file.fileName).inputStream()),
+        ).value
+        assertEquals("Pagi 3/4 & pulang", gpx.name)
+        assertEquals(drawn.points.size, gpx.points.size)
+        drawn.points.zip(gpx.points).forEach { (kept, read) ->
+            assertEquals(kept.latDeg, read.latDeg, 1e-6)
+            assertEquals(kept.lonDeg, read.lonDeg, 1e-6)
+            assertEquals(assertNotNull(kept.elevationM), assertNotNull(read.elevationM), 0.1)
+        }
+    }
+
+    @Test
+    fun `a GPX that cannot be saved says so`() = runTest {
+        val store = FakeExportFileStore()
+        val handler = FakeExportedFileHandler()
+        val saveGpx = SaveRouteGpxUseCase(routes, store, handler, RecordingLogger())
+        val id = assertNotNull(save()(drawn, "Sore", replacedId = null))
+
+        assertFalse(saveGpx(99, "content://picked"))
+        handler.isCopyFailing = true
+        assertFalse(saveGpx(id, "content://picked"))
+        handler.isCopyFailing = false
+        store.isFailing = true
+        assertFalse(saveGpx(id, "content://picked"))
+        assertTrue(handler.copied.isEmpty())
+    }
+
     private companion object {
         const val M_PER_DEG = 111_195.0
     }

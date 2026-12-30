@@ -188,7 +188,7 @@ Format: **Tujuan** · **Isi (urutan atas → bawah)** · **Aksi** · **Catatan &
 - **Database pernah rusak:** banner kuning "Sebagian data ride rusak" di paling atas, dengan **Pulihkan backup** dan **Tutup**, sampai ditutup (juga di #28, judulnya "Data ride rusak").
 
 #### #12 Detail rute GPX (`Routes.dc.html`)
-- **Isi:** TopBarBack: nama rute + "file.gpx · diimpor 3 hari lalu" → peta rute (garis oranye, titik start hijau) + atribusi → 3 kartu: JARAK · TANJAKAN · TERTINGGI → kartu **PROFIL ELEVASI** → info hijau "Peta area rute tersedia **offline**" → **Ride dengan rute ini** (64) → baris **Balik arah** + **Import GPX lain**.
+- **Isi:** TopBarBack: nama rute + "file.gpx · diimpor 3 hari lalu" → peta rute (garis oranye, titik start hijau) + atribusi → 3 kartu: JARAK · TANJAKAN · TERTINGGI → tombol **Simpan file GPX** (T31.7) → kartu **PROFIL ELEVASI** → info hijau "Peta area rute tersedia **offline**" → **Ride dengan rute ini** (64) → baris **Balik arah** + **Import GPX lain**.
 - **State:** peta belum offline → info kuning + aksi "Unduh peta area ini" (→ #26); GPX tanpa elevasi → profil diganti teks "Rute ini tidak punya data elevasi".
 
 #### #13 Pengaturan (`Settings.dc.html`)

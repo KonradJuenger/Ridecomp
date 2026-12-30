@@ -86,9 +86,13 @@ fun RouteMap(
     gaps: ImmutableList<Int> = persistentListOf(),
     /**
      * Drags on the map pan the map and are not taken by a parent pager or list (the ride screen's pages).
-     * Off on scrolling pages, where a drag over the map should still scroll the page.
      */
     isDragExclusive: Boolean = false,
+    /**
+     * Off where the map only shows the route and a button opens it full screen. A map that is given the touch uses
+     * up every small move, and the page under it never starts to scroll (T31.7).
+     */
+    isTouchable: Boolean = true,
 ) {
     // MapLibre is prepared off the main thread first (T11.2a); meanwhile an empty box of the same size.
     // The whole map then replaces the box in one composition: a MapView added later into an existing box
@@ -121,6 +125,7 @@ fun RouteMap(
         wayBack = wayBack,
         gaps = gaps,
         isDragExclusive = isDragExclusive,
+        isTouchable = isTouchable,
     )
 }
 
@@ -146,6 +151,7 @@ private fun PreparedRouteMap(
     wayBack: ImmutableList<MapPoint> = persistentListOf(),
     gaps: ImmutableList<Int> = persistentListOf(),
     isDragExclusive: Boolean = false,
+    isTouchable: Boolean = true,
 ) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -161,7 +167,10 @@ private fun PreparedRouteMap(
     var style by remember { mutableStateOf<Style?>(null) }
     val lastFit = remember { LastFit() }
     val mapView = remember {
-        MapView(context, prepared.options).apply {
+        object : MapView(context, prepared.options) {
+            override fun dispatchTouchEvent(event: MotionEvent): Boolean =
+                isTouchable && super.dispatchTouchEvent(event)
+        }.apply {
             onCreate(null)
             if (isDragExclusive) keepDragsFromParent()
         }
