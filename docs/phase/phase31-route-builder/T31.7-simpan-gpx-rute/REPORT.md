@@ -1,6 +1,6 @@
 ---
 Phase: phase31-route-builder
-Status: in-progress
+Status: done
 Depends on: T31.5
 Related: D-333, D-151
 ---
@@ -9,7 +9,7 @@ Related: D-333, D-151
 
 **Tanggal:** 2026-12-30
 **Branch:** `feature/T31.7-simpan-gpx-rute` (di atas `feature/T10.22-database-rusak`)
-**Status:** Menunggu review pemilik
+**Status:** Diterima pemilik 2026-12-30
 
 ## 1. Ringkasan
 Pengguna minta ekspor .gpx setelah membuat rute. "Bagikan GPX" sudah ada di halaman Simpan rute, tapi hilang begitu rutenya disimpan. Halaman rute sekarang punya tombol **Simpan file GPX** di bawah angka jarak dan tanjakan ([mockup](mockup.png) C, dijadikan satu tombol oleh pemilik, [hasil](hasil.png)). Pengguna memilih foldernya sendiri. Nama filenya ikut nama rute.

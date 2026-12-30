@@ -1,6 +1,6 @@
 ---
 Phase: phase10-beta-release
-Status: in-progress
+Status: done
 Depends on: -
 Related: D-332
 ---
@@ -9,7 +9,7 @@ Related: D-332
 
 **Tanggal:** 2026-12-30
 **Branch:** `feature/T10.22-database-rusak`
-**Status:** Menunggu review pemilik
+**Status:** Diterima pemilik 2026-12-30
 
 ## 1. Ringkasan
 Seorang pengguna melaporkan riwayatnya hilang setelah memperbarui dari 0.10.2, tanpa menghapus aplikasi. Penyebab di HP-nya belum pasti. Dua kemungkinan yang ditemukan sudah ditutup:
