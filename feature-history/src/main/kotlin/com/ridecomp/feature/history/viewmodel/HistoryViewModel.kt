@@ -7,6 +7,8 @@ import com.ridecomp.core.model.Activity
 import com.ridecomp.core.model.PeriodTotals
 import com.ridecomp.core.model.UnitSystem
 import com.ridecomp.core.source.Clock
+import com.ridecomp.core.usecase.DismissDamageNoticeUseCase
+import com.ridecomp.core.usecase.HasDamageNoticeUseCase
 import com.ridecomp.core.usecase.ObserveHistoryCountUseCase
 import com.ridecomp.core.usecase.ObserveHistoryPageUseCase
 import com.ridecomp.core.usecase.ObserveMapTilesUseCase
@@ -44,6 +46,8 @@ data class HistoryUiState(
     val nowMs: Long = 0,
     /** Rides already on Strava (T5.3). */
     val onStrava: ImmutableSet<Long> = persistentSetOf(),
+    /** The database was found damaged and the rider has not closed the notice yet (T10.22). */
+    val hasDamageNotice: Boolean = false,
 ) {
     val hasMore: Boolean get() = rides.size < totalCount
 }
@@ -51,6 +55,8 @@ data class HistoryUiState(
 sealed interface HistoryUiEvent {
     /** The list was scrolled near its end. */
     data object LoadMore : HistoryUiEvent
+
+    data object DismissDamageNotice : HistoryUiEvent
 }
 
 /** Saved rides, newest first, loaded 20 at a time (02-DESIGN §3.7, DATA-04). */
@@ -64,6 +70,8 @@ class HistoryViewModel(
     clock: Clock,
     observeOnStrava: ObserveRidesOnStravaUseCase,
     observeMapTiles: ObserveMapTilesUseCase,
+    isDamageNoticePending: HasDamageNoticeUseCase,
+    private val dismissDamageNotice: DismissDamageNoticeUseCase,
 ) : UdfViewModel<HistoryUiState, HistoryUiEvent, NoEffect>(HistoryUiState()) {
     private val loadedCount = MutableStateFlow(ActivityConfig.HISTORY_PAGE_SIZE)
 
@@ -89,16 +97,25 @@ class HistoryViewModel(
                     month,
                     clock.nowMs(),
                 )
-            }.collect { state -> updateState { state.copy(onStrava = onStrava) } }
+            }.collect { state -> updateState { state.copy(onStrava = onStrava, hasDamageNotice = hasDamageNotice) } }
         }
         viewModelScope.launch {
             observeOnStrava().collect { ids -> updateState { copy(onStrava = ids.toImmutableSet()) } }
+        }
+        viewModelScope.launch {
+            val isPending = isDamageNoticePending()
+            updateState { copy(hasDamageNotice = isPending) }
         }
     }
 
     override fun onEvent(event: HistoryUiEvent) {
         when (event) {
             HistoryUiEvent.LoadMore -> if (currentState.hasMore) loadedCount.value += ActivityConfig.HISTORY_PAGE_SIZE
+
+            HistoryUiEvent.DismissDamageNotice -> {
+                updateState { copy(hasDamageNotice = false) }
+                viewModelScope.launch { dismissDamageNotice() }
+            }
         }
     }
 }

@@ -96,6 +96,7 @@ Setiap resource berat **harus** memiliki satu pemilik, titik akuisisi, dan titik
 | STB-07 | Rotasi layar, mode gelap/terang, ubah ukuran font sistem, dan bahasa tidak menghilangkan state atau menghentikan rekaman (state di ViewModel/service, bukan di composable). | Uji manual |
 | STB-08 | Penyimpanan hampir penuh → peringatan sebelum ride; jika gagal tulis DB, rekaman tetap di buffer dan dicoba ulang, pengguna diberi tahu. | Test dengan fake DAO yang gagal |
 | STB-09 | Semua input eksternal (file GPX, byte BLE, nilai GPS) divalidasi; input rusak tidak boleh menyebabkan crash. | Test dengan input rusak/acak (fuzz sederhana untuk parser) |
+| STB-10 | Database yang terbaca rusak tidak pernah dihapus (bawaan Android). Isi yang terbaca disalin ke database baru, file aslinya disimpan, dan pengguna diberi tahu (D-332). Kalau ketemu saat app dipakai, database tetap terbuka supaya rekaman lanjut; penyelamatan jalan saat app dibuka berikutnya. | `DamagedDatabaseTest` di perangkat |
 
 ---
 

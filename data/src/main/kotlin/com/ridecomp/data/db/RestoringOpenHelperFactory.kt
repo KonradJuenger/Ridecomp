@@ -29,25 +29,25 @@ internal class RestoringOpenHelperFactory(
 
     private class RestoringOpenHelper(private val context: Context, private val helper: SupportSQLiteOpenHelper) :
         SupportSQLiteOpenHelper by helper {
-        private var isRestoreChecked = false
+        private var isPrepared = false
 
         override val writableDatabase: SupportSQLiteDatabase
             get() {
-                applyRestoreOnce()
+                prepareOnce()
                 return helper.writableDatabase
             }
 
         override val readableDatabase: SupportSQLiteDatabase
             get() {
-                applyRestoreOnce()
+                prepareOnce()
                 return helper.readableDatabase
             }
 
         @Synchronized
-        private fun applyRestoreOnce() {
-            if (isRestoreChecked) return
-            PendingRestore.applyIfPresent(context)
-            isRestoreChecked = true
+        private fun prepareOnce() {
+            if (isPrepared) return
+            DamagedDatabase.rescueIfMarked(context, isReplaced = PendingRestore.applyIfPresent(context))
+            isPrepared = true
         }
     }
 }

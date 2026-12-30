@@ -1,16 +1,14 @@
 package com.ridecomp.data.db
 
 import android.content.Context
-import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteDatabaseCorruptException
-import android.database.sqlite.SQLiteDatabaseLockedException
 import android.database.sqlite.SQLiteException
-import android.database.sqlite.SQLiteFullException
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import com.ridecomp.data.backup.PendingRestore
 import java.io.File
+import java.io.IOException
 
 /**
  * Android deletes a database it finds damaged, and Room leaves it at that: one bad page would cost every ride
@@ -20,6 +18,9 @@ internal class KeepingCallback(private val context: Context, private val callbac
     SupportSQLiteOpenHelper.Callback(callback.version) {
     private val live = context.getDatabasePath(DbNames.DATABASE_FILE)
     private var isHandled = false
+
+    @Volatile
+    private var isInUse = false
 
     override fun onConfigure(db: SupportSQLiteDatabase) = callback.onConfigure(db)
 
@@ -34,6 +35,7 @@ internal class KeepingCallback(private val context: Context, private val callbac
     override fun onOpen(db: SupportSQLiteDatabase) {
         callback.onOpen(db)
         if (DamagedDatabase.isKept(live)) seedWhatIsLost(db)
+        isInUse = true
     }
 
     /** The app needs a profile and a bike; the damage may have been there. */
@@ -44,20 +46,19 @@ internal class KeepingCallback(private val context: Context, private val callbac
     }
 
     /**
-     * Once per run: a second query that met the same damage must not take the rescued file away again. The file is
-     * moved last, so when the app is closed halfway the next start finds the same damage and does it over.
+     * Found while opening: rescued at once, and Android then opens the rescued file. Found later: the database stays
+     * open, so a ride that is being recorded goes on, and the rescue waits for the next start. Closing it instead
+     * would end the app, because Room holds on to the closed connection.
      */
     @Synchronized
     override fun onCorruption(db: SupportSQLiteDatabase) {
-        if (isHandled) return
-        isHandled = true
-        if (DamagedDatabase.stageReadable(live)) {
-            DamagedDatabase.setAside(live)
-            // Closes the database; the files it would delete are already elsewhere.
-            callback.onCorruption(db)
-            PendingRestore.applyIfPresent(context)
-        } else if (db.isOpen) {
-            db.close()
+        if (isInUse) {
+            DamagedDatabase.mark(live)
+        } else if (!isHandled) {
+            // Once: the rescued file is not taken away again.
+            isHandled = true
+            if (db.isOpen) db.close()
+            DamagedDatabase.rescue(context)
         }
     }
 }
@@ -67,41 +68,82 @@ internal object DamagedDatabase {
     private const val MAX_KEPT = 3
     private const val DAMAGED_SUFFIX = ".damaged"
     private const val RESCUE_SUFFIX = ".rescue"
+    private const val NOTICE_SUFFIX = ".notice"
+    private const val MARK_SUFFIX = ".marked"
     private val SIDE_FILES = listOf("-wal", "-shm", "-journal")
 
     fun isKept(live: File): Boolean = File(live.path + DAMAGED_SUFFIX + 1).exists()
 
-    fun setAside(live: File) {
-        val kept = (1..MAX_KEPT).map { File(live.path + DAMAGED_SUFFIX + it) }
-        val target = kept.firstOrNull { !it.exists() } ?: kept.last()
-        (SIDE_FILES + "").forEach { File(live.path + it).renameTo(File(target.path + it)) }
+    /** An empty file that is there until the rider has seen that data was damaged. */
+    fun notice(live: File): File = File(live.path + NOTICE_SUFFIX)
+
+    fun mark(live: File) = File(live.path + MARK_SUFFIX).leave()
+
+    private fun File.leave() {
+        try {
+            createNewFile()
+        } catch (_: IOException) {
+            // The phone is full. The rides matter more than this file; the next damage found tries again.
+        }
     }
 
     /**
-     * Copies what can be read of [live] to a new database that waits as a restore does ([PendingRestore]); without
-     * one when nothing can be read. False when it has to be tried again: the phone is full or the file is in use.
+     * Before the database is opened; [isReplaced] when a restored backup has just taken its place. It still opens, so
+     * it stays in use when nothing can be made of it now.
      */
-    fun stageReadable(live: File): Boolean {
+    fun rescueIfMarked(context: Context, isReplaced: Boolean) {
+        val live = context.getDatabasePath(DbNames.DATABASE_FILE)
+        val mark = File(live.path + MARK_SUFFIX)
+        if (!mark.exists()) return
+        if (!isReplaced) {
+            if (stageReadable(live) != Readable.STAGED) return
+            replace(context, live)
+        }
+        mark.delete()
+    }
+
+    /** When the database does not open. What cannot be read at all is set aside too, and the app starts empty. */
+    fun rescue(context: Context) {
+        val live = context.getDatabasePath(DbNames.DATABASE_FILE)
+        if (stageReadable(live) != Readable.LATER) replace(context, live)
+    }
+
+    /** The damaged file is moved last: when the app is closed before that, the next start does it over. */
+    private fun replace(context: Context, live: File) {
+        notice(live).leave()
+        setAside(live)
+        PendingRestore.applyIfPresent(context)
+    }
+
+    private fun setAside(live: File) {
+        val kept = (1..MAX_KEPT).map { File(live.path + DAMAGED_SUFFIX + it) }
+        val target = kept.firstOrNull { !it.exists() } ?: kept.last()
+        SQLiteDatabase.deleteDatabase(target)
+        (SIDE_FILES + "").forEach { File(live.path + it).renameTo(File(target.path + it)) }
+    }
+
+    private enum class Readable { STAGED, NOTHING, LATER }
+
+    /** Copies what can be read of [live] to a new database that waits as a restore does ([PendingRestore]). */
+    private fun stageReadable(live: File): Readable {
         val copy = File(live.path + RESCUE_SUFFIX)
         SQLiteDatabase.deleteDatabase(copy)
-        val isDecided = try {
+        val result = try {
             // An error handler that does nothing: the default one would delete the file here too.
             val isUsable = SQLiteDatabase.openDatabase(live.path, null, SQLiteDatabase.OPEN_READWRITE) {
             }.use { source ->
                 SQLiteDatabase.openOrCreateDatabase(copy, null).use { DatabaseRescue(source, it).run() }
             }
-            if (isUsable) copy.renameTo(File(live.path + PendingRestore.PENDING_SUFFIX))
-            true
-        } catch (_: SQLiteFullException) {
-            false
-        } catch (_: SQLiteDatabaseLockedException) {
-            false
+            val isStaged = isUsable && copy.renameTo(File(live.path + PendingRestore.PENDING_SUFFIX))
+            if (isStaged) Readable.STAGED else Readable.NOTHING
+        } catch (_: SQLiteDatabaseCorruptException) {
+            Readable.NOTHING
         } catch (_: SQLiteException) {
-            // Too damaged to read: the app starts empty and the file is only set aside.
-            true
+            // The phone is full, the file is in use, or the storage fails for a moment: says nothing about the rides.
+            Readable.LATER
         }
         SQLiteDatabase.deleteDatabase(copy)
-        return isDecided
+        return result
     }
 }
 
@@ -109,9 +151,9 @@ internal object DamagedDatabase {
 private class DatabaseRescue(private val source: SQLiteDatabase, private val target: SQLiteDatabase) {
     fun run(): Boolean {
         val tables = createTables()
+        copy(tables)
         target.beginTransaction()
         try {
-            tables.forEach(::copyRows)
             removeOrphans()
             // Without its mark Room checks the tables themselves; an empty one it refuses.
             if (isEmpty(ROOM_TABLE)) target.execSQL("DROP TABLE IF EXISTS `$ROOM_TABLE`")
@@ -136,6 +178,19 @@ private class DatabaseRescue(private val source: SQLiteDatabase, private val tar
     }
 
     /**
+     * By SQLite itself, from file to file: many times faster than row by row, and the rider waits for it. Without a
+     * transaction around it: SQLite writes nothing more in one in which it met damage. Nothing has to reach the
+     * storage yet either; [run] ends with a transaction that does.
+     */
+    private fun copy(tables: List<String>) {
+        source.execSQL("PRAGMA cell_size_check = ON")
+        source.execSQL("ATTACH DATABASE ? AS rescue", arrayOf(target.path))
+        source.execSQL("PRAGMA rescue.synchronous = OFF")
+        tables.forEach(::copyRows)
+        source.execSQL("DETACH DATABASE rescue")
+    }
+
+    /**
      * In rowid order. Where a page cannot be read the next place is looked for with ever larger steps, so about as
      * many rows are lost as were on that page.
      */
@@ -152,10 +207,12 @@ private class DatabaseRescue(private val source: SQLiteDatabase, private val tar
             when {
                 last != null -> {
                     from = last + 1
+                    // Past the bad place.
+                    if (step > 1) size = BATCH
                     step = 1
                 }
-                // One by one up to the bad place.
-                size > 1 -> size = 1
+                // Closer and closer to the bad place.
+                size > 1 -> size /= 2
                 step > MAX_STEP -> return
                 else -> {
                     from = from.coerceAtLeast(0) + step
@@ -167,30 +224,16 @@ private class DatabaseRescue(private val source: SQLiteDatabase, private val tar
 
     /** The last rowid copied; null at the end of the table. */
     private fun copyBatch(table: String, from: Long, size: Int): Long? {
-        source.rawQuery(
-            "SELECT rowid, * FROM `$table` WHERE rowid >= ? ORDER BY rowid LIMIT $size",
-            arrayOf(from.toString()),
-        ).use { rows ->
-            if (!rows.moveToFirst()) return null
-            val places = List(rows.columnCount - 1) { "?" }.joinToString()
-            var last: Long
-            do {
-                last = rows.getLong(0)
-                target.execSQL("INSERT OR IGNORE INTO `$table` VALUES ($places)", rows.values())
-            } while (rows.moveToNext())
-            return last
+        val rowIds = "SELECT rowid FROM main.`$table` WHERE rowid >= $from ORDER BY rowid LIMIT $size"
+        val last = source.rawQuery("SELECT MAX(rowid) FROM ($rowIds)", null).use {
+            if (it.moveToFirst() && !it.isNull(0)) it.getLong(0) else null
         }
-    }
-
-    private fun Cursor.values(): Array<Any?> = Array(columnCount - 1) {
-        val column = it + 1
-        when (getType(column)) {
-            Cursor.FIELD_TYPE_NULL -> null
-            Cursor.FIELD_TYPE_INTEGER -> getLong(column)
-            Cursor.FIELD_TYPE_FLOAT -> getDouble(column)
-            Cursor.FIELD_TYPE_BLOB -> getBlob(column)
-            else -> getString(column)
+        if (last != null) {
+            source.execSQL(
+                "INSERT OR IGNORE INTO rescue.`$table` SELECT * FROM main.`$table` WHERE rowid BETWEEN $from AND $last",
+            )
         }
+        return last
     }
 
     /** Rows whose ride, route or bike is lost, or every later write to them would fail. */
@@ -206,7 +249,7 @@ private class DatabaseRescue(private val source: SQLiteDatabase, private val tar
             target.rawQuery("SELECT 1 FROM `$table` LIMIT 1", null).use { !it.moveToFirst() }
 
     private companion object {
-        const val BATCH = 500
+        const val BATCH = 4096
         const val MAX_STEP = 1L shl 40
         const val SCHEMA = "SELECT CASE type WHEN 'table' THEN name END, sql FROM sqlite_master " +
             "WHERE type IN ('table', 'index') AND sql IS NOT NULL " +

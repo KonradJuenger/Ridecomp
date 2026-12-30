@@ -182,8 +182,10 @@ Format: **Tujuan** · **Isi (urutan atas → bawah)** · **Aksi** · **Catatan &
 - **State:** tanpa PR → kartu PR hilang; dengan power meter → label "POWER" biasa (tanpa EST) dan nilai masuk FIT.
 
 #### #11 Riwayat (`History.dc.html`)
-- **Isi:** judul "Riwayat" → SegmentedTabs (**Aktivitas** aktif · Rekor · Segmen · Latihan) → kartu ringkasan **BULAN INI**: jarak, jumlah ride, tanjakan → daftar kartu aktivitas: nama + status ekspor ("FIT diekspor" hijau / "Belum diekspor" kuning), waktu relatif, jarak · jam · m↑ → BottomNav (Riwayat aktif).
+- **Isi:** judul "Riwayat" → SegmentedTabs (**Aktivitas** aktif · Rekor · Segmen · Latihan) → kartu ringkasan **BULAN INI**: jarak, jumlah ride, tanjakan, dan baris **Tantangan bulan ini** ("2 dari 3 tercapai") yang bisa dibuka → **Year in Ride** dan **Peta semua ride** berdampingan → "SEMUA RIDE · 150" → daftar kartu aktivitas: nama + status ekspor ("FIT diekspor" hijau / "Belum diekspor" kuning), waktu relatif, jarak · jam · m↑ → BottomNav (Riwayat aktif).
 - **State kosong:** #28. Pagination lazy (20 per halaman).
+- **Ride pertama harus terlihat tanpa menggulir di layar 360 × 640 dp** (T10.22). Jangan menambah kartu di atas daftar tanpa mengecek ini.
+- **Database pernah rusak:** banner kuning "Sebagian data ride rusak" di paling atas, dengan **Pulihkan backup** dan **Tutup**, sampai ditutup (juga di #28, judulnya "Data ride rusak").
 
 #### #12 Detail rute GPX (`Routes.dc.html`)
 - **Isi:** TopBarBack: nama rute + "file.gpx · diimpor 3 hari lalu" → peta rute (garis oranye, titik start hijau) + atribusi → 3 kartu: JARAK · TANJAKAN · TERTINGGI → kartu **PROFIL ELEVASI** → info hijau "Peta area rute tersedia **offline**" → **Ride dengan rute ini** (64) → baris **Balik arah** + **Import GPX lain**.

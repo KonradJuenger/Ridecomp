@@ -6,12 +6,19 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.ridecomp.core.model.BuiltInProfiles
+import com.ridecomp.core.repository.DamageNoticeRepository
+import com.ridecomp.core.source.DispatcherProvider
+import com.ridecomp.data.backup.PendingRestore
+import com.ridecomp.data.repository.DamageNoticeRepositoryImpl
 import java.io.File
 import java.io.RandomAccessFile
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -94,7 +101,7 @@ class DamagedDatabaseTest {
         readEverything()
 
         use { assertEquals(RIDES, it.count("activities")) }
-        assertEquals(setOf(live.name, live.name + ".damaged1"), files())
+        assertEquals(setOf(live.name, live.name + ".damaged1", live.name + ".notice"), files())
     }
 
     @Test
@@ -120,6 +127,30 @@ class DamagedDatabaseTest {
     }
 
     @Test
+    fun a_ride_goes_on_when_damage_is_found_during_it() {
+        use { fill(it) }
+        damage(pages() / 2)
+
+        use { db ->
+            assertFailsWith<SQLiteDatabaseCorruptException> { db.readAll("track_points") }
+            db.execSQL(
+                "INSERT INTO activities (id, uuid, name, status, started_at, elapsed_s, moving_s, distance_m, " +
+                    "ascent_m, descent_m, avg_speed, max_speed, last_checkpoint_at, analysis_version) " +
+                    "VALUES (99, 'u99', 'Now', 'finished', 99, 60, 50, 400.0, 3.0, 2.0, 8.0, 10.0, 2, 0)",
+            )
+            db.execSQL("INSERT INTO track_points (activity_id, t, lat, distance_m) VALUES (99, 1, -7.5, 1)")
+        }
+
+        use {
+            assertEquals(RIDES + 1, it.count("activities"))
+            assertEquals("Now", it.text("SELECT name FROM activities WHERE id = 99"))
+            assertEquals("1", it.text("SELECT COUNT(*) FROM track_points WHERE activity_id = 99"))
+            assertEquals("ok", it.text("PRAGMA integrity_check"))
+        }
+        assertTrue(hasNotice())
+    }
+
+    @Test
     fun the_first_damaged_file_is_never_written_over() {
         use { fill(it) }
         damage(0)
@@ -130,6 +161,12 @@ class DamagedDatabaseTest {
             readEverything()
         }
 
+        // The last place is used again, without what is left of the file before it.
+        File(damaged(MAX_KEPT).path + "-wal").writeBytes(first)
+        damage(0)
+        readEverything()
+
+        assertFalse(File(damaged(MAX_KEPT).path + "-wal").exists())
         assertContentEquals(first, damaged(1).readBytes())
         assertTrue(live.parentFile!!.listFiles { file -> "damaged" in file.name }!!.size <= MAX_KEPT)
     }
@@ -153,6 +190,87 @@ class DamagedDatabaseTest {
         readEverything()
         use { assertEquals(RIDES, it.count("activities")) }
         assertFalse(damaged(1).exists())
+        assertFalse(hasNotice())
+    }
+
+    @Test
+    fun the_rider_is_told_once_for_each_damage() {
+        use { fill(it) }
+        repeat(2) {
+            damage(pages() / 2)
+            readEverything()
+            assertTrue(hasNotice())
+            assertTrue(hasNotice(), "still there at the next start")
+
+            notice { it.dismiss() }
+
+            assertFalse(hasNotice())
+        }
+    }
+
+    @Test
+    fun a_restored_backup_takes_the_notice_away() {
+        use { fill(it) }
+        val backup = File(context.cacheDir, "backup.db")
+        live.copyTo(backup, overwrite = true)
+        damage(pages() / 2)
+        readEverything()
+        assertTrue(hasNotice())
+
+        PendingRestore.stage(context, backup)
+
+        assertFalse(hasNotice())
+        backup.delete()
+    }
+
+    @Test
+    fun a_rescue_that_cannot_be_done_now_waits_for_the_next_start() {
+        use { fill(it) }
+        damage(pages() / 2)
+        readEverything()
+        // Nothing can be written there, as on a full phone.
+        val inTheWay = File(live.path + ".rescue").apply { mkdir() }
+        File(inTheWay, "file").createNewFile()
+
+        use { assertEquals(RIDES, it.count("activities")) }
+        assertFalse(damaged(1).exists())
+
+        inTheWay.deleteRecursively()
+        use { assertEquals("ok", it.text("PRAGMA integrity_check")) }
+        assertTrue(damaged(1).exists())
+    }
+
+    @Test
+    fun a_backup_restored_before_the_rescue_takes_its_place() {
+        use { fill(it) }
+        val backup = File(context.cacheDir, "backup.db")
+        live.copyTo(backup, overwrite = true)
+        damage(pages() / 2)
+        readEverything()
+
+        PendingRestore.stage(context, backup)
+
+        assertFalse(hasNotice())
+        use { assertEquals(RIDES * POINTS, it.count("track_points")) }
+        assertEquals(setOf(live.name), files())
+        backup.delete()
+    }
+
+    private fun hasNotice(): Boolean = notice { it.isPending() }
+
+    private fun <T> notice(block: suspend (DamageNoticeRepository) -> T): T {
+        val database = RideCompDatabase.build(context)
+        return try {
+            runBlocking { block(DamageNoticeRepositoryImpl(context, database, TestDispatchers)) }
+        } finally {
+            database.close()
+        }
+    }
+
+    private object TestDispatchers : DispatcherProvider {
+        override val main = Dispatchers.Unconfined
+        override val default = Dispatchers.Unconfined
+        override val io = Dispatchers.Unconfined
     }
 
     /** Without what SQLite keeps next to an open database. */
@@ -175,7 +293,7 @@ class DamagedDatabaseTest {
         try {
             use { db ->
                 listOf("activities", "track_points").forEach { table ->
-                    db.query("SELECT * FROM $table ORDER BY rowid").use { while (it.moveToNext()) it.getString(0) }
+                    db.readAll(table)
                     db.query("SELECT * FROM $table ORDER BY 1, 2").use { while (it.moveToNext()) it.getString(0) }
                 }
             }
@@ -183,6 +301,9 @@ class DamagedDatabaseTest {
             // Expected.
         }
     }
+
+    private fun SupportSQLiteDatabase.readAll(table: String) =
+        query("SELECT * FROM $table ORDER BY rowid").use { while (it.moveToNext()) it.getString(0) }
 
     private fun fill(db: SupportSQLiteDatabase) {
         db.beginTransaction()

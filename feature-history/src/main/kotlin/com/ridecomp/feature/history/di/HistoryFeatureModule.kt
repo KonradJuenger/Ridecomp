@@ -22,7 +22,7 @@ val historyFeatureModule = module {
             get(), get(), get(),
         )
     }
-    viewModel { HistoryViewModel(get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { HistoryViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     factory { ActivityStravaUseCases(get(), get(), get()) }
     viewModel { params ->
         ActivityDetailViewModel(activityId = params.get(), useCases = get(), strava = get(), dispatchers = get())

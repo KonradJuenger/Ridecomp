@@ -40,6 +40,7 @@ import com.ridecomp.core.usecase.DeleteShareStyleUseCase
 import com.ridecomp.core.usecase.DeleteWorkoutUseCase
 import com.ridecomp.core.usecase.DisconnectDriveUseCase
 import com.ridecomp.core.usecase.DisconnectStravaUseCase
+import com.ridecomp.core.usecase.DismissDamageNoticeUseCase
 import com.ridecomp.core.usecase.DismissMapRegionOfferUseCase
 import com.ridecomp.core.usecase.DismissTipUseCase
 import com.ridecomp.core.usecase.DismissUpdateUseCase
@@ -98,6 +99,7 @@ import com.ridecomp.core.usecase.GetWorkoutUseCase
 import com.ridecomp.core.usecase.GetYearSummaryUseCase
 import com.ridecomp.core.usecase.HandleRecoveredRideUseCase
 import com.ridecomp.core.usecase.HasBarometerUseCase
+import com.ridecomp.core.usecase.HasDamageNoticeUseCase
 import com.ridecomp.core.usecase.HasProfileUseCase
 import com.ridecomp.core.usecase.ImportGpxUseCase
 import com.ridecomp.core.usecase.ImportOfflineMapUseCase
@@ -287,6 +289,8 @@ val useCaseModule = module {
     factory { ObserveHistoryPageUseCase(get()) }
     factory { ObserveHistoryCountUseCase(get()) }
     factory { ObserveMonthTotalsUseCase(get(), get()) }
+    factory { HasDamageNoticeUseCase(get()) }
+    factory { DismissDamageNoticeUseCase(get()) }
     factory { GetYearSummaryUseCase(get(), get(), get()) }
     factory { ObserveActivityUseCase(get()) }
     factory { GetLapsUseCase(get()) }
