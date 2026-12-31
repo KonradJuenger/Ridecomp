@@ -11,12 +11,14 @@ import com.ridecomp.core.engine.route.GpxError
 import com.ridecomp.core.engine.route.NewRoute
 import com.ridecomp.core.engine.route.RoutePoint
 import com.ridecomp.core.model.UnitSystem
+import com.ridecomp.core.source.KomootError
 import com.ridecomp.core.testing.FakeActivityAnalysisRepository
 import com.ridecomp.core.testing.FakeActivityRepository
 import com.ridecomp.core.testing.FakeClock
 import com.ridecomp.core.testing.FakeExportFileStore
 import com.ridecomp.core.testing.FakeExportedFileHandler
 import com.ridecomp.core.testing.FakeGpxDocumentSource
+import com.ridecomp.core.testing.FakeKomootSource
 import com.ridecomp.core.testing.FakeNetworkStatusSource
 import com.ridecomp.core.testing.FakeOfflineMapRepository
 import com.ridecomp.core.testing.FakeRideController
@@ -32,6 +34,7 @@ import com.ridecomp.core.usecase.GetEditableRouteUseCase
 import com.ridecomp.core.usecase.GetRouteGuidanceUseCase
 import com.ridecomp.core.usecase.GetRoutePointsUseCase
 import com.ridecomp.core.usecase.ImportGpxUseCase
+import com.ridecomp.core.usecase.ImportKomootRouteUseCase
 import com.ridecomp.core.usecase.ObserveLiveRideUseCase
 import com.ridecomp.core.usecase.ObserveMapTilesUseCase
 import com.ridecomp.core.usecase.ObserveOfflineMapsUseCase
@@ -44,6 +47,8 @@ import com.ridecomp.core.usecase.ReverseRouteUseCase
 import com.ridecomp.core.usecase.SaveRouteGpxUseCase
 import com.ridecomp.core.util.Outcome
 import com.ridecomp.feature.routes.viewmodel.GpxSave
+import com.ridecomp.feature.routes.viewmodel.KomootEvent
+import com.ridecomp.feature.routes.viewmodel.KomootViewModel
 import com.ridecomp.feature.routes.viewmodel.RouteDetailEffect
 import com.ridecomp.feature.routes.viewmodel.RouteDetailUiEvent
 import com.ridecomp.feature.routes.viewmodel.RouteDetailUseCases
@@ -114,6 +119,56 @@ class RoutesViewModelsTest {
         ),
         TestDispatcherProvider(dispatcher),
     )
+
+    @Test
+    fun `returning to Komoot restores the account until the rider signs out`() = runTest {
+        val source = FakeKomootSource()
+        fun picker() = KomootViewModel(
+            source,
+            ImportKomootRouteUseCase(source, routes, clock, TestDispatcherProvider(dispatcher)),
+            ObserveRideSettingsUseCase(settings),
+        )
+
+        picker().onEvent(KomootEvent.SignIn("rider@example.com", "demo"))
+        val reopened = picker()
+        assertTrue(reopened.uiState.value.isSignedIn)
+        assertEquals("Hill", reopened.uiState.value.tours.single().name)
+        reopened.onEvent(KomootEvent.SignOut)
+        assertFalse(reopened.uiState.value.isSignedIn)
+        assertTrue(reopened.uiState.value.tours.isEmpty())
+        assertFalse(picker().uiState.value.isSignedIn)
+    }
+
+    @Test
+    fun `Komoot pages lead to an offline route and expired sessions return to sign in`() = runTest {
+        val source = FakeKomootSource()
+        val model = KomootViewModel(
+            source,
+            ImportKomootRouteUseCase(source, routes, clock, TestDispatcherProvider(dispatcher)),
+            ObserveRideSettingsUseCase(settings),
+        )
+        val login = KomootEvent.SignIn("rider@example.com", "demo")
+        model.onEvent(login)
+        assertTrue(model.uiState.value.hasNext)
+        model.onEvent(KomootEvent.Next)
+        assertEquals("Lake", model.uiState.value.tours.single().name)
+        assertTrue(model.uiState.value.hasPrevious)
+        model.onEvent(KomootEvent.Previous)
+        assertEquals("Hill", model.uiState.value.tours.single().name)
+        val track = source.track
+        source.track = Outcome.Failure(KomootError.SIGN_IN)
+        model.onEvent(KomootEvent.Import(1))
+        assertFalse(model.uiState.value.isSignedIn)
+        assertEquals(null, source.restore())
+        assertEquals(KomootError.SIGN_IN, model.uiState.value.error)
+        source.track = track
+        model.onEvent(login)
+        model.onEvent(KomootEvent.Next)
+        model.effects.test {
+            model.onEvent(KomootEvent.Import(2))
+            assertEquals(RoutesEffect.Imported(1), awaitItem())
+        }
+    }
 
     private fun routesViewModel() = RoutesViewModel(
         ObserveRoutesUseCase(routes),

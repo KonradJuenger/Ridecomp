@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Run from the fork's main checkout. Each task gets a clean sibling worktree.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+fork=KonradJuenger/Ridecomp
+parent=wahyurama-creator/Ridecomp
+action=${1:-}
+branch=${2:-}
+fail() { echo "$*" >&2; exit 1; }
+[[ $action == start || $action == pr || $action == land ]] &&
+    [[ $branch =~ ^(feature|fix)/(T[0-9]+\.[0-9]+[a-z]?)-[a-z0-9]+(-[a-z0-9]+)*$ ]] ||
+    fail 'Usage: scripts/fork-task start|pr|land feature/T40.1-example'
+task=${BASH_REMATCH[2]}
+[[ $(git remote get-url --push origin) == "https://github.com/$fork.git" ]] ||
+    fail "Expected HTTPS origin https://github.com/$fork.git"
+if ! git remote get-url upstream >/dev/null 2>&1; then
+    git remote add upstream "https://github.com/$parent.git"
+fi
+[[ $(git remote get-url upstream) == "https://github.com/$parent.git" ]] ||
+    fail 'Unexpected upstream URL'
+git remote set-url --push upstream DISABLED
+git config remote.pushDefault origin
+if ! git config --get core.hooksPath >/dev/null; then
+    git config core.hooksPath scripts/git-hooks
+fi
+git fetch --no-tags origin main:refs/remotes/origin/main
+base=refs/remotes/origin/main
+if [[ $action == start ]]; then
+    git worktree add --no-track -b "$branch" "../Ridecomp-${branch#*/}" "$base"
+    exit
+fi
+# Check the actual branch history, even if the fork's main already contains other features.
+ref=refs/heads/$branch
+git show-ref --verify --quiet "$ref" || fail "No local branch $branch"
+range=$base..$ref
+[[ $(git rev-list --count "$range") -gt 0 ]] || fail 'No new commits'
+[[ -z $(git rev-list --merges "$range") ]] || fail 'Keep integration merges off task branches'
+conventional='^[a-z]+(\([^)]+\))?!?: .+'
+while IFS= read -r subject; do
+    [[ $subject =~ $conventional && $subject == *"$task"* ]] ||
+        fail "Use Conventional Commits with $task in every subject"
+done < <(git log --format=%s "$range")
+git diff --check "$base...$ref"
+git merge-tree --write-tree "$base" "$ref" >/dev/null || fail "Resolve conflicts with origin main first"
+mapfile -t reports < <(git ls-tree -r --name-only "$ref" docs/phase | grep -F "/$task-" | grep '/REPORT.md$')
+[[ ${#reports[@]} == 1 ]] || fail "Expected one $task Feature Report"
+if [[ $action == land ]]; then
+    # Calling land records the maintainer's decision to accept the reviewed report.
+    sha=$(git rev-parse "$ref")
+    number=$(gh pr list --repo "$fork" --head "$branch" --base main --state open \
+        --json number,isDraft,headRefOid,isCrossRepository \
+        --jq ".[] | select(.isDraft == false and .isCrossRepository == false and .headRefOid == \"$sha\") | .number")
+    [[ $number =~ ^[0-9]+$ ]] || fail 'Expected one ready fork PR for this exact branch tip'
+    gh pr checks "$number" --repo "$fork" --watch --fail-fast
+    gh pr merge "$number" --repo "$fork" --merge --match-head-commit "$sha"
+    git fetch origin main:refs/remotes/origin/main
+    exit
+fi
+git push --set-upstream origin "$branch"
+git show "$ref:${reports[0]}" | gh pr create --repo "$fork" --base main --head "$branch" \
+    --title "$(git log --format=%s --reverse "$range" | sed -n '1p')" --body-file -

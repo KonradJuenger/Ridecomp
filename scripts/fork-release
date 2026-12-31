@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Build the fork's main tip, then sign and publish only when explicitly requested.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+repo=KonradJuenger/Ridecomp
+keydir=${FORK_KEY_DIR:-${ANDROID_USER_HOME:-$HOME/.android}/ridecomp-fork}
+tools="${ANDROID_HOME:?Set ANDROID_HOME}/build-tools/37.0.0"
+certificate=ef4cbe2b873f1d8131419a9a4c5d226f8ac422049d5237a53bcc988c651905e4
+mode=${1:-check}
+if [[ $mode == publish-verified && ${GITHUB_ACTIONS:-} == true && ${GITHUB_EVENT_NAME:-} == workflow_dispatch && ${GITHUB_REF:-} == refs/heads/main ]]; then
+    : # The separate verify job has already checked and built the exact commit.
+elif [[ $mode != check && $mode != publish ]]; then
+    echo "Usage: scripts/fork-release [check|publish] [Gradle options...]" >&2
+    exit 2
+fi
+shift || true
+sha=$(git rev-parse HEAD)
+# main had 252 first-parent commits at migration. Continue after development build 339.
+[[ $(git rev-parse --is-shallow-repository) == false ]] || { echo "Fetch full history first." >&2; exit 1; }
+build=$((87 + $(git rev-list --first-parent --count HEAD)))
+check_tip() {
+    [[ $(git rev-parse --is-shallow-repository) == false &&
+       -z $(git status --porcelain) &&
+       $(gh api "repos/$repo/commits/main" --jq .sha) == "$sha" ]] ||
+        { echo 'Publish from a clean, full checkout of the current fork main tip.' >&2; exit 1; }
+}
+if [[ $mode != check ]]; then
+    check_tip
+    [[ -s "$keydir/signing.p12" && -s "$keydir/password" ]] ||
+        { echo "Missing fork signing material in $keydir" >&2; exit 1; }
+fi
+if [[ $mode != publish-verified ]]; then
+    scripts/check-docs-links.sh
+    scripts/check-status-sync.py
+    ./gradlew "-PforkBuild=$build" ktlintCheck detekt lint test koverVerify :app:assembleRelease "$@"
+fi
+[[ $mode != check ]] || exit 0
+
+input=app/build/outputs/apk/release
+output=build/fork/"$sha"
+mkdir -p "$output"
+assets=()
+for abi in arm64-v8a armeabi-v7a; do
+    apk="$input/app-$abi-release-unsigned.apk"
+    metadata=$("$tools/aapt2" dump badging "$apk")
+    version=$(sed -n "s/^package: .*versionName='\([^']*\)'.*/\1/p" <<< "$metadata")
+    [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+\.$build$ &&
+       $metadata == "package: name='com.ridecomp.app.konradjuenger' versionCode='$build' "* &&
+       $metadata == *"native-code: '$abi'"* && $metadata != *application-debuggable* ]] ||
+        { echo "Unexpected fork APK metadata for $abi" >&2; exit 1; }
+    file="RideComp-Fork-$version-$abi.apk"
+    "$tools/apksigner" sign --ks "$keydir/signing.p12" --ks-key-alias ridecomp-fork \
+        --ks-pass "file:$keydir/password" --out "$output/$file" "$apk"
+    signer=$("$tools/apksigner" verify --verbose --print-certs "$output/$file")
+    grep -Fxq "Number of signers: 1" <<< "$signer"
+    grep -Fq "certificate SHA-256 digest: $certificate" <<< "$signer"
+    "$tools/zipalign" -c -P 16 4 "$output/$file"
+    assets+=("$file")
+done
+check_tip
+cd "$output"
+sha256sum "${assets[@]}" > SHA256SUMS.txt
+gh release create "v$version-fork" --repo "$repo" --target "$sha" --prerelease \
+    --title "RideComp Fork $version" \
+    --notes "Unofficial fork build of $sha. Installs alongside RideComp. Choose arm64-v8a for most devices or armeabi-v7a for 32-bit ARM. Verify your APK against SHA256SUMS.txt. Signing certificate SHA-256: $certificate" \
+    "${assets[@]}" SHA256SUMS.txt

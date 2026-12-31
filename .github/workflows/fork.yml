@@ -1,0 +1,71 @@
+name: RideComp fork
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    if: github.repository == 'KonradJuenger/Ridecomp'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: scripts/fork-release check
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: unsigned-${{ github.sha }}
+          path: app/build/outputs/apk/release/*-unsigned.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'KonradJuenger/Ridecomp'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: unsigned-${{ github.sha }}
+          path: app/build/outputs/apk/release
+      - name: Sign verified APKs and create a prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEY_BASE64: ${{ secrets.FORK_KEY_BASE64 }}
+          KEY_PASSWORD: ${{ secrets.FORK_KEY_PASSWORD }}
+        run: |
+          if [[ -z "$KEY_BASE64" || -z "$KEY_PASSWORD" ]]; then
+            echo "::error::Signing is local. Run scripts/fork-release publish on main."
+            exit 1
+          fi
+          umask 077
+          export FORK_KEY_DIR
+          FORK_KEY_DIR=$(mktemp -d)
+          trap 'rm -rf "$FORK_KEY_DIR"' EXIT
+          printf '%s' "$KEY_BASE64" | base64 --decode > "$FORK_KEY_DIR/signing.p12"
+          printf '%s' "$KEY_PASSWORD" > "$FORK_KEY_DIR/password"
+          unset KEY_BASE64 KEY_PASSWORD
+          scripts/fork-release publish-verified

@@ -59,7 +59,7 @@
                 <data android:mimeType="application/xml" />
             </intent-filter>
             <!--
-                Strava OAuth redirect (T5.2, SEC-AUTH-03): exactly ridecomp://localhost/strava-auth. BROWSABLE
+                Strava OAuth redirect (T5.2, SEC-AUTH-03): exactly ridecomp-konradjuenger://localhost/strava-auth. BROWSABLE
                 is required for the browser to return here; the app checks the random state (SEC-AUTH-02).
             -->
             <intent-filter>

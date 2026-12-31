@@ -54,6 +54,7 @@ import com.ridecomp.core.source.DriveApi
 import com.ridecomp.core.source.DriveAuthorizer
 import com.ridecomp.core.source.DriveBackupStore
 import com.ridecomp.core.source.GpxDocumentSource
+import com.ridecomp.core.source.KomootSource
 import com.ridecomp.core.source.LocationSource
 import com.ridecomp.core.source.Logger
 import com.ridecomp.core.source.MapCacheSource
@@ -98,6 +99,7 @@ import com.ridecomp.core.testing.FakeExportedFileHandler
 import com.ridecomp.core.testing.FakeGpxDocumentSource
 import com.ridecomp.core.testing.FakeGuideRepository
 import com.ridecomp.core.testing.FakeIncidentRepository
+import com.ridecomp.core.testing.FakeKomootSource
 import com.ridecomp.core.testing.FakeLocationSource
 import com.ridecomp.core.testing.FakeMapCacheSource
 import com.ridecomp.core.testing.FakeMapPackDownloader
@@ -165,6 +167,7 @@ import com.ridecomp.feature.ride.viewmodel.PreRideArgs
 import com.ridecomp.feature.ride.viewmodel.PreRideViewModel
 import com.ridecomp.feature.ride.viewmodel.RideViewModel
 import com.ridecomp.feature.ride.viewmodel.SummaryViewModel
+import com.ridecomp.feature.routes.viewmodel.KomootViewModel
 import com.ridecomp.feature.routes.viewmodel.RouteDetailViewModel
 import com.ridecomp.feature.routes.viewmodel.RoutePlannerViewModel
 import com.ridecomp.feature.routes.viewmodel.RoutesViewModel
@@ -273,6 +276,7 @@ class AppModulesTest {
         single<AppRestarter> { FakeAppRestarter() }
         single<RouteRepository> { FakeRouteRepository() }
         single<GpxDocumentSource> { FakeGpxDocumentSource() }
+        single<KomootSource> { FakeKomootSource() }
         single { FakeOfflineMapRepository() }
         single<OfflineMapRepository> { get<FakeOfflineMapRepository>() }
         single<MapPackDownloader> { FakeMapPackDownloader(get()) }
@@ -390,13 +394,19 @@ class AppModulesTest {
         assertNotNull(koin.get<BackupViewModel>())
         assertNotNull(koin.get<StravaViewModel>())
         assertNotNull(koin.get<LanguageViewModel>())
-        assertNotNull(koin.get<RoutesViewModel>())
-        assertNotNull(koin.get<RouteDetailViewModel> { parametersOf(1L) })
         assertNotNull(koin.get<IncidentManager>())
         assertNotNull(koin.get<ActivityProfileEditorViewModel> { parametersOf(1L) })
         assertNotNull(koin.get<BikesViewModel>())
         assertNotNull(koin.get<ComponentEditorViewModel> { parametersOf(ComponentTarget(1L)) })
         assertNotNull(koin.get<BikeEditorViewModel> { parametersOf(BikeTarget.Existing(1L)) })
+    }
+
+    @Test
+    fun `route list, Komoot picker and route detail resolve from the app graph`() {
+        val koin = getKoin()
+        assertNotNull(koin.get<RoutesViewModel>())
+        assertNotNull(koin.get<KomootViewModel>())
+        assertNotNull(koin.get<RouteDetailViewModel> { parametersOf(1L) })
     }
 
     @Test

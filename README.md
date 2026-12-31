@@ -1,3 +1,9 @@
+> **[RideComp Fork downloads](https://github.com/KonradJuenger/Ridecomp/releases) · [Development and signing](FORK.md)**
+>
+> **`main` is the source for all fork features, upstream merges and release APKs.** See [the fork workflow](FORK.md).
+>
+> This is KonradJuenger’s fork of [RideComp](https://github.com/wahyurama-creator/Ridecomp). It installs separately and keeps its own ride data. Use the fork releases for updates. The original project’s signing key cannot update this app.
+
 <p align="center">
   <img src="docs/brand/RideComp-banner.webp" alt="RideComp: your Android phone is now a bike computer. A rider on a road bike in front of the speed in big numbers." width="100%">
 </p>
@@ -11,11 +17,10 @@
 </p>
 
 <p align="center">
-  <a href="../../releases"><img src="https://img.shields.io/github/v/release/wahyurama-creator/Ridecomp?include_prereleases&filter=v*&label=release" alt="Latest release"></a>
-  <a href="../../releases"><img src="https://img.shields.io/badge/APK_downloads-1.9k%2B-FC6A1E" alt="More than 1,900 APK downloads"></a>
+  <a href="../../releases"><img src="https://img.shields.io/github/v/release/KonradJuenger/Ridecomp?include_prereleases&filter=v*&label=release" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/wahyurama-creator/Ridecomp" alt="License"></a>
   <a href="#installation-apk"><img src="https://img.shields.io/badge/platform-Android%208.0%2B-3DDC84?logo=android&logoColor=white" alt="Platform"></a>
-  <a href="../../stargazers"><img src="https://img.shields.io/github/stars/wahyurama-creator/Ridecomp?style=social" alt="Stars"></a>
+  <a href="../../stargazers"><img src="https://img.shields.io/github/stars/KonradJuenger/Ridecomp?style=social" alt="Stars"></a>
 </p>
 
 <p align="center">
@@ -29,8 +34,6 @@
   <a href="#panduan-singkat-id">🇮🇩 Panduan Indonesia</a>
 </p>
 
-<!-- Counted by hand per release: .apk files only. The automatic GitHub total also counts map files. -->
-<p align="center"><b>Downloaded more than 1,900 times</b> since the first beta (APK files, all versions, 30 December 2026).</p>
 
 > [!NOTE]
 > RideComp is in beta and is distributed as an APK on [GitHub Releases](../../releases), not on the Play Store yet. The app is available in Indonesian and English.
@@ -59,7 +62,7 @@
 | 🔴 **Ride recording** | GPS keeps recording with the screen off. Auto-pause, laps, and recovery after the phone kills the app. |
 | 📡 **Bluetooth sensors** | Heart rate, speed/cadence, power meter and **smart trainer (FTMS, ERG mode)**. |
 | 📊 **Data pages** | Customisable data fields, activity profiles, **saved bikes** with component wear reminders. |
-| 🧭 **Navigation** | **Draw your own route** on the map and pick from up to three ways to get there, or import a GPX file. Save any route as GPX. Turn and climb guidance, a way back when you leave the route, and **back to start**. |
+| 🧭 **Navigation** | **Draw your own route** on the map and pick from up to three ways to get there, import a GPX file, or pick a **Komoot** tour. Save any route as GPX. Turn and climb guidance, a way back when you leave the route, and **back to start**. |
 | 🗺️ **Maps** | Online map (OpenFreeMap), **offline areas worldwide**, plus map and climb packs for all 38 Indonesian provinces, names of streets and places such as bike shops and tyre repair, and a map of every ride you made. |
 | 🎯 **Training** | A daily target from your goal and form, **training plans**, **interval workouts** with live guidance, records, segments and training load. |
 | 👻 **Compare** | Ride against an earlier ride on the same route, or put two rides side by side. |
@@ -73,8 +76,8 @@
 Requirements: **Android 8.0 or newer**. GPS is required; Bluetooth sensors are optional.
 
 1. Open the [latest release](../../releases) on your phone and download one APK:
-   - `RideComp-<version>-arm64-v8a.apk` fits almost every phone made since about 2017.
-   - `RideComp-<version>-armeabi-v7a.apk` is for older 32-bit phones.
+   - `RideComp-Fork-<version>-arm64-v8a.apk` fits almost every phone made since about 2017.
+   - `RideComp-Fork-<version>-armeabi-v7a.apk` is for older 32-bit phones.
 
    Not sure which one? Pick **arm64-v8a**. If Android says *"App not compatible"*, use armeabi-v7a.
 2. Open the downloaded file. If Android asks, allow **"Install unknown apps"** for your browser or file manager.
@@ -87,9 +90,9 @@ sha256sum -c SHA256SUMS.txt --ignore-missing      # Linux
 shasum -a 256 RideComp-*.apk                      # macOS
 ```
 
-The release signing certificate fingerprint (SHA-256) is
-`F4:E9:68:90:CE:4D:2A:BD:48:D5:4D:38:AB:33:85:0D:1F:AE:C4:3F:50:D9:AA:CE:C1:45:43:89:CB:FA:09:41`.
-An APK signed with a different key is not an official build.
+The fork signing certificate fingerprint (SHA-256) is
+`EF:4C:BE:2B:87:3F:1D:81:31:41:9A:9A:4C:5D:22:6F:8A:C4:22:04:9D:52:37:A5:3B:CC:98:8C:65:19:05:E4`.
+This fingerprint identifies the fork only.
 
 ## Using RideComp
 
@@ -98,7 +101,7 @@ An APK signed with a different key is not an official build.
 3. **Pair sensors (optional).** Go to **Sensors → Scan** and tap **Pair** next to your heart rate strap, speed/cadence sensor, power meter or smart trainer.
 4. **Ride.** Tap **Start ride** on the **Ride** tab, then **Start**. Swipe between data pages, map and route. Recording keeps going with the screen off. **Pause** and **Lap** are always on screen. Tap **Finish** to save.
 5. **Afterwards.** Open **History** for the activity, map, charts and records. Export a **FIT** or **GPX** file or upload to **Strava** (connect it in Settings).
-6. **Routes.** Under **Routes**, tap **Create route** and tap the map to draw one, or import a GPX file. Open the route and tap **Ride this route** to get turn guidance. Lines follow roads once you have downloaded the area. If there are other good ways, you can choose: balanced, shortest, flatter, main roads or small roads.
+6. **Routes.** Under **Routes**, tap **Create route** and tap the map to draw one, or import a GPX file. For Komoot, tap **Routes → Komoot** or **Settings → Komoot**, sign in and pick a planned or recorded tour, or paste a full tour link like `https://www.komoot.com/tour/123456`. RideComp remembers your encrypted Komoot session on this phone until it expires or you tap **Sign out of Komoot**. Open the route and tap **Ride this route** to get turn guidance. Lines follow roads once you have downloaded the area. If there are other good ways, you can choose: balanced, shortest, flatter, main roads or small roads.
 7. **Training.** Set a goal in the **Training** tab to get a target for every day, or pick a training plan there. Today's session sets the target zone during the ride, and with a smart trainer it can also set ERG power.
 8. **Widget.** Long-press the home screen, choose **Widgets → RideComp** to see today's session or the ride being recorded, with a quick Start button. Resize it from 2×2 to the full width.
 
@@ -117,27 +120,20 @@ Each download extracts a square of Protomaps vector tiles through zoom 14. It in
 
 ## Privacy
 
-Your data stays on your phone unless you use one of the features below. There is no RideComp account, no analytics and no ads. The app goes online only for map tiles (when the online map is on), when you check an area’s size or download maps or climb data, when you upload to Strava, when you connect Google Drive for backups (locked on the phone before they are sent), for the weather forecast (off by default, sends your location rounded to ±1 km to Open-Meteo), and for a once-a-day update check on GitHub (can be turned off). See [docs/releases/PRIVACY.md](docs/releases/PRIVACY.md).
+Your data stays on your phone unless you use one of the features below. There is no RideComp account, no analytics and no ads. The app goes online only for map tiles (when the online map is on), when you check an area’s size or download maps or climb data, when you browse or import Komoot tours, when you upload to Strava, when you connect Google Drive for backups (locked on the phone before they are sent), for the weather forecast (off by default, sends your location rounded to ±1 km to Open-Meteo), and for a once-a-day update check on GitHub (can be turned off). See [docs/releases/PRIVACY.md](docs/releases/PRIVACY.md).
 
 ## Building from source
 
 Requirements: **JDK 21**, Android SDK (API 37), and Android Studio or the command line.
 
 ```bash
-git clone https://github.com/wahyurama-creator/Ridecomp.git
+git clone -b main https://github.com/KonradJuenger/Ridecomp.git
 cd Ridecomp
 ./gradlew assembleDebug                       # app/build/outputs/apk/debug/
 ./gradlew ktlintCheck detekt lint test koverVerify   # the checks every change must pass
 ```
 
-- **Release signing (optional).** A release build is signed only when a `keystore.properties` file exists in the project root. That file is git-ignored; never commit it or the keystore:
-  ```properties
-  storeFile=/absolute/path/to/your-release.jks
-  storePassword=...
-  keyAlias=...
-  keyPassword=...
-  ```
-  Then run `./gradlew assembleRelease`. One APK is produced per ABI.
+- **Fork releases.** Run `scripts/fork-release check` in a full clone. See [FORK.md](FORK.md) for signing and publishing from `main`.
 - **Strava (optional).** `gradle.properties` holds the public Client ID of the official app and the address of its token server. Neither is secret: the Client Secret lives only on the server ([server/strava-token-server](server/strava-token-server)). **If you publish your own fork**, create your own Strava API app and token server, then set `ridecomp.strava.clientId` and `ridecomp.strava.tokenServerUrl` to your values. Leave both empty to hide Strava.
 - **Secret scan.** Run `git config core.hooksPath scripts/git-hooks` so every commit is checked for keys and passwords.
 
@@ -182,7 +178,7 @@ Issues and pull requests are welcome. Please:
 4. Ketuk **Mulai** untuk merekam. Ketuk **Selesai** untuk menyimpan.
 5. Lihat hasilnya di **Riwayat**. Dari sana Anda bisa export FIT/GPX atau upload ke Strava.
 6. Aktifkan backup otomatis di **Setelan → Backup & export data** (opsional), lalu catat kata sandinya. Di HP baru, ketuk **Sudah punya backup?** di layar pertama.
-7. Buat rute sendiri di menu **Rute** dengan mengetuk peta, atau import file GPX. Unduh peta area di **Setelan → Peta** supaya peta dan garis rute tetap mengikuti jalan tanpa internet. Kalau ada jalan lain yang cukup beda, pilih di **Pilih rute**: Seimbang, Terpendek, Landai, Jalan besar, atau Jalan kecil. Rute yang sudah disimpan bisa diambil sebagai file dengan **Simpan file GPX**.
+7. Buat rute sendiri di menu **Rute** dengan mengetuk peta, atau import file GPX. Di **Rute → Komoot** atau **Setelan → Komoot**, masuk dan pilih rute atau tempel tautan lengkap rute Komoot. Unduh peta area di **Setelan → Peta** supaya peta dan garis rute tetap mengikuti jalan tanpa internet. Kalau ada jalan lain yang cukup beda, pilih di **Pilih rute**: Seimbang, Terpendek, Landai, Jalan besar, atau Jalan kecil. Rute yang sudah disimpan bisa diambil sebagai file dengan **Simpan file GPX**.
 
 Bila rekaman berhenti sendiri, ubah mode baterai RideComp menjadi **"Tanpa batasan"**.
 

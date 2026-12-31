@@ -62,6 +62,8 @@ Mulai dari [MEMORY.md](MEMORY.md) (status & cara baca). Nomor file (`08-CODING-R
 | phase/phase39-event-aplikasi | [PHASE-PLAN](phase/phase39-event-aplikasi/PHASE-PLAN.md) | [STATUS](phase/phase39-event-aplikasi/STATUS.md) |
 | phase/phase40-live-gps | [PHASE-PLAN](phase/phase40-live-gps/PHASE-PLAN.md) | [STATUS](phase/phase40-live-gps/STATUS.md) |
 | phase/phase41-mesin-rute | [PHASE-PLAN](phase/phase41-mesin-rute/PHASE-PLAN.md) | [STATUS](phase/phase41-mesin-rute/STATUS.md) |
+| phase/phase37-komoot-import | [PHASE-PLAN](phase/phase37-komoot-import/PHASE-PLAN.md) | [STATUS](phase/phase37-komoot-import/STATUS.md) |
+| phase/phase38-worldwide-maps | [PHASE-PLAN](phase/phase38-worldwide-maps/PHASE-PLAN.md) | [STATUS](phase/phase38-worldwide-maps/STATUS.md) |
 
 ## Lainnya
 - [releases/](releases) — catatan rilis & [PRIVACY](releases/PRIVACY.md)

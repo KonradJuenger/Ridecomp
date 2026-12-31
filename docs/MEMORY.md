@@ -2,8 +2,14 @@
 
 **Diperbarui:** 2026-12-30 · Perbarui file ini setiap task selesai ([core/10-FEATURE-CHECKLIST.md](core/10-FEATURE-CHECKLIST.md)).
 
+## Development di fork KonradJuenger
+
+- Fitur terakhir untuk prarilis fork adalah T37.1 dan T38.1. Berikutnya, uji masuk Komoot, unduh peta dan navigasi luring pada HP. Persetujuan untuk build fork terpisah dari penerimaan pengelola proyek asal.
+- T39.1 mengatur branch dan APK fork. Ikuti [panduan fork](../FORK.md) agar perubahan distribusi tetap terpisah dari kontribusi.
+- Informasi rilis stabil di bawah ini merujuk ke proyek asal.
+
 ## Lanjut dari sini
-- **Branch kerja:** `development`. `main` khusus rilis stabil, sekarang di 0.14.0 (D-200, lihat `CLAUDE.md` §"Strategi branch"). `main` diproteksi di GitHub, rilis lewat PR `development` → `main` (D-313).
+- **Branch kerja fork:** `KonradJuenger/Ridecomp:main` adalah sumber tunggal untuk fitur fork, integrasi upstream dan APK rilis. Lihat [AGENTS.md](../AGENTS.md) dan [FORK.md](../FORK.md).
 - **Rilis terakhir:** 0.14.0 (beta), 2026-12-30, skema DB v18 · [GitHub Releases](https://github.com/wahyurama-creator/Ridecomp/releases) · [Release notes](releases/RELEASE-NOTES-0.14.0.md).
 - **Task sebelumnya:** Fase 34 redesign kartu share, T34.1 sampai T34.9 selesai 2026-12-28 ([Status](phase/phase34-redesign-kartu-share/STATUS.md)).
 - **Task terakhir:** Fase 35 redesign segmen dan bottom nav ([Status](phase/phase35-redesign-segmen/STATUS.md)) serta Fase 36 modernisasi halaman ([Status](phase/phase36-modernisasi-halaman/STATUS.md)), selesai 2026-12-28.
@@ -71,16 +77,18 @@ Peta lengkap: [INDEX.md](INDEX.md).
 | 39 | Event aplikasi | Belum mulai (0/7), rencana menunggu persetujuan | [PHASE-PLAN](phase/phase39-event-aplikasi/PHASE-PLAN.md) · [STATUS](phase/phase39-event-aplikasi/STATUS.md) |
 | 40 | Live GPS lewat web | Belum mulai (0/9), rencana menunggu persetujuan | [PHASE-PLAN](phase/phase40-live-gps/PHASE-PLAN.md) · [STATUS](phase/phase40-live-gps/STATUS.md) |
 | 41 | Mesin rute lebih pintar | Selesai (8/8) | [PHASE-PLAN](phase/phase41-mesin-rute/PHASE-PLAN.md) · [STATUS](phase/phase41-mesin-rute/STATUS.md) |
+| 37 | Impor rute Komoot | Fork, menunggu uji HP | [STATUS](phase/phase37-komoot-import/STATUS.md) |
+| 38 | Peta luring dunia | Fork, menunggu uji HP | [STATUS](phase/phase38-worldwide-maps/STATUS.md) |
 
 ## Setup di device baru
-1. `git clone https://github.com/wahyurama-creator/Ridecomp.git` (atau `git pull`), lalu `git switch development`.
+1. `git clone https://github.com/KonradJuenger/Ridecomp.git` (atau `git pull`), lalu `git switch main`.
 2. JDK **21** + Android SDK (API 37). `./gradlew assembleDebug` harus berhasil.
 3. `git config core.hooksPath scripts/git-hooks` (cek secret sebelum commit).
 4. Baca berurutan: [`../CLAUDE.md`](../CLAUDE.md) → file ini → [`core/`](core) (aturan wajib) → folder fase aktif.
 5. Dengan Claude Code: *"Baca CLAUDE.md dan docs/MEMORY.md, lalu kerjakan task berikutnya. Tampilkan rencananya dulu."*
 
 ## Alur setiap task (ringkas)
-Branch `feature/<TaskID>-<slug>` → rencana disetujui pemilik → kode + test → `./gradlew ktlintCheck detekt lint test koverVerify assembleDebug :app:assembleRelease` → uji perangkat (HP low-end, build rilis untuk performa) → `T<id>/REPORT.md` di folder fasenya → keputusan baru di `reports/DECISIONS.md` → perbarui `phaseXX/STATUS.md` dan file ini → `scripts/check-docs-links.sh` + `scripts/check-status-sync.py` → review agent → merge `--no-ff` ke `development`.
+Branch `feature/<TaskID>-<slug>` → rencana disetujui pemilik → kode + test → `./gradlew ktlintCheck detekt lint test koverVerify assembleDebug :app:assembleRelease` → uji perangkat (HP low-end, build rilis untuk performa) → `T<id>/REPORT.md` di folder fasenya → keputusan baru di `reports/DECISIONS.md` → perbarui `phaseXX/STATUS.md` dan file ini → `scripts/check-docs-links.sh` + `scripts/check-status-sync.py` → review agent → merge `--no-ff` ke `main`.
 
 ## Hanya di laptop pemilik (tidak ada di repo)
 - **Kunci rilis** `~/.ridecomp/ridecomp-release.jks` + `keystore.properties`: hanya pemegangnya yang bisa membuat APK rilis yang menimpa versi pengguna. Simpan cadangan di dua tempat; jangan pernah di-commit. Kolaborator cukup build debug.

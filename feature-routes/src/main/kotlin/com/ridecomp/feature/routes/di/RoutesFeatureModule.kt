@@ -1,5 +1,6 @@
 package com.ridecomp.feature.routes.di
 
+import com.ridecomp.feature.routes.viewmodel.KomootViewModel
 import com.ridecomp.feature.routes.viewmodel.RouteDetailUseCases
 import com.ridecomp.feature.routes.viewmodel.RouteDetailViewModel
 import com.ridecomp.feature.routes.viewmodel.RouteMapDetailViewModel
@@ -13,6 +14,7 @@ import org.koin.dsl.module
 /** ViewModels of the routes feature; use cases come from the app graph. */
 val routesFeatureModule = module {
     viewModel { RoutesViewModel(get(), get(), get(), get()) }
+    viewModel { KomootViewModel(get(), get(), get()) }
     factory {
         RoutePlannerUseCases(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
     }

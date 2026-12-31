@@ -15,6 +15,7 @@ concurrency: landing-page
 
 jobs:
   update:
+    if: github.repository == 'wahyurama-creator/Ridecomp'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
